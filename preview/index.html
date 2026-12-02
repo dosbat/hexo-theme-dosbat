@@ -50,6 +50,37 @@
  .motd-tail{margin-top:13px}
  .motd-bars{height:17px;margin-bottom:4px}
 }
+@media(min-width:761px) and (max-height:800px){
+ .hero{padding-block:16px;gap:45px}
+ .hero h1{font-size:34px;line-height:1.25;margin-bottom:13px}
+ .hero .eyebrow{margin-bottom:11px}
+ .hero p.intro{font-size:14px;line-height:1.7;margin-bottom:17px}
+ .hero .tags{margin-top:12px}
+ .motd .term-head{height:29px}
+ .motd .term-body{padding:14px 22px;font-size:12px;line-height:1.4}
+ .motd-welcome{font-size:13px}
+ .motd-notice{font-size:11px;margin:5px 0 11px}
+ .motd-command{font-size:11px;margin-bottom:8px}
+ .motd-feature{padding-left:12px;margin-bottom:11px}
+ .motd-feature strong{font-size:16px;line-height:1.4}
+ .motd-feature small{font-size:10px;margin-top:4px}
+ .motd-stats{grid-template-columns:56px 1fr 52px 1fr;gap:7px 8px;margin-bottom:12px;font-size:11px}
+ .motd-stats dd{white-space:nowrap}
+ .motd-login{font-size:10px;line-height:1.7}
+ .motd-tail{margin-top:10px;font-size:10px}
+ .motd-bars{height:14px;margin-bottom:4px}
+ .hero+.section{padding-top:8px;padding-bottom:22px}
+ .hero+.section .section-title{margin-bottom:12px}
+ .hero+.section .section-title h2{font-size:17px}
+ .hero+.section .domain{padding:14px 16px}
+}
+.floating{flex-direction:row;align-items:center;gap:3px;right:18px;bottom:18px;padding:5px;border-radius:13px;border:1px solid var(--line);box-shadow:0 4px 18px #173a2510;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s;background:var(--glass)}
+.floating.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
+.floating button{width:35px;height:35px;border-radius:8px}
+.floating .progress{order:-1;min-width:36px;font-size:10px;padding:0 8px 0 5px;border-right:1px solid var(--line);margin-right:3px}
+.floating svg.i{width:17px;height:17px}
+.floating .tip:before{right:0;top:auto;bottom:45px;font-size:11px;box-shadow:none}
+@media(max-width:760px){.floating{right:12px;bottom:12px}.floating button{width:38px;height:38px}.floating .progress{display:none}}
 </style>
 </head>
 <body><a class="skip" href="#main">跳到正文</a>
@@ -98,7 +129,7 @@ async function copyText(text){try{await navigator.clipboard.writeText(text);toas
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-search],[data-keyword],[data-filter],.copy,[data-anchor],#share-link');if(b?.hasAttribute('data-search'))openSearch();if(b?.dataset.keyword)openSearch(b.dataset.keyword);if(b?.dataset.filter){activeFilter=b.dataset.filter;let current=location.hash.slice(1);if(['articles','docs','archives','categories'].includes(current))render();else location.hash='categories'}if(b?.classList.contains('copy')){if(await copyText(b.closest('.code').querySelector('code').textContent)){b.innerHTML=icon('check')+'已复制';setTimeout(()=>{if(b.isConnected)b.innerHTML=icon('copy')+'复制'},2000)}}if(b?.dataset.anchor){e.preventDefault();document.getElementById(b.dataset.anchor)?.scrollIntoView();document.getElementById('toc-dialog').close()}if(b?.id==='share-link')copyText(location.href);if(!e.target.closest('details'))document.querySelectorAll('details').forEach(d=>d.open=false)});
 const themeButton=document.getElementById('theme-toggle');function setTheme(dark){document.body.classList.toggle('dark',dark);themeButton.innerHTML=icon(dark?'sun':'moon');themeButton.setAttribute('aria-label',dark?'切换浅色模式':'切换深色模式')}try{setTheme(localStorage.getItem('opsu-preview-theme')==='dark')}catch{}themeButton.onclick=()=>{const dark=!document.body.classList.contains('dark');setTheme(dark);try{localStorage.setItem('opsu-preview-theme',dark?'dark':'light')}catch{}};
 document.getElementById('menu-toggle').onclick=()=>{let menu=document.getElementById('mobile-menu');menu.hidden=!menu.hidden;document.getElementById('menu-toggle').setAttribute('aria-expanded',String(!menu.hidden))};document.getElementById('top-button').onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});document.getElementById('bottom-button').onclick=()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;document.getElementById('progress').textContent=(max>0?Math.round(scrollY/max*100):0)+'%'}window.addEventListener('scroll',updateProgress,{passive:true});window.addEventListener('resize',updateProgress);
+function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;document.getElementById('progress').textContent=(max>0?Math.round(scrollY/max*100):0)+'%';document.querySelector('.floating').classList.toggle('is-visible',scrollY>120)}window.addEventListener('scroll',updateProgress,{passive:true});window.addEventListener('resize',updateProgress);
 document.getElementById('toc-button').onclick=()=>{document.getElementById('toc-links').innerHTML=sections.map(([id,t])=>'<a class="result" href="#'+id+'" data-anchor="'+id+'">'+t+'</a>').join('');document.getElementById('toc-dialog').showModal()};document.getElementById('toc-close').onclick=()=>document.getElementById('toc-dialog').close();document.getElementById('toc-dialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 let typingTimer;function animateCommand(){clearTimeout(typingTimer);const el=document.getElementById('typed-command');if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const text='CAT OPSU.STATUS';el.textContent='';let i=0;function tick(){if(!el.isConnected)return;el.textContent=text.slice(0,++i);if(i<text.length)typingTimer=setTimeout(tick,85)}typingTimer=setTimeout(tick,250)}animateCommand();window.addEventListener('hashchange',animateCommand);
 </script></body></html>
