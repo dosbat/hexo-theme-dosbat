@@ -6,29 +6,63 @@
 
 当前版本 **0.3.0**。正式主题已从单文件原型拆分为 EJS 布局、局部模板、样式、脚本和内容模块。通过 Git 安装，修改配置即可使用；尚未发布到 npm。
 
-## 安装
+## 安装与创建站点
 
-需要 Node.js 18+、Hexo 7+ 和 EJS 渲染器。在已有 Hexo 站点根目录执行：
+需要 Git、Node.js 18+、Hexo 7+。下面命令在终端中执行，不要复制代码框的三个反引号。Windows 可以使用 PowerShell；若系统阻止 npm.ps1，可将 `npm` 换成 `npm.cmd`，将 `npx` 换成 `npx.cmd`。
+
+### 从零创建 Hexo 博客
+
+已有 Hexo 站点可以跳过这一段，直接进入站点根目录安装主题。
+
+```bash
+node --version
+npm --version
+git --version
+npm install -g hexo-cli
+hexo init my-blog
+cd my-blog
+npm install
+```
+
+后续 `hexo` 命令均在这个站点根目录执行。主题仓库有独立的示例构建命令，见后面的“主题开发与示例站”。
+
+### 安装主题
 
 ```bash
 git clone https://github.com/dosbat/hexo-theme-dosbat.git themes/dosbat
-npm install hexo-renderer-ejs
+npm install hexo-renderer-ejs hexo-renderer-marked hexo-generator-index hexo-generator-archive hexo-generator-category hexo-generator-tag hexo-server
 ```
 
-保留站点原有的 `url`、`root`、`permalink`，将站点 `_config.yml` 的主题改为：
+编辑站点 `_config.yml`，按实际站点地址填写：
 
 ```yaml
-theme: dosbat
+title: 我的工程知识库
+author: 你的名字
 language: zh-CN
+theme: dosbat
+url: https://USERNAME.github.io
+root: /
 ```
 
-新站点通常已有 Markdown 渲染器和标准生成器；缺少时安装：
+已有博客应保留原来的 `url`、`root`、`permalink`。新建 `USERNAME.github.io` 站点时，把 USERNAME 换成自己的 GitHub 用户名。
+
+复制主题默认配置到站点根目录。PowerShell：
+
+```powershell
+Copy-Item themes/dosbat/_config.yml _config.dosbat.yml
+```
+
+macOS / Linux：
 
 ```bash
-npm install hexo-renderer-marked hexo-generator-index hexo-generator-archive hexo-generator-category hexo-generator-tag
+cp themes/dosbat/_config.yml _config.dosbat.yml
 ```
 
-复制主题 `_config.yml` 为站点根目录的 `_config.dosbat.yml`，在后者维护个性化设置，然后执行：
+以后在 `_config.dosbat.yml` 中修改品牌、首页、领域、终端和搜索选项。已有配置文件时直接编辑，不重复复制。
+
+## 本地预览与构建
+
+在站点根目录执行：
 
 ```bash
 hexo clean
@@ -36,7 +70,31 @@ hexo generate
 hexo server
 ```
 
-修改主题 `scripts/` 后需要重启 Hexo。关于页自行使用 `hexo new page about` 创建。
+访问 `http://localhost:4000/`，按 Ctrl+C 停止预览。静态文件生成到站点的 `public/`，可交给静态托管平台或 Web 服务器。
+
+| 目的 | 命令 |
+| --- | --- |
+| 新建文章 | `hexo new post "文章标题"` |
+| 新建草稿 | `hexo new draft "草稿标题"` |
+| 预览草稿 | `hexo server --draft` |
+| 发布草稿 | `hexo publish "草稿标题"` |
+| 新建关于页 | `hexo new page about` |
+| 清理生成缓存 | `hexo clean` |
+| 构建静态站点 | `hexo generate` 或 `hexo g` |
+| 启动本地预览 | `hexo server` 或 `hexo s` |
+| 指定预览端口 | `hexo server --port 4001` |
+| 持续生成文件 | `hexo generate --watch` |
+| 构建并部署 | `hexo generate --deploy` 或 `hexo g -d` |
+
+修改文章后通常可以在本地预览中看到更新；修改主题 `scripts/` 后需要重启 Hexo。修改主题或重要配置后，重新执行 `hexo clean` 和 `hexo generate`。
+
+也可以在站点根目录添加 npm 快捷命令：
+
+```bash
+npm pkg set "scripts.build=hexo generate" "scripts.clean=hexo clean" "scripts.server=hexo server" "scripts.deploy=hexo generate --deploy"
+npm run build
+npm run server
+```
 
 ## 首页与终端
 
@@ -140,30 +198,115 @@ node tools/new-content.cjs --site /path/to/hexo-site --type postmortem --title "
 
 界面包含分类下拉、SVG 图标与 favicon、玻璃遮罩搜索框、右侧标签云和滚动后显示的紧凑工具条。无注册、认证和账号系统。
 
-## 从 OPSU 迁移
+## 部署到 GitHub Pages
 
-先备份站点，保持 `url`、`root`、`permalink`、源文件路径、分类和标签不变。参照 [迁移说明](docs/migration.md) 转换配置并核对旧链接。
+下面采用 Hexo 的 Git 部署插件。它将构建结果发布到站点仓库的 `gh-pages` 分支。主题源码仍放在 `hexo-theme-dosbat`；博客使用自己的站点仓库，例如 `USERNAME.github.io`。
+
+### 1. 准备站点仓库与部署插件
+
+在 GitHub 创建 `USERNAME.github.io` 仓库，并在本地站点根目录安装插件：
 
 ```bash
-node tools/migrate-opsu.cjs --config /path/to/_config.opsu.yml --site /path/to/hexo-site --output /path/to/migration-review
-node tools/compare-routes.cjs /path/to/old-public /path/to/new-public
+npm install hexo-deployer-git --save
 ```
 
-迁移工具只生成建议配置和字段清单，不修改原文章或原配置。路由对比有缺失时以非零状态退出。旧封面、评论、第三方统计等差异在迁移说明中逐项列出。
+编辑站点 `_config.yml` 的 `deploy` 段，合并已有配置，避免出现两个 `deploy` 键：
 
-本仓库迁移范围基于旧版 `hexo-theme-opsu` 的公开配置和示例；真实个人站点的字段与链接，需要使用其源文件和新旧生成目录核对。
+```yaml
+url: https://USERNAME.github.io
+root: /
+deploy:
+  type: git
+  repo: https://github.com/USERNAME/USERNAME.github.io.git
+  branch: gh-pages
+```
 
-## 开发与验证
+将两处 USERNAME 换成自己的用户名。Git 身份认证通过系统 Git 凭据管理器或已经配置好的 SSH 密钥完成；不要把访问令牌写入仓库文件。
+
+### 2. 构建并首次部署
+
+```bash
+hexo clean
+hexo generate
+hexo deploy
+```
+
+以后每次更新可以执行：
+
+```bash
+hexo clean
+hexo generate --deploy
+```
+
+### 3. 开启 Pages
+
+首次推送成功后，打开**站点仓库**的 Settings → Pages：Source 选择 **Deploy from a branch**，Branch 选择 **gh-pages**，目录选择 **/ (root)**。等待 GitHub 发布完成，访问 `https://USERNAME.github.io/`。发布状态与最终地址以 Pages 页面显示为准。
+
+### 项目子目录与自定义域名
+
+如果博客部署在名为 `blog` 的项目仓库，配置改为：
+
+```yaml
+url: https://USERNAME.github.io/blog
+root: /blog/
+deploy:
+  type: git
+  repo: https://github.com/USERNAME/blog.git
+  branch: gh-pages
+```
+
+使用自己的域名时，按 GitHub Pages 要求配置 DNS 和 Custom domain，将 `url` 改为完整域名，`root` 按部署路径设置；并在站点 `source/CNAME` 中填写域名，例如 `notes.example.com`。文件不带协议或路径。
+
+也可以使用 GitHub Actions 构建部署；完整流程参考 [Hexo 官方 GitHub Pages 指南](https://hexo.io/docs/github-pages)。Git 插件参数见 [Hexo 官方部署说明](https://hexo.io/docs/one-command-deployment)。
+
+## 部署到自己的服务器
+
+在本地站点根目录构建：
+
+```bash
+hexo clean
+hexo generate
+```
+
+将 `public/` 内的全部文件上传到 Nginx、Apache 或静态托管平台的站点目录。例如服务器已准备好 `/var/www/blog/` 和相应写入权限时：
+
+```bash
+scp -r public/. user@server:/var/www/blog/
+```
+
+将 `user@server` 和目录换成实际值，并将 Web 服务器的站点根目录指向该目录。上传 `public/` 内部内容后，首页应位于站点目录的 `index.html`。上述 scp 命令不会清除服务器上的旧文件；删除文章后应通过自己的发布流程同步清理失效文件。
+
+## 更新主题与常见问题
+
+在站点根目录更新已通过 Git 安装的主题：
+
+```bash
+git -C themes/dosbat pull --ff-only
+hexo clean
+hexo generate
+hexo server
+```
+
+- **主题没有生效**：确认站点 `_config.yml` 中是 `theme: dosbat`，目录为 `themes/dosbat`。
+- **提示缺少 EJS 或 Markdown 渲染器**：在站点根目录补装安装章节中的依赖。
+- **搜索加载失败**：使用 `hexo server` 或已部署的 HTTP/HTTPS 地址访问，确认 `/search.json` 或子目录下的对应文件能访问；不要双击 `public/index.html` 以 file 协议预览。
+- **子目录样式或链接丢失**：确认站点 `url` 和 `root` 包含实际部署路径，再清理并重新构建。
+- **Pages 404**：确认部署到了正确仓库、`gh-pages` 分支存在、Pages 来源选择正确，以及构建已完成。
+- **部署显示连接重置或认证失败**：先解决到 GitHub 的网络连接或 Git 身份认证，再执行部署命令；这属于 Git 推送阶段的问题。
+
+## 主题开发与示例站
+
 
 在主题仓库根目录执行：
 
 ```bash
 npm install
+npm run demo:build
 npm test
 npm run demo:serve
 ```
 
-`npm test` 包含内容规则、缓存与重试、迁移与写作工具、真实 Hexo 构建及路由检查。构建矩阵覆盖 0、1、10、300 篇文章，配置覆盖、旧专题路径、文档父子关系、无脚本输出与 `/kb/` 子目录部署。示例站生成到被 Git 忽略的 `.demo/`，包含文章、文档、专题、关于页和长代码/宽表格样例，启动后访问 `http://localhost:4000/`。
+`npm test` 包含内容规则、缓存与重试、写作工具、真实 Hexo 构建及路由检查。构建矩阵覆盖 0、1、10、300 篇文章，配置覆盖、旧专题路径、文档父子关系、无脚本输出与 `/kb/` 子目录部署。示例站生成到被 Git 忽略的 `.demo/`，包含文章、文档、专题、关于页和长代码/宽表格样例，启动后访问 `http://localhost:4000/`。
 
 [验收记录](docs/verification.md) 区分自动检查、实际浏览器检查和未覆盖范围。通过这些检查不代表已完成所有浏览器兼容性或完整无障碍认证。
 
