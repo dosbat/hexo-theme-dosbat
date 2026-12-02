@@ -1,0 +1,9 @@
+# Count the maintained source, including compact handwritten templates and styles.
+*.ejs linguist-language=EJS linguist-detectable=true linguist-generated=false linguist-vendored=false
+*.js linguist-language=JavaScript linguist-detectable=true linguist-generated=false linguist-vendored=false
+*.cjs linguist-language=JavaScript linguist-detectable=true linguist-generated=false linguist-vendored=false
+*.css linguist-language=CSS linguist-detectable=true linguist-generated=false linguist-vendored=false
+
+# Archived design references are documentation, not the current theme implementation.
+preview/** linguist-documentation=true linguist-detectable=false
+docs/** linguist-documentation=true linguist-detectable=false
