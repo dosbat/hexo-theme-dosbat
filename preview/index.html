@@ -85,6 +85,10 @@
 @media(min-width:761px){.home-first-screen{min-height:calc(100svh - 78px);display:flex;flex-direction:column}.home-first-screen>.hero{flex:1}.home-first-screen>.section{flex:none}.home-first-screen+.section{padding-top:32px}}
 
 @media(min-width:761px){.home-first-screen{height:calc(100svh - 78px);min-height:520px;display:grid;grid-template-rows:minmax(0,1fr) auto}.home-first-screen>.hero{min-height:0;flex:initial}.home-first-screen>.section{margin:0;padding-bottom:25px}.home-first-screen+.section{padding-top:32px}}
+/* One shared gap between the homepage feed and footer. */
+main:has(.home-first-screen)>.section:last-child{padding-bottom:14px}
+main:has(.home-first-screen)+footer{margin-top:10px;padding-block:24px}
+@media(max-width:760px){main:has(.home-first-screen)>.section:last-child{padding-bottom:12px}main:has(.home-first-screen)+footer{margin-top:8px;padding-block:20px}}
 </style>
 </head>
 <body><a class="skip" href="#main">跳到正文</a>
