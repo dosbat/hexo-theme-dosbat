@@ -1,0 +1,7 @@
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= page.title ? page.title + ' · ' : '' %><%= config.title || theme.brand || 'dosbat' %></title>
+<meta name="description" content="<%= ds_text(page.description || config.description || theme.intro).slice(0,160) %>">
+<link rel="icon" href="<%- url_for('images/favicon.svg') %>" type="image/svg+xml">
+<link rel="stylesheet" href="<%- url_for('css/dosbat.css') %>">
+<script>document.documentElement.classList.add('js');</script>
+<script defer src="<%- url_for('js/dosbat.js') %>"></script>

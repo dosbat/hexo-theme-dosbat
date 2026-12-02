@@ -1,0 +1,1 @@
+<a class="doc" href="<%- url_for(item.path) %>"><div class="doc-top"><span class="tile-icon"><%- ds_icon('book') %></span><span class="mono small"><%= item.doc_group || '文档' %> / DOCS</span></div><h3><%= item.title %></h3><p><%= ds_summary(item) %></p><div class="doc-foot"><%- ds_icon('clock') %> 更新于 <%= date(item.updated || item.date,'YYYY-MM-DD') %></div></a>

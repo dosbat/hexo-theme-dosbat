@@ -1,0 +1,12 @@
+'use strict';
+const plain=value=>String(value||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+hexo.extend.helper.register('ds_text',plain);
+hexo.extend.helper.register('ds_summary',p=>plain(p.description||p.excerpt||p.content).slice(0,140));
+hexo.extend.helper.register('ds_minutes',p=>Math.max(1,Math.ceil(plain(p.content).length/450)));
+hexo.extend.helper.register('ds_posts',function(){return this.site.posts.sort('date',-1).toArray();});
+hexo.extend.helper.register('ds_docs',function(){return this.site.pages.toArray().filter(p=>p.doc===true).sort((a,b)=>(Number(a.doc_order)||999)-(Number(b.doc_order)||999)||Number(b.updated)-Number(a.updated));});
+hexo.extend.helper.register('ds_tags',function(){return this.site.tags.toArray().filter(t=>t.length).sort((a,b)=>b.length-a.length||a.name.localeCompare(b.name,'zh-CN'));});
+hexo.extend.helper.register('ds_domains',function(){return (this.theme.domains||[]).map(d=>{const category=this.site.categories.findOne({name:d.name});return {...d,path:category?category.path:'categories/',count:category?category.length:0};});});
+hexo.extend.helper.register('ds_first_date',function(){const all=this.site.posts.sort('date',1).toArray();return this.theme.since|| (all.length?all[0].date.toISOString():new Date().toISOString());});
+hexo.extend.helper.register('ds_months',function(){const groups=new Map();this.site.posts.sort('date',1).toArray().forEach(p=>{const m=this.date(p.date,'YYYY-MM');groups.set(m,(groups.get(m)||0)+1);});return [...groups].slice(-5);});
+hexo.extend.helper.register('ds_related',function(p){const all=this.site.posts.sort('date',-1).toArray().filter(x=>x.path!==p.path);const explicit=Array.isArray(p.related)?p.related:[];const names=p.tags?p.tags.toArray().map(t=>t.name):[];return all.map(x=>({p:x,score:explicit.includes(x.slug)||explicit.includes(x.path)?100:x.tags?x.tags.toArray().filter(t=>names.includes(t.name)).length:0})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.p);});

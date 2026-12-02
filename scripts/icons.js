@@ -1,0 +1,30 @@
+'use strict';
+const shapes={
+  "terminal": "<path d=\"m5 6 5 6-5 6m8 0h6\"/>",
+  "search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5\"/>",
+  "moon": "<path d=\"M20 13A8 8 0 0 1 11 4 8 8 0 1 0 20 13Z\"/>",
+  "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5\"/>",
+  "code": "<path d=\"m8 5-6 7 6 7m8-14 6 7-6 7m-3-17-2 20\"/>",
+  "network": "<rect x=\"8\" y=\"2\" width=\"8\" height=\"6\" rx=\"1\"/><rect x=\"2\" y=\"16\" width=\"7\" height=\"6\" rx=\"1\"/><rect x=\"15\" y=\"16\" width=\"7\" height=\"6\" rx=\"1\"/><path d=\"M12 8v4M5 16v-4h14v4\"/>",
+  "server": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"7\" rx=\"2\"/><rect x=\"3\" y=\"14\" width=\"18\" height=\"7\" rx=\"2\"/><path d=\"M7 6.5h.1m0 11h.1M16 6.5h2m-2 11h2\"/>",
+  "bolt": "<path d=\"m14 2-10 12h7l-1 8 10-12h-7Z\"/>",
+  "book": "<path d=\"M3 3h7a3 3 0 0 1 3 3v16a4 4 0 0 0-4-3H3Zm10 3a3 3 0 0 1 3-3h6v16h-5a4 4 0 0 0-4 3\"/>",
+  "file": "<path d=\"M14 2H5v20h14V7Zm0 0v5h5M8 12h8m-8 4h6\"/>",
+  "folder": "<path d=\"M3 6V4h7l2 3h9v13H3V6Z\"/>",
+  "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
+  "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 2v6m10-6v6M3 11h18\"/>",
+  "tag": "<path d=\"M3 3h8l10 10-8 8L3 11Z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1\"/>",
+  "chevron": "<path d=\"m9 5 7 7-7 7\"/>",
+  "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>",
+  "chevron-up": "<path d=\"m6 15 6-6 6 6\"/>",
+  "x": "<path d=\"m6 6 12 12M6 18 18 6\"/>",
+  "copy": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M16 5V3H3v13h2\"/>",
+  "check": "<path d=\"m4 12 5 5L20 6\"/>",
+  "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6m0-10h.01\"/>",
+  "list": "<path d=\"M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1\"/>",
+  "home": "<path d=\"m2 11 10-9 10 9M5 9v12h14V9M9 21v-8h6v8\"/>",
+  "menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>",
+  "archive": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 8v13h14V8M9 12h6\"/>",
+  "layers": "<path d=\"m12 2 10 6-10 6L2 8Zm-10 11 10 6 10-6M2 18l10 6 10-6\"/>"
+};
+hexo.extend.helper.register('ds_icon',function(name){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(shapes[name]||shapes.file)+'</svg>';});
