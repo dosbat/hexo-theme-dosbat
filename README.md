@@ -2,169 +2,200 @@
 
 **工程师的个人知识库。把经验留下，让知识可查。**
 
-`hexo-theme-dosbat` 面向开发、网络、运维与电气等工程领域，以搜索、长文阅读和知识组织为核心。终端窗口、命令提示与等宽文字构成辨识度，正文保持清晰、安静的阅读体验。
+`hexo-theme-dosbat` 是面向开发、网络、运维与电气等工程领域的 Hexo 主题。浅灰绿阅读区与深绿 CMD 窗口组成主要视觉，配合 grep 搜索、领域导航、文档组织与右侧标签云。
 
-> 当前为 **可交互原型**，尚未发布可安装的 Hexo 主题。请使用下面的预览方式，不要直接将本仓库配置为 Hexo 主题目录。
+> 当前为 **0.2.0 开发版**：已从单文件原型拆分为 EJS 布局、局部模板、独立 CSS/JS，并接入 Hexo 内容数据。尚未发布 npm 包，推荐通过 Git 安装并先在本地预览。
 
-## 品牌与定位
+## 安装
 
-- 显示名称：**dosbat**，使用小写字标搭配终端图标。
-- 仓库名称：`hexo-theme-dosbat`。
-- 终端标识：`dosbat — /etc/motd`、`CAT DOSBAT.STATUS`。
-- 设计基调：浅灰绿背景、深绿强调色、克制的窗格边界；深色模式沿用相同层级。
-- 内容原则：方便作者记录问题与方法，让读者找到、理解并复用经验。
-
-dosbat 作为个人品牌使用，不设定额外的英文缩写含义。界面中的命令提示用于表达知识整理与检索，不会执行本机 shell 命令。
-
-## 快速预览
+需要 Node.js 18+、Hexo 7+ 与 EJS 渲染器。在已有 Hexo 站点根目录执行：
 
 ```bash
-git clone https://github.com/dosbat/hexo-theme-dosbat.git
-cd hexo-theme-dosbat
-python -m http.server 8080
+git clone https://github.com/dosbat/hexo-theme-dosbat.git themes/dosbat
+npm install hexo-renderer-ejs
 ```
 
-打开 **[本地预览](http://localhost:8080/preview/)**。Windows 如果没有 `python` 命令，可尝试 `py -3 -m http.server 8080`。
+站点 `_config.yml` 设置：
 
-也可以直接打开 `preview/index.html`。建议通过本地 HTTP 服务验证复制等依赖浏览器权限或安全上下文的功能。
+```yaml
+theme: dosbat
+language: zh-CN
+url: https://your-domain.example
+root: /
+```
 
-样式、脚本、SVG 图标与 favicon 均内置，不需要安装 npm 依赖或打包工具，也不请求 CDN 或第三方字体。GitHub 上点击 HTML 文件会进入源码页，不是交互预览；本仓库尚未部署在线站点。
+站点需要正常安装 Markdown 渲染器与默认的 index、archive、category、tag 生成器。新建 Hexo 站点通常已包含这些插件；如果缺少，可安装：
 
-## 当前功能
+```bash
+npm install hexo-renderer-marked hexo-generator-index hexo-generator-archive hexo-generator-category hexo-generator-tag
+```
 
-### 首页与知识入口
+复制主题 `_config.yml` 为站点根目录的 `_config.dosbat.yml`，在后者维护个性化配置，然后运行：
 
-- 桌面首屏包含站点介绍、搜索、CMD 窗口和四个领域卡片；常用文档从下一屏开始。
-- 四个领域入口：开发、网络、运维、电气，支持分类筛选。
-- 常用文档卡片展示摘要、分类与更新时间。
-- 最近更新包含 **9 篇示例文章**，覆盖排障、配置、网络协议、设备检查和工程实践。
-- 标签云位于文章列表右侧，按出现次数排序、显示数量，点击后检索相关内容。
-- 侧栏提供关联内容入口，窄屏下移至文章列表后。
+```bash
+hexo clean
+hexo generate
+hexo server
+```
 
-### CMD 状态窗口
+修改主题 `scripts/` 后需要重启 Hexo。发布新页面前可运行 `hexo clean && hexo generate`，避免旧生成物残留。
 
-MOTD 登录横幅形式，搭配命令打字、光标与发文量柱形动效。
+## 主题配置
 
-| 字段 | 当前来源 |
+```yaml
+brand: dosbat
+hero_title: 工程经验，随时可查。
+intro: 把排障过程、配置与现场经验整理下来。给下一次遇到问题的自己，也给正在寻找答案的人。
+recent_posts: 9
+featured_docs: 3
+tag_cloud_limit: 30
+since: '' # 留空从最早文章日期起算，也可填写 ISO 日期
+motd_notice: '*** System restart required ***' # 留空关闭
+domains:
+  - { name: 开发, icon: code, description: 代码、工具与工程实践 }
+  - { name: 网络, icon: network, description: 协议、链路与问题定位 }
+  - { name: 运维, icon: server, description: 系统、交付与稳定性 }
+  - { name: 电气, icon: bolt, description: 设备、回路与现场记录 }
+nav:
+  - { name: 文章, path: articles/ }
+  - { name: 文档, path: docs/ }
+  - { name: 归档, path: archives/ }
+  - { name: 关于, path: about/ }
+footer: 把经验留下，让知识可查。
+```
+
+领域 `name` 与文章分类名匹配；没有对应分类时链接到分类索引，数量显示 0。可使用 `code`、`network`、`server`、`bolt`、`book`、`folder` 等内置图标。品牌名称为个人标识，不设定额外的英文缩写含义。
+
+站点 `title`、`author`、`description`、`url` 在站点主配置中维护。`root` 支持子目录部署，例如 `/blog/`。
+
+## 写作与文档
+
+普通文章放在 `source/_posts/`，正文使用 Markdown：
+
+```yaml
+---
+title: 定位 TCP 重传：从现象到验证
+date: 2026-11-28 09:00:00
+updated: 2026-12-02 09:00:00
+categories: 网络
+tags: [TCP, 抓包, 排障]
+description: 从环境、现象到验证，建立可复用的排查路径。
+related: [dns-check] # 可选，其他文章的 slug 或生成路径
+---
+```
+
+`related` 指定的文章优先，其次按共同标签匹配；无匹配时右侧提供文档入口。正文、标题、元信息和目录由 Hexo 构建输出，禁用 JavaScript 仍可阅读与跳转。
+
+常驻文档放在 `source/docs/`，例如 `source/docs/linux-baseline.md`：
+
+```yaml
+---
+title: Linux 服务器基线配置清单
+date: 2026-11-20 09:00:00
+doc: true
+doc_group: 运维
+doc_order: 1
+description: 上线前需要确认的配置与检查清单。
+---
+```
+
+`doc: true` 的普通页面进入文档索引与搜索。文档优先按 `doc_order` 排列，同序按更新时间倒序；未设置排序值时排后。首页选取前 `featured_docs` 份文档。
+
+主题会自动生成以下索引，通常无需手工建页：
+
+| 路径 | 内容 |
 | --- | --- |
-| Welcome | 当前页面主机；直接打开文件时为 `local preview` |
-| System restart required | 终端风格文案，不表示访客电脑实际需要重启 |
-| 最新内容 | 日期最新的示例内容，可点击阅读 |
-| Author / Category | 作者标识 `dosbat` 与示例分类 |
-| POSTS / TAGS | 示例内容数与去重标签数 |
-| UPTIME | 从最早示例内容日期起算，每分钟更新 |
-| LATEST | 最新示例内容日期 |
-| Last login | 本次页面加载时的浏览器本机时间 |
-| from | `local preview`，未接入公网 IP 服务 |
-| 底部柱形 | 最近有内容的月份及其数量，最多五个月 |
+| `/articles/` | 全部文章 |
+| `/docs/` | 常驻文档 |
+| `/categories/` | 分类入口 |
+| `/tags/` | 标签入口 |
+| `/search.json` | 文章与文档的正文搜索索引 |
 
-### grep 搜索
+如果相同路径已有普通页面，主题不覆盖它。想让自己的索引页沿用主题布局，可指定 `layout: collection` 和 `dosbat_kind: docs` 等字段；也支持 `type: docs`、`type: categories`、`type: tags`。
 
-- 独立搜索标题、`$ grep` 提示、圆角焦点边框与虚线分隔。
-- 检索示例标题、摘要、分类、内容类型、关键词与标签。
-- 采用忽略大小写的文本包含判断；空格分隔的多个关键词需同时命中。
-- 显示索引准备、命中数量与无结果反馈，例如 `grep: no match for "关键词"`。
-- 玻璃面板与背景遮罩、键盘选择、快捷键和中文输入组合状态处理。
+`/archives/` 及分类、标签明细页由站点对应的 Hexo 生成器负责。关于页自行执行 `hexo new page about`，填写标题和 Markdown 内容即可。
 
-`grep` 是视觉与交互表达，不提供正则表达式或系统 grep，也尚未接入 Hexo 正文全文索引。
+## 当前能力
 
-### 阅读与索引
+- 首页首屏：介绍、搜索、真实站点数据的 CMD MOTD 与四个可配置领域入口。
+- 第二屏：文档卡片、最近文章、右侧标签云与分类关联入口。
+- grep 搜索：标题、摘要、分类、标签及正文；按需加载索引、超时、失败重试、结果上限与键盘操作。
+- 阅读：目录、章节高亮、环境说明与 Markdown 正文、代码复制、链接复制、上一篇与下一篇。
+- 索引：分类、标签、真实年份归档、文档顺序、已有分页支持。
+- 公共组件：深浅色、分类下拉、移动菜单、SVG 图标、favicon、毛玻璃浮层、精简滚动工具条。
+- 渐进增强：正文、分类、标签与导航均为真实链接，不依赖浏览器执行页面渲染。
 
-| 模块 | 能力 |
+搜索为忽略大小写的文本检索，多个空格分隔的关键词需要同时命中；grep 是视觉表达，不执行系统命令或正则。搜索结果最多展示 50 条，可增加关键词缩小范围。
+
+快捷键：`Ctrl/⌘ + K` 或 `/` 打开搜索，`↑/↓` 选择结果，`Enter` 打开，`Esc` 关闭浮层。输入框与中文输入组合状态下避免拦截正常输入。
+
+## CMD 字段来源
+
+| 字段 | 来源 |
 | --- | --- |
-| 文章阅读 | 标题、摘要、元信息、环境说明、分节正文、代码与表格 |
-| 目录 | 桌面固定目录、章节跳转与高亮，手机目录弹层 |
-| 分类 | 分类筛选、内容列表与数量 |
-| 文档 | 双列卡片、快速查找、领域目录与最近更新 |
-| 归档 | 内容列表与分类筛选；年月标题目前仍为静态示意 |
-| 内容关联 | 示例关联文档和后续阅读入口 |
-| 关于 | 主题定位与介绍 |
+| Welcome | 站点 `url` 的主机名 |
+| 最新内容与分类 | 最新文章的标题、作者和分类 |
+| POSTS / TAGS | 已生成的文章数与有内容的标签数 |
+| UPTIME | 从 `since` 或最早文章日期起算 |
+| LATEST | 最新文章发布时间 |
+| Last login | 浏览器本机时间；无 JS 时保留静态站点信息 |
+| from | 当前页面主机，不采集访客公网 IP |
+| 底部柱形 | 最近有发文的五个月与文章数 |
 
-### 公共组件
+重启提示是主题文案，不代表访客电脑实际需要重启。主题不需要登录服务或外部统计 API。
 
-- 深浅色切换与当前浏览器偏好保存。
-- 半透明顶栏、统一线性 SVG 图标、浏览器 favicon。
-- 分类下拉与移动端导航菜单。
-- 滚动超过 120px 后显示紧凑工具条：进度、回顶、到底部、搜索。
-- 代码和页面链接复制，失败时提供反馈。
-- 响应式阅读、代码与表格横向滚动。
-- 尊重 `prefers-reduced-motion`，减少打字、闪烁与滚动动效。
-
-### 快捷键
-
-| 按键 | 操作 |
-| --- | --- |
-| `Ctrl + K` / `⌘ + K` | 打开或关闭搜索 |
-| `/` | 非输入状态下打开搜索 |
-| `↑` / `↓` | 在搜索结果间移动 |
-| `Enter` | 打开选中结果；输入框中打开首条结果 |
-| `Esc` | 关闭搜索或目录弹层 |
-
-## 页面入口
-
-下列路径接在本地服务地址后。hash 路由用于原型演示，正式 Hexo 版本将生成独立静态页面。
-
-| 页面 | 路径 |
-| --- | --- |
-| 首页 | `/preview/#home` |
-| 全部内容 | `/preview/#articles` |
-| 示例文章 | `/preview/#post/tcp` |
-| 分类 | `/preview/#categories` |
-| 文档 | `/preview/#docs` |
-| 归档 | `/preview/#archives` |
-| 关于 | `/preview/#about` |
-
-## 仓库结构与修改入口
+## 目录结构
 
 ```text
 hexo-theme-dosbat/
-├── preview/
-│   └── index.html       # 当前原型，内含 HTML、CSS、JS 和图标
-├── docs/
-│   └── design/         # 历史设计资源，不作为当前界面标准
-├── .gitignore
-├── LICENSE
+├── _config.yml             # 主题配置
+├── layout/
+│   ├── layout.ejs          # HTML 外壳
+│   ├── index.ejs           # 首页
+│   ├── post.ejs            # 文章入口
+│   ├── page.ejs            # 普通页与文档
+│   ├── collection.ejs      # 聚合页
+│   ├── archive.ejs
+│   ├── category.ejs
+│   ├── tag.ejs
+│   └── _partial/           # 顶栏、页脚、MOTD、列表、阅读等
+├── source/
+│   ├── css/dosbat.css
+│   ├── js/dosbat.js
+│   └── images/favicon.svg
+├── scripts/                # Hexo helper、图标与索引生成器
+├── tools/                  # 示例站构建与生成结果检查
+├── preview/index.html      # 保留的旧单文件原型
+├── docs/design/            # 历史探索资源
 └── README.md
 ```
 
-README 以当前实现为准，不展示早期概念图。主要修改位置均在 `preview/index.html`：
+修改正式主题时编辑 `layout/`、`source/`、`scripts/`，不要编辑旧 `preview/` 原型。README 不展示早期概念图。
 
-| 修改内容 | 查找位置 |
-| --- | --- |
-| 颜色与字体 | `:root`、`body.dark` 与字体规则 |
-| 示例内容 | `posts` 与追加的示例数据 |
-| 领域 | `domains` |
-| 标签与数量 | `noteTags`、`tagCloud()` |
-| 首页与终端 | `home()`、`motd()` |
-| 阅读模板 | `article()` |
-| 索引与侧栏 | `list()` |
-| 搜索 | `openSearch()`、`paintResults()` |
+## 开发与验证
 
-## 数据边界与验证
+在本主题仓库根目录执行：
 
-原型包含 **12 条示例内容（9 篇文章、3 份文档）**，没有连接实际 Hexo 站点。
+```bash
+npm install
+npm run demo:build
+npm test
+npm run demo:serve
+```
 
-- 不同内容入口共享阅读模板，不是相应技术主题的完整操作文档。
-- 尚无 EJS 布局、主题配置、Hexo 生成器或真实搜索索引。
-- 年月归档、专题关系与推荐尚未完成真实数据集成。
-- 原型依赖 JavaScript 渲染；正式版本需要构建时输出可读 HTML，并渐进增强。
-- 已进行 JavaScript 语法检查，以及搜索、复制、分类与目录等代表性浏览器操作检查。
-- 已在 1280 × 600、1440 × 900 桌面视口检查首屏边界，并检查过手机阅读布局；尚未完成全面兼容性与无障碍审计。
+示例站自动生成在被 Git 忽略的 `.demo/`。它包含 10 篇 Markdown 文章、3 份文档和关于页，用于检查真实渲染、目录、归档年份、分类、搜索和首页数量；启动后访问 `http://localhost:4000/`。这些内容仅用于验证，不进入用户站点。
 
-注册、认证、社区账号与点赞排行不在当前范围内。
+生成检查覆盖页面与资源路径、服务端正文、9 篇首页文章、文档 front matter、归档年份及全文搜索索引。浏览器兼容性、无障碍审计及不同内容规模仍需继续验证。
 
-## Hexo 主题重构计划
+## 后续范围
 
-目标是安装后修改配置即可使用的静态知识库主题。
+- 进一步拆分、整理从原型迁移的 CSS 与响应式规则。
+- 多语言文案、更多配置校验与空态完善。
+- 系列专题与更完整的文档层级导航。
+- 搜索相关性排序与大型站点性能验证。
+- 原主题链接与字段的完整迁移说明。
 
-- [ ] 拆分主题布局、局部模板、样式与脚本。
-- [ ] 接入文章、文档、分类、标签与年月归档数据。
-- [ ] 配置首页数量、领域顺序、品牌与终端字段。
-- [ ] 接入正文搜索索引，补齐失败、重试与缓存。
-- [ ] 支持专题顺序、作者指定关联与文档组织。
-- [ ] 提供默认配置、示例站及排障、手册、复盘写作模板。
-- [ ] 盘点旧文章字段、链接和配置，提供迁移说明。
-- [ ] 验证无 JavaScript 阅读、键盘操作、长代码、宽表格与不同内容规模。
+不包含注册、认证、社区账号与点赞排行。
 
 ## 许可
 
