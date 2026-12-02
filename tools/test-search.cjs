@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {create}=require('../source/js/search-index');
+const items=[{title:'TCP',url:'/posts/tcp/',content:'tcpdump',desc:'排障',tags:['TCP']}];
+const response={ok:true,json:async()=>items};
+const map=new Map();const storage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+const base={url:'/search.json',version:'v1',cache:true,storage,cacheHours:1,maxBytes:10000,timeoutMs:25};
+(async()=>{
+ let calls=0;const fetch=async()=>{calls++;return response};
+ const one=create({...base,fetch});await Promise.all([one.load(),one.load()]);assert.equal(calls,1,'Concurrent loads deduplicate');
+ await create({...base,fetch}).load();assert.equal(calls,1,'New page reuses persistent cache');
+ await create({...base,version:'v2',fetch}).load();assert.equal(calls,2,'Build version invalidates stale cache');
+ await create({...base,version:'v2',fetch,now:()=>Date.now()+7200000}).load();assert.equal(calls,3,'TTL expires');
+ map.set('dosbat-search:/search.json','broken json');await create({...base,fetch}).load();assert.equal(calls,4,'Corrupt cache is replaced');
+ await create({...base,fetch,storage:{getItem(){throw Error('denied')},setItem(){throw Error('full')},removeItem(){}}}).load();assert.equal(calls,5,'Storage failures do not break search');
+ let attempts=0;const retry=create({...base,cache:false,fetch:async()=>{if(++attempts===1)throw Error('offline');return response}});
+ await assert.rejects(retry.load(),/offline/);assert.deepEqual(await retry.load(),items,'Retry succeeds after network recovery');
+ await assert.rejects(create({...base,cache:false,fetch:async()=>({ok:false,status:503})}).load(),/503/);
+ await assert.rejects(create({...base,cache:false,fetch:async()=>({ok:true,json:async()=>({bad:true})})}).load(),/Invalid/);
+ await assert.rejects(create({...base,cache:false,fetch:()=>new Promise(()=>{})}).load(),/timed out/);
+ map.clear();await create({...base,maxBytes:1,fetch}).load();assert.equal(map.size,0,'Large index stays in memory');
+ console.log('Search deduplication, cross-page cache, version, expiry, corruption, denied storage, retry, HTTP error, invalid index and timeout verified.');
+})().catch(error=>{console.error(error);process.exitCode=1});

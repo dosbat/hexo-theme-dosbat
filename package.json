@@ -1,6 +1,6 @@
 {
   "name": "hexo-theme-dosbat",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A terminal-inspired personal knowledge base theme for Hexo",
   "author": "dosbat",
   "license": "MIT",
@@ -17,7 +17,15 @@
     "scripts",
     "source",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "lib",
+    "scaffolds",
+    "docs/migration.md",
+    "docs/configuration.md",
+    "docs/verification.md",
+    "tools/new-content.cjs",
+    "tools/migrate-opsu.cjs",
+    "tools/compare-routes.cjs"
   ],
   "peerDependencies": {
     "hexo": ">=7",
@@ -31,11 +39,13 @@
     "hexo-generator-archive": "^2.0.0",
     "hexo-generator-category": "^2.0.0",
     "hexo-generator-tag": "^2.0.0",
-    "hexo-server": "^3.0.0"
+    "hexo-server": "^3.0.0",
+    "js-yaml": "^4.1.0"
   },
   "scripts": {
     "demo:build": "node tools/build-demo.cjs",
     "demo:serve": "node tools/build-demo.cjs --serve",
-    "test": "node tools/verify-build.cjs"
+    "test": "node tools/test-content.cjs && node tools/test-search.cjs && node tools/test-migration.cjs && node tools/test-matrix.cjs && node tools/verify-build.cjs",
+    "test:matrix": "node tools/test-matrix.cjs"
   }
 }

@@ -2,35 +2,33 @@
 
 **工程师的个人知识库。把经验留下，让知识可查。**
 
-`hexo-theme-dosbat` 是面向开发、网络、运维与电气等工程领域的 Hexo 主题。浅灰绿阅读区与深绿 CMD 窗口组成主要视觉，配合 grep 搜索、领域导航、文档组织与右侧标签云。
+面向开发、网络、运维与电气等领域的 Hexo 主题。浅灰绿阅读界面、深绿终端、等宽字体和窗格构成主要识别特征，围绕搜索、分类、文章阅读、归档、文档和内容关联组织知识。
 
-> 当前为 **0.2.0 开发版**：已从单文件原型拆分为 EJS 布局、局部模板、独立 CSS/JS，并接入 Hexo 内容数据。尚未发布 npm 包，推荐通过 Git 安装并先在本地预览。
+当前版本 **0.3.0**。正式主题已从单文件原型拆分为 EJS 布局、局部模板、样式、脚本和内容模块。通过 Git 安装，修改配置即可使用；尚未发布到 npm。
 
 ## 安装
 
-需要 Node.js 18+、Hexo 7+ 与 EJS 渲染器。在已有 Hexo 站点根目录执行：
+需要 Node.js 18+、Hexo 7+ 和 EJS 渲染器。在已有 Hexo 站点根目录执行：
 
 ```bash
 git clone https://github.com/dosbat/hexo-theme-dosbat.git themes/dosbat
 npm install hexo-renderer-ejs
 ```
 
-站点 `_config.yml` 设置：
+保留站点原有的 `url`、`root`、`permalink`，将站点 `_config.yml` 的主题改为：
 
 ```yaml
 theme: dosbat
 language: zh-CN
-url: https://your-domain.example
-root: /
 ```
 
-站点需要正常安装 Markdown 渲染器与默认的 index、archive、category、tag 生成器。新建 Hexo 站点通常已包含这些插件；如果缺少，可安装：
+新站点通常已有 Markdown 渲染器和标准生成器；缺少时安装：
 
 ```bash
 npm install hexo-renderer-marked hexo-generator-index hexo-generator-archive hexo-generator-category hexo-generator-tag
 ```
 
-复制主题 `_config.yml` 为站点根目录的 `_config.dosbat.yml`，在后者维护个性化配置，然后运行：
+复制主题 `_config.yml` 为站点根目录的 `_config.dosbat.yml`，在后者维护个性化设置，然后执行：
 
 ```bash
 hexo clean
@@ -38,9 +36,9 @@ hexo generate
 hexo server
 ```
 
-修改主题 `scripts/` 后需要重启 Hexo。发布新页面前可运行 `hexo clean && hexo generate`，避免旧生成物残留。
+修改主题 `scripts/` 后需要重启 Hexo。关于页自行使用 `hexo new page about` 创建。
 
-## 主题配置
+## 首页与终端
 
 ```yaml
 brand: dosbat
@@ -49,28 +47,37 @@ intro: 把排障过程、配置与现场经验整理下来。给下一次遇到�
 recent_posts: 9
 featured_docs: 3
 tag_cloud_limit: 30
-since: '' # 留空从最早文章日期起算，也可填写 ISO 日期
-motd_notice: '*** System restart required ***' # 留空关闭
+since: '2022-01-01'
+motd_notice: '*** System restart required ***'
 domains:
   - { name: 开发, icon: code, description: 代码、工具与工程实践 }
   - { name: 网络, icon: network, description: 协议、链路与问题定位 }
   - { name: 运维, icon: server, description: 系统、交付与稳定性 }
   - { name: 电气, icon: bolt, description: 设备、回路与现场记录 }
-nav:
-  - { name: 文章, path: articles/ }
-  - { name: 文档, path: docs/ }
-  - { name: 归档, path: archives/ }
-  - { name: 关于, path: about/ }
-footer: 把经验留下，让知识可查。
+motd:
+  enable: true
+  host: ''
+  welcome: Welcome to
+  command: CAT DOSBAT.STATUS
+  latest: true
+  author: true
+  category: true
+  fields: [posts, tags, uptime, latest]
+  login: true
+  tail: true
 ```
 
-领域 `name` 与文章分类名匹配；没有对应分类时链接到分类索引，数量显示 0。可使用 `code`、`network`、`server`、`bolt`、`book`、`folder` 等内置图标。品牌名称为个人标识，不设定额外的英文缩写含义。
+领域按数组顺序显示，名称匹配文章分类。数量配置允许 0；`featured_docs: 0` 关闭首页文档区，`tag_cloud_limit: 0` 关闭标签云。桌面首屏容纳介绍、CMD 和四个领域入口，后续显示常用文档、最近更新与右侧标签云；小屏纵向排列。
 
-站点 `title`、`author`、`description`、`url` 在站点主配置中维护。`root` 支持子目录部署，例如 `/blog/`。
+最近更新按 `updated` 倒序，同时间按 `date` 倒序；文章与归档按发布时间排列。`brand` 是个人品牌名称，不强行赋予英文缩写。站点标题、作者、描述和 URL 在站点主配置中维护。
 
-## 写作与文档
+终端文章、分类、文章数、标签数与月份柱形来自真实内容；`since` 留空从最早文章起算。`host` 留空使用站点 URL。重启提示是可编辑文案，留空关闭。Last login 是浏览器时间，from 是当前主机，不查询访客公网 IP。关闭 `login`、`tail` 或删减 `fields` 可以精简终端。
 
-普通文章放在 `source/_posts/`，正文使用 Markdown：
+完整选项见 [配置说明](docs/configuration.md)。
+
+## 文章、专题与文档
+
+文章放在站点 `source/_posts/`：
 
 ```yaml
 ---
@@ -79,123 +86,100 @@ date: 2026-11-28 09:00:00
 updated: 2026-12-02 09:00:00
 categories: 网络
 tags: [TCP, 抓包, 排障]
-description: 从环境、现象到验证，建立可复用的排查路径。
-related: [dns-check] # 可选，其他文章的 slug 或生成路径
+description: 从环境与证据出发，建立可以复用的排查路径。
+series: 网络排障
+series_order: 0
+related: [dns-check, linux-baseline]
 ---
 ```
 
-`related` 指定的文章优先，其次按共同标签匹配；无匹配时右侧提供文档入口。正文、标题、元信息和目录由 Hexo 构建输出，禁用 JavaScript 仍可阅读与跳转。
+专题按 `series_order` 升序排列，0 有效，未设置排后；文章展示专题清单和专题上下篇。已有 `layout: series`、`series: 网络排障` 的普通页面会保留其路径。没有显式页面时自动生成稳定哈希路径；需要固定友好地址时创建 `source/series/network/index.md` 并设置这两个字段。
 
-常驻文档放在 `source/docs/`，例如 `source/docs/linux-baseline.md`：
+`related` 可引用文章 slug、生成路径或文档 ID，按作者填写顺序优先展示，再补充共同标签内容。文章和文档可以互相关联。
+
+常驻文档放在站点 `source/docs/`：
 
 ```yaml
 ---
 title: Linux 服务器基线配置清单
-date: 2026-11-20 09:00:00
 doc: true
+doc_id: linux-baseline
 doc_group: 运维
-doc_order: 1
+doc_order: 0
 description: 上线前需要确认的配置与检查清单。
 ---
 ```
 
-`doc: true` 的普通页面进入文档索引与搜索。文档优先按 `doc_order` 排列，同序按更新时间倒序；未设置排序值时排后。首页选取前 `featured_docs` 份文档。
+子文档填写 `doc_parent: linux-baseline`。文档索引和阅读侧栏显示层级目录；重复 ID、缺失父级和循环引用会在构建时明确报错。目录支持全站 `toc` 配置和单页 `toc: false`。
 
-主题会自动生成以下索引，通常无需手工建页：
+主题自动生成 `/articles/`、`/docs/`、`/categories/`、`/tags/`、`/series/` 与专题明细；已有同路径普通页面会被保留。分类、标签和年月归档明细由标准 Hexo 生成器输出。已有自定义集合页可使用 `layout: collection` 和 `dosbat_kind: docs` 等字段；兼容旧 `type: docs/categories/tags`。
 
-| 路径 | 内容 |
-| --- | --- |
-| `/articles/` | 全部文章 |
-| `/docs/` | 常驻文档 |
-| `/categories/` | 分类入口 |
-| `/tags/` | 标签入口 |
-| `/search.json` | 文章与文档的正文搜索索引 |
+## 写作模板
 
-如果相同路径已有普通页面，主题不覆盖它。想让自己的索引页沿用主题布局，可指定 `layout: collection` 和 `dosbat_kind: docs` 等字段；也支持 `type: docs`、`type: categories`、`type: tags`。
+内置排障、操作手册与复盘模板，包含环境、证据、步骤、验证、回退和改进项。在主题目录执行：
 
-`/archives/` 及分类、标签明细页由站点对应的 Hexo 生成器负责。关于页自行执行 `hexo new page about`，填写标题和 Markdown 内容即可。
-
-## 当前能力
-
-- 首页首屏：介绍、搜索、真实站点数据的 CMD MOTD 与四个可配置领域入口。
-- 第二屏：文档卡片、最近文章、右侧标签云与分类关联入口。
-- grep 搜索：标题、摘要、分类、标签及正文；按需加载索引、超时、失败重试、结果上限与键盘操作。
-- 阅读：目录、章节高亮、环境说明与 Markdown 正文、代码复制、链接复制、上一篇与下一篇。
-- 索引：分类、标签、真实年份归档、文档顺序、已有分页支持。
-- 公共组件：深浅色、分类下拉、移动菜单、SVG 图标、favicon、毛玻璃浮层、精简滚动工具条。
-- 渐进增强：正文、分类、标签与导航均为真实链接，不依赖浏览器执行页面渲染。
-
-搜索为忽略大小写的文本检索，多个空格分隔的关键词需要同时命中；grep 是视觉表达，不执行系统命令或正则。搜索结果最多展示 50 条，可增加关键词缩小范围。
-
-快捷键：`Ctrl/⌘ + K` 或 `/` 打开搜索，`↑/↓` 选择结果，`Enter` 打开，`Esc` 关闭浮层。输入框与中文输入组合状态下避免拦截正常输入。
-
-## CMD 字段来源
-
-| 字段 | 来源 |
-| --- | --- |
-| Welcome | 站点 `url` 的主机名 |
-| 最新内容与分类 | 最新文章的标题、作者和分类 |
-| POSTS / TAGS | 已生成的文章数与有内容的标签数 |
-| UPTIME | 从 `since` 或最早文章日期起算 |
-| LATEST | 最新文章发布时间 |
-| Last login | 浏览器本机时间；无 JS 时保留静态站点信息 |
-| from | 当前页面主机，不采集访客公网 IP |
-| 底部柱形 | 最近有发文的五个月与文章数 |
-
-重启提示是主题文案，不代表访客电脑实际需要重启。主题不需要登录服务或外部统计 API。
-
-## 目录结构
-
-```text
-hexo-theme-dosbat/
-├── _config.yml             # 主题配置
-├── layout/
-│   ├── layout.ejs          # HTML 外壳
-│   ├── index.ejs           # 首页
-│   ├── post.ejs            # 文章入口
-│   ├── page.ejs            # 普通页与文档
-│   ├── collection.ejs      # 聚合页
-│   ├── archive.ejs
-│   ├── category.ejs
-│   ├── tag.ejs
-│   └── _partial/           # 顶栏、页脚、MOTD、列表、阅读等
-├── source/
-│   ├── css/dosbat.css
-│   ├── js/dosbat.js
-│   └── images/favicon.svg
-├── scripts/                # Hexo helper、图标与索引生成器
-├── tools/                  # 示例站构建与生成结果检查
-├── preview/index.html      # 保留的旧单文件原型
-├── docs/design/            # 历史探索资源
-└── README.md
+```bash
+node tools/new-content.cjs --site /path/to/hexo-site --type troubleshooting --title "TCP 重传排查" --slug tcp-retransmission
+node tools/new-content.cjs --site /path/to/hexo-site --type runbook --title "Linux 上线检查" --slug linux-checklist
+node tools/new-content.cjs --site /path/to/hexo-site --type postmortem --title "一次 DNS 故障复盘" --slug dns-review
 ```
 
-修改正式主题时编辑 `layout/`、`source/`、`scripts/`，不要编辑旧 `preview/` 原型。README 不展示早期概念图。
+将路径换成真实站点目录，Windows 路径有空格时加引号。排障与复盘写入 `source/_posts/`，手册写入 `source/docs/`，已有文件不会被覆盖。也可以复制 `scaffolds/` 中的模板自行写作。
+
+## grep 搜索
+
+标题、摘要、分类、标签和正文在构建时生成 `/search.json`。搜索按需加载，支持超时、HTTP/JSON 失败提示、重试、内存缓存及当前标签页的会话缓存。缓存按内容版本和有效期失效，存储不可用时回落网络/内存。配置见 [搜索与缓存](docs/configuration.md#搜索与缓存)。
+
+搜索忽略大小写，空格分隔的词需要同时命中；grep 是视觉表达，不执行系统命令或正则。默认最多显示 50 条，可配置。`search: false` 可从索引排除单篇内容，`search.enable: false` 全站关闭搜索。
+
+`Ctrl/⌘ + K` 或 `/` 打开搜索，`↑ ↓` 选择结果，`Enter` 打开，`Esc` 关闭并返回打开前的焦点。中文输入法组合输入时不拦截快捷键。
+
+## 阅读与组件
+
+正文、元信息、分类、标签、专题、文档树和导航由 Hexo 输出，禁用 JavaScript 仍可阅读和跳转。脚本增强目录高亮、代码复制、深浅色切换、移动导航和浮层。长代码与宽表格在内容区域内横向滚动。
+
+界面包含分类下拉、SVG 图标与 favicon、玻璃遮罩搜索框、右侧标签云和滚动后显示的紧凑工具条。无注册、认证和账号系统。
+
+## 从 OPSU 迁移
+
+先备份站点，保持 `url`、`root`、`permalink`、源文件路径、分类和标签不变。参照 [迁移说明](docs/migration.md) 转换配置并核对旧链接。
+
+```bash
+node tools/migrate-opsu.cjs --config /path/to/_config.opsu.yml --site /path/to/hexo-site --output /path/to/migration-review
+node tools/compare-routes.cjs /path/to/old-public /path/to/new-public
+```
+
+迁移工具只生成建议配置和字段清单，不修改原文章或原配置。路由对比有缺失时以非零状态退出。旧封面、评论、第三方统计等差异在迁移说明中逐项列出。
+
+本仓库迁移范围基于旧版 `hexo-theme-opsu` 的公开配置和示例；真实个人站点的字段与链接，需要使用其源文件和新旧生成目录核对。
 
 ## 开发与验证
 
-在本主题仓库根目录执行：
+在主题仓库根目录执行：
 
 ```bash
 npm install
-npm run demo:build
 npm test
 npm run demo:serve
 ```
 
-示例站自动生成在被 Git 忽略的 `.demo/`。它包含 10 篇 Markdown 文章、3 份文档和关于页，用于检查真实渲染、目录、归档年份、分类、搜索和首页数量；启动后访问 `http://localhost:4000/`。这些内容仅用于验证，不进入用户站点。
+`npm test` 包含内容规则、缓存与重试、迁移与写作工具、真实 Hexo 构建及路由检查。构建矩阵覆盖 0、1、10、300 篇文章，配置覆盖、旧专题路径、文档父子关系、无脚本输出与 `/kb/` 子目录部署。示例站生成到被 Git 忽略的 `.demo/`，包含文章、文档、专题、关于页和长代码/宽表格样例，启动后访问 `http://localhost:4000/`。
 
-生成检查覆盖页面与资源路径、服务端正文、9 篇首页文章、文档 front matter、归档年份及全文搜索索引。浏览器兼容性、无障碍审计及不同内容规模仍需继续验证。
+[验收记录](docs/verification.md) 区分自动检查、实际浏览器检查和未覆盖范围。通过这些检查不代表已完成所有浏览器兼容性或完整无障碍认证。
 
-## 后续范围
+```text
+layout/          页面布局和 _partial 局部模板
+source/css/      主题样式
+source/js/       交互和搜索缓存模块
+scripts/         Hexo helper、图标和生成器
+lib/             内容排序、关联、树与配置规则
+scaffolds/       排障、手册和复盘模板
+tools/           示例站、测试、写作和迁移工具
+docs/            配置、迁移和验收说明
+preview/         历史原型，仅供对照
+```
 
-- 进一步拆分、整理从原型迁移的 CSS 与响应式规则。
-- 多语言文案、更多配置校验与空态完善。
-- 系列专题与更完整的文档层级导航。
-- 搜索相关性排序与大型站点性能验证。
-- 原主题链接与字段的完整迁移说明。
-
-不包含注册、认证、社区账号与点赞排行。
+修改正式主题请编辑布局、样式和脚本；历史原型与 `docs/design/` 不作为当前主题入口。
 
 ## 许可
 

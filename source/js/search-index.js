@@ -1,0 +1,54 @@
+/* Shared by the browser and Node tests; no dependencies or DOM access. */
+(function(root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.DosbatSearch = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function() {
+  'use strict';
+  function valid(items) {
+    return Array.isArray(items) && items.every(item => item && typeof item.title === 'string' && typeof item.url === 'string' && typeof item.content === 'string' && typeof item.desc === 'string' && Array.isArray(item.tags));
+  }
+  function create(options) {
+    const key = 'dosbat-search:' + options.url;
+    let index, pending;
+    const now = options.now || Date.now;
+    function readCache() {
+      if (!options.cache || !options.storage || !options.version) return;
+      try {
+        const raw = options.storage.getItem(key);
+        if (!raw) return;
+        const cached = JSON.parse(raw);
+        if (cached.version !== options.version || cached.expires <= now() || !valid(cached.items)) { options.storage.removeItem(key); return; }
+        return cached.items;
+      } catch { try { options.storage.removeItem(key); } catch {} }
+    }
+    function store(items) {
+      if (!options.cache || !options.storage || !options.version) return;
+      try {
+        const raw = JSON.stringify({ version: options.version, expires: now() + options.cacheHours * 3600000, items });
+        if (raw.length * 2 <= options.maxBytes) options.storage.setItem(key, raw);
+      } catch { /* Storage denied or quota full: memory cache remains available. */ }
+    }
+    async function load() {
+      if (index) return index;
+      const cached = readCache();
+      if (cached) { index = cached; return index; }
+      if (!pending) pending = (async () => {
+        const controller = new AbortController();
+        const timeout = new Promise((resolve, reject) => {
+          controller.signal.addEventListener('abort', () => reject(new Error('Search index timed out')), { once: true });
+        });
+        const timer = setTimeout(() => controller.abort(), options.timeoutMs);
+        try {
+          const response = await Promise.race([options.fetch(options.url, { signal: controller.signal, cache: 'no-cache' }), timeout]);
+          if (!response.ok) throw new Error('Search index unavailable: ' + response.status);
+          const items = await Promise.race([response.json(), timeout]);
+          if (!valid(items)) throw new Error('Invalid search index');
+          store(items); index = items; return items;
+        } finally { clearTimeout(timer); }
+      })().catch(error => { pending = null; throw error; });
+      return pending;
+    }
+    return { load };
+  }
+  return { create, valid };
+});

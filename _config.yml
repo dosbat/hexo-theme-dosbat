@@ -15,6 +15,34 @@ domains:
 nav:
   - { name: 文章, path: articles/ }
   - { name: 文档, path: docs/ }
+  - { name: 专题, path: series/ }
   - { name: 归档, path: archives/ }
   - { name: 关于, path: about/ }
 footer: 把经验留下，让知识可查。
+
+# Counts accept 0 to hide the corresponding content. Domain array order is display order.
+hero:
+  enable: true
+  search: true
+  hot_tags: 3
+motd:
+  enable: true
+  host: '' # Empty: host from site url
+  command: CAT DOSBAT.STATUS
+  welcome: Welcome to
+  latest: true
+  author: true
+  category: true
+  fields: [posts, tags, uptime, latest] # Order and visibility of status rows
+  login: true
+  tail: true
+search:
+  enable: true
+  timeout_ms: 10000
+  max_results: 50
+  cache: true
+  cache_hours: 24
+  cache_max_bytes: 2000000 # Larger indexes use memory only
+toc:
+  enable: true
+  max_depth: 3

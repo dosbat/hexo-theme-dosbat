@@ -23,25 +23,21 @@
   }
 
   let index;
-  let pending;
-  async function loadIndex() {
-    if (index) return index;
-    if (!pending) {
-      pending = (async () => {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 10000);
-        try {
-          const response = await fetch(document.body.dataset.searchUrl, { signal: controller.signal });
-          if (!response.ok) throw new Error('Search index unavailable');
-          const data = await response.json();
-          if (!Array.isArray(data)) throw new Error('Invalid search index');
-          index = data;
-          return data;
-        } finally { clearTimeout(timer); }
-      })().catch(error => { pending = null; throw error; });
-    }
-    return pending;
-  }
+  let searchOpener;
+  let storage;
+  try { storage = sessionStorage; } catch { /* Memory cache is sufficient. */ }
+  const searchEnabled = document.body.dataset.searchEnabled !== 'false';
+  const resultLimit = Number(document.body.dataset.searchLimit) || 50;
+  const loader = DosbatSearch.create({
+    url: document.body.dataset.searchUrl,
+    version: document.body.dataset.searchVersion,
+    fetch: window.fetch.bind(window), storage,
+    cache: document.body.dataset.searchCache !== 'false',
+    cacheHours: Number(document.body.dataset.searchCacheHours),
+    maxBytes: Number(document.body.dataset.searchCacheMax),
+    timeoutMs: Number(document.body.dataset.searchTimeout) || 10000
+  });
+  async function loadIndex() { index = await loader.load(); return index; }
   function resultNode(item) {
     const link = document.createElement('a');
     const url = new URL(item.url, location.href);
@@ -61,7 +57,7 @@
     const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
     const matches = index.filter(p => terms.every(term =>
       [p.title, p.desc, p.category, p.type, ...(p.tags || []), p.content].join(' ').toLowerCase().includes(term)));
-    const shown = matches.slice(0, 50);
+    const shown = matches.slice(0, resultLimit);
     status.textContent = raw
       ? matches.length ? 'grep: ' + matches.length + ' matches for ' + JSON.stringify(raw) : 'grep: no match for ' + JSON.stringify(raw)
       : 'grep: ready · 输入关键词开始检索';
@@ -76,13 +72,14 @@
     if (matches.length > shown.length) {
       const hint = document.createElement('p');
       hint.className = 'muted small';
-      hint.textContent = '仅展示前 50 条，请增加关键词缩小范围。';
+      hint.textContent = '仅展示前 ' + resultLimit + ' 条，请增加关键词缩小范围。';
       results.append(hint);
     }
   }
   async function openSearch(word = '') {
+    if (!searchEnabled) return;
     query.value = word;
-    if (!search.open) search.showModal();
+    if (!search.open) { searchOpener = document.activeElement; search.showModal(); }
     query.focus();
     if (!index) {
       status.textContent = 'grep: loading · 正在加载搜索索引…';
@@ -103,6 +100,7 @@
   all('[data-search]').forEach(button => button.addEventListener('click', () => openSearch()));
   query.addEventListener('input', paint);
   $('#search-close').addEventListener('click', () => search.close());
+  search.addEventListener('close', () => { if (searchOpener?.isConnected) searchOpener.focus(); });
   search.addEventListener('click', event => { if (event.target === search) search.close(); });
   search.addEventListener('keydown', event => {
     if (event.isComposing) return;
@@ -110,7 +108,8 @@
     const at = links.indexOf(document.activeElement);
     if (['ArrowDown', 'ArrowUp'].includes(event.key) && links.length) {
       event.preventDefault();
-      links[(at + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length].focus();
+      const next = at < 0 ? (event.key === 'ArrowDown' ? 0 : links.length - 1) : (at + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+      links[next].focus();
     }
     if (event.key === 'Enter' && document.activeElement === query && links[0]) { event.preventDefault(); links[0].click(); }
   });
@@ -123,6 +122,7 @@
       event.preventDefault(); openSearch();
     }
     if (event.key === 'Escape') {
+      if (search.open) search.close();
       all('details[open]').forEach(details => { details.open = false; });
       $('#mobile-menu').hidden = true;
       $('#menu-toggle').setAttribute('aria-expanded', 'false');
@@ -163,9 +163,9 @@
   $('#top-button').addEventListener('click', () => scrollTo({ top: 0, behavior }));
   $('#bottom-button').addEventListener('click', () => scrollTo({ top: document.documentElement.scrollHeight, behavior }));
 
-  const toc = $('.toc');
+  const toc = $('.toc:not([hidden])');
   const headings = all('.prose h1[id], .prose h2[id], .prose h3[id]');
-  $('#toc-button').hidden = !headings.length;
+  $('#toc-button').hidden = !toc || !headings.length;
   if (toc && headings.length) {
     const links = [...toc.querySelectorAll('a')];
     const observer = new IntersectionObserver(entries => {
