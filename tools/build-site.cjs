@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),Hexo=require('hexo');
+const root=path.resolve(__dirname,'..'),base=path.join(root,'.site-build');
+if(path.dirname(base)!==root||path.basename(base)!=='.site-build')throw Error('Unsafe site build path');
+fs.rmSync(base,{recursive:true,force:true});fs.mkdirSync(base,{recursive:true});
+for(const name of ['_config.yml','_config.dosbat.yml','source'])fs.cpSync(path.join(root,'site',name),path.join(base,name),{recursive:true});
+const theme=path.join(base,'themes/dosbat');fs.mkdirSync(theme,{recursive:true});
+for(const name of ['_config.yml','layout','lib','scripts','source','handbooks'])fs.cpSync(path.join(root,name),path.join(theme,name),{recursive:true});
+const deps=Object.fromEntries(Object.entries(require('../package.json').devDependencies).filter(([name])=>name!=='hexo'));
+fs.writeFileSync(path.join(base,'package.json'),JSON.stringify({name:'dosbat-blog',private:true,hexo:{},dependencies:deps}));
+(async()=>{const hexo=new Hexo(base);let errors=0;const log=hexo.log.error.bind(hexo.log);hexo.log.error=(...args)=>{errors++;log(...args);};try{await hexo.init();await hexo.call('generate',{force:true});if(errors)throw Error('Hexo reported '+errors+' errors');if(process.argv.includes('--serve'))await hexo.call('server',{port:4001});}finally{if(!process.argv.includes('--serve'))await hexo.exit();}})().catch(error=>{console.error(error);process.exitCode=1;});

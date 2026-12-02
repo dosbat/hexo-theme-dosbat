@@ -1,0 +1,26 @@
+domains:
+  - name: 编程开发
+    icon: code
+    description: 代码、工具与工程实践
+  - name: 网络技术
+    icon: network
+    description: 协议、链路与问题定位
+  - name: Linux 系统
+    icon: server
+    description: 系统、服务与运行记录
+  - name: 弱电与电气智能化
+    icon: bolt
+    description: 设备、仪表与现场记录
+nav:
+  - name: 首页
+    path: /
+  - name: 文档
+    path: docs/
+  - name: 手册
+    path: manuals/
+  - name: 收藏夹
+    path: favorites/
+  - name: 归档
+    path: archives/
+  - name: 关于
+    path: about/

@@ -1,0 +1,566 @@
+groups:
+  - name: 常用收藏
+    items:
+      - name: 学生免费资源
+        url: https://edu.52it.de/
+        description: 学生免费资源 - 专属学生优惠与免费福利
+        icon: https://s2.loli.net/2025/09/02/6C2ZqgmJiXpDlfc.png
+        host: edu.52it.de
+      - name: IOS 安卓 电脑宝藏
+        url: https://pan.iosrxwy.com/
+        description: IOS 安卓 电脑 软件
+        icon: https://s2.loli.net/2025/09/01/aqCO5GtMSNIH4cn.png
+        host: pan.iosrxwy.com
+      - name: Alist 其他
+        url: https://alist.shenzjd.com/
+        description: 百度网盘 夸克网盘 蓝奏云 天翼云盘
+        icon: https://s2.loli.net/2025/09/01/jGkT7BJ6cIuPZlx.png
+        host: alist.shenzjd.com
+      - name: alist小雅
+        url: http://alist.xiaoya.pro/
+        description: Alist 小雅网盘
+        icon: https://s2.loli.net/2025/09/01/aqn4WkmBUjE671T.png
+        host: alist.xiaoya.pro
+      - name: 阿里资源船仓
+        url: https://tuostudy.top/
+        description: 阿里资源
+        icon: https://tuostudy.top/favicon.ico
+        host: tuostudy.top
+      - name: 夸克资源总站
+        url: https://kkzy.top/
+        description: 夸克资源
+        icon: https://kkzy.top/favicon.ico
+        host: kkzy.top
+    id: bookmark-group-1
+  - name: 资源
+    items:
+      - name: Quick Reference
+        url: https://ov-vo.cn/reference/index.html
+        description: 前端 编程 数据库 工具 配置 命令 等等  快速参考
+        icon: https://img.icons8.com/color/50/search-more.png
+        host: ov-vo.cn
+      - name: CS-Notes
+        url: https://www.cyc2018.xyz/
+        description: 计算机面试笔记
+        icon: https://www.cyc2018.xyz/logo.png
+        host: cyc2018.xyz
+      - name: 书栈网
+        url: https://www.bookstack.cn/
+        description: 分享知识，分享智慧
+        icon: https://img.icons8.com/doodle/48/books.png
+        host: bookstack.cn
+      - name: Kwrt
+        url: https://openwrt.ai/
+        description: 软路由固件下载与在线定制编译
+        icon: https://openwrt.ai/favicon.ico
+        host: openwrt.ai
+      - name: 鸠摩搜索
+        url: https://www.jiumodiary.com/
+        description: 文档搜索引擎
+        icon: https://www.jiumodiary.com/images/favicon.png
+        host: jiumodiary.com
+      - name: PyPI
+        url: https://pypi.org/
+        description: Python软件存储库
+        icon: https://pypi.org/static/images/favicon.35549fe8.ico
+        host: pypi.org
+      - name: CSBook
+        url: https://github.com/iCSToCS/CSBook
+        description: 计算机类常用电子书整理，并且附带下载链接，包括Java，Python，Linux，Go，C，C++，数据结构与算法，人工智能，计算机基础，面试，设计模式，数据库，前端等书籍
+        icon: https://img.icons8.com/color/50/github.png
+        host: github.com
+      - name: awesome-cs-books
+        url: https://github.com/iCSToCS/awesome-cs-books
+        description: 超过1000本的计算机经典书籍、资源等。书籍资源包括C/C++、Java、Python、Go语言、数据结构与算法、操作系统、后端架构、计算机系统知识、数据库、计算机网络、设计模式、前端、汇编以及校招社招各种面经~
+        icon: https://img.icons8.com/color/50/github.png
+        host: github.com
+      - name: apachecn
+        url: https://docs.apachecn.org/
+        description: apachecn导航文库
+        icon: https://data.dafeiyang.cn/images/logo/logo_green.webp
+        host: docs.apachecn.org
+      - name: icons8
+        url: https://icons8.com/icons
+        description: 支持中文的国外icon网站
+        icon: https://img.icons8.com/3d-fluency/94/icons.png
+        host: icons8.com
+      - name: iconfont
+        url: https://imagestool.com/zh_CN/
+        description: 阿里巴巴矢量图标库
+        icon: https://s21.ax1x.com/2024/10/25/pAwG1dx.jpg
+        host: imagestool.com
+      - name: 免扣素材网
+        url: https://miankoutupian.com/
+        description: 透明背景PNG_完全免费的免扣图片元素下载网站
+        icon: https://assets.soutushenqi.com/common/mktp_logo.ico
+        host: miankoutupian.com
+    id: bookmark-group-2
+  - name: 官方文档
+    items:
+      - name: Pritunl
+        url: https://pritunl.com/
+        description: Pritunl是一个使用 OpenVPN 协议构建的分布式企业 VPN 服务器。
+        icon: https://pritunl.com/favicon.ico
+        host: pritunl.com
+      - name: Docker
+        url: https://docs.docker.com/reference/cli/docker/#strings-and-integers
+        description: Docker文档
+        icon: https://www.docker.com/wp-content/uploads/2024/02/cropped-docker-logo-favicon-32x32.png
+        host: docs.docker.com
+      - name: Nginx
+        url: https://docs.nginx.com/
+        description: Nginx文档
+        icon: https://img.icons8.com/color/50/nginx.png
+        host: docs.nginx.com
+      - name: ElasticSearch
+        url: https://www.elastic.co/docs
+        description: ElasticSearch文档
+        icon: https://www.elastic.co/favicon-32x32.png
+        host: elastic.co
+      - name: Promethus
+        url: https://www.prometheus.io/docs/introduction/overview/
+        description: Promethus文档
+        icon: https://www.prometheus.io/assets/favicons/favicon.ico
+        host: prometheus.io
+      - name: Golang
+        url: https://golang.google.cn/doc/
+        description: Golang文档
+        icon: https://golang.google.cn/images/favicon-gopher.svg
+        host: golang.google.cn
+      - name: kubernetes
+        url: https://kubernetes.io/zh-cn/docs/concepts/
+        description: kubernetes文档
+        icon: https://kubernetes.io/icons/favicon-32.png
+        host: kubernetes.io
+      - name: Zabbix
+        url: https://www.zabbix.com/documentation/6.0/zh/manual
+        description: Zabbix文档
+        icon: https://www.zabbix.com/documentation/current/images/favicon.ico
+        host: zabbix.com
+      - name: Python
+        url: https://docs.python.org/3/
+        description: Python文档
+        icon: https://img.icons8.com/fluency/50/python.png
+        host: docs.python.org
+      - name: Huawei
+        url: https://support.huawei.com/enterprise/zh/doc/index.html
+        description: 华为产品文档
+        icon: https://www.huawei.com/favicon.ico
+        host: support.huawei.com
+      - name: kubesphere
+        url: https://www.kubesphere.io/zh/
+        description: kubesphere文档
+        icon: https://www.kubesphere.io/images/favicons/favicon.ico
+        host: kubesphere.io
+      - name: Ansible
+        url: https://docs.ansible.com/?extIdCarryOver=true&sc_cid=701f2000001OH7YAAW
+        description: Ansible官网
+        icon: https://docs.ansible.com/favicon.ico
+        host: docs.ansible.com
+      - name: Mysql
+        url: https://dev.mysql.com/doc/
+        description: Mysql官网
+        icon: https://labs.mysql.com/common/themes/sakila/favicon.ico
+        host: dev.mysql.com
+      - name: Jenkins
+        url: https://www.jenkins.io/doc/
+        description: Jenkins官网
+        icon: https://www.jenkins.io/favicon.ico
+        host: jenkins.io
+    id: bookmark-group-3
+  - name: 学习教程
+    items:
+      - name: 菜鸟教程
+        url: https://www.runoob.com/
+        description: 菜鸟教程 - 学的不仅是技术,更是梦想
+        icon: https://s21.ax1x.com/2024/10/25/pAwJZ7t.png
+        host: runoob.com
+      - name: W3cschool官网
+        url: https://www.w3cschool.cn/
+        description: 编程教程免费学
+        icon: https://www.w3school.com.cn/ui2019/logo-32-red.png
+        host: w3cschool.cn
+    id: bookmark-group-4
+  - name: AI
+    items:
+      - name: deepseek
+        url: https://chat.deepseek.com/
+        description: DeepSeek | 深度求索
+        icon: https://chat.deepseek.com/favicon.svg
+        host: chat.deepseek.com
+      - name: Grok
+        url: https://grok.com/
+        description: xAI Grok
+        icon: https://img.icons8.com/ios-glyphs/30/twitterx--v1.png
+        host: grok.com
+      - name: ChatGPT
+        url: https://www.chatgpt.com/
+        description: ChatGPT helps you get answers, find inspiration and be more productive
+        icon: https://img.icons8.com/fluency/50/chatgpt--v2.png
+        host: chatgpt.com
+      - name: Kimi
+        url: https://kimi.moonshot.cn/
+        description: Kimi.ai - 会推理解析,能深度思考的AI助手
+        icon: https://statics.moonshot.cn/kimi-chat/favicon.ico
+        host: kimi.moonshot.cn
+      - name: 豆包
+        url: https://www.doubao.com/chat/?from_logout=1
+        description: 字节跳动公司基于云雀模型开发的AI工具
+        icon: https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/web/logo-icon.png
+        host: doubao.com
+    id: bookmark-group-5
+  - name: 工具
+    items:
+      - name: iLovePDF
+        url: https://www.ilovepdf.com/
+        description: 所有处理 PDF 的工具都集中在这个地方
+        icon: https://www.ilovepdf.com/img/favicons-pdf/favicon-32x32.png
+        host: ilovepdf.com
+      - name: IPCheck.ing
+        url: https://ip.dosbat.com/#/
+        description: IP检测工具
+        icon: https://ip.dosbat.com/favicon.svg
+        host: ip.dosbat.com
+      - name: ProcessOn
+        url: https://www.processon.com/
+        description: 免费在线流程图思维导图
+        icon: https://www.processon.com/assets/imgs/logo_small.svg
+        host: processon.com
+      - name: 语雀
+        url: https://www.yuque.com/
+        description: 语雀，为每一个人提供优秀的文档和知识库工具
+        icon: https://s2.loli.net/2025/02/22/shVbMlfEPz9CGNk.png
+        host: yuque.com
+      - name: 改图宝
+        url: https://www.gaitubao.com/
+        description: 快速、简单的在线修改图片工具
+        icon: https://www.gaitubao.com/favicon.ico
+        host: gaitubao.com
+      - name: AmyMind
+        url: https://amymind.com/
+        description: AI加持的思维导图和画板在线工具
+        icon: https://amymind.com/favicon.ico
+        host: amymind.com
+      - name: 起兮深探
+        url: https://matting.deeplor.com/#/
+        description: AI智能在线抠图
+        icon: https://matting.deeplor.com/static/smallLogo.jpg
+        host: matting.deeplor.com
+      - name: iCraft Editor
+        url: https://icraft.gantcloud.com/zh-CN
+        description: 3D架构图绘制
+        icon: https://icraft.gantcloud.com/favicon.ico
+        host: icraft.gantcloud.com
+      - name: TinyPNG
+        url: https://tinify.cn/
+        description: 在线图片压缩
+        icon: https://cdn.jsdmirror.com/npm/mycpen-image-bed@0.0.0-wicbdwadge/image/202401131818480.png
+        host: tinify.cn
+      - name: imagesTool
+        url: https://imagestool.com/zh_CN/
+        description: 在线图片压缩、格式转换、拼接
+        icon: https://img.icons8.com/fluency/50/image-gallery.png
+        host: imagestool.com
+      - name: CodePen
+        url: https://codepen.io/
+        description: 在线代码测试工具
+        icon: >-
+          https://cpwebassets.codepen.io/assets/favicon/favicon-aec34940fbc1a6e787974dcd360f2c6b63348d4b1f4e06c77743096d55480f33.ico
+        host: codepen.io
+      - name: Caniuse
+        url: https://caniuse.com/
+        description: 一个向开发人员介绍各种浏览器支持的 Web 技术的网站
+        icon: https://caniuse.com/img/favicon-128.png
+        host: caniuse.com
+    id: bookmark-group-6
+  - name: 软件
+    items:
+      - name: 正版中国
+        url: https://www.getitfree.cn/
+        description: 每天都会更新很多正版软件的限免活动
+        icon: https://www.getitfree.cn/wp-content/uploads/favicon.ico
+        host: getitfree.cn
+      - name: 小众软件
+        url: https://www.appinn.com/
+        description: ''
+        icon: >-
+          https://images3.appinn.com/wp-content/uploads/Appinn-icon-32.jpg,%20description%E4%B8%80%E4%BA%9B%E4%B8%8D%E5%A4%AA%E5%B8%B8%E8%A7%81%EF%BC%8C%E8%BE%83%E4%B8%BA%E5%B0%8F%E4%BC%97%E7%9A%84%E5%B7%A5%E5%85%B7%EF%BC%8C%E8%BD%AF%E4%BB%B6%E7%88%B1%E5%A5%BD%E8%80%85%E5%BF%85%E5%A4%87
+        host: appinn.com
+    id: bookmark-group-7
+  - name: 网课
+    items:
+      - name: 中国大学MOOC
+        url: https://www.icourse163.org/
+        description: 优质在线课程学习平台
+        icon: https://s2.loli.net/2024/10/29/PUQIEH28xXNc3Jh.png
+        host: icourse163.org
+      - name: 慕课网
+        url: https://www.imooc.com/
+        description: 程序员的梦工厂
+        icon: https://www.imooc.com/favicon.ico
+        host: imooc.com
+      - name: 极客时间
+        url: https://time.geekbang.org/
+        description: 极客时间-轻松学习，高效学习-极客邦
+        icon: https://static001.geekbang.org/static/time/icon/favicon-32x32.jpg
+        host: time.geekbang.org
+      - name: 牛客网
+        url: https://www.nowcoder.com/
+        description: 找工作神器|笔试题库|面试经验
+        icon: https://static.nowcoder.com/fe/file/images/nowpick/web/www-favicon.ico
+        host: nowcoder.com
+      - name: PTA
+        url: https://pintia.cn/home
+        description: 程序设计类教学平台
+        icon: https://s21.ax1x.com/2024/10/24/pAwCznA.png
+        host: pintia.cn
+    id: bookmark-group-8
+  - name: 刷题
+    items:
+      - name: 考试宝
+        url: https://www.kaoshibao.com/
+        description: 可以导入题库的在线考试刷题学习平台
+        icon: https://resource.zaixiankaoshi.com/pc/favicon.ico?1
+        host: kaoshibao.com
+      - name: 考题酷
+        url: https://www.examcoo.com/
+        description: 永久免费的电子作业与在线考试系统云平台
+        icon: https://www.examcoo.com/favicon.ico
+        host: examcoo.com
+      - name: LintCode
+        url: https://www.lintcode.com/#
+        description: 炼码刷题平台
+        icon: https://jsn.lintcode.com/static/img/favicon.ico
+        host: lintcode.com
+      - name: LeetCode
+        url: https://leetcode.cn/
+        description: 力扣刷题平台
+        icon: https://leetcode.cn/favicon.ico
+        host: leetcode.cn
+    id: bookmark-group-9
+  - name: 实验
+    items:
+      - name: 阿里云
+        url: https://developer.aliyun.com/adc/?spm=a2c6h.13066369.J_eBhO-wcawiLJRkGqHmozR.64.73d17c87nxX4I2
+        description: 云起实验室
+        icon: https://s11.ax1x.com/2023/02/06/pScEY11.jpg
+        host: developer.aliyun.com
+      - name: 腾讯云
+        url: https://cloud.tencent.com/lab
+        description: 腾讯云实验室
+        icon: https://s11.ax1x.com/2023/02/06/pScJ3NR.png
+        host: cloud.tencent.com
+      - name: 蓝桥云课
+        url: https://www.lanqiao.cn/
+        description: 链接高校与企业
+        icon: https://static.shiyanlou.com/lanqiao/frontend/static/favicon.ico
+        host: lanqiao.cn
+    id: bookmark-group-10
+  - name: 图床
+    items:
+      - name: 路过图床
+        url: https://imgse.com/
+        description: 免费图床
+        icon: https://imgse.com/content/images/system/favicon_1587118523486_91617a.png
+        host: imgse.com
+      - name: SM.MS
+        url: https://sm.ms/
+        description: 免费图床
+        icon: https://sm.ms/favicon-32x32.png
+        host: sm.ms
+    id: bookmark-group-11
+  - name: 社区
+    items:
+      - name: Markerworld
+        url: https://makerworld.com/zh
+        description: 拓竹科技推出了自己的3D打印模型平台MakerWorld
+        icon: https://makerworld.com/favicon_new.png
+        host: makerworld.com
+      - name: 鸿鹄论坛
+        url: https://bbs.hh010.com/
+        description: 专业的思科华为H3C锐捷网络工程师技术社区
+        icon: https://bbs.hh010.com/favicon.ico
+        host: bbs.hh010.com
+      - name: 稀土掘金
+        url: https://juejin.cn/
+        description: 面向全球中文开发者的技术内容分享与交流平台
+        icon: https://lf-web-assets.juejin.cn/obj/juejin-web/xitu_juejin_web/static/favicons/favicon-32x32.png
+        host: juejin.cn
+      - name: Stack Overflow
+        url: https://stackoverflow.com/
+        description: 全球最大的程序员问答社区
+        icon: https://cdn.sstatic.net/Sites/stackoverflow/Img/favicon.ico?v=ec617d715196
+        host: stackoverflow.com
+      - name: V2EX
+        url: https://www.v2ex.com/
+        description: 面向程序员、极客人群的分享交流社区
+        icon: https://s21.ax1x.com/2024/10/29/pA0qahd.png
+        host: v2ex.com
+      - name: LinuxDo
+        url: https://linux.do/
+        description: LINUX DO - 新的理想型社区
+        icon: https://s21.ax1x.com/2024/10/24/pAwiTJK.jpg
+        host: linux.do
+      - name: OSHINA
+        url: https://www.oschina.net/
+        description: 中文开源技术交流社区
+        icon: https://img.icons8.com/external-others-inmotus-design/50/external-C-kid-alphabet-others-inmotus-design-2.png
+        host: oschina.net
+      - name: segmentfault思否
+        url: https://segmentfault.com/
+        description: SegmentFault 是一家中文的开发者社区及媒体
+        icon: https://static.segmentfault.com/main_site_next/4ef696b7/favicon.ico
+        host: segmentfault.com
+      - name: FREEBUF
+        url: https://www.freebuf.com/
+        description: FreeBuf网络安全行业门户
+        icon: https://www.freebuf.com/favicon.ico
+        host: freebuf.com
+      - name: 52pojie
+        url: https://www.52pojie.cn/
+        description: 吾爱破解
+        icon: https://www.52pojie.cn/favicon.ico
+        host: 52pojie.cn
+      - name: 电鸭社区
+        url: https://www.52pojie.cn/
+        description: 专注远程工作招聘交流-远程工作,从电鸭开始
+        icon: https://eleduck.com/static/favicon.ico
+        host: 52pojie.cn
+      - name: Google开发者社区
+        url: https://developers.google.com/
+        description: 谷歌开发者社区
+        icon: https://img.icons8.com/color/50/google-logo.png
+        host: developers.google.com
+      - name: 阿里开发者社区
+        url: https://developer.aliyun.com/
+        description: 阿里开发者社区
+        icon: https://img.alicdn.com/tfs/TB1_ZXuNcfpK1RjSZFOXXa6nFXa-32-32.ico
+        host: developer.aliyun.com
+      - name: 腾讯开发者社区
+        url: https://cloud.tencent.com/developer
+        description: 腾讯开发者社区
+        icon: https://cloud.tencent.com/favicon.ico
+        host: cloud.tencent.com
+    id: bookmark-group-12
+  - name: 短信
+    items:
+      - name: SMS-activate
+        url: https://sms-activate.guru/en
+        description: 全球最好的收费短信验证平台
+        icon: https://smsactivate.s3.eu-central-1.amazonaws.com/assets/img/activate_favicon32.png
+        host: sms-activate.guru
+      - name: 无敌云短信
+        url: https://www.clearcode.cn/
+        description: ，一个免费在线接收短信验证码的网站，仅提供国内和美国的临时电话号码
+        icon: https://img.icons8.com/color/50/sms.png
+        host: clearcode.cn
+      - name: 云际云短信
+        url: https://yunjisms.xyz/
+        description: 专注于Selinux配置和Linux技术的网站
+        icon: https://img.icons8.com/pulsar-gradient/50/sms.png
+        host: yunjisms.xyz
+      - name: 来信短信云
+        url: https://www.zusms.com/phone/china
+        description: 免费服务，用于在线接收手机短信验证码，不需要注册
+        icon: https://www.zusms.com/images/favicon.ico
+        host: zusms.com
+      - name: 小鸟接码
+        url: https://www.xnsms.com/
+        description: 线免费接码服务、接收短信验证码服务、免费的临时邮件等多样的方式进行无限接码的平台
+        icon: https://img.icons8.com/pulsar-gradient/48/sms.png
+        host: xnsms.com
+      - name: 免费接码
+        url: https://mianfeijiema.com/
+        description: 提供中国、美国、英国等各国免费手机号码短信接收服务
+        icon: https://img.icons8.com/stickers/50/sms.png
+        host: mianfeijiema.com
+    id: bookmark-group-13
+  - name: 邮箱
+    items:
+      - name: BccTo
+        url: https://rootsh.com/
+        description: 临时邮箱、10分钟邮箱、十分钟邮箱、临时邮Email
+        icon: https://rootsh.com/static/favicon.ico?v=598f17c2c19068c994ff5cd290e34687
+        host: rootsh.com
+      - name: Moakt Email
+        url: https://www.moakt.com/zh
+        description: 临时邮箱
+        icon: https://img.icons8.com/color/50/apple-mail.png
+        host: moakt.com
+      - name: 临时邮箱
+        url: https://www.linshiyouxiang.net/
+        description: 临时邮箱
+        icon: https://www.linshiyouxiang.net/public/zh-CN/img/favicon.ico?11
+        host: linshiyouxiang.net
+      - name: 临时邮箱
+        url: https://gmail.pm/
+        description: Gmail 临时免费邮箱
+        icon: https://gmail.pm/yxlogo.png
+        host: gmail.pm
+      - name: Mohmal
+        url: https://www.mohmal.com/zh/inbox
+        description: Mohmal |一次性臨時電子郵件
+        icon: https://img.icons8.com/flat-round/50/secured-letter.png
+        host: mohmal.com
+      - name: DropMail
+        url: https://dropmail.me/zh/
+        description: 临时电子邮件。10 分钟及以上的电子邮件
+        icon: https://img.icons8.com/plasticine/50/filled-message.png
+        host: dropmail.me
+    id: bookmark-group-14
+  - name: 博客
+    items:
+      - name: 张戈博客
+        url: https://zhangge.net/
+        description: 关注IT运维技术及互联网的个人博客
+        icon: https://zhangge.net/favicon.ico
+        host: zhangge.net
+      - name: 浅时光博客
+        url: https://www.dqzboy.com/
+        description: 专注于编程语言、云计算、运维、数据库
+        icon: https://img.icons8.com/color/48/foxit-reader.png
+        host: dqzboy.com
+      - name: Selinux运维日志
+        url: https://selinux.cn/
+        description: 专注于Selinux配置和Linux技术的网站
+        icon: https://selinux.cn/favicon.ico
+        host: selinux.cn
+      - name: i4T
+        url: https://i4t.com/
+        description: kubernetes、容器化技术相关技术
+        icon: https://s2.loli.net/2024/10/25/qbPJpLulydHsUSB.png
+        host: i4t.com
+      - name: 朱双印个人日记
+        url: https://www.zsythink.net/
+        description: Linux运维者从业笔记
+        icon: https://www.zsythink.net/wp-content/uploads/2016/12/xd.jpg
+        host: zsythink.net
+      - name: 廖雪峰官方网站
+        url: https://liaoxuefeng.com/
+        description: 提供原创中文教程
+        icon: https://liaoxuefeng.com/favicon.ico
+        host: liaoxuefeng.com
+      - name: Geekhour
+        url: https://geekhour.net/archives/
+        description: 提供原创中文教程
+        icon: https://img.icons8.com/dusk/64/book.png
+        host: geekhour.net
+    id: bookmark-group-15
+  - name: 团队
+    items:
+      - name: AlloyTeam
+        url: https://www.alloyteam.com/
+        description: 腾讯全端 AlloyTeam 团队
+        icon: https://img.icons8.com/color/50/qq.png
+        host: alloyteam.com
+      - name: techMT
+        url: https://tech.meituan.com/
+        description: 美团技术团队
+        icon: https://s21.ax1x.com/2024/10/31/pADiltI.png
+        host: tech.meituan.com
+      - name: ISUX
+        url: https://isux.tencent.com/
+        description: 腾讯社交用户体验设计部,负责腾讯社交平台、社交应用及社交娱乐等产品的体验、服务、创意设计
+        icon: https://img.icons8.com/color/50/qq.png
+        host: isux.tencent.com
+    id: bookmark-group-16

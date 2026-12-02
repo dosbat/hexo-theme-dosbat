@@ -4,36 +4,53 @@ intro: 把排障过程、配置与现场经验整理下来。给下一次遇到�
 hero_title: 工程经验，随时可查。
 recent_posts: 9
 featured_docs: 3
-tag_cloud_limit: 30
+tag_cloud_limit: 10
 since: ''
 motd_notice: '*** System restart required ***'
 domains:
-  - { name: 开发, icon: code, description: 代码、工具与工程实践 }
-  - { name: 网络, icon: network, description: 协议、链路与问题定位 }
-  - { name: 运维, icon: server, description: 系统、交付与稳定性 }
-  - { name: 电气, icon: bolt, description: 设备、回路与现场记录 }
+  - name: 开发
+    icon: code
+    description: 代码、工具与工程实践
+  - name: 网络
+    icon: network
+    description: 协议、链路与问题定位
+  - name: 运维
+    icon: server
+    description: 系统、交付与稳定性
+  - name: 电气
+    icon: bolt
+    description: 设备、回路与现场记录
 nav:
-  - { name: 文章, path: articles/ }
-  - { name: 文档, path: docs/ }
-  - { name: 专题, path: series/ }
-  - { name: 归档, path: archives/ }
-  - { name: 关于, path: about/ }
+  - name: 首页
+    path: /
+  - name: 文档
+    path: docs/
+  - name: 手册
+    path: manuals/
+  - name: 收藏夹
+    path: favorites/
+  - name: 归档
+    path: archives/
+  - name: 关于
+    path: about/
 footer: 把经验留下，让知识可查。
-
-# Counts accept 0 to hide the corresponding content. Domain array order is display order.
 hero:
   enable: true
   search: true
   hot_tags: 3
 motd:
   enable: true
-  host: '' # Empty: host from site url
+  host: ''
   command: CAT DOSBAT.STATUS
   welcome: Welcome to
   latest: true
   author: true
   category: true
-  fields: [posts, tags, uptime, latest] # Order and visibility of status rows
+  fields:
+    - posts
+    - tags
+    - uptime
+    - latest
   login: true
   tail: true
 search:
@@ -42,7 +59,8 @@ search:
   max_results: 50
   cache: true
   cache_hours: 24
-  cache_max_bytes: 2000000 # Larger indexes use memory only
+  cache_max_bytes: 2000000
 toc:
   enable: true
   max_depth: 3
+brand_tagline: 工程师知识库

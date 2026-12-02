@@ -1,0 +1,8 @@
+<% const tags=ds_tags(); %>
+<section class="tag-directory">
+  <div class="list-head"><h1>全部标签</h1><p class="muted"><%= tags.length %> 个标签，连接 <%= site.posts.length %> 篇文章。点击标签查看相关内容。</p></div>
+  <div class="tag-directory-tools"><div class="tag-filter-field js-only"><label for="tag-filter">筛选标签</label><div><%- ds_icon('search') %><input id="tag-filter" type="search" placeholder="输入标签名称…" autocomplete="off"></div></div><span class="muted small" id="tag-filter-count" role="status" aria-live="polite"><%= tags.length %> 个标签</span><span class="muted small">按文章数量排列</span></div>
+  <nav class="tag-directory-list" aria-label="全部文章标签"><% tags.forEach(t=>{ %><a class="tag-directory-item" data-tag-name="<%= t.name %>" href="<%- url_for(t.path) %>"><span class="tag-directory-name"><span aria-hidden="true">#</span><%= t.name %></span><span class="tag-directory-count"><%= t.length %> 篇</span><%- ds_icon('chevron') %></a><% }); %></nav>
+  <p class="empty" id="tag-filter-empty" hidden>没有匹配的标签，试试更短的名称。</p>
+  <% if(!tags.length){ %><p class="empty">还没有标签，在文章 front matter 中添加 tags 即可。</p><% } %>
+</section>

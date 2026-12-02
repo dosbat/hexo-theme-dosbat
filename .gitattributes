@@ -7,3 +7,8 @@
 # Archived design references are documentation, not the current theme implementation.
 preview/** linguist-documentation=true linguist-detectable=false
 docs/** linguist-documentation=true linguist-detectable=false
+
+# Imported handbook content and author blog assets
+handbooks/** linguist-vendored=true linguist-detectable=false
+site/** linguist-documentation=true linguist-detectable=false
+source/manual-assets/** linguist-vendored=true linguist-detectable=false

@@ -4,7 +4,17 @@
 
 面向开发、网络、运维与电气等领域的 Hexo 主题。浅灰绿阅读界面、深绿终端、等宽字体和窗格构成主要识别特征，围绕搜索、分类、文章阅读、归档、文档和内容关联组织知识。
 
-当前版本 **0.3.0**。正式主题已从单文件原型拆分为 EJS 布局、局部模板、样式、脚本和内容模块。通过 Git 安装，修改配置即可使用；尚未发布到 npm。
+当前版本 **0.4.0**。正式主题已从单文件原型拆分为 EJS 布局、局部模板、样式、脚本和内容模块。通过 Git 安装，修改配置即可使用；尚未发布到 npm。
+
+## 0.4.0 更新
+
+- 新品牌标识：书页与终端提示符结合，配套 SVG favicon。
+- 桌面和手机统一导航：首页、分类、文档、手册、收藏夹、归档、关于。
+- 搜索输入为空时不显示结果；输入后显示正文命中片段与关键词高亮，保留缓存、失败重试与键盘操作。
+- 紧凑标签云默认展示最多 10 个主要标签，More 进入全部标签页面；文章标题下展示标签。
+- 代码块使用带语言名、行号和复制按钮的终端窗格；归档按 `/logs/年份` 折叠展示。
+- 收藏夹支持分组、筛选、站点图标与轻微悬停反馈；相关文章只展示标题。
+- 手册提供 Linux 命令与技术速查两个入口，内置 575 个 Linux 命令与 210 份技术速查正文。
 
 ## 安装与创建站点
 
@@ -294,6 +304,53 @@ hexo server
 - **Pages 404**：确认部署到了正确仓库、`gh-pages` 分支存在、Pages 来源选择正确，以及构建已完成。
 - **部署显示连接重置或认证失败**：先解决到 GitHub 的网络连接或 Git 身份认证，再执行部署命令；这属于 Git 推送阶段的问题。
 
+## 本仓库的真实博客与域名部署
+
+本仓库同时保存可独立安装的主题，以及作者公开博客的源文件。`site/source/_posts/` 是真实文章目录，`site/source/_data/bookmarks.yml` 是收藏夹数据。安装主题到其他 Hexo 站点时，不会自动导入作者文章。
+
+在仓库根目录执行：
+
+```bash
+npm ci
+npm run site:build
+npm run site:serve
+```
+
+真实博客生成到 `.site-build/public/`，本地预览地址为 `http://localhost:4001/`。`site:build` 会重新创建生成目录，文章源文件仍保存在 `site/source/`。
+
+仓库的 `.github/workflows/pages.yml` 在推送 `master` 后运行测试、构建真实博客并发布到 GitHub Pages。无需额外保存 GitHub Token。
+
+1. 仓库 Settings → Pages → Source 选择 **GitHub Actions**。
+2. Custom domain 填写 `blog.dosbat.com` 并保存。
+3. DNS 添加 CNAME：主机记录 `blog`，记录值 `dosbat.github.io`。
+4. 等待 Actions 部署完成、DNS 检查通过与证书签发完成，再启用 Enforce HTTPS。
+
+本站配置位于 `site/_config.yml`：`url: https://blog.dosbat.com`、`root: /`。`site/source/CNAME` 同步保存域名。修改域名时同时更新以上配置和 GitHub Pages 设置；Actions 部署以 Pages 设置中的域名为准。
+
+以后修改 `site/source/_posts/` 或主题文件，提交并推送后自动部署。在 Actions 中查看 **Deploy blog to GitHub Pages** 的 build / deploy 结果。分支部署方式和 Actions 部署方式择一使用。
+
+## 手册与收藏夹配置
+
+手册入口：`/manuals/`；Linux 手册：`/manuals/linux/`；技术手册：`/manuals/technical/`。内容在本站布局内渲染，可用目录、复制代码和分类筛选；页面不包含来源站的赞助、推广、镜像部署说明或页脚。原项目许可随内容保留于 `source/manual-assets/`。
+
+已有文章标题含“手册、指南、清单、速查”时自动列入手册页；也可在 front matter 中设置 `manual: true` 加入、`manual: false` 排除。
+
+收藏夹读取站点的 `source/_data/bookmarks.yml`，例如：
+
+```yaml
+groups:
+  - id: official-docs
+    name: 官方文档
+    items:
+      - name: Hexo
+        url: https://hexo.io/
+        host: hexo.io
+        description: Hexo 官方文档
+        icon: https://hexo.io/icon/favicon-32x32.png
+```
+
+未配置收藏时页面展示空状态。品牌副标题通过 `brand_tagline` 配置，设置 `false` 可隐藏；`tag_cloud_limit` 可减少标签数量，侧边栏最多展示 10 个，全部标签始终可从 More 进入。
+
 ## 主题开发与示例站
 
 
@@ -315,6 +372,8 @@ layout/          页面布局和 _partial 局部模板
 source/css/      主题样式
 source/js/       交互和搜索缓存模块
 scripts/         Hexo helper、图标和生成器
+handbooks/       导入的 Linux 与技术速查资料
+site/            作者真实博客源文件与站点配置
 lib/             内容排序、关联、树与配置规则
 scaffolds/       排障、手册和复盘模板
 tools/           示例站、测试、写作和迁移工具
@@ -326,4 +385,4 @@ preview/         历史原型，仅供对照
 
 ## 许可
 
-代码遵循 [MIT License](LICENSE)。
+主题代码遵循 [MIT License](LICENSE)。手册资料分别来自 [linux-command](https://github.com/jaywcjlove/linux-command) 和 [Quick Reference](https://github.com/jaywcjlove/reference)，保留各自 MIT 许可于 `source/manual-assets/`。作者文章及图片不因主题代码的 MIT 许可而自动改变其原有许可。

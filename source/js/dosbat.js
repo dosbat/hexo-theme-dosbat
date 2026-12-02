@@ -38,15 +38,21 @@
     timeoutMs: Number(document.body.dataset.searchTimeout) || 10000
   });
   async function loadIndex() { index = await loader.load(); return index; }
-  function resultNode(item) {
+  function resultNode(item, terms) {
     const link = document.createElement('a');
     const url = new URL(item.url, location.href);
     if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol)) return null;
     link.className = 'result';
     link.href = url.href;
-    for (const [tag, text] of [['small', item.type + ' / ' + item.category], ['b', item.title], ['p', item.desc]]) {
+    for (const [tag, text] of [['small', item.type + ' / ' + item.category], ['b', item.title], ['p', terms.length ? DosbatSearch.excerpt(item, terms) : item.desc]]) {
       const child = document.createElement(tag);
-      child.textContent = text || '';
+      for (const part of DosbatSearch.highlightParts(text, terms)) {
+        if (part.match) {
+          const mark = document.createElement('mark');
+          mark.textContent = part.text;
+          child.append(mark);
+        } else child.append(document.createTextNode(part.text));
+      }
       link.append(child);
     }
     return link;
@@ -54,6 +60,12 @@
   function paint() {
     if (!index) return;
     const raw = query.value.trim();
+    results.hidden = !raw;
+    if (!raw) {
+      status.textContent = 'grep: ready · 输入关键词开始检索';
+      results.replaceChildren();
+      return;
+    }
     const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
     const matches = index.filter(p => terms.every(term =>
       [p.title, p.desc, p.category, p.type, ...(p.tags || []), p.content].join(' ').toLowerCase().includes(term)));
@@ -62,7 +74,7 @@
       ? matches.length ? 'grep: ' + matches.length + ' matches for ' + JSON.stringify(raw) : 'grep: no match for ' + JSON.stringify(raw)
       : 'grep: ready · 输入关键词开始检索';
     results.replaceChildren();
-    for (const item of shown) { const node = resultNode(item); if (node) results.append(node); }
+    for (const item of shown) { const node = resultNode(item, terms); if (node) results.append(node); }
     if (!matches.length) {
       const hint = document.createElement('p');
       hint.className = 'empty grep-empty';
@@ -123,7 +135,7 @@
     }
     if (event.key === 'Escape') {
       if (search.open) search.close();
-      all('details[open]').forEach(details => { details.open = false; });
+      all('header details[open], .floating details[open]').forEach(details => { details.open = false; });
       $('#mobile-menu').hidden = true;
       $('#menu-toggle').setAttribute('aria-expanded', 'false');
     }
@@ -133,6 +145,7 @@
   function setTheme(dark) {
     document.body.classList.toggle('dark', dark);
     themeButton.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
+    $('#rail-theme span').textContent = dark ? '切换浅色模式' : '切换深色模式';
     // The same SVG style is used in both theme states.
     themeButton.querySelector('svg').style.transform = dark ? 'rotate(-25deg)' : '';
   }
@@ -142,13 +155,15 @@
     setTheme(dark);
     try { localStorage.setItem('dosbat-theme', dark ? 'dark' : 'light'); } catch { /* Storage is optional. */ }
   });
+  $('#rail-theme').addEventListener('click', () => themeButton.click());
+  $('#rail-search').addEventListener('click', () => { $('.floating-settings').open = false; });
   const menu = $('#mobile-menu');
   $('#menu-toggle').addEventListener('click', () => {
     menu.hidden = !menu.hidden;
     $('#menu-toggle').setAttribute('aria-expanded', String(!menu.hidden));
   });
   document.addEventListener('click', event => {
-    if (!event.target.closest('details')) all('details').forEach(details => { details.open = false; });
+    if (!event.target.closest('details')) all('header details, .floating details').forEach(details => { details.open = false; });
     if (!event.target.closest('#menu-toggle, #mobile-menu')) { menu.hidden = true; $('#menu-toggle').setAttribute('aria-expanded', 'false'); }
   });
   function progress() {
@@ -194,19 +209,85 @@
   if (share) share.addEventListener('click', () => copy(location.href));
   all('.prose pre').filter(pre => !pre.closest('.gutter')).forEach(pre => {
     const block = pre.closest('figure.highlight') || pre;
-    if (block.closest('.copy-wrap')) return;
-    const wrapper = document.createElement('div');
-    wrapper.className = 'copy-wrap';
-    block.before(wrapper);
-    wrapper.append(block);
-    const button = document.createElement('button');
-    button.className = 'copy';
-    button.textContent = '复制代码';
+    let wrapper = block.closest('.code-window');
+    if (!wrapper) {
+      wrapper = document.createElement('div');
+      wrapper.className = 'code-window';
+      const head = document.createElement('div');
+      head.className = 'code-window-head';
+      const dots = document.createElement('span');
+      dots.className = 'code-window-dots';
+      dots.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 3; i++) dots.append(document.createElement('i'));
+      const label = document.createElement('span');
+      label.className = 'code-language';
+      const code = pre.querySelector('code');
+      label.textContent = ((code && [...code.classList].find(name => name.startsWith('language-')) || '').replace('language-', '') || 'TEXT').toUpperCase();
+      const button = document.createElement('button');
+      button.className = 'code-copy';
+      button.textContent = '复制';
+      button.setAttribute('aria-label', '复制代码');
+      head.append(dots, label, button);
+      block.before(wrapper);
+      wrapper.append(head, block);
+    }
+    const button = wrapper.querySelector('.code-copy');
     button.addEventListener('click', async () => {
-      if (await copy(pre.textContent)) { button.textContent = '已复制'; setTimeout(() => { button.textContent = '复制代码'; }, 1800); }
+      if (await copy(pre.textContent)) {
+        button.textContent = '已复制';
+        setTimeout(() => { button.textContent = '复制'; }, 1800);
+      }
     });
-    wrapper.prepend(button);
   });
+
+  const tagFilter = $('#tag-filter');
+  if (tagFilter) tagFilter.addEventListener('input', () => {
+    const term = tagFilter.value.trim().toLocaleLowerCase();
+    let count = 0;
+    all('.tag-directory-item').forEach(item => {
+      item.hidden = !item.dataset.tagName.toLocaleLowerCase().includes(term);
+      if (!item.hidden) count++;
+    });
+    $('#tag-filter-count').textContent = count + ' 个标签';
+    $('#tag-filter-empty').hidden = count !== 0;
+  });
+
+
+  all('.bookmark-logo img').forEach(img => {
+    const fail = () => img.remove();
+    img.addEventListener('error', fail, { once: true });
+    if (img.complete && !img.naturalWidth) fail();
+  });
+  const bookmarkQuery = $('#bookmark-query');
+  if (bookmarkQuery) {
+    const bookmarkGroups = all('.bookmark-group');
+    bookmarkQuery.addEventListener('input', () => {
+      const term = bookmarkQuery.value.trim().toLocaleLowerCase();
+      let count = 0, groups = 0;
+      bookmarkGroups.forEach(group => {
+        let visible = 0;
+        [...group.querySelectorAll('.bookmark-card')].forEach(card => {
+          card.hidden = !card.dataset.bookmarkText.toLocaleLowerCase().includes(term);
+          if (!card.hidden) visible++;
+        });
+        group.hidden = visible === 0;
+        group.querySelector('[data-group-count]').textContent = visible + ' 个站点';
+        const category = document.querySelector('[data-bookmark-group="' + group.id + '"]');
+        category.hidden = !visible;
+        category.querySelector('small').textContent = visible;
+        count += visible;
+        if (visible) groups++;
+      });
+      $('#bookmark-result-count').textContent = count + ' 个站点 · ' + groups + ' 个分类';
+      $('#bookmark-empty').hidden = count !== 0;
+    });
+    const updateCategory = () => all('[data-bookmark-group]').forEach(link => {
+      if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    addEventListener('hashchange', updateCategory);
+    updateCategory();
+  }
 
   const uptime = $('#motd-uptime');
   function updateUptime() {
@@ -229,3 +310,17 @@
     setTimeout(tick, 200);
   }
 })();
+
+/* Handbook demo */
+(()=>{
+ const input=document.querySelector('#handbook-query');if(!input)return;
+ const groups=[...document.querySelectorAll('.handbook-group')],count=document.querySelector('#handbook-count'),empty=document.querySelector('#handbook-empty');
+ let composing=false;
+ const filter=()=>{if(composing)return;const words=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);let total=0;
+ groups.forEach(group=>{let visible=0;group.querySelectorAll('[data-handbook-search]').forEach(item=>{item.hidden=!words.every(word=>item.dataset.handbookSearch.includes(word));if(!item.hidden)visible++;});group.hidden=!visible;group.querySelector('h2 small').textContent=visible;total+=visible;
+ const link=document.querySelector('.handbook-categories a[href="#'+group.id+'"]');if(link)link.hidden=!visible;
+ });count.textContent=total+' 个条目';empty.hidden=total!==0;};
+ input.addEventListener('compositionstart',()=>{composing=true;});input.addEventListener('compositionend',()=>{composing=false;filter();});input.addEventListener('input',filter);
+})();
+
+/* End handbook demo */

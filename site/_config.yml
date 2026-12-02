@@ -1,0 +1,28 @@
+title: DOS/BAT
+author: '0x01'
+language: zh-CN
+url: https://blog.dosbat.com
+root: /
+permalink: ':year/:month/:day/:title/'
+theme: dosbat
+per_page: 9
+index_generator:
+  per_page: 9
+archive_generator:
+  per_page: 0
+category_generator:
+  per_page: 0
+tag_generator:
+  per_page: 0
+highlight:
+  enable: true
+  line_number: true
+subtitle: ''
+description: 有人辞官归故里，有人星夜赶科场。
+timezone: Asia/Shanghai
+permalink_defaults: null
+pretty_urls:
+  trailing_index: true
+  trailing_html: true
+post_asset_folder: false
+relative_link: false

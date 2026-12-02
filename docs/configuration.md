@@ -7,10 +7,11 @@
 | 字段 | 含义 |
 | --- | --- |
 | `brand` | 顶栏与页脚名称 |
+| `brand_tagline` | 品牌副标题，`false` 隐藏 |
 | `hero_title` / `intro` | 首页标题与介绍 |
 | `recent_posts` | 最近更新数量，0–100；0 不展示文章条目 |
 | `featured_docs` | 首页文档数量，0–30；0 关闭文档区 |
-| `tag_cloud_limit` | 标签云数量，0–300；0 关闭标签云 |
+| `tag_cloud_limit` | 标签云数量，0 关闭标签云；侧边栏最多展示 10 个，More 进入全部标签页 |
 | `hero.enable` | 是否显示首屏介绍与 CMD |
 | `hero.search` / `hero.hot_tags` | 首屏搜索与热门标签数量 |
 | `domains` | 领域名称、图标、介绍与顺序；名称匹配实际分类 |

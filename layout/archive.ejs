@@ -1,1 +1,37 @@
-<% page.dosbat_kind='archives'; %><%- partial('_partial/collection') %>
+<%
+const entries=(page.posts?page.posts.toArray():ds_posts()).sort((a,b)=>Number(b.date)-Number(a.date));
+const years=new Map();
+entries.forEach(item=>{const year=date(item.date,'YYYY');if(!years.has(year))years.set(year,[]);years.get(year).push(item);});
+const heading=page.year?String(page.year)+' 年'+(page.month?' '+String(page.month).padStart(2,'0')+' 月':'')+'归档':'文章归档';
+%>
+<div class="library-layout archive-layout">
+  <div class="library-content">
+    <div class="list-head archive-head">
+      <h1><%= heading %></h1>
+      <p class="muted"><%= entries.length %> 篇记录，按发布时间倒序排列。</p>
+    </div>
+    <section class="logs-archive" aria-label="按年份浏览文章">
+      <% let position=0; years.forEach((posts,year)=>{ %>
+      <details class="logs-year" id="logs-<%= year %>"<% if(position++===0){ %> open<% } %>>
+        <summary>
+          <span class="logs-folder"><%- ds_icon('folder') %></span>
+          <h2 class="logs-path">/logs/<%= year %></h2>
+          <span class="logs-count"><%= posts.length %> 篇</span>
+          <span class="logs-toggle"><%- ds_icon('chevron-down') %></span>
+        </summary>
+        <ul class="logs-entries">
+          <% posts.forEach(item=>{ %>
+          <li><a class="logs-entry" href="<%- url_for(item.path) %>">
+            <time class="logs-date" datetime="<%= date(item.date,'YYYY-MM-DD') %>"><%= date(item.date,'MM-DD') %></time>
+            <span class="logs-title"><%= item.title %></span>
+            <span class="logs-category"><%= item.categories.toArray().map(c=>c.name).join(' / ')||'笔记' %></span>
+          </a></li>
+          <% }); %>
+        </ul>
+      </details>
+      <% }); if(!entries.length){ %><p class="empty">还没有归档记录，写下第一篇工程笔记。</p><% } %>
+    </section>
+    <% if(page.total>1){ %><nav class="pager" aria-label="归档分页"><%- paginator({prev_text:'上一页',next_text:'下一页'}) %></nav><% } %>
+  </div>
+  <%- partial('_partial/library-sidebar',{docs:false}) %>
+</div>

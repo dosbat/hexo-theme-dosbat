@@ -50,5 +50,39 @@
     }
     return { load };
   }
-  return { create, valid };
+
+  function pattern(terms) {
+    const words = [...new Set(terms.filter(Boolean))].sort((a, b) => b.length - a.length);
+    return words.length ? new RegExp(words.map(word => word.replace(/[.*+?^\u0024{}()|[\]\\]/g, '\\$&')).join('|'), 'giu') : null;
+  }
+  function highlightParts(text, terms) {
+    text = String(text || '');
+    const regex = pattern(terms);
+    if (!regex) return [{ text, match: false }];
+    const parts = [];
+    let end = 0;
+    for (const hit of text.matchAll(regex)) {
+      if (hit.index > end) parts.push({ text: text.slice(end, hit.index), match: false });
+      parts.push({ text: hit[0], match: true });
+      end = hit.index + hit[0].length;
+    }
+    if (end < text.length) parts.push({ text: text.slice(end), match: false });
+    return parts;
+  }
+  function excerpt(item, terms, size = 160) {
+    const regex = pattern(terms);
+    const candidates = [item.content, item.desc, [...(item.tags || []), item.category].filter(Boolean).join(' · ')].filter(Boolean);
+    const text = String((regex && candidates.find(value => regex.test(value))) || item.desc || item.content || '');
+    if (regex) regex.lastIndex = 0;
+    const hit = regex && regex.exec(text);
+    const length = Math.max(size, hit ? hit[0].length : 0);
+    let start = hit ? Math.max(0, hit.index - 48) : 0;
+    let end = Math.min(text.length, start + length);
+
+    if (start > 0 && /[\uDC00-\uDFFF]/.test(text[start])) start--;
+    if (end < text.length && /[\uD800-\uDBFF]/.test(text[end - 1])) end++;
+    return (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+  }
+
+  return { create, valid, excerpt, highlightParts };
 });

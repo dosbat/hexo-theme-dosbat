@@ -19,7 +19,7 @@ write('_config.yml', process.argv.includes('--subdir') ? config.replace('root: /
 write('package.json', JSON.stringify({ name: 'dosbat-demo', private: true, hexo: {}, dependencies: Object.fromEntries(Object.entries(require('../package.json').devDependencies).filter(([name]) => name !== 'hexo')) }, null, 2));
 const theme = path.join(base, 'themes/dosbat');
 fs.mkdirSync(theme, { recursive: true });
-for (const name of ['_config.yml', 'layout', 'scripts', 'source','lib']) fs.cpSync(path.join(root, name), path.join(theme, name), { recursive: true });
+for (const name of ['_config.yml', 'layout', 'scripts', 'source','lib','handbooks']) fs.cpSync(path.join(root, name), path.join(theme, name), { recursive: true });
 const samples = [
   ['tcp', '定位 TCP 重传：从现象到验证', '网络', ['TCP', '抓包', '排障']],
   ['docker', 'Docker 磁盘占用排查与清理', '运维', ['Docker', '磁盘', '排障']],
