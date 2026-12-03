@@ -11,6 +11,13 @@ for(const prefix of ['', '-subdir']){
  const home=read(prefix,'index.html');assert(home.includes('brand-mark'));assert(home.includes('工程师知识库'));
  assert(read(prefix,'archives/index.html').includes('/logs/2026'));
  assert(read(prefix,'tags/index.html').includes('tag-filter'));
+ const statistics=read(prefix,'tags/index.html');
+ assert(statistics.includes('文章发布统计')&&statistics.includes('Top 10 标签')&&statistics.includes('文章分类'));
+ assert.equal((statistics.match(/class="publication-column"/g)||[]).length,12);
+ assert(!statistics.includes('NaN')&&!statistics.includes('Infinity'));
+ for(const profile of ['-empty','-one']){
+  const small=read(profile,'tags/index.html');assert(small.includes('全部标签'));assert(!small.includes('NaN')&&!small.includes('Infinity'));
+ }
  const manuals=read(prefix,'manuals/index.html');assert(manuals.includes(base+'manuals/linux/'));assert(manuals.includes(base+'manuals/technical/'));
  const doc=read(prefix,'manuals/technical/bash/index.html');assert(doc.includes('code-window'));assert(!doc.includes('class="handbook-source"'));
  assert(read(prefix,'manuals/technical/index.html').includes('筛选手册条目'));

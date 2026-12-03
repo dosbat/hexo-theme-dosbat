@@ -350,6 +350,8 @@ hexo generate
 
 ## 手册与收藏夹配置
 
+`/tags/` 展示文章统计：近 12 个月发布数量、Top 10 标签排名、分类占比和可搜索的完整标签云。数据由真实文章在构建时生成，关闭 JavaScript 仍可阅读统计和访问标签。没有文章的月份跳转到归档总页；分类统计按分类归属计数，一篇文章可能属于多个分类。底部间距由 `source/css/dosbat.css` 中 `.stats-directory` 及其相邻页脚规则控制。
+
 手册入口：`/manuals/`；Linux 手册：`/manuals/linux/`；技术手册：`/manuals/technical/`。内容在本站布局内渲染，可用目录、复制代码和分类筛选；页面不包含来源站的赞助、推广、镜像部署说明或页脚。原项目许可随内容保留于 `source/manual-assets/`。
 
 已有文章标题含“手册、指南、清单、速查”时自动列入手册页；也可在 front matter 中设置 `manual: true` 加入、`manual: false` 排除。
