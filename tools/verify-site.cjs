@@ -3,6 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const base=path.resolve(__dirname,'../.site-build/public'),read=file=>fs.readFileSync(path.join(base,file),'utf8');
 assert.equal(read('CNAME').trim(),'dosbat.com');
 assert(read('index.html').includes('brand-mark'));
+assert(read('404.html').includes('页面可能已移动'));
+assert(read('404.html').includes('noindex, follow'));
 const items=JSON.parse(read('search.json'));assert.equal(items.filter(item=>item.type==='文章').length,120);
 for(const item of items){const route=decodeURIComponent(item.url).replace(/^\//,'');assert(fs.existsSync(path.join(base,route,route.endsWith('.html')?'':'index.html'))||fs.existsSync(path.join(base,route)),item.url);}
 for(const kind of ['linux','technical']){
