@@ -1,9 +1,10 @@
+<% const currentPath=String(page.path||'').replace(/index\.html$/,''); const navItems=(theme.nav||[]).filter(item=>item.path!=='docs/'&&item.name!=='文档'); const navCurrent=item=>item.path==='/'?!currentPath:item.path==='manuals/'?/^(manuals|docs)\//.test(currentPath):currentPath.startsWith(item.path); %>
 <header class="top glass">
   <div class="wrap bar">
     <a class="brand flex" href="<%- url_for('/') %>" aria-label="<%= theme.brand || 'dosbat' %> 首页"><span class="brand-mark" aria-hidden="true"><img src="<%- url_for('images/dosbat-mark.svg') %>" width="44" height="44" alt=""></span><span class="brand-type"><span class="brand-name"><%= theme.brand || 'dosbat' %></span><% if(theme.brand_tagline!==false){ %><span class="brand-tagline"><%= theme.brand_tagline || '工程师知识库' %></span><% } %></span></a>
     <nav class="nav" aria-label="主导航">
-      <% (theme.nav || []).forEach((item,i)=>{ %>
-        <a href="<%- url_for(item.path) %>"><%= item.name %></a>
+      <% navItems.forEach((item,i)=>{ %>
+        <a href="<%- url_for(item.path) %>"<% if(navCurrent(item)){ %> aria-current="page"<% } %>><%= item.name %></a>
         <% if(i===0){ %>
           <details id="category-menu"><summary class="flex">分类 <%- ds_icon('chevron-down') %></summary>
             <div class="drop glass" id="category-options">
@@ -21,6 +22,6 @@
     </div>
   </div>
   <div class="drop glass mobile-menu" id="mobile-menu" hidden>
-    <% (theme.nav || []).forEach((item,i)=>{ %><a class="result" href="<%- url_for(item.path) %>"><%= item.name %></a><% if(i===0){ %><a class="result" href="<%- url_for('categories/') %>">分类</a><% } }); %>
+    <% navItems.forEach((item,i)=>{ %><a class="result" href="<%- url_for(item.path) %>"<% if(navCurrent(item)){ %> aria-current="page"<% } %>><%= item.name %></a><% if(i===0){ %><a class="result" href="<%- url_for('categories/') %>">分类</a><% } }); %>
   </div>
 </header>

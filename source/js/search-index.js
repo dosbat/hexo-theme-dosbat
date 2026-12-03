@@ -4,6 +4,12 @@
   else root.DosbatSearch = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
   'use strict';
+  function canonicalUrl(value) {
+    try { const url=new URL(value,'https://local.invalid'); let p=decodeURI(url.pathname).replace(/index\.html$/,''); if(!/\.[^/]+$/.test(p)&&!p.endsWith('/'))p+='/'; return url.origin==='https://local.invalid'?p:url.origin+p; }catch{return value;}
+  }
+  function deduplicate(items) {
+    const seen=new Set(),byURL=new Map(),result=[];for(const item of items){const url=canonicalUrl(item.url);if(seen.has(url)){const existing=byURL.get(url);existing.tags=[...new Set([...(existing.tags||[]),...(item.tags||[])])];if(item.category&&!String(existing.category||'').includes(item.category))existing.category=[existing.category,item.category].filter(Boolean).join(' / ');continue;}seen.add(url);const record={...item,url,tags:[...(item.tags||[])]};result.push(record);byURL.set(url,record);}return result;
+  }
   function valid(items) {
     return Array.isArray(items) && items.every(item => item && typeof item.title === 'string' && typeof item.url === 'string' && typeof item.content === 'string' && typeof item.desc === 'string' && Array.isArray(item.tags));
   }
@@ -84,5 +90,5 @@
     return (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
   }
 
-  return { create, valid, excerpt, highlightParts };
+  return { create, valid, excerpt, highlightParts, deduplicate, canonicalUrl };
 });

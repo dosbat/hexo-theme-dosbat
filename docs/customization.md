@@ -36,12 +36,12 @@ brand_tagline: 工程师知识库
 编辑主题 `layout/_partial/footer.ejs`。当前所有页面共用该页脚，包括首页。
 
 ```ejs
-<p class="footer-copyright">© <%= new Date().getFullYear() %> Dosbat. All rights reserved.</p>
+<p class="footer-copyright">©2019-<%= new Date().getFullYear() %> <a href="<%- url_for('about/') %>">Dosbat</a></p>
 ```
 
 年份会在构建时自动更新。替换其中的 `Dosbat` 即可修改版权署名；若需固定年份或起止年份，可以直接填写。当前版权文字不是从 `brand`、`config.author` 或旧版 `footer` 配置字段读取的。
 
-“引用主题”一行中的链接指向：
+版权与 `Powered by Hexo & Theme dosbat` 同行显示，技术栈徽章仍在下一行。主题链接指向：
 
 ```text
 https://github.com/dosbat/hexo-theme-dosbat

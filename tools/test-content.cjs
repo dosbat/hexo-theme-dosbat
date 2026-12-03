@@ -2,6 +2,15 @@
 const assert=require('node:assert/strict');
 const c=require('../lib/content');
 const description=require('../lib/description');
+const searchModule=require('../source/js/search-index');
+const duplicateRecords=[{title:'A',url:'/kb/a/',content:'test',desc:'',tags:['文章'],category:'开发'},{title:'A',url:'/kb/a/index.html#top',content:'test',desc:'',tags:['手册'],category:'清单'}];
+const uniqueRecords=searchModule.deduplicate(duplicateRecords);
+assert.equal(uniqueRecords.length,1,'Results have no duplicate canonical URLs');
+assert.deepEqual(uniqueRecords[0].tags,['文章','手册']);
+assert(uniqueRecords[0].category.includes('清单'));
+assert.equal(duplicateRecords[0].tags.length,1,'Deduplication does not mutate cached source records');
+const canonicalItems=c.searchItems([{title:'Original',path:'article/',tags:[{name:'原文'}]},{title:'Alias',path:'manuals/alias/',canonical_path:'article/',tags:[{name:'手册'}]}],[],p=>'/'+p);
+assert.equal(canonicalItems.length,1);assert.deepEqual(canonicalItems[0].tags,['原文','手册']);
 assert.equal(description.html('使用`Django`和`Python`。'),'使用<code>Django</code>和<code>Python</code>。');
 assert.equal(description.text('使用`Django`和`Python`。'),'使用Django和Python。');
 assert.equal(description.html('``a < b`` <img onerror=alert(1)>'),'<code>a &lt; b</code> &lt;img onerror=alert(1)&gt;');

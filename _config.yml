@@ -1,4 +1,3 @@
-# Override these values in your site's _config.dosbat.yml.
 brand: dosbat
 intro: 把排障过程、配置与现场经验整理下来。给下一次遇到问题的自己，也给正在寻找答案的人。
 hero_title: 工程经验，随时可查。
@@ -23,8 +22,6 @@ domains:
 nav:
   - name: 首页
     path: /
-  - name: 文档
-    path: docs/
   - name: 手册
     path: manuals/
   - name: 收藏夹

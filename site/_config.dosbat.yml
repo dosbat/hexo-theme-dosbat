@@ -14,8 +14,6 @@ domains:
 nav:
   - name: 首页
     path: /
-  - name: 文档
-    path: docs/
   - name: 手册
     path: manuals/
   - name: 收藏夹

@@ -352,6 +352,12 @@ hexo generate
 
 ## 手册与收藏夹配置
 
+顶部导航统一保留“手册”，不再单列“文档”。`/manuals/` 是统一落地页：带标签的全站搜索入口、任务卡、“文档”和“命令与速查”两分区，以及“来自全部文章”的相关指南链接。全站搜索目前覆盖文章与长文档，575 个命令及 210 份速查通过各自索引的筛选框查找。
+
+原有三份 `/docs/*.html` 文档和所有文章地址保持不变。`/docs/` 仅保留带 canonical 和即时 meta refresh 的轻量跳转页，目标为 `/manuals/#docs`，不加入 sitemap。当前 GitHub Pages 发布方式下，这是返回 HTTP 200 的 HTML 跳转，不是真正 HTTP 301；若需要真 301，应在支持重定向规则的 CDN 或托管层另外配置。
+
+Linux 与技术速查索引按字母或主题默认折叠，筛选命中和分组锚点可展开对应分组。屏外分组使用 `content-visibility` 降低渲染成本，仍保留静态 HTML 和无 JavaScript 阅读能力。构建和搜索结果展示均按规范化 URL 去重；只有真实的别名内容才应设置 `canonical_path`，不要将不同文章 canonical 到 `/articles/` 列表。
+
 `/tags/` 展示文章统计：近 12 个月发布数量、Top 10 标签排名、分类占比和可搜索的完整标签云。数据由真实文章在构建时生成，关闭 JavaScript 仍可阅读统计和访问标签。没有文章的月份跳转到归档总页；分类统计按分类归属计数，一篇文章可能属于多个分类。底部间距由 `source/css/dosbat.css` 中 `.stats-directory` 及其相邻页脚规则控制。
 
 手册入口：`/manuals/`；Linux 手册：`/manuals/linux/`；技术手册：`/manuals/technical/`。内容在本站布局内渲染，可用目录、复制代码和分类筛选；页面不包含来源站的赞助、推广、镜像部署说明或页脚。原项目许可随内容保留于 `source/manual-assets/`。

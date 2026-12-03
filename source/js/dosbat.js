@@ -67,8 +67,8 @@
       return;
     }
     const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
-    const matches = index.filter(p => terms.every(term =>
-      [p.title, p.desc, p.category, p.type, ...(p.tags || []), p.content].join(' ').toLowerCase().includes(term)));
+    const matches = DosbatSearch.deduplicate(index.filter(p => terms.every(term =>
+      [p.title, p.desc, p.category, p.type, ...(p.tags || []), p.content].join(' ').toLowerCase().includes(term))));
     const shown = matches.slice(0, resultLimit);
     status.textContent = raw
       ? matches.length ? 'grep: ' + matches.length + ' matches for ' + JSON.stringify(raw) : 'grep: no match for ' + JSON.stringify(raw)
@@ -317,10 +317,11 @@
  const groups=[...document.querySelectorAll('.handbook-group')],count=document.querySelector('#handbook-count'),empty=document.querySelector('#handbook-empty');
  let composing=false;
  const filter=()=>{if(composing)return;const words=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);let total=0;
- groups.forEach(group=>{let visible=0;group.querySelectorAll('[data-handbook-search]').forEach(item=>{item.hidden=!words.every(word=>item.dataset.handbookSearch.includes(word));if(!item.hidden)visible++;});group.hidden=!visible;group.querySelector('h2 small').textContent=visible;total+=visible;
+ groups.forEach(group=>{let visible=0;group.querySelectorAll('[data-handbook-search]').forEach(item=>{item.hidden=!words.every(word=>item.dataset.handbookSearch.includes(word));if(!item.hidden)visible++;});group.hidden=!visible;const disclosure=group.querySelector('details');if(disclosure)disclosure.open=words.length>0&&visible>0;group.querySelector('h2 small').textContent=visible;total+=visible;
  const link=document.querySelector('.handbook-categories a[href="#'+group.id+'"]');if(link)link.hidden=!visible;
  });count.textContent=total+' 个条目';empty.hidden=total!==0;};
  input.addEventListener('compositionstart',()=>{composing=true;});input.addEventListener('compositionend',()=>{composing=false;filter();});input.addEventListener('input',filter);
 })();
 
 /* End handbook demo */
+(()=>{const reveal=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const group=document.getElementById(id);const details=group?.querySelector('details');if(details)details.open=true;};addEventListener('hashchange',reveal);reveal();})();

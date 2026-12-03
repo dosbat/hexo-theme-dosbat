@@ -13,7 +13,7 @@ const post = read('posts/tcp/index.html');
 assert.ok(post.includes('这篇文章由真实 Markdown 生成'), 'Body is server rendered');
 assert.ok(post.includes('href="#'), 'Table of contents has real anchors');
 assert.ok(!post.includes('main.innerHTML='), 'No SPA render dependence');
-assert.ok(read('docs/index.html').includes('二次回路编号规范'), 'Docs from front matter');
+assert.ok(read('manuals/index.html').includes('二次回路编号规范'), 'Docs from front matter');
 assert.ok(read('archives/index.html').includes('2025'), 'Archives include real years');
 assert.ok(read('page/2/index.html').includes('历史记录：服务器日志轮转'), 'Second page uses its own posts');
 const search = JSON.parse(read('search.json'));

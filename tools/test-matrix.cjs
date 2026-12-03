@@ -7,7 +7,7 @@ build([]);
 let result=spawnSync(process.execPath,[path.join(__dirname,'verify-build.cjs')],{cwd:root,encoding:'utf8'});assert.equal(result.status,0,result.stdout+result.stderr);
 const post=read('','posts/tcp/index.html');
 assert.ok(post.includes('专题上一篇：'));assert.ok(read('','series/network/index.html').indexOf('DNS 解析异常')<read('','series/network/index.html').indexOf('VLAN 与 Trunk'));
-assert.ok(read('','docs/index.html').includes('doc-tree'));assert.ok(read('','docs/handover.html').includes('aria-current="page"'));
+assert.ok(read('','manuals/index.html').includes('doc-tree'));assert.ok(read('','docs/handover.html').includes('aria-current="page"'));
 assert.ok(post.includes('Git 提交整理'));assert.ok(post.includes('长代码与宽表格'));
 assert.ok(fs.existsSync(path.join(root,'.demo/public/archives/2026/11/index.html')),'Month archives are generated');
 for(const p of ['qa/nojs-post.html','qa/nojs-home.html'])assert.ok(!/<script\b/i.test(read('',p)),'No-script fixtures contain no scripts');
