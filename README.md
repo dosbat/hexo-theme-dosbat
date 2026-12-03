@@ -321,11 +321,11 @@ npm run site:serve
 仓库的 `.github/workflows/pages.yml` 在推送 `master` 后运行测试、构建真实博客并发布到 GitHub Pages。无需额外保存 GitHub Token。
 
 1. 仓库 Settings → Pages → Source 选择 **GitHub Actions**。
-2. Custom domain 填写 `blog.dosbat.com` 并保存。
-3. DNS 添加 CNAME：主机记录 `blog`，记录值 `dosbat.github.io`。
+2. Custom domain 填写 `dosbat.com` 并保存。
+3. DNS 为根域添加四条 A 记录，主机记录均为 `@`：`185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`。切换根域会让 `dosbat.com` 展示本站，应替换 `@` 下冲突的旧网站解析，保留邮件等其他用途记录。
 4. 等待 Actions 部署完成、DNS 检查通过与证书签发完成，再启用 Enforce HTTPS。
 
-本站配置位于 `site/_config.yml`：`url: https://blog.dosbat.com`、`root: /`。`site/source/CNAME` 同步保存域名。修改域名时同时更新以上配置和 GitHub Pages 设置；Actions 部署以 Pages 设置中的域名为准。
+本站配置位于 `site/_config.yml`：`url: https://dosbat.com`、`root: /`。`site/source/CNAME` 同步保存域名。修改域名时同时更新以上配置和 GitHub Pages 设置；Actions 部署以 Pages 设置中的域名为准。
 
 以后修改 `site/source/_posts/` 或主题文件，提交并推送后自动部署。在 Actions 中查看 **Deploy blog to GitHub Pages** 的 build / deploy 结果。分支部署方式和 Actions 部署方式择一使用。
 
