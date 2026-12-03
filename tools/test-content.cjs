@@ -1,6 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict');
 const c=require('../lib/content');
+const description=require('../lib/description');
+assert.equal(description.html('使用`Django`和`Python`。'),'使用<code>Django</code>和<code>Python</code>。');
+assert.equal(description.text('使用`Django`和`Python`。'),'使用Django和Python。');
+assert.equal(description.html('``a < b`` <img onerror=alert(1)>'),'<code>a &lt; b</code> &lt;img onerror=alert(1)&gt;');
+assert.equal(description.html('普通摘要'),'普通摘要');
 const post=(slug,extra={})=>({slug,path:'posts/'+slug+'/',title:slug,date:new Date('2026-01-01'),updated:new Date('2026-02-01'),tags:[],...extra});
 assert.equal(c.config({recent_posts:0,featured_docs:0,tag_cloud_limit:0}).recent_posts,0);
 assert.equal(c.config({recent_posts:-1}).recent_posts,9);

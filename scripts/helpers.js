@@ -1,10 +1,12 @@
 'use strict';
 const data=require('../lib/content');
+const description=require('../lib/description');
+hexo.extend.helper.register('ds_description',description.html);
 hexo.extend.filter.register('after_init',function(){hexo.theme.config=data.config(hexo.theme.config);});
 hexo.extend.filter.register('before_generate',function(){hexo.dosbatSearch=null;data.docTree(hexo.locals.get('pages'));});
 hexo.extend.helper.register('ds_config',function(){return data.config(this.theme);});
-hexo.extend.helper.register('ds_text',data.plain);
-hexo.extend.helper.register('ds_summary',p=>data.plain(p.description||p.excerpt||p.content).slice(0,140));
+hexo.extend.helper.register('ds_text',value=>data.plain(description.text(value)));
+hexo.extend.helper.register('ds_summary',p=>data.plain(description.text(p.description)||p.excerpt||p.content).slice(0,140));
 hexo.extend.helper.register('ds_minutes',p=>Math.max(1,Math.ceil(data.plain(p.content).length/450)));
 hexo.extend.helper.register('ds_posts',function(){return this.site.posts.sort('date',-1).toArray();});
 hexo.extend.helper.register('ds_recent',function(){return this.site.posts.toArray().sort((a,b)=>Number(b.updated)-Number(a.updated)||Number(b.date)-Number(a.date)||a.path.localeCompare(b.path));});
