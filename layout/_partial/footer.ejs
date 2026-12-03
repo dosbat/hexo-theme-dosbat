@@ -1,1 +1,13 @@
-<footer><div class="wrap footer-inner"><div class="flex"><%- ds_icon('terminal') %><span><%= theme.brand || 'dosbat' %> · <%= theme.footer || '' %></span></div><div><a href="<%- url_for('about/') %>">关于本站</a><a href="<%- url_for('docs/') %>">文档索引</a><span class="mono">© <%= new Date().getFullYear() %> <%= config.author || theme.brand %></span></div></div></footer>
+<footer class="site-footer"><div class="wrap footer-inner footer-credits">
+  <p class="footer-copyright">© <%= new Date().getFullYear() %> Dosbat. All rights reserved.</p>
+  <p class="footer-theme">引用主题 <a href="https://github.com/dosbat/hexo-theme-dosbat" target="_blank" rel="noopener noreferrer">Dosbat <%- ds_icon('chevron') %></a></p>
+  <nav class="footer-stack" aria-label="本站技术栈">
+    <a class="stack-badge" href="https://hexo.io/" target="_blank" rel="noopener noreferrer"><span>框架</span><b>Hexo</b></a>
+    <a class="stack-badge" href="https://nodejs.org/" target="_blank" rel="noopener noreferrer"><span>构建</span><b>Node.js</b></a>
+    <a class="stack-badge" href="https://ejs.co/" target="_blank" rel="noopener noreferrer"><span>模板</span><b>EJS</b></a>
+    <span class="stack-badge"><span>交互</span><b>JavaScript</b></span>
+    <span class="stack-badge"><span>样式</span><b>CSS</b></span>
+    <a class="stack-badge" href="https://pages.github.com/" target="_blank" rel="noopener noreferrer"><span>托管</span><b>GitHub Pages</b></a>
+    <a class="stack-badge" href="https://github.com/dosbat/hexo-theme-dosbat" target="_blank" rel="noopener noreferrer"><span>源码</span><b>GitHub</b></a>
+  </nav>
+</div></footer>
