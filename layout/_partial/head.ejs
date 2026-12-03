@@ -1,4 +1,5 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<% if(config.sitemap){ const sitemapPath=Array.isArray(config.sitemap.path)?config.sitemap.path.find(p=>p.endsWith('.xml')):config.sitemap.path; if(sitemapPath){ %><link rel="sitemap" type="application/xml" title="Sitemap" href="<%- url_for(sitemapPath) %>"><% } } %>
 <title><%= page.title ? page.title + ' · ' : '' %><%= config.title || theme.brand || 'dosbat' %></title>
 <meta name="description" content="<%= ds_text(page.description || config.description || theme.intro).slice(0,160) %>">
 <link rel="icon" href="<%- url_for('images/favicon.svg') %>" type="image/svg+xml">

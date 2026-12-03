@@ -10,4 +10,14 @@ for(const kind of ['linux','technical']){
  for(const entry of entries){const html=read('manuals/'+kind+'/'+entry.slug+'/index.html');assert(!html.includes('class="handbook-source"'));}
 }
 assert(read('favorites/index.html').includes('103 个站点'));
+const sitemap=read('sitemap.xml');
+const sitemapUrls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1].replace(/&amp;/g,'&'));
+assert(sitemapUrls.length>=120,'Sitemap contains article URLs');
+assert(sitemapUrls.every(url=>url.startsWith('https://dosbat.com/')),'Sitemap uses the production domain');
+assert(!sitemap.includes('localhost')&&!sitemap.includes('127.0.0.1'),'No local preview URLs');
+const decodedUrls=new Set(sitemapUrls.map(url=>decodeURI(url)));
+for(const item of items.filter(item=>item.type==='文章'))assert(decodedUrls.has(decodeURI('https://dosbat.com'+item.url)),'Article missing from sitemap: '+item.url);
+assert(read('robots.txt').includes('Sitemap: https://dosbat.com/sitemap.xml'));
+assert(read('index.html').includes('rel="sitemap"'),'Sitemap is linked in the document head');
+console.log('Sitemap verified: '+sitemapUrls.length+' production URLs, all 120 articles and robots discovery.');
 console.log('Author site: 120 articles, 103 bookmarks, 785 handbook pages and custom domain verified.');

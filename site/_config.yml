@@ -26,3 +26,8 @@ pretty_urls:
   trailing_html: true
 post_asset_folder: false
 relative_link: false
+sitemap:
+  path: sitemap.xml
+  rel: false # Theme head template adds the link explicitly.
+  tags: true
+  categories: true

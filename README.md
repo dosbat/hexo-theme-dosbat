@@ -329,6 +329,25 @@ npm run site:serve
 
 以后修改 `site/source/_posts/` 或主题文件，提交并推送后自动部署。在 Actions 中查看 **Deploy blog to GitHub Pages** 的 build / deploy 结果。分支部署方式和 Actions 部署方式择一使用。
 
+## 生产站点地图
+
+作者站点已安装 `hexo-generator-sitemap`，每次 `npm run site:build` 自动生成 `sitemap.xml`。GitHub Actions 使用锁定的依赖安装并同步部署，无需手动上传 XML。
+
+- 站点地图：`https://dosbat.com/sitemap.xml`
+- 搜索引擎发现入口：`https://dosbat.com/robots.txt`
+- 配置位置：`site/_config.yml` 的 `sitemap` 字段，包含文章、源文件页面、标签和分类；插件默认不收录主题生成器产生的手册详情路由。
+- 排除某篇文章：在 front matter 设置 `sitemap: false`。
+
+安装主题到其他 Hexo 博客时，需要在该博客根目录单独安装插件，而不是安装到主题目录：
+
+```bash
+npm install hexo-generator-sitemap --save
+hexo clean
+hexo generate
+```
+
+配置该博客的站点 `url` 和 `sitemap` 字段，并将 `robots.txt` 中的域名替换为自己的地址。上线后可将站点地图地址提交到自己的搜索引擎站长平台；生成站点地图不代表搜索引擎立即收录。
+
 ## 手册与收藏夹配置
 
 手册入口：`/manuals/`；Linux 手册：`/manuals/linux/`；技术手册：`/manuals/technical/`。内容在本站布局内渲染，可用目录、复制代码和分类筛选；页面不包含来源站的赞助、推广、镜像部署说明或页脚。原项目许可随内容保留于 `source/manual-assets/`。
