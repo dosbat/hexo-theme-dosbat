@@ -8,7 +8,7 @@
 
 ## 0.4.0 更新
 
-- 新品牌标识：书页与终端提示符结合，配套 SVG favicon。
+- 新品牌标识：蓝青流线图形与双行字标，配套 SVG favicon。
 - 桌面和手机统一导航：首页、分类、文档、手册、收藏夹、归档、关于。
 - 搜索输入为空时不显示结果；输入后显示正文命中片段与关键词高亮，保留缓存、失败重试与键盘操作。
 - 紧凑标签云默认展示最多 10 个主要标签，More 进入全部标签页面；文章标题下展示标签。
@@ -350,6 +350,21 @@ groups:
 ```
 
 未配置收藏时页面展示空状态。品牌副标题通过 `brand_tagline` 配置，设置 `false` 可隐藏；`tag_cloud_limit` 可减少标签数量，侧边栏最多展示 10 个，全部标签始终可从 More 进入。
+
+## 修改 Logo、页脚与技术栈
+
+完整操作见 [品牌与页脚定制指南](docs/customization.md)，包含文件位置、配置示例、版权和主题链接修改、徽章增删、样式调整与部署命令。
+
+| 修改内容 | 文件或配置 |
+| --- | --- |
+| 品牌名称、副标题 | 站点 `_config.dosbat.yml` 中的 `brand`、`brand_tagline` |
+| 导航栏 Logo | 主题 `source/images/dosbat-mark.svg` |
+| 浏览器 favicon | 主题 `source/images/favicon.svg` |
+| 图标尺寸、字标间距与颜色 | 主题 `source/css/dosbat.css` 的 `Flow identity` 段 |
+| 页脚版权、主题链接、技术栈 | 主题 `layout/_partial/footer.ejs` |
+| 页脚布局与徽章配色 | 主题 `source/css/dosbat.css` 的 `Footer credits` 段 |
+
+本仓库作者站点的配置在 `site/_config.dosbat.yml`；通过 Git 安装到其他博客时，站点配置在博客根目录。当前页脚版权及徽章由模板直接定义，修改 `brand` 或旧版 `footer` 字段不会自动替换页脚版权。
 
 ## 主题开发与示例站
 
