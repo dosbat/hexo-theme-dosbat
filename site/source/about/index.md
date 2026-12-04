@@ -1,6 +1,6 @@
 ---
 title: 关于本站
-description: Dosbat 是基于 Hexo 与自研 Dosbat 主题构建的工程知识库，收录工程实践、技术手册与排障记录。
+description: Dosbat 是基于 Hexo 与自研 Dosbat 主题构建的工程知识库，收录工程实践、技术手册与排障记录，并提供运维与网络工具。
 date: 2026-12-02 09:00:00
 updated: 2026-12-04
 ---
@@ -12,9 +12,9 @@ updated: 2026-12-04
 
 ## 本站主题
 
-本站使用自行开发的 [Dosbat 主题](https://github.com/dosbat/hexo-theme-dosbat)，基于 Hexo 构建。界面以灰绿阅读区、深绿终端、等宽代码和窗格为主要特征，兼顾桌面与手机阅读，并提供浅色与深色模式。
+本站使用自行开发的 [Dosbat 主题](https://github.com/dosbat/hexo-theme-dosbat)，基于 Hexo 构建。界面提供亮色和暗色模式，使用翡翠绿强调色、等宽代码和终端窗格，兼顾桌面与手机阅读。
 
-主题包含文章、分类、标签、手册、收藏和年月归档。按 `/` 可以打开搜索面板，按 Linux 手册、技术文档或博客筛选结果。阅读手册时，左侧可切换条目，右侧目录会标出正在阅读的小节。代码块提供语言标识、行号和复制按钮。
+主题包含文章、分类、标签、手册、收藏和年月归档。按 `/` 可以打开搜索面板，按 Linux 手册、技术文档或博客筛选结果。阅读手册时，左侧可切换条目，右侧目录会标出正在阅读的小节。代码块提供语言标识、行号和复制按钮。文章末尾可复制链接或使用分享按钮。
 
 主题以 MIT 许可开源，可按 README 安装到自己的 Hexo 博客，修改配置即可使用。欢迎通过 GitHub Issues 反馈问题，或提交 Pull Request 改进。
 
@@ -31,10 +31,11 @@ updated: 2026-12-04
 | Markdown、YAML | 文章、手册、站点配置与收藏数据 |
 | [GitHub Actions](https://github.com/dosbat/hexo-theme-dosbat/actions) | 自动检查、构建与部署 |
 | [GitHub Pages](https://pages.github.com/) | 静态网站托管与 HTTPS 访问 |
+| [Vercel](https://vercel.com/) | 为本站工具栏目提供服务状态、项目榜单等实时接口 |
 
 ## 建站历程
 
-本站早期用 Hexo 整理文章，后来为工程笔记自研了 Dosbat 主题，并陆续加入文档、Linux 命令、技术速查和 Docker 手册。现在通过手册目录统一查阅长期维护的资料，通过文章和年月归档回看具体实践。
+本站早期用 Hexo 整理文章，后来为工程笔记自研了 Dosbat 主题，并陆续加入文档、Linux 命令、技术速查、Docker 和 Kubernetes 手册。现在通过手册目录统一查阅长期维护的资料，通过文章和年月归档回看具体实践。
 
 ## 内容与资料
 
@@ -42,10 +43,14 @@ updated: 2026-12-04
 
 手册中的部分资料来自 [linux-command](https://github.com/jaywcjlove/linux-command) 与 [Quick Reference](https://github.com/jaywcjlove/reference)，相应许可随项目保留。主题代码的 MIT 许可不自动改变文章、图片和第三方内容原有的许可。
 
-[DOS/BAT 技术雷达](/tools/) 汇总服务状态、项目榜单、价格和运维更新。
+## 工具与运维工具箱
+
+顶部「工具」菜单下有四个栏目。[今日简报](/tools/) 汇总资讯、GitHub 趋势和服务状态，[AI 与模型](/tools/ai/) 提供项目榜单和模型资料，[价格与额度](/tools/price/) 可查订阅、API 价格和免费额度，[运维与网络](/tools/ops/) 可查软件维护期限并使用网络工具。
+
+主题自带可选的运维工具箱，包含 [Cron 解析](/tools/ops/?view=cron)、[RAID 计算](/tools/ops/?view=raid)、[IPv4 子网计算与划分](/tools/ops/?view=cidr) 和 [端口速查](/tools/ops/?view=ports)。计算在浏览器中运行，端口表随主题提供。Hexo 站点可在 `_config.dosbat.yml` 中将 `toolbox.enable` 设为 `true` 来启用，无需配置 Vercel 或 API 密钥。[主题 README 启用说明](https://github.com/dosbat/hexo-theme-dosbat/blob/master/README.md#运维工具箱)
 
 ## 构建与维护
 
-站点源文件和主题一起保存在 [GitHub 仓库](https://github.com/dosbat/hexo-theme-dosbat)。提交更新后，GitHub Actions 执行检查与 Hexo 构建，再将生成的静态文件发布到 GitHub Pages。
+站点源文件和主题一起保存在 [GitHub 仓库](https://github.com/dosbat/hexo-theme-dosbat)。提交更新后，GitHub Actions 执行检查与 Hexo 构建，再将生成的静态文件发布到 GitHub Pages。工具栏目的低频数据由 GitHub Actions 更新为静态 JSON，实时服务状态等数据由 Vercel 接口提供。
 
 本站访问地址：[dosbat.com](https://dosbat.com/)。安装、配置、写作与部署方法见仓库 README；Logo、页脚和技术栈的修改方法见 [定制指南](https://github.com/dosbat/hexo-theme-dosbat/blob/master/docs/customization.md)。
