@@ -26,5 +26,11 @@ assert.equal(new Set(items.map(item=>item.url)).size,items.length,'Search index 
 assert(read('docs/index.html').includes('manuals/#docs'));
 assert(read('manuals/index.html').includes('id="docs"'));
 assert(read('manuals/index.html').includes('来自全部文章'));
+const dockerDocs=require('../handbooks/docker-official.json');
+assert.equal(dockerDocs.length,14);
+assert(read('manuals/index.html').includes('manuals/docker/'));
+for(const doc of dockerDocs){const html=read('manuals/docker/'+doc.slug+'/index.html');assert(html.includes(doc.title));assert(html.includes('Docker 官方文档'));assert(!html.includes('www.yuque.com'));}
+assert(read('manuals/docker/index.html').includes('根据 Docker 官方资料整理的中文手册'));
+assert(read('manual-assets/docker-docs-LICENSE.txt').includes('Apache License'));
 console.log('Sitemap verified: '+sitemapUrls.length+' production URLs, all 120 articles and robots discovery.');
 console.log('Author site: 120 articles, 103 bookmarks, 785 handbook pages and custom domain verified.');

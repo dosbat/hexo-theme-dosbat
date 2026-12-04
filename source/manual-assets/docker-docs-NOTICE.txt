@@ -1,0 +1,5 @@
+Docker official documentation. Copyright Docker, Inc.
+Source: https://github.com/docker/docs
+License: Apache License 2.0 (see docker-docs-LICENSE.txt).
+Snapshot: 2026-12-03.
+Changes by Dosbat: Chinese adaptation of selected topics with condensed explanations and adapted examples, navigation and code formatting.
