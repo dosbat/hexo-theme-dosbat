@@ -1,6 +1,47 @@
 <% const items=page.handbook_items,groups=new Map();items.forEach(item=>{if(!groups.has(item.group))groups.set(item.group,[]);groups.get(item.group).push(item);}); %>
 <div class="crumb"><a href="<%- url_for('manuals/') %>">手册</a><%- ds_icon('chevron') %><span><%= page.title %></span></div>
-<section class="handbook-index"><div class="list-head"><h1><%= page.title %></h1><p class="muted"><%= page.handbook==='linux'?'查命令、看参数，按实例确认用法。':'按技术分类查阅语法、常用操作和快捷键。' %></p></div>
-<div class="handbook-search js-only"><label for="handbook-query"><%- ds_icon('search') %><input id="handbook-query" type="search" aria-label="筛选手册条目" autocomplete="off" placeholder="<%= page.handbook==='linux'?'搜索命令或用途，例如 ssh、查找文件':'搜索技术或用途，例如 Git、容器、快捷键' %>"></label><span id="handbook-count" role="status" aria-live="polite"><%= items.length %> 个条目</span></div>
-<div class="handbook-browser <%= page.handbook==='linux'?'handbook-browser-az':'' %>"><nav class="handbook-categories <%= page.handbook==='linux'?'handbook-az':'' %>" aria-label="<%= page.handbook==='linux'?'Linux 命令 A–Z':'手册分类' %>"><% groups.forEach((list,group)=>{ %><a href="#group-<%= [...groups.keys()].indexOf(group) %>"><span><%= group %></span><small><%= list.length %></small></a><% }); %></nav><div class="handbook-groups"><% groups.forEach((list,group)=>{ %><section class="handbook-group" id="group-<%= [...groups.keys()].indexOf(group) %>"><h2><%= group %><small><%= list.length %></small></h2><details class="handbook-disclosure"><summary>展开条目 <span><%= list.length %></span></summary><div class="handbook-entries"><% list.forEach(item=>{ %><a class="handbook-entry" href="<%- url_for('manuals/'+page.handbook+'/'+item.slug+'/') %>" data-handbook-search="<%= [item.title,item.description,group].join(' ').toLowerCase() %>"><b><%= item.title %></b><span><%= item.description %></span><%- ds_icon('chevron') %></a><% }); %></div></details></section><% }); %><p id="handbook-empty" class="empty" hidden>没有找到相关条目，换个关键词试试。</p></div></div>
+<section class="handbook-index<%= page.handbook==='linux'?' linux-handbook':'' %>"><div class="list-head"><h1><%= page.title %></h1><p class="muted"><%= page.handbook==='linux'?'查命令、看参数，按实例确认用法。':'按技术分类查阅语法、常用操作和快捷键。' %></p></div>
+<form class="handbook-search js-only" id="handbook-filter">
+  <% if(page.linux_overview){ %><div class="linux-query-field"><% } %>
+    <label for="handbook-query">
+      <%- ds_icon('search') %>
+      <input id="handbook-query" type="search"
+        aria-label="<%= page.linux_overview?'搜索 Linux 命令':'筛选手册条目' %>"
+        autocomplete="off"
+        placeholder="<%= page.linux_overview?'命令或用途，如 ssh、磁盘':'搜索技术或用途，例如 Git、容器、快捷键' %>">
+    </label>
+    <% if(page.linux_overview){ %><button class="linux-query-submit" type="submit">查找</button></div><% } %>
+  <span id="handbook-count" role="status" aria-live="polite"><%= items.length %> <%= page.linux_overview?'条命令':'个条目' %></span>
+</form>
+<% if(page.linux_overview){ %>
+  <%- partial('_partial/linux-overview', {overview: page.linux_overview}) %>
+  <section class="handbook-group" id="linux-command-results" aria-labelledby="linux-results-title" hidden>
+    <h2 id="linux-results-title">搜索结果 <small></small></h2>
+    <div class="handbook-entries">
+      <% items.forEach(item=>{ %><%- partial('_partial/handbook-entry', {item, handbook: page.handbook}) %><% }); %>
+    </div>
+  </section>
+<% } else { %>
+  <div class="handbook-browser">
+    <nav class="handbook-categories" aria-label="手册分类">
+      <% let navIndex=0; for(const [group,list] of groups){ %>
+        <a href="#group-<%= navIndex++ %>"><span><%= group %></span><small><%= list.length %></small></a>
+      <% } %>
+    </nav>
+    <div class="handbook-groups">
+      <% let groupIndex=0; for(const [group,list] of groups){ %>
+        <section class="handbook-group" id="group-<%= groupIndex++ %>">
+          <h2><%= group %><small><%= list.length %></small></h2>
+          <details class="handbook-disclosure">
+            <summary>展开条目 <span><%= list.length %></span></summary>
+            <div class="handbook-entries">
+              <% list.forEach(item=>{ %><%- partial('_partial/handbook-entry', {item, handbook: page.handbook}) %><% }); %>
+            </div>
+          </details>
+        </section>
+      <% } %>
+    </div>
+  </div>
+<% } %>
+<p id="handbook-empty" class="empty" hidden>没有找到相关条目，换个关键词试试。</p>
 </section>

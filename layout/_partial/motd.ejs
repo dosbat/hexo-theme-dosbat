@@ -1,7 +1,7 @@
 <% const cfg=ds_config(), m=cfg.motd, posts=ds_posts(), latest=posts[0], months=ds_months(); let host=m.host; if(!host){try{host=new URL(config.url).host;}catch(e){host=cfg.brand||'dosbat';}} %>
 <% if(m.enable!==false){ %><div class="terminal motd"><div class="term-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span><%= cfg.brand %> — /etc/motd</span></div><div class="term-body">
 <div class="motd-welcome"><%= m.welcome %> <span><%= host %></span> !</div>
-<% if(cfg.motd_notice){ %><div class="motd-notice"><%= cfg.motd_notice %></div><% } %>
+<% if(cfg.motd_notice){ %><div class="motd-notice" data-tone="warning"><%= cfg.motd_notice %></div><% } %>
 <div class="motd-command">&gt; <span id="typed-command"><%= m.command %></span></div>
 <% if(m.latest!==false){ if(latest){ %><a class="motd-feature" href="<%- url_for(latest.path) %>"><strong><%= latest.title %></strong><small><% if(m.author!==false){ %>Author: <%= latest.author||config.author||cfg.brand %><% } if(m.category!==false){ %> · Category: <%= latest.categories.toArray().map(c=>c.name).join(' / ')||'笔记' %><% } %></small></a><% }else{ %><p>还没有文章，写下第一条工程笔记。</p><% }} %>
 <dl class="motd-stats"><% m.fields.forEach(field=>{ %><dt><%= field.toUpperCase() %></dt><dd<% if(field==='uptime'){ %> id="motd-uptime" data-since="<%= ds_first_date() %>"<% } %>><% if(field==='posts'){ %><%= String(posts.length).padStart(4,'0') %><% }else if(field==='tags'){ %><%= ds_tags().length %><% }else if(field==='latest'){ %><%= latest?date(latest.date,'YYYY.MM.DD'):'—' %><% }else{ %><%= Math.max(0,Math.floor((Date.now()-new Date(ds_first_date()))/86400000)) %> days<% } %></dd><% }); %></dl>

@@ -22,7 +22,12 @@
 <% if(seo.json){ %><script type="application/ld+json"><%- seo.json %></script><% } %>
 <% } %>
 <link rel="icon" href="<%- url_for('images/favicon.svg') %>" type="image/svg+xml">
+<script>
+  document.documentElement.classList.add('js');
+  try {
+    if (localStorage.getItem('dosbat-theme') === 'light') document.documentElement.classList.remove('dark');
+  } catch { /* The default theme is available without storage. */ }
+</script>
 <link rel="stylesheet" href="<%- url_for('css/dosbat.css') %>">
-<script>document.documentElement.classList.add('js');</script>
 <script defer src="<%- url_for('js/search-index.js') %>"></script>
 <script defer src="<%- url_for('js/dosbat.js') %>"></script>

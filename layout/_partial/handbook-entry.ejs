@@ -1,0 +1,3 @@
+<a class="handbook-entry" href="<%- url_for('manuals/'+handbook+'/'+item.slug+'/') %>" data-handbook-search="<%= [item.title,item.description,item.group].join(' ').toLowerCase() %>">
+  <b><%= item.title %></b><span><%= item.description %></span><%- ds_icon('chevron') %>
+</a>

@@ -13,6 +13,14 @@ hexo.extend.helper.register('ds_recent',function(){return this.site.posts.toArra
 hexo.extend.helper.register('ds_docs',function(){return data.documents(this.site.pages);});
 hexo.extend.helper.register('ds_doc_tree',function(){return data.docTree(this.site.pages);});
 hexo.extend.helper.register('ds_series',function(){return data.seriesPages(this.site.posts,this.site.pages);});
+const tagTones = new Map([
+  ['linux', 'success'], ['运维', 'success'], ['系统运维', 'success'], ['正常', 'success'],
+  ['ai', 'info'], ['ai 工具', 'info'], ['人工智能', 'info'], ['新星', 'info'], ['热门', 'info'],
+  ['警告', 'warning'], ['延迟', 'warning'], ['重点提示', 'warning'],
+  ['高危漏洞', 'danger'], ['宕机', 'danger'], ['报错', 'danger']
+]);
+hexo.extend.helper.register('ds_tag_tone', name => tagTones.get(String(name || '').trim().toLowerCase()) || '');
+
 hexo.extend.helper.register('ds_tags',function(){return this.site.tags.toArray().filter(t=>t.length).sort((a,b)=>b.length-a.length||a.name.localeCompare(b.name,'zh-CN'));});
 hexo.extend.helper.register('ds_domains',function(){return (this.theme.domains||[]).map(d=>{const category=this.site.categories.findOne({name:d.name});return {...d,path:category?category.path:'categories/',count:category?category.length:0};});});
 hexo.extend.helper.register('ds_first_date',function(){const all=this.site.posts.sort('date',1).toArray();return this.theme.since||(all.length?all[0].date.toISOString():new Date().toISOString());});

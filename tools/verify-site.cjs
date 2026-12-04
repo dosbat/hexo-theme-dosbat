@@ -148,6 +148,9 @@ assert(read('docs/linux.html').includes('/edit/master/site/source/docs/linux.md'
 assert(read('manuals/linux/grep/index.html').includes('/edit/master/command/grep.md'));
 assert(read('manuals/technical/bash/index.html').includes('/edit/main/docs/bash.md'));
 assert(read('manuals/docker/overview/index.html').includes('/edit/master/handbooks/docker/overview.md'));
-assert(read('manuals/linux/index.html').includes('Linux 命令 A–Z'));
+const linuxIndex = read('manuals/linux/index.html');
+assert(!linuxIndex.includes('handbook-categories'));
+assert.equal((linuxIndex.match(/data-handbook-search=/g) || []).length, 575);
+assert(read('manuals/technical/index.html').includes('handbook-disclosure'));
 console.log('Sitemap verified: '+sitemapUrls.length+' production URLs, all 120 articles and robots discovery.');
 console.log('Author site: 120 articles, '+bookmarkCount+' bookmarks, 785 handbook pages and custom domain verified.');

@@ -183,12 +183,11 @@
 
   const themeButtons = [$('#theme-toggle'), $('#rail-theme')];
   const root = document.documentElement;
-  let darkTheme = false;
+  let darkTheme = root.classList.contains('dark');
   let themeTransition;
-  try { darkTheme = localStorage.getItem('dosbat-theme') === 'dark'; } catch { /* Storage is optional. */ }
 
   function applyTheme() {
-    document.body.classList.toggle('dark', darkTheme);
+    root.classList.toggle('dark', darkTheme);
     for (const button of themeButtons) {
       button.setAttribute('aria-pressed', String(darkTheme));
       button.setAttribute('aria-label', darkTheme ? '切换浅色模式' : '切换深色模式');
@@ -541,12 +540,22 @@
 (()=>{
  const input=document.querySelector('#handbook-query');if(!input)return;
  const groups=[...document.querySelectorAll('.handbook-group')],count=document.querySelector('#handbook-count'),empty=document.querySelector('#handbook-empty');
+ const overview=document.querySelector('#linux-command-overview');
  let composing=false;
  const filter=()=>{if(composing)return;const words=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);let total=0;
- groups.forEach(group=>{let visible=0;group.querySelectorAll('[data-handbook-search]').forEach(item=>{item.hidden=!words.every(word=>item.dataset.handbookSearch.includes(word));if(!item.hidden)visible++;});group.hidden=!visible;const disclosure=group.querySelector('details');if(disclosure)disclosure.open=words.length>0&&visible>0;group.querySelector('h2 small').textContent=visible;total+=visible;
+ groups.forEach(group=>{let visible=0;group.querySelectorAll('[data-handbook-search]').forEach(item=>{item.hidden=!words.every(word=>item.dataset.handbookSearch.includes(word));if(!item.hidden)visible++;});group.hidden=!visible||Boolean(overview&&!words.length);const disclosure=group.querySelector('details');if(disclosure)disclosure.open=words.length>0&&visible>0;group.querySelector('h2 small').textContent=visible;total+=visible;
  const link=document.querySelector('.handbook-categories a[href="#'+group.id+'"]');if(link)link.hidden=!visible;
- });count.textContent=total+' 个条目';empty.hidden=total!==0;};
+ });count.textContent=total+(overview?' 条命令':' 个条目');empty.hidden=total!==0;if(overview)overview.hidden=words.length>0;};
  input.addEventListener('compositionstart',()=>{composing=true;});input.addEventListener('compositionend',()=>{composing=false;filter();});input.addEventListener('input',filter);
+ input.form.addEventListener('submit',event=>{
+   event.preventDefault();
+   if(!overview||composing||!input.value.trim())return;
+   filter();
+   const matches=[...document.querySelectorAll('.handbook-group:not([hidden]) .handbook-entry:not([hidden])')];
+   const key=input.value.trim().toLowerCase();
+   const first=matches.find(item=>item.querySelector('b').textContent.toLowerCase()===key)||matches[0];
+   first?.focus();
+ });
 })();
 
 (() => {

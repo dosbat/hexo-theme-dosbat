@@ -368,7 +368,7 @@ Kubernetes手册位于 `/manuals/kubernetes/`，共 14 章。从本地集群练�
 
 原有三份 `/docs/*.html` 工程文档保留原地址。`/docs/` 跳转到首篇工程文档，其他文档可从其左栏目录打开。
 
-Linux 与技术速查索引按字母或主题默认折叠，筛选命中和分组锚点可展开对应分组。屏外分组使用 `content-visibility` 降低渲染成本，仍保留静态 HTML 和无 JavaScript 阅读能力。构建和搜索结果展示均按规范化 URL 去重；只有真实的别名内容才应设置 `canonical_path`，不要将不同文章 canonical 到 `/articles/` 列表。
+Linux 手册首页按用途展示常用命令，搜索覆盖完整命令库。技术速查按主题折叠，筛选命中和分组锚点可展开对应分组。屏外分组使用 `content-visibility` 降低渲染成本，仍保留静态 HTML 和无 JavaScript 阅读能力。构建和搜索结果展示均按规范化 URL 去重；只有真实的别名内容才应设置 `canonical_path`，不要将不同文章 canonical 到 `/articles/` 列表。
 
 `/tags/` 展示文章统计：近 12 个月发布数量、Top 10 标签排名、分类占比和可搜索的完整标签云。数据由真实文章在构建时生成，关闭 JavaScript 仍可阅读统计和访问标签。没有文章的月份跳转到归档总页；分类统计按分类归属计数，一篇文章可能属于多个分类。底部间距由 `source/css/dosbat.css` 中 `.stats-directory` 及其相邻页脚规则控制。
 

@@ -1,0 +1,29 @@
+<div class="linux-overview" id="linux-command-overview">
+  <section aria-labelledby="linux-topic-title">
+    <h2 class="linux-section-title" id="linux-topic-title">按用途查命令</h2>
+    <div class="linux-topics">
+      <% overview.topics.forEach(({ title, icon, commands }) => { %>
+        <section class="linux-topic">
+          <h3><%- ds_icon(icon) %><%= title %></h3>
+          <ul>
+            <% commands.forEach(command => { %>
+              <li><a href="<%= url_for('manuals/linux/' + command.slug + '/') %>">
+                <code><%= command.title %></code><span><%= command.description %></span>
+              </a></li>
+            <% }); %>
+          </ul>
+        </section>
+      <% }); %>
+    </div>
+  </section>
+  <aside class="linux-quick" aria-labelledby="linux-quick-title">
+    <h2 id="linux-quick-title">常用命令</h2>
+    <ul>
+      <% overview.quick.forEach(command => { %>
+        <li><a href="<%= url_for('manuals/linux/' + command.slug + '/') %>">
+          <code><%= command.title %></code><span><%= command.description %></span>
+        </a></li>
+      <% }); %>
+    </ul>
+  </aside>
+</div>
