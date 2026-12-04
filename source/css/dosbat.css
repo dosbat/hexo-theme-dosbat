@@ -1123,15 +1123,17 @@ main:has(>.stats-directory)+footer{margin-top:12px}
   .prose .code-copy[data-copied] { animation: none; }
 }
 
-.article-share {
+.article-share, .radar-heading {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  margin-top: 32px;
-  padding: clamp(16px, 3vw, 25px);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: linear-gradient(120deg, color-mix(in srgb, var(--soft) 55%, var(--surface)), var(--surface) 72%);
+}
+.article-share {
+  margin-top: 32px;
+  padding: clamp(16px, 3vw, 25px);
 }
 .paper .article-share h2 {
   margin: 0 0 5px;
@@ -1139,7 +1141,7 @@ main:has(>.stats-directory)+footer{margin-top:12px}
   font-size: 18px;
   line-height: 1.5;
 }
-.article-share-mark {
+.article-share-mark, .radar-heading-mark {
   position: absolute;
   z-index: -1;
   right: -18px;
@@ -1148,7 +1150,7 @@ main:has(>.stats-directory)+footer{margin-top:12px}
   opacity: .08;
   pointer-events: none;
 }
-.article-share-mark svg { width: 145px; height: 145px; stroke-width: 1.15; }
+.article-share-mark svg, .radar-heading-mark svg { width: 145px; height: 145px; stroke-width: 1.15; }
 .article-share-url {
   display: inline-block;
   color: var(--muted);

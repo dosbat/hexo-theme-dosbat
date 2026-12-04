@@ -42,7 +42,7 @@ updated: 2026-12-04
 
 手册中的部分资料来自 [linux-command](https://github.com/jaywcjlove/linux-command) 与 [Quick Reference](https://github.com/jaywcjlove/reference)，相应许可随项目保留。主题代码的 MIT 许可不自动改变文章、图片和第三方内容原有的许可。
 
-[DOS/BAT 技术雷达](/radar/) 汇总服务状态、项目榜单、价格和运维更新。
+[DOS/BAT 技术雷达](/tools/) 汇总服务状态、项目榜单、价格和运维更新。
 
 ## 构建与维护
 

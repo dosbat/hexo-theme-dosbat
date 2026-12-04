@@ -11,8 +11,8 @@ const [panel, firstView] = panels[section];
 <link rel="stylesheet" href="<%= url_for('css/radar.css') %>">
 <section class="radar" data-radar-panel="<%= panel %>" data-radar-key="<%= section %>" data-first-view="<%= firstView %>" data-site-base="<%= url_for('/') %>" data-pagefind-ignore>
   <header class="radar-heading">
-    <div>
-      <a class="radar-hub-link" href="<%= url_for('radar/') %>">技术雷达</a>
+    <span class="radar-heading-mark" aria-hidden="true"><%- ds_icon('terminal') %></span>
+    <div class="radar-heading-copy">
       <h1 id="radar-section-title"><%= page.title %></h1>
       <p id="radar-section-description"><%= page.description %></p>
     </div>

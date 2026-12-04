@@ -5,16 +5,6 @@
   const $ = selector => root.querySelector(selector);
   const section = root.dataset.radarKey;
   const siteBase = new URL(root.dataset.siteBase,location.href);
-  const legacy = new URL(location.href);
-  const legacyTab = legacy.searchParams.get('tab');
-  if (section==='brief' && ['ai','price','ops'].includes(legacyTab)) {
-    const target = new URL('radar/'+legacyTab+'/',siteBase);
-    legacy.searchParams.delete('tab');
-    target.search=legacy.search;
-    target.hash=legacy.hash;
-    location.replace(target);
-    return;
-  }
   const state = new Map();
   const pending = new Map();
   const labels = { none:'正常', minor:'部分异常', major:'服务中断', critical:'严重中断', unknown:'状态未知' };

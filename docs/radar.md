@@ -1,10 +1,10 @@
 # AI & 极客情报台
 
-技术雷达以独立页面发布。今日简报位于 `/radar/`，AI 与模型位于 `/radar/ai/`，价格与额度位于 `/radar/price/`，运维与网络位于 `/radar/ops/`。旧的 `/radar/?tab=…` 链接会打开对应栏目，栏目的 `view` 参数可直达该栏目下的工具。主题的 `source/data/radar/` 随 Hexo 复制到发布目录。
+工具以独立页面发布。今日简报位于 `/tools/`，AI 与模型位于 `/tools/ai/`，价格与额度位于 `/tools/price/`，运维与网络位于 `/tools/ops/`。旧的 `/radar/` 路径会跳转到对应栏目，保留 `view` 等参数和页内锚点，旧版 `tab` 参数仍能定位栏目。主题的 `source/data/radar/` 随 Hexo 复制到发布目录。
 
 ## 本地联调
 
-在本仓库执行 npm ci 和 npm run site:serve，在旁边的 dosbat-radar-api 执行 npm ci 和 npm run dev。访问 http://127.0.0.1:4001/radar/。API 默认监听 8787，生产固定使用 https://api.dosbat.com。
+在本仓库执行 npm ci 和 npm run site:serve，在旁边的 dosbat-radar-api 执行 npm ci 和 npm run dev。访问 http://127.0.0.1:4001/tools/。API 默认监听 8787，生产固定使用 https://api.dosbat.com。
 
 ## 数据更新与部署
 

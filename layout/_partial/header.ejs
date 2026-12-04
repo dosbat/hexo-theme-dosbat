@@ -4,7 +4,7 @@
     <a class="brand flex" href="<%- url_for('/') %>" aria-label="<%= theme.brand || 'dosbat' %> 首页"><span class="brand-mark" aria-hidden="true"><img src="<%- url_for('images/dosbat-mark.svg') %>" width="44" height="44" alt=""></span><span class="brand-type"><span class="brand-name"><%= theme.brand || 'dosbat' %></span><% if(theme.brand_tagline!==false){ %><span class="brand-tagline"><%= theme.brand_tagline || '工程师知识库' %></span><% } %></span></a>
     <nav class="nav" aria-label="主导航">
       <% navItems.forEach((item,i)=>{ %>
-        <% if(item.path==='radar/'){ %>
+        <% if(item.path==='tools/'){ %>
           <details id="tools-menu"<% if(navCurrent(item)){ %> data-current="true"<% } %>>
             <summary class="flex"><%= item.name %> <%- ds_icon('chevron-down') %></summary>
             <div class="drop glass tool-menu-options"><%- partial('_partial/tool-links') %></div>
@@ -29,7 +29,7 @@
   </div>
   <div class="drop glass mobile-menu" id="mobile-menu" hidden>
     <% navItems.forEach((item,i)=>{ %>
-      <% if(item.path==='radar/'){ %>
+      <% if(item.path==='tools/'){ %>
         <details class="mobile-category mobile-tools"<% if(navCurrent(item)){ %> data-current="true"<% } %>>
           <summary class="result"><%= item.name %> <%- ds_icon('chevron-down') %></summary>
           <div class="tool-menu-options"><%- partial('_partial/tool-links') %></div>
