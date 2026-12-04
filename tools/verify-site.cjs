@@ -15,6 +15,29 @@ const desktopMenu=categoryLinks(home.split('id="category-options"')[1].split('</
 const mobileMenu=categoryLinks(home.split('id="mobile-menu"')[1].split('</details>')[0]);
 assert.deepEqual(desktopMenu.map(link=>link[2].trim()),categories);
 assert.deepEqual(mobileMenu.map(link=>link.slice(1)),desktopMenu.map(link=>link.slice(1)));
+const desktopTools=home.split('id="tools-menu"')[1]?.split('</details>')[0];
+const mobileTools=home.split('class="mobile-category mobile-tools"')[1]?.split('</details>')[0];
+assert(desktopTools&&mobileTools,'Tools disclosure is rendered on desktop and mobile');
+for (const menu of [desktopTools,mobileTools]) {
+ assert(menu.includes('aria-label="工具栏目"')&&!/实时雷达|独立项目|镜像源探测/.test(menu));
+ const links=[...menu.matchAll(/<a class="nav-link"[^>]*href="([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(links,['/radar/','/radar/ai/','/radar/price/','/radar/ops/','/radar/price/?view=prices']);
+ assert(!menu.includes('target="_blank"'));
+}
+const radarPages = {
+ 'radar/index.html':['briefing','notices'],
+ 'radar/ai/index.html':['rank','local-models','benchmarks','hardware','ai-tools'],
+ 'radar/price/index.html':['prices','models','cloud','free-api','domains'],
+ 'radar/ops/index.html':['eol','ops','mirrors','dns','patches','cli','alternatives','cron','raid','cidr','ports','certificate']
+};
+for (const [file,expected] of Object.entries(radarPages)) {
+ const page=read(file);
+ const views=[...page.matchAll(/data-view-pane="([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(views,expected,file);
+ assert(!page.includes('class="radar-tabs"'));
+ assert.equal(page.includes('id="radar-status"'),file==='radar/index.html');
+ assert.equal(page.includes('id="radar-currency-controls"'),file==='radar/price/index.html');
+}
 for(const [,url,name,count] of desktopMenu){
  const expected=articles.filter(article=>article.category===name.trim()).map(article=>decodeURI(article.url)).sort();
  const categoryPage=read(decodeURI(url).replace(/^\//,'').replace(/\/$/,'/index.html'));

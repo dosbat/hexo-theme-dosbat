@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-04",
+  "items": [
+    {
+      "name": "GeForce RTX 3090",
+      "memory": "独立显存",
+      "gb": 24,
+      "bandwidth": 936,
+      "power": "350 W · 显卡",
+      "url": "https://images.nvidia.cn/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf"
+    },
+    {
+      "name": "GeForce RTX 4090",
+      "memory": "独立显存",
+      "gb": 24,
+      "bandwidth": 1008,
+      "power": "450 W · 显卡",
+      "url": "https://images.nvidia.cn/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf"
+    },
+    {
+      "name": "GeForce RTX 5090",
+      "memory": "独立显存",
+      "gb": 32,
+      "bandwidth": 1792,
+      "power": "575 W · 显卡",
+      "url": "https://images.nvidia.cn/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf"
+    },
+    {
+      "name": "Mac Studio M4 Max（40 核 GPU）",
+      "memory": "统一内存",
+      "gb": 128,
+      "bandwidth": 546,
+      "power": "480 W · 整机额定上限",
+      "url": "https://support.apple.com/zh-cn/122211"
+    },
+    {
+      "name": "Mac Studio M3 Ultra",
+      "memory": "统一内存",
+      "gb": 96,
+      "bandwidth": 819,
+      "power": "480 W · 整机额定上限",
+      "url": "https://support.apple.com/zh-cn/122211"
+    },
+    {
+      "name": "Radeon 780M（Ryzen 7 8700G）",
+      "memory": "假设 32 GB 双通道系统内存",
+      "gb": 32,
+      "bandwidth": 83.2,
+      "power": "65 W · 处理器 TDP",
+      "url": "https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-7-8700g.html",
+      "budget": 16
+    },
+    {
+      "name": "Sapphire Pulse RX 580 8GB",
+      "memory": "旧卡／二手矿卡参考",
+      "gb": 8,
+      "bandwidth": 256,
+      "power": "<225 W · 厂商标称",
+      "url": "https://www.sapphiretech.com/en/consumer/pulse-rx-580-8g-g5"
+    }
+  ]
+}

@@ -50,7 +50,9 @@ nav:
     path: /
   - name: 手册
     path: manuals/
-  - name: 收藏夹
+  - name: 工具
+    path: radar/
+  - name: 收藏
     path: favorites/
   - name: 归档
     path: archives/

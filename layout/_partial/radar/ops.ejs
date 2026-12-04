@@ -1,0 +1,133 @@
+<section class="radar-panel" aria-label="运维与网络">
+  <div class="radar-subnav" role="group" aria-label="运维与网络"><button type="button" class="radar-action" data-view="eol" aria-pressed="true">EOL 倒计时</button><button type="button" class="radar-action" data-view="ops" aria-pressed="false">运维与版本雷达</button><button type="button" class="radar-action" data-view="mirrors" aria-pressed="false">镜像源探测</button><button type="button" class="radar-action" data-view="dns" aria-pressed="false">DNS 解析查询</button><button type="button" class="radar-action" data-view="patches" aria-pressed="false">微软补丁日</button></div>
+  <div class="radar-subnav" role="group" aria-label="运维实用工具"><button type="button" class="radar-action" data-view="cli" aria-pressed="false">命令行工具</button><button type="button" class="radar-action" data-view="alternatives" aria-pressed="false">开源软件平替</button><button type="button" class="radar-action" data-view="cron" aria-pressed="false">Cron 解析</button><button type="button" class="radar-action" data-view="raid" aria-pressed="false">RAID 计算</button><button type="button" class="radar-action" data-view="cidr" aria-pressed="false">CIDR 计算</button><button type="button" class="radar-action" data-view="ports" aria-pressed="false">端口速查</button><button type="button" class="radar-action" data-view="certificate" aria-pressed="false">SSL 证书</button></div>
+  <section id="radar-eol" data-view-pane="eol" aria-label="EOL 倒计时">
+    <div class="radar-content" data-output="eol"></div>
+  </section>
+  <section id="radar-ops" data-view-pane="ops" hidden aria-label="运维与版本雷达">
+  <div class="radar-content" data-output="ops"></div>
+  </section>
+  <section id="radar-mirrors" data-view-pane="mirrors" hidden aria-label="镜像源探测">
+    <div class="radar-content" data-output="mirrors"></div>
+  </section>
+  <section data-view-pane="dns" hidden aria-label="DNS 解析查询">
+    <form id="radar-dns-form" class="radar-panel-tools radar-extra-tools">
+      <label>域名<input id="radar-dns-name" type="text" placeholder="例如 example.com" required maxlength="254" spellcheck="false" autocomplete="off"></label>
+      <label>记录类型<select id="radar-dns-type"><option>A</option><option>AAAA</option><option>CNAME</option><option>MX</option><option>TXT</option><option>NS</option></select></label>
+      <button type="submit" class="radar-action">查询</button>
+    </form>
+    <p class="radar-note">查询会直接发送给三个公共 DNS。不同应答也可能来自缓存、负载均衡或地区节点。</p>
+    <p id="radar-dns-status" class="radar-note" role="status">请输入域名开始查询。</p>
+    <div class="radar-content" data-output="dns"></div>
+  </section>
+  <section data-view-pane="patches" class="radar-content" data-output="patches" hidden aria-label="微软补丁日"></section>
+  <section data-view-pane="cli" hidden aria-label="命令行工具">
+    <div class="radar-content" data-output="cli"></div>
+  </section>
+  <section data-view-pane="alternatives" hidden aria-label="开源软件平替">
+    <div class="radar-content" data-output="alternatives"></div>
+  </section>
+  <section data-view-pane="cron" hidden aria-label="Cron 解析">
+    <form id="radar-cron-form" class="radar-panel-tools radar-extra-tools">
+      <label>五字段表达式<input id="radar-cron-expression" value="0 4 * * 1-5" maxlength="100" required spellcheck="false"></label>
+      <label>调度时区<select id="radar-cron-zone"><option value="Asia/Shanghai">北京时间 UTC+8</option><option value="UTC">UTC</option></select></label>
+      <button type="submit" class="radar-action">解析</button>
+    </form>
+    <p class="radar-note">按 Linux crontab 规则计算。日期与星期均受限时，任一条件命中即可执行。星期日可写 0 或 7。</p>
+    <div id="radar-cron-result" class="radar-extra-entry" aria-live="polite"></div>
+  </section>
+  <section data-view-pane="raid" hidden aria-label="RAID 计算">
+    <form id="radar-raid-form" class="radar-panel-tools radar-extra-tools">
+      <label>RAID 级别<select id="radar-raid-level"><option>0</option><option>1</option><option selected>5</option><option>6</option><option>10</option></select></label>
+      <label>磁盘数<input id="radar-raid-count" type="number" min="2" max="128" value="4" required></label>
+      <label>单盘容量<input id="radar-raid-capacity" type="number" min="0.01" max="1000000" step="any" value="8" required></label>
+      <label>单位<select id="radar-raid-unit"><option>TB</option><option>GB</option></select></label>
+      <button type="submit" class="radar-action">计算</button>
+    </form>
+    <p class="radar-note">按相同容量磁盘与单盘性能估算，未计文件系统、阵列元数据、控制器及重建开销。实际速率随负载变化。</p>
+    <div id="radar-raid-result" class="radar-extra-entry" aria-live="polite"></div>
+  </section>
+  <section data-view-pane="cidr" hidden aria-label="IPv4 子网计算">
+    <div class="radar-cidr-workspace">
+      <section class="radar-extra-entry radar-cidr-tool" aria-labelledby="radar-cidr-title">
+        <h2 id="radar-cidr-title">IPv4 子网计算器</h2>
+        <form id="radar-cidr-form" class="radar-panel-tools">
+          <label>IPv4 地址<input id="radar-cidr-input" value="192.168.10.0" placeholder="192.168.10.0 或 192.168.10.0/24" maxlength="48" spellcheck="false" autocomplete="off" required></label>
+          <label>前缀或子网掩码<input id="radar-cidr-mask" value="24" placeholder="24 或 255.255.255.0" maxlength="18" spellcheck="false" autocomplete="off" required></label>
+          <button class="radar-action" type="submit">计算</button>
+        </form>
+        <p class="radar-note">支持直接粘贴完整 CIDR。/31 用于点对点链路，/32 表示单个地址。</p>
+        <div id="radar-cidr-result" aria-live="polite"></div>
+      </section>
+
+      <section class="radar-extra-entry radar-cidr-tool" aria-labelledby="radar-subnet-split-title">
+        <h2 id="radar-subnet-split-title">子网划分</h2>
+        <form id="radar-subnet-split" class="radar-panel-tools">
+          <label>父网地址<input id="radar-subnet-parent" value="192.168.10.0/24" maxlength="48" spellcheck="false" autocomplete="off" required></label>
+          <label>父网范围<select id="radar-subnet-base"><option value="">按输入前缀</option><option value="8">A 类边界 /8</option><option value="16">B 类边界 /16</option><option value="24">C 类边界 /24</option></select></label>
+          <label>划分依据<select id="radar-subnet-mode"><option value="prefix">目标前缀</option><option value="count">最少子网数</option><option value="hosts">每网最少主机数</option></select></label>
+          <label><span id="radar-subnet-value-label">目标前缀</span><input id="radar-subnet-value" type="number" min="0" max="32" step="1" value="26" required></label>
+          <button class="radar-action" type="submit">划分</button>
+        </form>
+        <p class="radar-note" id="radar-subnet-status" role="status"></p>
+        <div id="radar-subnet-list" hidden>
+          <div class="radar-table-wrap" tabindex="0" role="region" aria-label="子网划分结果">
+            <table class="radar-table">
+              <thead><tr><th scope="col">子网</th><th scope="col">起始主机</th><th scope="col">结束主机</th><th scope="col">广播地址</th></tr></thead>
+              <tbody id="radar-subnet-rows"></tbody>
+            </table>
+          </div>
+          <div class="radar-subnet-pagination" id="radar-subnet-pagination" aria-label="子网分页">
+            <button type="button" class="radar-action" id="radar-subnet-prev">上一页</button>
+            <span id="radar-subnet-page" role="status"></span>
+            <button type="button" class="radar-action" id="radar-subnet-next">下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="radar-cidr-converters">
+        <section class="radar-extra-entry radar-cidr-tool" aria-labelledby="radar-mask-title">
+          <h2 id="radar-mask-title">子网掩码换算</h2>
+          <form id="radar-mask-form" class="radar-panel-tools">
+            <label>前缀、十进制或十六进制掩码<input id="radar-mask-input" value="/24" placeholder="/24、255.255.255.0 或 FF.FF.FF.00" maxlength="18" spellcheck="false" autocomplete="off" required></label>
+            <button class="radar-action" type="submit">换算</button>
+          </form>
+          <div id="radar-mask-result" aria-live="polite"></div>
+        </section>
+        <section class="radar-extra-entry radar-cidr-tool" aria-labelledby="radar-host-mask-title">
+          <h2 id="radar-host-mask-title">按主机数计算掩码</h2>
+          <form id="radar-host-mask-form" class="radar-panel-tools">
+            <label>至少容纳多少台主机<input id="radar-host-mask-input" type="number" min="1" max="4294967294" step="1" value="254" required></label>
+            <button class="radar-action" type="submit">计算</button>
+          </form>
+          <p class="radar-note">按常规子网预留网络和广播地址。</p>
+          <div id="radar-host-mask-result" aria-live="polite"></div>
+        </section>
+        <section class="radar-extra-entry radar-cidr-tool" aria-labelledby="radar-ip-format-title">
+          <h2 id="radar-ip-format-title">IPv4 进制转换与按位取反</h2>
+          <form id="radar-ip-format-form" class="radar-panel-tools">
+            <label>输入格式<select id="radar-ip-base"><option value="dotted">点分十进制</option><option value="binary">二进制</option><option value="hex">十六进制</option><option value="decimal">32 位十进制整数</option></select></label>
+            <label>IPv4 值<input id="radar-ip-format-input" value="192.168.10.1" maxlength="40" spellcheck="false" autocomplete="off" required></label>
+            <button class="radar-action" type="submit">换算</button>
+          </form>
+          <div id="radar-ip-format-result" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+  <section data-view-pane="ports" hidden aria-label="常见与敏感端口速查">
+    <div class="radar-panel-tools">
+      <label>端口号或服务名<input id="radar-port-query" type="search" placeholder="例如 3389、6379、RDP、Redis" autocomplete="off"></label>
+    </div>
+    <div class="radar-content" data-output="ports"></div>
+  </section>
+  <section data-view-pane="certificate" hidden aria-label="SSL 证书">
+    <form id="radar-certificate-form" class="radar-panel-tools radar-extra-tools">
+      <label>公网域名<input id="radar-certificate-host" type="text" placeholder="例如 dosbat.com" required maxlength="254" spellcheck="false" autocomplete="off"></label>
+      <button type="submit" class="radar-action">检查证书</button>
+    </form>
+    <p class="radar-note">从服务端连接目标的 443 端口，分别尝试 TLS 1.2 和 TLS 1.3。结果取自探测节点所见证书。</p>
+    <p id="radar-certificate-status" class="radar-note" role="status">请输入域名开始查询。</p>
+    <div class="radar-content" data-output="certificate"></div>
+  </section>
+</section>

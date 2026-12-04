@@ -1,0 +1,284 @@
+{
+  "at": "2026-12-04",
+  "items": [
+    {
+      "port": 21,
+      "name": "FTP",
+      "protocol": "TCP",
+      "exposure": "限制访问",
+      "aliases": "文件传输",
+      "hardening": "优先使用 SFTP；遗留服务使用 FTPS，并限定访问来源。"
+    },
+    {
+      "port": 22,
+      "name": "SSH / SFTP",
+      "protocol": "TCP",
+      "exposure": "限制访问",
+      "aliases": "远程终端 文件传输",
+      "hardening": "使用密钥和堡垒机，限制来源地址；验证可用后关闭密码登录。"
+    },
+    {
+      "port": 23,
+      "name": "Telnet",
+      "protocol": "TCP",
+      "exposure": "避免直接暴露",
+      "aliases": "远程终端 明文",
+      "hardening": "用 SSH 代替。必须保留时置于隔离管理网。"
+    },
+    {
+      "port": 25,
+      "name": "SMTP",
+      "protocol": "TCP",
+      "exposure": "按邮件角色开放",
+      "aliases": "邮件 mail",
+      "hardening": "禁用开放中继，配置邮件身份验证和投递策略。"
+    },
+    {
+      "port": 53,
+      "name": "DNS",
+      "protocol": "TCP / UDP",
+      "exposure": "区分权威与递归",
+      "aliases": "域名解析 domain",
+      "hardening": "权威服务按需开放；限制递归客户端和区域传送权限。"
+    },
+    {
+      "port": 67,
+      "name": "DHCP 服务端",
+      "protocol": "UDP",
+      "exposure": "仅局域网",
+      "aliases": "地址分配",
+      "hardening": "在接入交换机启用 DHCP Snooping，并限制可信上联端口。"
+    },
+    {
+      "port": 80,
+      "name": "HTTP",
+      "protocol": "TCP",
+      "exposure": "按业务开放",
+      "aliases": "web 网页",
+      "hardening": "将正常访问跳转至 HTTPS，单独保留确实需要的公开路径。"
+    },
+    {
+      "port": 110,
+      "name": "POP3",
+      "protocol": "TCP",
+      "exposure": "避免明文",
+      "aliases": "邮件 mail",
+      "hardening": "优先使用带 TLS 的 POP3S，停用明文登录。"
+    },
+    {
+      "port": 123,
+      "name": "NTP",
+      "protocol": "UDP",
+      "exposure": "按需限流",
+      "aliases": "时间同步",
+      "hardening": "限制管理查询来源，按需允许客户端授时并设置限流。"
+    },
+    {
+      "port": 143,
+      "name": "IMAP",
+      "protocol": "TCP",
+      "exposure": "避免明文",
+      "aliases": "邮件 mail",
+      "hardening": "要求 STARTTLS 或改用 IMAPS，避免明文认证。"
+    },
+    {
+      "port": 161,
+      "name": "SNMP",
+      "protocol": "UDP",
+      "exposure": "仅管理网",
+      "aliases": "网管 监控",
+      "hardening": "优先使用具有认证和加密的 SNMPv3，限制管理端来源。"
+    },
+    {
+      "port": 389,
+      "name": "LDAP",
+      "protocol": "TCP",
+      "exposure": "仅可信网络",
+      "aliases": "目录 Active Directory",
+      "hardening": "要求 TLS 和适当的绑定认证，限制客户端来源。"
+    },
+    {
+      "port": 443,
+      "name": "HTTPS",
+      "protocol": "TCP；HTTP/3 可用 UDP",
+      "exposure": "按业务开放",
+      "aliases": "web tls ssl",
+      "hardening": "启用 TLS 1.2／1.3，监控证书到期并及时更新服务。"
+    },
+    {
+      "port": 445,
+      "name": "SMB / CIFS",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "共享文件 Samba Windows",
+      "hardening": "在边界阻断公网直连；停用 SMBv1，按需启用 SMB 签名或加密。",
+      "url": "https://learn.microsoft.com/windows-server/storage/file-server/smb-secure-traffic"
+    },
+    {
+      "port": 465,
+      "name": "SMTPS",
+      "protocol": "TCP",
+      "exposure": "按邮件角色开放",
+      "aliases": "邮件 mail",
+      "hardening": "启用 TLS 和认证，限制提交权限，防止开放中继。"
+    },
+    {
+      "port": 587,
+      "name": "SMTP Submission",
+      "protocol": "TCP",
+      "exposure": "按邮件角色开放",
+      "aliases": "邮件 mail",
+      "hardening": "要求身份认证和 TLS，配置发信速率限制。"
+    },
+    {
+      "port": 636,
+      "name": "LDAPS",
+      "protocol": "TCP",
+      "exposure": "仅可信网络",
+      "aliases": "加密目录 Active Directory",
+      "hardening": "启用证书验证，限制查询范围及来源网络。"
+    },
+    {
+      "port": 993,
+      "name": "IMAPS",
+      "protocol": "TCP",
+      "exposure": "按邮件角色开放",
+      "aliases": "邮件 mail",
+      "hardening": "启用 TLS 和账户保护措施，限制异常认证。"
+    },
+    {
+      "port": 995,
+      "name": "POP3S",
+      "protocol": "TCP",
+      "exposure": "按邮件角色开放",
+      "aliases": "邮件 mail",
+      "hardening": "启用 TLS，仅为有收信需求的账户开放。"
+    },
+    {
+      "port": 1433,
+      "name": "Microsoft SQL Server",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "mssql 数据库",
+      "hardening": "限定应用子网来源，启用 TLS，应用账号使用最小权限。"
+    },
+    {
+      "port": 1521,
+      "name": "Oracle Database Listener",
+      "protocol": "TCP",
+      "exposure": "仅可信网络",
+      "aliases": "数据库",
+      "hardening": "限定监听器访问来源，按需配置 TCPS 与数据库认证。"
+    },
+    {
+      "port": 2049,
+      "name": "NFS",
+      "protocol": "TCP / UDP，视版本而定",
+      "exposure": "仅可信网络",
+      "aliases": "文件共享",
+      "hardening": "优先使用 NFSv4，限制导出网段和文件权限。"
+    },
+    {
+      "port": 2375,
+      "name": "Docker Engine API（未启用 TLS）",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "Docker daemon 容器",
+      "hardening": "优先用本地套接字或 SSH；确需远程 TCP 时启用双向 TLS。",
+      "url": "https://docs.docker.com/engine/security/protect-access/"
+    },
+    {
+      "port": 2376,
+      "name": "Docker Engine API（TLS）",
+      "protocol": "TCP",
+      "exposure": "仅管理网",
+      "aliases": "Docker daemon 容器",
+      "hardening": "使用双向 TLS 校验客户端，并限定管理网来源。",
+      "url": "https://docs.docker.com/engine/security/protect-access/"
+    },
+    {
+      "port": 3306,
+      "name": "MySQL / MariaDB",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "数据库",
+      "hardening": "绑定私网地址，限制应用来源，启用 TLS 和最小权限账号。"
+    },
+    {
+      "port": 3389,
+      "name": "RDP",
+      "protocol": "TCP / UDP",
+      "exposure": "禁止公网直连",
+      "aliases": "远程桌面 Windows",
+      "hardening": "通过 VPN 或 RD Gateway 接入，启用网络级别身份验证，按条件启用 MFA。",
+      "url": "https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-v2-network-security"
+    },
+    {
+      "port": 5432,
+      "name": "PostgreSQL",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "postgres pgsql 数据库",
+      "hardening": "使用 hostssl 和精确的 pg_hba.conf 网段规则，并限定数据库角色权限。",
+      "url": "https://www.postgresql.org/docs/current/ssl-tcp.html"
+    },
+    {
+      "port": 5900,
+      "name": "VNC",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "远程桌面",
+      "hardening": "通过 VPN 或受控隧道进入，启用加密和身份认证。"
+    },
+    {
+      "port": 6379,
+      "name": "Redis",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "缓存 key-value",
+      "hardening": "绑定受信接口，启用保护模式与 ACL；跨网访问使用 TLS。",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/"
+    },
+    {
+      "port": 6443,
+      "name": "Kubernetes API",
+      "protocol": "TCP",
+      "exposure": "仅管理网",
+      "aliases": "k8s apiserver",
+      "hardening": "限制控制面访问来源，启用身份认证、RBAC 和审计。"
+    },
+    {
+      "port": 8080,
+      "name": "HTTP（常见备用端口）",
+      "protocol": "TCP",
+      "exposure": "按业务开放",
+      "aliases": "代理 web",
+      "hardening": "区分公开服务和管理界面，管理端仅通过受控入口访问。"
+    },
+    {
+      "port": 8443,
+      "name": "HTTPS（常见备用端口）",
+      "protocol": "TCP",
+      "exposure": "按业务开放",
+      "aliases": "tls 管理端",
+      "hardening": "核对管理界面暴露范围，并设置认证和网络访问控制。"
+    },
+    {
+      "port": 9200,
+      "name": "Elasticsearch HTTP API",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "elastic 搜索",
+      "hardening": "限定应用网段，开启 HTTPS、认证与角色权限。"
+    },
+    {
+      "port": 27017,
+      "name": "MongoDB",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "mongo 数据库",
+      "hardening": "绑定私网接口，启用认证和 TLS，使用最小权限角色。",
+      "url": "https://www.mongodb.com/docs/manual/administration/security-checklist/"
+    }
+  ]
+}

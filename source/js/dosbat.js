@@ -175,6 +175,9 @@
     }
     if (event.key === 'Escape') {
       if (search.open) search.close();
+      const toolDetails = document.activeElement.closest('#tools-menu[open]');
+      if (toolDetails) toolDetails.querySelector('summary').focus();
+      if (document.activeElement.closest('#mobile-menu')) $('#menu-toggle').focus();
       all('header details[open], .floating details[open]').forEach(details => { details.open = false; });
       $('#mobile-menu').hidden = true;
       $('#menu-toggle').setAttribute('aria-expanded', 'false');
@@ -229,7 +232,9 @@
     $('#menu-toggle').setAttribute('aria-expanded', String(!menu.hidden));
   });
   document.addEventListener('click', event => {
-    if (!event.target.closest('details')) all('header details, .floating details').forEach(details => { details.open = false; });
+    all('header details[open], .floating details[open]').forEach(details => {
+      if (!details.contains(event.target)) details.open = false;
+    });
     if (!event.target.closest('#menu-toggle, #mobile-menu')) { menu.hidden = true; $('#menu-toggle').setAttribute('aria-expanded', 'false'); }
   });
   const topButton = $('#top-button');

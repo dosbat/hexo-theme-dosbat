@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-04",
+  "items": [
+    {
+      "name": "Cloudflare Workers",
+      "type": "免费计划",
+      "quota": "100,000 请求/日（Workers Free）",
+      "limit": "次数按 UTC 日重置，Pages Functions 计入 Workers，用量和 CPU 限制分别计算。",
+      "url": "https://developers.cloudflare.com/workers/platform/limits/"
+    },
+    {
+      "name": "Vercel Hobby",
+      "type": "免费计划",
+      "quota": "每月 100 万次函数调用额度",
+      "limit": "适用于个人非商业项目，CPU 与内存各自计量，达到部分限制后需等待窗口重置。",
+      "url": "https://vercel.com/docs/plans/hobby"
+    },
+    {
+      "name": "GitHub Pages",
+      "type": "免费计划",
+      "quota": "发布后站点上限 1 GB，软带宽上限 100 GB/月",
+      "limit": "GitHub Free 支持公开仓库，商业交易站点受使用规则约束。",
+      "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits"
+    },
+    {
+      "name": "Oracle Cloud",
+      "type": "长期免费 + 限期赠送",
+      "quota": "Always Free 资源另有额度，新账户另有 US$300 / 30 天试用",
+      "limit": "按区域和产品限制核对，升级按量计费后超额用量可能产生费用。",
+      "url": "https://www.oracle.com/cloud/free/"
+    },
+    {
+      "name": "阿里云国际站",
+      "type": "试用与优惠",
+      "quota": "按产品、账号和活动资格提供",
+      "limit": "领取前核对地区、试用到期时间和续费条件。",
+      "url": "https://www.alibabacloud.com/free"
+    },
+    {
+      "name": "腾讯云国际站",
+      "type": "试用与优惠",
+      "quota": "以活动页显示的产品和可领取额度为准",
+      "limit": "核对适用地区、新用户资格、到期处理和续费价格。",
+      "url": "https://www.tencentcloud.com/act/free"
+    }
+  ]
+}

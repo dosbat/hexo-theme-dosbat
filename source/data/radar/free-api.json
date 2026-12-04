@@ -1,0 +1,66 @@
+{
+  "at": "2026-12-04",
+  "items": [
+    {
+      "name": "Google AI Studio",
+      "brand": "google",
+      "offer": "部分 Gemini / Gemma 模型设免费层",
+      "rpm": "按模型和项目",
+      "rpd": "按模型和项目",
+      "card": "免费层通常无需绑定账单，部分项目需验证",
+      "url": "https://aistudio.google.com/docs/billing",
+      "limits": "https://aistudio.google.com/rate-limit"
+    },
+    {
+      "name": "GroqCloud",
+      "offer": "免费层 · 以 gpt-oss-20b 为例",
+      "rpm": "30",
+      "rpd": "1,000",
+      "card": "免费层无需支付方式",
+      "url": "https://console.groq.com/docs/rate-limits"
+    },
+    {
+      "name": "Cerebras",
+      "offer": "新账户 $5／30 天 · 以 gpt-oss-120b 为例",
+      "rpm": "5",
+      "rpd": "官方表未列 RPD，另有 100 万 TPD",
+      "card": "需验证支付方式",
+      "url": "https://inference-docs.cerebras.ai/support/rate-limits"
+    },
+    {
+      "name": "OpenRouter",
+      "offer": ":free 模型；购买符合门槛的额度可提高日限",
+      "rpm": "20",
+      "rpd": "50；满足充值条件后 1,000",
+      "card": "基础额度无需充值",
+      "url": "https://openrouter.ai/collections/free-models"
+    },
+    {
+      "name": "阿里云百炼",
+      "brand": "alibabacloud",
+      "offer": "北京地域新人额度，通常每模型 100 万 Token／90 天",
+      "rpm": "按模型和账号",
+      "rpd": "按模型和账号",
+      "card": "需要实名认证；绑卡要求以控制台为准",
+      "url": "https://help.aliyun.com/zh/model-studio/new-free-quota",
+      "limits": "https://help.aliyun.com/zh/model-studio/rate-limit"
+    },
+    {
+      "name": "腾讯云混元",
+      "brand": "tencentcloud",
+      "offer": "首次开通，符合条件的生文模型共享 100 万 Token，有效期 1 年",
+      "rpm": "按模型和账号",
+      "rpd": "按模型和账号",
+      "card": "需通过认证；绑卡要求以控制台为准",
+      "url": "https://cloud.tencent.com/document/product/1729/97731"
+    },
+    {
+      "name": "火山方舟",
+      "offer": "新用户试用；支持安心体验模式的模型可使用 50 万 Token 免费额度",
+      "rpm": "按模型和接入点",
+      "rpd": "按模型和接入点",
+      "card": "绑卡要求以控制台为准",
+      "url": "https://docs.volcengine.com/docs/ark/free-tokens-only-mode?lang=zh"
+    }
+  ]
+}

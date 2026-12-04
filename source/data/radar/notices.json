@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-04",
+  "items": [
+    {
+      "date": "2026-11-30",
+      "kind": "模型下线",
+      "name": "GitHub Copilot 下线 Claude Opus 4.8 (fast)",
+      "brand": "github",
+      "text": "该变体已从 Copilot 的模型选择器移除。固定使用该变体的工作流可切换至受支持的 Claude Opus 版本。",
+      "url": "https://github.blog/changelog/2026-11-30-claude-opus-4-8-fast-deprecated-on-november-30-2026/"
+    },
+    {
+      "date": "2026-09-23",
+      "kind": "运行时退役",
+      "name": "GitHub Actions 结束 Node.js 20 Action 运行时支持",
+      "brand": "github",
+      "text": "JavaScript Action 改由 Node.js 24 运行。自维护 Action 需要检查 runs.using，工作流需要检查引用的 Action 版本。",
+      "url": "https://github.blog/changelog/2026-09-23-node-20-is-no-longer-available-in-github-actions/"
+    },
+    {
+      "date": "2025-09-15",
+      "kind": "停止维护",
+      "name": "Redis Stack 6.2／7.2／7.4 停止发布补丁",
+      "text": "Redis 已将相关功能并入 Redis 8，仍在运行旧 Redis Stack 的服务可按官方升级指南规划迁移。",
+      "url": "https://redis.io/blog/redis-8-ga/"
+    },
+    {
+      "date": "2025-05-01",
+      "kind": "许可变更",
+      "name": "Redis 8 增加 AGPLv3 许可选项",
+      "text": "Redis 8 同时提供 AGPLv3、RSALv2 和 SSPLv1，升级时可按部署及分发方式核对适用条款。",
+      "url": "https://redis.io/blog/redis-8-ga/"
+    },
+    {
+      "date": "2025-04-08",
+      "kind": "平台政策",
+      "name": "Docker Hub 保留原有拉取限额",
+      "brand": "docker",
+      "text": "此前拟于 4 月 1 日执行的调整暂缓。现行文档列出每 6 小时匿名 100 次、已登录 Personal 用户 200 次。",
+      "url": "https://www.docker.com/blog/revisiting-docker-hub-policies-prioritizing-developer-experience/",
+      "policy": "https://docs.docker.com/docker-hub/usage/pulls/"
+    }
+  ]
+}

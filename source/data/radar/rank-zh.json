@@ -1,0 +1,248 @@
+{
+  "846652073ab-eng/agent-event-hooks": {
+    "Event middleware for AI coding agents: hooks, guardrails, deferred triggers, refusal folding": "面向 AI 编程智能体的事件中间件，提供事件钩子、约束和延后触发。"
+  },
+  "affaan-m/ecc": {
+    "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond.": "面向 Claude Code、Codex 等编程智能体的工作流和性能工具，涵盖技能、记忆与研究。"
+  },
+  "agentes-chat/agentes-chat": {
+    "Open-source, self-hosted Slack alternative where your team and AI agents work together in channels and DMs. Agents run on Claude, ChatGPT/Codex, Gemini or Grok, with MCP tools, their own computer and browser, routines, memory and approvals.": "可自托管的开源协作聊天平台，供团队和配有 MCP 工具的 AI 智能体共同工作。"
+  },
+  "ai-job-search-dev/ai-job-search": {
+    "The job search that runs on your machine. AI job application framework built on Claude Code: evaluate postings, tailor CVs, write cover letters, prep interviews. Fork it and own it.": "在本机运行的求职工具，支持评估职位、定制简历和准备面试。"
+  },
+  "alesha-pro/llm.asm": {
+    "Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Braille TUI (32 KB) in 100% pure x86-64 NASM assembly. Zero C, zero libc, zero dependencies.": "完全以 x86-64 NASM 汇编实现的 Qwen3-0.6B 推理、可启动系统与 Mini-GPT 训练器。"
+  },
+  "anthropics/skills": {
+    "Public repository for Agent Skills": "Anthropic 的公开 Agent Skills 示例仓库。"
+  },
+  "automatic1111/stable-diffusion-webui": {
+    "Stable Diffusion web UI": "Stable Diffusion 的网页操作界面。"
+  },
+  "backnotprop/plannotator": {
+    "The workspace to stay in the loop and on top of agents - shape, decide, plan, annotate, review code, share with team, and send all feedback to agents with one click.": "用于审阅智能体计划和代码的协作空间，支持批注并一键回传反馈。"
+  },
+  "barrierpupa58/upscayl": {
+    "Free AI image upscaler for Windows. Real-ESRGAN models, GPU acceleration and batch mode. Upscale 4× (or 16×) offline with no watermarks and no uploads. Installer and portable build.": "Windows 免费 AI 图片放大工具。使用 Real-ESRGAN，支持 GPU 加速和批处理，可离线放大 4 倍或 16 倍，无水印且无需上传。"
+  },
+  "blessingyakubu400-art/coregold-usdt-vcc-openai-aws-reinvent-partnership-cloud-compute-billing-guide": {
+    "Following OpenAI and AWS expanding their partnership at re:Invent to provide scale and compute resources for next-gen models, global teams need on-demand funding—discover how CoreGold virtual cards turn USDT into US-issued virtual cards for": "介绍 CoreGold 虚拟卡如何把 USDT 转为美国发行的虚拟卡，用于云服务支出。"
+  },
+  "burntsushi/ripgrep": {
+    "ripgrep recursively searches directories for a regex pattern while respecting your gitignore": "遵循 Git 忽略规则，使用正则表达式递归搜索目录。"
+  },
+  "clickhouse/clickhouse": {
+    "ClickHouse® is a real-time analytics database management system": "用于实时分析查询的数据库管理系统。"
+  },
+  "cogwheel0/conduit": {
+    "Native iOS and Android client for Open WebUI, direct OpenAI-compatible, Ollama, and Hermes agents.": "Open WebUI 等服务的 iOS 与 Android 原生客户端，也可直接连接兼容 OpenAI 的接口和 Ollama。"
+  },
+  "comfy-org/comfyui": {
+    "The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in the world.": "模块化扩散模型工具，提供节点式界面、API 和本地推理后端。"
+  },
+  "dbeaver/dbeaver": {
+    "Free universal database tool and SQL client": "免费的通用数据库工具与 SQL 客户端。"
+  },
+  "dietrichgebert/ponytail": {
+    "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.": "帮助编程智能体控制实现范围，减少多余代码。"
+  },
+  "dodaios/ste80-humanizer": {
+    "STE80 Humanizer: agent skill that removes AI tells and rewrites text 80% of the way to ASD-STE100 (Simplified Technical English), the method Andrej Karpathy shared.": "把文本改写得更接近 ASD-STE100 简明技术英语的智能体技能。"
+  },
+  "el4cteo/rust-blender-mcp": {
+    "Blender MCP, in Rust. 20x faster tool calls.": "用 Rust 实现的 Blender MCP 服务，专注于提升工具调用速度。"
+  },
+  "f/prompts.chat": {
+    "f.k.a. Awesome ChatGPT Prompts. Share, discover, and collect prompts from the community. Free and open source — self-host for your organization with complete privacy.": "原 Awesome ChatGPT Prompts。可分享、发现和收藏社区提示词，也支持自托管。"
+  },
+  "firecrawl/firecrawl": {
+    "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.": "为 AI 智能体提供网页访问和 Alexandria 内容库的知识基础设施。"
+  },
+  "forcecarpenterhearth/freellmapi-hub": {
+    "Community fork of FreeLLMAPI — 10 billion tokens per month across 87 free LLM providers behind one OpenAI-compatible /v1 endpoint, packaged as a portable Windows server and installer.": "FreeLLMAPI 社区分支，将多家大模型服务汇入一个兼容 OpenAI 的接口，提供 Windows 便携版与安装版。"
+  },
+  "github/spec-kit": {
+    "💫 Toolkit to help you get started with SDD or any other process!": "帮助团队启动规范驱动开发的工具包。"
+  },
+  "golemcloud/golem": {
+    "Golem is a secure, reliable runtime for agents, tools, and artifacts, powered by lightweight durable WASM VMs, with permissions agents can't bypass.": "基于轻量级 WASM 虚拟机的持久运行时，服务于智能体、工具和生成产物。"
+  },
+  "google-deepmind/robotics-antigravity-plugin": {
+    "GDM Robotics Skills for agentic robotics workflows across simulation and real robots.": "Google DeepMind 的智能体机器人技能，覆盖模拟与实体机器人工作流。"
+  },
+  "google-labs-code/stitch-skills": {
+    "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.": "为 Stitch MCP 服务编写的技能库，兼容 Gemini CLI、Claude Code、Cursor 等智能体。"
+  },
+  "google/elephant-goldfish-model": {
+    "Open-source plugin for designing and reviewing software with agents": "用于借助智能体设计和审查软件的开源插件。"
+  },
+  "graphify-labs/graphify": {
+    "Turn any codebase, with its docs, SQL schemas, configs, and PDFs, into a queryable knowledge graph. A /graphify skill for Claude Code, Cursor, Codex, and Gemini CLI: local deterministic AST parsing, every edge explained, no vector store.": "将代码、文档、SQL 模式与配置转成可查询的知识图谱，使用本地 AST 解析。"
+  },
+  "hkuds/cli-anything": {
+    "\"CLI-Anything: Making ALL Software Agent-Native\" -- CLI-Hub: https://clianything.cc/": "将软件功能封装成命令行接口，让 AI 智能体可以使用。相关项目可在 CLI-Hub 查阅。"
+  },
+  "huawei-csl/macaq": {
+    "SOTA model-agnostic quantization for GGUF, local inference and beyond, accepted at AAAI'27. Quantize and run text, image, video and audio models with llama.cpp, vLLM, Diffusers and PyTorch.": "面向 GGUF 和本地推理的通用量化工具，支持文本、图像、音频和视频模型。"
+  },
+  "huggingface/transformers": {
+    "🤗 Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models, for both inference and training.": "Hugging Face 的模型定义框架，支持文本、视觉、音频与多模态模型的训练和推理。"
+  },
+  "josssphzhou/poki": {
+    "Poki uses your iPhone like you do. An open-source agent app that runs on your iPhone, reads the screen, and taps, types and swipes in real apps with your own model account.": "在 iPhone 上运行的开源智能体，可读取屏幕，并在应用内执行点击、输入和滑动。"
+  },
+  "kajisho5/ffmpeg-skill": {
+    "Local video editor for coding agents: 41 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.": "为编程智能体提供 41 项 FFmpeg 工具，支持本地剪辑、字幕、重构画面和导出。"
+  },
+  "kirodotdev/kirocrew": {
+    "A persistent workspace for development work that self-improves and continues beyond one session.": "跨会话持续运行并能逐步改进的开发工作空间。"
+  },
+  "kortix-ai/companyos": {
+    "Kortix CompanyOS – the open-source operating system for the AI-native company. Connect every data source, orchestrate agents, and keep their skills, memory and connectors in one git repo you own. Any model, in our cloud or yours.": "开源的 AI 企业运行平台，可在同一 Git 仓库管理智能体、记忆、技能与连接器。"
+  },
+  "langchain-ai/langchain": {
+    "The agent engineering platform.": "用于构建和部署智能体的开发平台。"
+  },
+  "langfuse/langfuse": {
+    "🪢 Open source AI engineering platform: AI Gateway, agent observability, evals, and prompt/skill management, built on OpenTelemetry. One open platform for every AI call and every agent. Self-host or use Langfuse Cloud.": "基于 OpenTelemetry 的 AI 工程平台，提供模型网关、智能体观测、评估和提示词管理。"
+  },
+  "langgenius/dify": {
+    "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack.": "在协作工作区搭建智能体工作流和 RAG 应用，支持云端、VPC 或自托管部署。"
+  },
+  "librechat-ai/librechat": {
+    "The open-source, self-hosted AI platform. Unified access to OpenAI, Claude, Gemini, DeepSeek, local models & more. Features Agents, Subagents, MCP, Skills, Artifacts, Code Interpreter, Web Search, Memory, Projects, Scheduled Chats, Agent Ch": "可自托管的开源 AI 平台，统一接入多种模型，提供智能体、MCP、代码解释器和搜索等能力。"
+  },
+  "lumidarin/agy-capsule": {
+    "Context usage, model quotas, token breakdowns, and generation metrics — right in your Antigravity composer.": "在 Antigravity 中查看上下文用量、模型额度和生成指标。"
+  },
+  "mankidev/antialgorithm": {
+    "Agent skill that steers the model away from its first, most average pick in creative work: names, ideas, logo, posters, UI.": "帮助模型在命名、创意和界面设计中跳出第一个常见答案的技能。"
+  },
+  "mastra-ai/mastra": {
+    "Mastra is the modern TypeScript framework for AI-powered applications and agents.": "基于 TypeScript 的 AI 应用和智能体开发框架。"
+  },
+  "memvid/memvid": {
+    "Memory layer for AI Agents. Replace complex RAG pipelines with a serverless, single-file memory layer. Give your agents instant retrieval and long-term memory.": "为 AI 智能体提供无服务器、单文件的记忆层，支持即时检索与长期记忆。"
+  },
+  "microsoft/generative-ai-for-beginners": {
+    "21 Lessons, Get Started Building with Generative AI": "通过 21 节课程入门生成式 AI 应用开发。"
+  },
+  "molly554/whiteboard-ai-tutor": {
+    "Open-source whiteboard AI tutor with animated lessons and interactive playback. Compare Claude, Gemini & DeepSeek across 288 generation runs and 64 blind-reviewed boards.": "开源 AI 白板导师，提供动画讲解和互动回放，并比较多个模型。"
+  },
+  "morluto/rea": {
+    "Reverse engineer anything with agents, from app behavior down to native binaries.": "借助智能体分析软件，从应用行为到原生二进制。"
+  },
+  "morrowmake/fitq": {
+    "FITQ (Fewest-Instruction Trellis Quantization) — open format specification, C99/Python reference decoders, and conformance vectors": "FITQ 量化的开放规范，含 C99 和 Python 参考解码器及一致性测试数据。"
+  },
+  "mvanhorn/last30days-skill": {
+    "The #1 agentic social search engine. AI agent skill that researches any topic across Reddit, X, YouTube, TikTok, HN, Polymarket & 15+ sources.": "供 AI 智能体使用的社交搜索技能，可从 Reddit、X、YouTube、TikTok、Hacker News 等来源研究主题。"
+  },
+  "n8n-io/n8n": {
+    "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations.": "支持可视化搭建、自定义代码和 AI 功能的工作流平台，可自托管或使用云服务。"
+  },
+  "nandhakishorm/sthiti": {
+    "A training method beyond fine-tuning: models that keep learning in use, with every change checked. An open project on safe superintelligence from Embedding Space.": "探索让模型在使用过程中继续学习，并逐次验证其更新的训练方法。"
+  },
+  "nano-collective/nanocoder": {
+    "An open coding agent for your terminal, built by a community collective rather than a company. Bring your own model, keep your code on your machine, and owe nothing to anyone.": "社区维护的终端编程智能体，可使用自选模型，让代码留在自己的机器。"
+  },
+  "nousresearch/hermes-agent": {
+    "The agent that grows with you": "能够随使用逐步成长的 AI 智能体。"
+  },
+  "nvidia/auto-ontology": {
+    "Auto Ontology is a Python framework for building semantic, graph-based reasoning layers over data. It enables deterministic query generation, better context retrieval, and more explainable AI for LLM and agent workflows.": "用于在数据上构建语义图推理层的 Python 框架，支持确定性查询生成和可解释检索。"
+  },
+  "obra/superpowers": {
+    "An agentic skills framework & software development methodology that works.": "为智能体协作开发提供技能框架和软件开发方法。"
+  },
+  "ollama/ollama": {
+    "Get up and running with Inkling, Kimi, GLM, MiniMax, DeepSeek, gpt-oss, Qwen, Gemma and other models.": "快速运行 Kimi、GLM、MiniMax、DeepSeek、gpt-oss、Qwen、Gemma 等模型。"
+  },
+  "open-webui/open-webui": {
+    "User-friendly AI Interface (Supports Ollama, OpenAI API, ...)": "易用的 AI 网页界面，支持 Ollama 和兼容 OpenAI 的接口。"
+  },
+  "openclaw/openclaw": {
+    "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞": "可在不同操作系统和平台运行、执行实际任务的 AI 智能体。"
+  },
+  "opensetlabs/openset-llm": {
+    "Fast local LLM inference on plain CPUs. No GPU, 8 GB of RAM. OpenAI-compatible server.": "仅用 CPU 进行本地大模型推理，提供兼容 OpenAI 的服务端。"
+  },
+  "pierridotite/mobile-agent-testers": {
+    "20 AI testers on 20 different phones, in parallel, on GitHub's free runners: Claude Code agents on iOS Simulators and Android emulators that find broken flows, translation, layout and accessibility bugs": "在 GitHub Runner 上并行用 AI 智能体测试 iOS 和 Android 应用，检查流程、布局、翻译和无障碍问题。"
+  },
+  "pingdotgg/t3code": {
+    "The best way to control Claude Code, Codex and more from any computer or phone": "从电脑或手机操控 Claude Code、Codex 等编程智能体。"
+  },
+  "privateinverter/comfyui": {
+    "Node-based GUI, API and backend for diffusion models. Build image, video and audio pipelines on a graph and run them 100% locally on Windows. Fast, modular, reproducible.": "适用于扩散模型的节点式界面、API 和后端。可在 Windows 本地搭建图像、视频和音频工作流。"
+  },
+  "qwenlm/qwen-code": {
+    "An open-source AI coding agent that lives in your terminal.": "在终端运行的开源 AI 编程智能体。"
+  },
+  "rocketride-org/rocketride-server": {
+    "RocketRide is an open source AI meta-harness with the only enterprise-grade runtime built on C++. Build, test and publish durable agents that scale in production.": "基于 C++ 运行时的开源 AI 智能体开发平台，支持构建、测试和发布可扩展的持久智能体。"
+  },
+  "scarletdonorhovel/kiri-agent-extended": {
+    "Extended community fork of kiri — the fast-growing open-source agent built in Rust, with extra provider support, memory plugins and a portable Windows build.": "Rust 开源智能体 kiri 的社区扩展，增加供应商支持、记忆插件和 Windows 便携版。"
+  },
+  "significant-gravitas/autogpt": {
+    "AutoGPT gives you a team of AI experts for research, content, sales, and operations. Use the managed platform or self-host with your own infrastructure and model access.": "用于研究、内容、销售与运营任务的 AI 平台，支持托管和自建。"
+  },
+  "sous-labs/songe": {
+    "A training engine for your local model, using your idle compute": "利用闲置算力训练本地模型的引擎。"
+  },
+  "spemakqy10k/schemagate": {
+    "Text-to-SQL access control: schema selection that gives the LLM only the tables the caller is allowed to read. Row-level-security-aware table pruning for LangChain, MCP and any SQL agent. Postgres, Oracle, MySQL, SQL Server. 75% fewer promp": "为文本转 SQL 系统提供访问控制，仅向模型展示调用者有权读取的表。"
+  },
+  "stacklok/toolhive": {
+    "ToolHive is an enterprise-grade platform for running and managing Model Context Protocol (MCP) servers.": "用于运行和管理 MCP 服务的企业级平台。"
+  },
+  "sybil-solutions/inference-optimisation-skill": {
+    "Agent skill for hill-climbing local LLM serving speed (decode, speculative decoding, prefill, KV, startup, TTFT) on any hardware and quantization": "用于逐步优化本地大模型推理速度的智能体技能，覆盖预填充、解码和首 Token 延迟。"
+  },
+  "tankfnmb-droid/coregold-usdt-vcc-nvidia-nemotron-4-super-enterprise-ai-billing-guide": {
+    "NVIDIA just unveiled Nemotron 4 Super to accelerate high-efficiency enterprise AI deployments—here is how builders and teams isolate cloud GPU budgets, streamline international SaaS checkouts, and manage multi-card spend with CoreGold.": "借 Nemotron 4 Super 的发布介绍通过 CoreGold 管理云 GPU 和 SaaS 预算。"
+  },
+  "tauricresearch/tradingagents": {
+    "TradingAgents: Towards Agentic Finance Research": "面向金融研究的多智能体框架。"
+  },
+  "tencent/weknora": {
+    "Open-source LLM knowledge platform: turn raw documents into a queryable RAG, an autonomous reasoning agent, and a self-maintaining Wiki.": "开源大模型知识平台，把原始文档转成可检索的 RAG、推理智能体和自维护 Wiki。"
+  },
+  "the-vibe-company/quivr": {
+    "An open-source engine that turns continuous content streams into search and monitoring. Durable ingestion, hybrid search, alerts, and plugins for formats, models and business rules.": "开源内容流检索与监测引擎，支持持续摄取、混合搜索、提醒和插件。"
+  },
+  "thesysdev/opendashboards": {
+    "Open Source Claude Dashboards": "面向 Claude 的开源仪表盘。"
+  },
+  "udecode/plate": {
+    "Rich-text editor with AI and shadcn/ui": "集成 AI 和 shadcn/ui 的富文本编辑器。"
+  },
+  "upscayl/upscayl": {
+    "🆙 Upscayl - #1 Free and Open Source AI Image Upscaler for Linux, MacOS and Windows.": "适用于 Linux、macOS 和 Windows 的免费开源 AI 图片放大工具。"
+  },
+  "vercel-labs/agent-browser": {
+    "Browser automation CLI for AI agents": "供 AI 智能体使用的浏览器自动化命令行工具。"
+  },
+  "vladduucckk/shadow-agent": {
+    "Shadow-mode comparison for AI agents: run a candidate preset beside production without side effects and diff how they decide.": "以影子模式并行运行候选与生产智能体配置，对比决策差异。"
+  },
+  "vllm-project/vllm": {
+    "A high-throughput and memory-efficient inference and serving engine for LLMs": "高吞吐、内存效率高的大语言模型推理和服务引擎。"
+  },
+  "voltagent/awesome-design-md": {
+    "A collection of DESIGN.md files analysis by popular brand design systems. Drop one into your project and let coding agents generate a matching UI.": "收集并分析热门品牌设计系统的 DESIGN.md 文件，供编程智能体生成相应风格的界面。"
+  },
+  "xinatian/mroffice": {
+    "MR Office is now part of MRNote → github.com/mrnote-ai/MRNote. The open-source editors closest to Microsoft Office (documents, spreadsheets, presentations, PDF, code) continue there with the MRNote AI workspace: notebooks, canvas, databases": "MR Office 已并入 MRNote，延续文档、表格、演示文稿、PDF 和代码编辑功能。"
+  },
+  "yc-software/qm": {
+    "Multiplayer agent harness for teams": "为团队协作设计的多用户智能体运行环境。"
+  },
+  "ysunyang4/nexus": {
+    "A local runtime for AI agents — persistent execution with checkpoints and rollback for web AI, local LLMs, and MCP clients. Tasks, memory, and checkpoints are stored on your own machine.": "提供持续执行、检查点与回滚的本地智能体运行环境。"
+  }
+}

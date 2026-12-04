@@ -1,0 +1,61 @@
+{
+  "at": "2026-12-04",
+  "items": [
+    {
+      "name": "Cursor",
+      "form": "IDE",
+      "free": "Hobby 的 Agent 和补全用量有限；方案以账号为准",
+      "price": "旧版 Pro $20/月；新方案看当前定价",
+      "models": "Cursor 自有模型；Claude、GPT、Gemini 等视方案",
+      "completion": "Tab 支持多行修改和光标预测",
+      "url": "https://prod.cursor.com/help/account-and-billing/pricing"
+    },
+    {
+      "name": "Claude Code",
+      "form": "CLI／IDE 扩展",
+      "free": "官方个人定价页把 Claude Code 列在 Pro",
+      "price": "Claude Pro $20/月（按月付）",
+      "models": "Claude Sonnet、Opus 等，取决于计划",
+      "completion": "终端对话、跨文件编辑和执行测试",
+      "url": "https://claude.com/pricing",
+      "brand": "claude"
+    },
+    {
+      "name": "Windsurf（Devin Desktop）",
+      "form": "IDE",
+      "free": "基础 Agent 额度；订阅页列出无限 Tab 补全",
+      "price": "Pro $20/月",
+      "models": "免费层模型有限，Pro 扩大模型选择",
+      "completion": "Tab 补全、内联编辑、Cascade 工作流",
+      "url": "https://devin.ai/pricing"
+    },
+    {
+      "name": "TRAE",
+      "form": "IDE",
+      "free": "Auto 模式，Agent 和补全用量有限",
+      "price": "Pro $20/月",
+      "models": "免费 Auto；Pro 提供手选模型",
+      "completion": "编辑器内补全；Pro 定价页列为无限",
+      "url": "https://www.trae.ai/pricing"
+    },
+    {
+      "name": "Cline",
+      "form": "IDE 扩展／CLI",
+      "free": "开源扩展免费；推理费用或免费额度由模型渠道决定",
+      "price": "扩展 $0；模型按使用量计费",
+      "models": "支持 OpenAI、Anthropic、Google 等自带 API Key",
+      "completion": "对话式 Agent，预览编辑和命令执行",
+      "url": "https://cline.bot/pricing"
+    },
+    {
+      "name": "Codex",
+      "form": "CLI／IDE 扩展／桌面",
+      "free": "ChatGPT Free 的 Codex 可用性及上限随计划变化",
+      "price": "ChatGPT Plus $20/月",
+      "models": "可用 Codex/GPT 模型取决于所用计划与客户端",
+      "completion": "以任务式修改、审查和终端交互为主",
+      "url": "https://openai.com/codex/",
+      "brand": "openai"
+    }
+  ]
+}

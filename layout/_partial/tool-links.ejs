@@ -1,0 +1,8 @@
+<% const radar = url_for('radar/'); %>
+<div class="tool-menu-group" role="group" aria-label="工具栏目">
+  <a class="nav-link" data-radar-tab="brief" href="<%= radar %>"<% if(page.radar_section==='brief'){ %> aria-current="page"<% } %>>今日简报</a>
+  <a class="nav-link" data-radar-tab="ai" href="<%= url_for('radar/ai/') %>"<% if(page.radar_section==='ai'){ %> aria-current="page"<% } %>>AI 与模型</a>
+  <a class="nav-link" data-radar-tab="price" href="<%= url_for('radar/price/') %>"<% if(page.radar_section==='price'){ %> aria-current="page"<% } %>>价格与额度</a>
+  <a class="nav-link" data-radar-tab="ops" href="<%= url_for('radar/ops/') %>"<% if(page.radar_section==='ops'){ %> aria-current="page"<% } %>>运维与网络</a>
+  <a class="nav-link" data-radar-tab="price" data-radar-view="prices" href="<%= url_for('radar/price/') %>?view=prices">全球比价</a>
+</div>
