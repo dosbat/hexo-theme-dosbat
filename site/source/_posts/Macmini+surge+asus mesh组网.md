@@ -4,7 +4,6 @@ tags:
   - Surge
 categories:
   - 网络技术
-  - 网络应用
 description: Clash 是由 Go 语言开发的按规则进行代理线路自动分流的代理工具。目前 Clash 是各个翻墙机场适配最广泛的客户端之一，也是我们最推荐翻墙者使用的翻墙客户端。Clash 的 GUI 图形化界面软件在 Windows、macOS、Android、iOS 等不同的操作系统上由不同的开发者着手维护，所以也拥有不同的名字，在用户界面和使用习惯上也略有差异。
 abbrlink: 5mipcygy
 permalink: 5mipcygy/

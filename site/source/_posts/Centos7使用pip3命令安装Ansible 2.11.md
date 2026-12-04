@@ -3,8 +3,7 @@ title: Centos7使用pip3命令安装Ansible 2.11
 tags:
   - Ansible
 categories:
-  - 容器与自动化
-  - 自动化运维
+  - 系统运维
 description: Ansible是新出现的自动化运维工具，基于Python开发，集合了众多运维工具（puppet、cfengine、chef、func、fabric）的优点，实现了批量系统配置、批量程序部署、批量运行命令等功能。
 abbrlink: rrxcmfbh
 permalink: rrxcmfbh/

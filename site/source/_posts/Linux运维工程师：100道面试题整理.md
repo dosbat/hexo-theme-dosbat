@@ -3,8 +3,7 @@ title: Linux运维工程师：100道面试题整理
 tags:
   - 面试题
 categories:
-  - 资料汇编
-  - 面试题库
+  - 其他分类
 cover: https://s21.ax1x.com/2024/10/16/pANJz3d.png
 description: 100道运维工程师面试题整理
 abbrlink: zyf1qr44

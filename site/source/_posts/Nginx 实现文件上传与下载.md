@@ -3,8 +3,7 @@ title: Nginx 实现文件的上传与下载
 tags:
   - Nginx
 categories:
-  - 服务与中间件
-  - Web 服务
+  - 系统运维
 description: Nginx是一款高性能、可靠的Web服务器软件，同时用作文件上传和下载
 abbrlink: p5vlb28u
 permalink: p5vlb28u/

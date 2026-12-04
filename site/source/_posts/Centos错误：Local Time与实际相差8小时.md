@@ -3,8 +3,7 @@ title: Centos错误：Local Time与实际相差8小时
 tags:
   - repo
 categories:
-  - Linux 系统
-  - 故障排查
+  - 系统运维
 description: Centos错误：Local Time与实际相差8小时
 abbrlink: 7pwfbdlf
 permalink: 7pwfbdlf/

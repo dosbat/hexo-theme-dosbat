@@ -6,8 +6,7 @@ tags:
   - 高可用
   - VRRP
 categories:
-  - 服务与中间件
-  - 高可用
+  - 系统运维
 description: 从 VRRP 选举原理到 keepalived.conf 逐行落地，覆盖 track_script 降权、nopreempt 非抢占、脑裂排查，以及阿里云 VPC 下改用 HaVip 加单播的完整步骤。
 cover: /images/keepalived-nginx-topology.png
 abbrlink: ajbvciu6

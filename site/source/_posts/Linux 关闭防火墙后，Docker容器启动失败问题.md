@@ -4,8 +4,7 @@ tags:
   - Docker
   - 防火墙
 categories:
-  - 容器与自动化
-  - Docker
+  - 系统运维
 description: >-
   由于Docker自身内部有一套网络，这套内部网路会依托Linux系统的防火墙，所以当我们将Linux系统的防火墙关闭时，Docker内部网络会被破坏，导致Docker容器启动异常报错
 abbrlink: 77bz9l91

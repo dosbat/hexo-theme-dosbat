@@ -3,8 +3,7 @@ title: 腾讯云TCP运维题库-单选题
 tags:
   - 考试
 categories:
-  - 资料汇编
-  - 认证备考
+  - 其他分类
 description: 腾讯云TCP运维题库-第一部分
 abbrlink: zisgiumi
 permalink: zisgiumi/

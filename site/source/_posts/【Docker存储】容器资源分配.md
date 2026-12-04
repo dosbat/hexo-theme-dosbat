@@ -3,8 +3,7 @@ title: 【Docker存储】Docker设置CPU和内存
 tags:
   - Docker
 categories:
-  - 容器与自动化
-  - Docker
+  - 系统运维
 description: cgroup是Control Groups的缩写，是Linux内核提供的一直可以限制、记录、隔离进程组所使用的物理资源，dokcer通过cgroup来控制容器使用的资源配额，包括CPU、内存、磁盘三大方面。
 abbrlink: qh94o32m
 permalink: qh94o32m/

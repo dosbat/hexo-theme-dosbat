@@ -1,8 +1,7 @@
 ---
 title: Centos8修改固定IP重启后不生效问题
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 cover: https://s21.ax1x.com/2024/10/19/pAUT7dI.png
 description: 在CentOS8中已废弃网络network.service因此需要使用nmcli配置ip地址
 abbrlink: wza302k5

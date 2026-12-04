@@ -1,8 +1,7 @@
 ---
 title: Centos8网络相关命令
 categories:
-  - Linux 系统
-  - 命令与 Shell
+  - 系统运维
 description: 因为`CentOS 8`系统，弃用了`network.service` ，采用`NetworkManager（NM）`为网卡启用命令，当然`CentOS 8` 也可以安装`network.service`作为网卡服务，但是为了适应版本，我们在这里还是得来看下`nmcli`的命令的使用。
 abbrlink: 7tp55bem
 permalink: 7tp55bem/

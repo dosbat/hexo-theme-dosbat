@@ -3,8 +3,7 @@ title: 网络免费收集的 iOS小火箭ID发布页
 tags:
   - IOS
 categories:
-  - 资料汇编
-  - 工具资源
+  - 其他分类
 description: 网络免费收集的 iOS小火箭ID发布页
 abbrlink: fx74od1x
 permalink: fx74od1x/

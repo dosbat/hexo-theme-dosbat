@@ -3,8 +3,7 @@ title: Nginx反代实现Kibana登录认证功能
 tags:
   - Nginx
 categories:
-  - 服务与中间件
-  - Web 服务
+  - 系统运维
 description: Kibana是一个流行的开源数据可视化和分析平台，它通常与Elasticsearch一起使用。然而，Kibana并不提供内置的身份验证和授权机制，这就需要我们自己实现。Nginx是一款高性能的Web服务器和反向代理服务器，具有灵活、可扩展的特点。通过配置Nginx反向代理，我们可以为Kibana添加身份验证和授权的功能，从而限制访问和保护数据安全。
 abbrlink: um7d77cm
 permalink: um7d77cm/

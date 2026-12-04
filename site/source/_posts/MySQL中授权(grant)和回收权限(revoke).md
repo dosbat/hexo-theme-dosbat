@@ -5,8 +5,7 @@ tags:
   - grant
   - revoke
 categories:
-  - 服务与中间件
-  - 数据库
+  - 系统运维
 description: MySQL通过GRANT与REVOKE来管理授权以及回收权限
 abbrlink: yi06o7jw
 permalink: yi06o7jw/

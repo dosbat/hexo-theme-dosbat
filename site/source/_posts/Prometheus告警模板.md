@@ -3,8 +3,7 @@ title: Prometheus告警模板
 tags:
   - Prometheus
 categories:
-  - 服务与中间件
-  - 监控告警
+  - 系统运维
 cover: https://s21.ax1x.com/2024/10/16/pANJz3d.png
 description: 记录日常工作Prometheus报警模板
 abbrlink: 9a4c1852

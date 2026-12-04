@@ -1,0 +1,5 @@
+<% ds_domains().forEach(domain => { %>
+  <a class="nav-link" href="<%= url_for(domain.path) %>"<% if(page.category===domain.name){ %> aria-current="page"<% } %>>
+    <%- ds_icon(domain.icon) %><%= domain.name %><span class="mono muted small"><%= domain.count %></span>
+  </a>
+<% }); %>

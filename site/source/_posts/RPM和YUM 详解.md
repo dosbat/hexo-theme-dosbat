@@ -4,8 +4,7 @@ tags:
   - rpm
   - yum
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 description: >-
   RPM一种用于互联网下载包的打包及安装工具,它生成具有RPM扩展名的文件。Yum是一个Shell前端软件包管理器.基于RPM包管理，能够从指定的服务器自动下载.RPM包并且安装,可以自动处理依赖性关系.并且一次性安装所有依赖的软件包.
 abbrlink: xjnzat4t

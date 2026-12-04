@@ -4,8 +4,7 @@ tags:
   - Grafana
   - Prometheus
 categories:
-  - 服务与中间件
-  - 监控告警
+  - 系统运维
 description: 使用Docker 安装和部署 Prometheus 和 Grafana 的简单教程
 abbrlink: xybz34ns
 permalink: xybz34ns/

@@ -3,8 +3,7 @@ title: Linux 清理缓存和缓存内容
 tags:
   - 缓存
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 description: 在大多数情况下，Linux缓存耗用的内存量并不会对系统性能产生太大的影响，因为缓存可以提高系统的性能并加快访问速度。因此，除非你确实需要清除缓存以释放内存，否则最好不要将清理缓存作为常规操作。
 abbrlink: 5pttvul2
 permalink: 5pttvul2/

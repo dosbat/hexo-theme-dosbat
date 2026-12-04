@@ -3,8 +3,7 @@ title: RHCSA认证考试-第一台机器
 tags:
   - 考试
 categories:
-  - 资料汇编
-  - 认证备考
+  - 其他分类
 description: RHCSA认证考试-第一台机器
 abbrlink: nwi200ri
 permalink: nwi200ri/

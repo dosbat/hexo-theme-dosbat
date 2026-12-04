@@ -5,7 +5,6 @@ tags:
   - VLAN
 categories:
   - 网络技术
-  - 路由交换
 description:  华为ACL三层隔离Vlan
 abbrlink: e2ejwgte
 permalink: e2ejwgte/

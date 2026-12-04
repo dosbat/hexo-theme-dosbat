@@ -4,8 +4,7 @@ tags:
   - MySQL
   - mysqldump
 categories:
-  - 资料汇编
-  - 学习笔记
+  - 系统运维
 description: 黑马程序员MySQL数据库从入门到精通笔记
 abbrlink: 4cdamelo
 permalink: 4cdamelo/

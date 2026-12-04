@@ -3,8 +3,7 @@ title: Nginx常用模板与配置案例
 tags:
   - Nginx
 categories:
-  - 服务与中间件
-  - Web 服务
+  - 系统运维
 description: Nginx是一个非常强大的Web服务器，其模块化的设计使得它非常灵活，可以通过各种不同的模块来扩展其功能。
 abbrlink: kync6pf0
 permalink: kync6pf0/

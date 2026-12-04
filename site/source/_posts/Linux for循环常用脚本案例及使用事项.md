@@ -4,7 +4,6 @@ tags:
   - for
 categories:
   - 编程开发
-  - Shell 脚本
 description: Linux的for循环是一种常用的控制结构，它可以在Shell脚本中重复执行一系列命令，以便对一组数据进行操作。
 abbrlink: s5vl924c
 permalink: s5vl924c/

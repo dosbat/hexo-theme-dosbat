@@ -4,8 +4,7 @@ title: 隐藏Nginx标识和版本号：彻底消除安全隐患
 tags:
   - Nginx
 categories:
-  - 服务与中间件
-  - Web 服务
+  - 系统运维
 description: 为了提升线上环境的安全性，常见的做法之一是隐藏Nginx的版本号，以减少潜在攻击者的信息收集。尽管可以通过 server_tokens off 参数来隐藏版本号，但这仍然会暴露当前使用的是Nginx服务。为了更彻底地解决这个问题，需要深入源代码进行处理。
 abbrlink: 67wpq2jo
 permalink: 67wpq2jo/

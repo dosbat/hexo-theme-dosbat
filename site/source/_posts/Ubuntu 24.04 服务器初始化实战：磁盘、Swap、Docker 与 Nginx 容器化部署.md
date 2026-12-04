@@ -10,8 +10,7 @@ tags:
   - MySQL
   - Redis
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 cover: https://s1.ax1x.com/2023/09/01/pP0Lmyd.png
 description: 一份可直接照抄的 Ubuntu 24.04 服务器初始化与容器化部署手册：4h8g 开启 8G Swap、500G 硬盘 fdisk 分区挂载到 /opt、安装 Docker、创建多用户并授予 sudo，再用 docker-compose 编排 Nginx、MySQL(19873)、Redis(8971) 与 SpringBoot 应用，共用同一网络并统一密码管理。
 abbrlink: 3gksyli2

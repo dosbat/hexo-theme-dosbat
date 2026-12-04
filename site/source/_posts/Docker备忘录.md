@@ -3,8 +3,7 @@ title: Docker 备忘录
 tags:
   - Docker
 categories:
-  - 容器与自动化
-  - Docker
+  - 系统运维
 description: >-
   Docker是一个用于开发、传送和运行应用程序的开放平台。Docker 使您能够将应用程序与基础设施分开，以便您可以快速交付软件。使用
   Docker，您可以像管理应用程序一样管理基础设施。通过利用 Docker

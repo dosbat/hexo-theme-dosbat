@@ -4,7 +4,6 @@ tags:
   - while
 categories:
   - 编程开发
-  - Shell 脚本
 description: 在Linux中，while循环是一种常见的循环结构，它可以通过测试条件的真假来重复执行代码块。
 abbrlink: t0hwzuyt
 permalink: t0hwzuyt/

@@ -3,8 +3,7 @@ title: 基于CentOS编译部署RabbitMQ
 tags:
   - RabbitMQ
 categories:
-  - 服务与中间件
-  - 数据库
+  - 系统运维
 description: RabbitMQ使用Erlang语言编写服务器端，并支持多种客户端，如Python、Ruby、.NET、Java、`JMS`、C、PHP、ActionScript、XMPP和 STOMP，同时也支持AJAX。
 abbrlink: kn9ezh03
 permalink: kn9ezh03/

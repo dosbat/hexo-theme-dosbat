@@ -3,8 +3,7 @@ title: RAID磁盘冗余阵列---部署RAID10阵列与恢复
 tags:
   - RAID
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 description:  Raid 10是一个Raid 1与Raid0的组合体，它是利用奇偶校验实现条带集镜像，所以它继承了Raid0的快速和Raid1的安全。
 abbrlink: cujlobc4
 permalink: cujlobc4/

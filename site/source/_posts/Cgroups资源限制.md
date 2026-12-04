@@ -3,8 +3,7 @@ title: Cgroups资源限制
 tags:
   - Cgroups
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 description: Cgroups是control groups的缩写，是Linux内核提供的一种可以限制、记录、隔离进程组（process groups）所使用的物理资源（如：cpu,memory,IO等等）的机制。最初由google的工程师提出，后来被整合进Linux内核。Cgroups也是LXC为实现虚拟化所使用的资源管理手段，可以说没有cgroups就没有LXC。
 abbrlink: dlzarv8e
 permalink: dlzarv8e/

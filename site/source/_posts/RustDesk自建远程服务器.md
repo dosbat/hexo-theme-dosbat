@@ -4,7 +4,6 @@ tags:
   - RustDesk
 categories:
   - 网络技术
-  - 网络应用
 cover: https://s21.ax1x.com/2024/10/16/pANeTXQ.png
 description: 一款用 Rust 编写的远程桌面软件。开箱即用，无需配置。可以完全控制您的数据，无需担心安全问题。
 abbrlink: r1wsoftj

@@ -3,8 +3,7 @@ title: Grafana导入node_exporter图标后，页面显示Panel plugin not found:
 tags:
   - Grafana
 categories:
-  - 服务与中间件
-  - 监控告警
+  - 系统运维
 description: 执行 sudo yum install -y yum-utils 报错
 abbrlink: hjrgzzap
 permalink: hjrgzzap/

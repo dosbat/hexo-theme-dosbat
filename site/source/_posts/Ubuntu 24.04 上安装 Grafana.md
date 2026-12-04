@@ -4,8 +4,7 @@ tags:
   - Ubuntu
   - Grafana
 categories:
-  - 服务与中间件
-  - 监控告警
+  - 系统运维
 description:  Ubuntu 24.04 上安装 Grafana
 abbrlink: 3ppg08sj
 permalink: 3ppg08sj/

@@ -3,8 +3,7 @@ title: Nginx 如何设置访问权限
 tags:
   - Nginx
 categories:
-  - 服务与中间件
-  - Web 服务
+  - 系统运维
 description: Nginx是一款高性能、可靠的Web服务器软件，同时也是一款功能丰富的反向代理服务器。在使用Nginx搭建Web服务时，有时需要对访问权限进行设置，以保障服务器的安全性。本文将介绍如何使用Nginx设置访问权限。
 abbrlink: 7vu0rh1r
 permalink: 7vu0rh1r/

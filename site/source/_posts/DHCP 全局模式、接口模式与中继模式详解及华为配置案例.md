@@ -4,7 +4,6 @@ tags:
   - 配置
 categories:
   - 网络技术
-  - 路由交换
 description:  在华为网络设备中， 全局模式、接口模式与中继模式是三种不同的 DHCP 服务模式，它们的配置差异源于 作用域 和 参数来源 的不同
 abbrlink: adb51fck
 permalink: adb51fck/

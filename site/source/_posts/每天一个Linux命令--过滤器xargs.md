@@ -3,8 +3,7 @@ title: 每天一个Linux命令--过滤器xargs
 tags:
   - Xargs
 categories:
-  - Linux 系统
-  - 命令与 Shell
+  - 系统运维
 description: >-
   xargs命令是给其他命令传递参数的一个过滤器，也是组合多个命令的一个工具.它擅长将标准输入数据转换成命令行参数,`xargs`能够处理管道或者
   `stdin` 并将其转换成特定命令的命令参数.

@@ -4,8 +4,7 @@ tags:
   - Samba
   - 文件共享
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 description: Samba是在Linux和UNIX系统上实现SMB协议的一个免费软件，由服务器及客户端程序构成。
 abbrlink: 1i4bnxfr
 permalink: 1i4bnxfr/

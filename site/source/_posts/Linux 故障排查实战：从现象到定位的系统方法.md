@@ -5,8 +5,7 @@ tags:
   - 排查方法论
   - 应急处理
 categories:
-  - Linux 系统
-  - 故障排查
+  - 系统运维
 cover: https://s1.ax1x.com/2023/09/01/pP0Lmyd.png
 description: 故障排查不是猜命令，而是有章可循。本文梳理一套可复用的排障框架，从现象收集、分层定位到日志分析，帮助你在10 分钟内锁定问题根源。
 abbrlink: hqde44k9

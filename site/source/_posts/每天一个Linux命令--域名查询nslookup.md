@@ -3,8 +3,7 @@ title: 每天一个Linux命令--域名查询nslookup
 tags:
   - Nslookup
 categories:
-  - Linux 系统
-  - 命令与 Shell
+  - 系统运维
 description: nslookup命令的英文全称为 “query Internet name server interactively ”。nslookup命令主要用来查询域名的DNS信息。在使用nslookup之前，先确保已经安装了它，nslookup属于bind-utils包下一个命令 。nslookup有两种工作模式：“交互模式”和“非交互模式”。在命令行中直接输入nslookup，无需输入任何参数即进入交互模式，由“>”提示。
 abbrlink: qbnrk9ie
 permalink: qbnrk9ie/

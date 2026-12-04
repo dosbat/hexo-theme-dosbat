@@ -4,7 +4,6 @@ tags:
   - shellcheck
 categories:
   - 编程开发
-  - Shell 脚本
 description: shellcheck 是一款实用的 shell脚本静态检查工具。
 abbrlink: cnc8d45w
 permalink: cnc8d45w/

@@ -4,8 +4,7 @@ tags:
   - PostgreSQL
 
 categories:
-  - 服务与中间件
-  - 数据库
+  - 系统运维
 description: PostgreSQL新手入门
 abbrlink: xea5dahh
 permalink: xea5dahh/

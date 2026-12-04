@@ -8,7 +8,6 @@ tags:
   - MySQL
 categories:
   - 编程开发
-  - Java 生态
 description: 通过配置 JDK 、Tomcat 和 Mysql，完成Java Web 开发环境的配置
 abbrlink: vcco234p
 permalink: vcco234p/

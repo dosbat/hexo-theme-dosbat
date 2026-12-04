@@ -3,8 +3,7 @@ title: 在 systemd 中使用控制组管理资源
 tags:
   - systemd
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 description: 控制组可以按照应用管理资源，而不是按照组成应用的单个进程。
 abbrlink: 77ku3lar
 permalink: 77ku3lar/

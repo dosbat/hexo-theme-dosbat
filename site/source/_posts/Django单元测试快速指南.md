@@ -5,7 +5,6 @@ tags:
   - Django
 categories:
   - 编程开发
-  - Python
 description: 本文主要介绍`Django`跟`unittest`有区别的地方，以及如何去使用`Django`内置的测试模块进行测试，适合有一定`Python`基础和`Django`基础的人。
 abbrlink: m1kv2rmg
 permalink: m1kv2rmg/

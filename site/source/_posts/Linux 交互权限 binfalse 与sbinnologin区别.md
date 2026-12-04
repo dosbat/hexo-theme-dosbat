@@ -3,8 +3,7 @@ title: Linux 交互权限 /bin/false 与/sbin/nologin区别？
 tags:
   - Docker
 categories:
-  - Linux 系统
-  - 安全加固
+  - 系统运维
 description: 在Linux系统中，/bin/false和/sbin/nologin是两个常用的用于限制用户登录的交互权限。
 abbrlink: 7cq90uvo
 permalink: 7cq90uvo/

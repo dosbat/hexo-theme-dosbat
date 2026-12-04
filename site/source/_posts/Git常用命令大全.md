@@ -3,8 +3,7 @@ title: Git常用命令大全
 tags:
   - Git
 categories:
-  - 容器与自动化
-  - CI/CD 与 Git
+  - 编程开发
 description: Git是一个开源的分布式版本控制系统，可以有效、高速地处理从很小到非常大的项目版本管理。
 swiper_index: 2
 abbrlink: p62piz46

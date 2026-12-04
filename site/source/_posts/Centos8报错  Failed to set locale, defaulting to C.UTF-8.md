@@ -3,8 +3,7 @@ title: Centos8报错  Failed to set locale, defaulting to C.UTF-8
 tags:
   - repo
 categories:
-  - Linux 系统
-  - 故障排查
+  - 系统运维
 description: Centos8报错  Failed to set locale, defaulting to C.UTF-8
 abbrlink: oejnn2od
 permalink: oejnn2od/

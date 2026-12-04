@@ -4,7 +4,6 @@ tags:
   - while
 categories:
   - 编程开发
-  - Shell 脚本
 description: 在Linux中，until循环是一种常见的循环结构，用于重复执行代码块，直到某个条件为真为止。
 abbrlink: 6b2s83qv
 permalink: 6b2s83qv/

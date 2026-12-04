@@ -3,8 +3,7 @@ title: CentOS7 环境变量详解
 tags:
   - Docker
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 description: 程序（操作系统命令和应用程序）的执行都需要运行环境，这个环境是由多个环境变量组成的。
 abbrlink: 5oomphc4
 permalink: 5oomphc4/

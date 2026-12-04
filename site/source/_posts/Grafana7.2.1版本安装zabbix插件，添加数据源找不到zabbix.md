@@ -4,8 +4,7 @@ tags:
   - Grafana
   - Zabbix
 categories:
-  - 服务与中间件
-  - 监控告警
+  - 系统运维
 description: Grafana7.2.1版本安装zabbix插件，添加数据源找不到zabbix
 abbrlink: 3nbtw43n
 permalink: 3nbtw43n/

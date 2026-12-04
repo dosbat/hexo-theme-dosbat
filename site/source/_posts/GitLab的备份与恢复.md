@@ -3,8 +3,7 @@ title: GitLab的备份与恢复
 tags:
   - Git
 categories:
-  - 容器与自动化
-  - CI/CD 与 Git
+  - 系统运维
 description: GitLab的备份与恢复
 abbrlink: rs46gqba
 permalink: rs46gqba/

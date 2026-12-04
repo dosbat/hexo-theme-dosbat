@@ -4,8 +4,7 @@ tags:
   - MongoDB
 
 categories:
-  - 服务与中间件
-  - 数据库
+  - 系统运维
 description: MongoDB 备忘单
 abbrlink: ndq28ulk
 permalink: ndq28ulk/

@@ -4,8 +4,7 @@ tags:
   - MySQL
   - binlog2sql
 categories:
-  - 服务与中间件
-  - 数据库
+  - 系统运维
 description:  binlog2sql是一种MySQL备份和恢复工具，它可以将MySQL二进制日志文件（binlog）转换为可读的SQL语句。这使得用户可以轻松地将MySQL数据库还原到特定的时间点或者备份。
 abbrlink: 8suqlldy
 permalink: 8suqlldy/

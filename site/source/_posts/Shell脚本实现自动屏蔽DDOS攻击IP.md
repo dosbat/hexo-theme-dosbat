@@ -5,7 +5,6 @@ tags:
   - iptables
 categories:
   - 编程开发
-  - Shell 脚本
 cover: https://s21.ax1x.com/2024/10/16/pANJz3d.png
 description: 使用脚本屏蔽ddos攻击，脚本可以定时执行，以自动屏蔽那些频繁发起DDOS攻击的IP地址。
 abbrlink: lini5oc6

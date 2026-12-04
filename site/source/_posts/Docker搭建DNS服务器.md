@@ -4,8 +4,7 @@ tags:
   - Docker
   - Dns
 categories:
-  - 容器与自动化
-  - Docker
+  - 系统运维
 description: DNS服务器是(Domain Name System或者Domain Name Service)域名系统或者域名服务,域名系统为Internet上的主机分配域名地址和IP地址。
 abbrlink: zlwfl73r
 permalink: zlwfl73r/

@@ -3,8 +3,7 @@ title: SFTP 多用户，多目录不同权限设置
 tags:
   - SFTP
 categories:
-  - Linux 系统
-  - 安全加固
+  - 系统运维
 description: SFTP 多用户，多目录不同权限设置
 abbrlink: hu1us48e
 permalink: hu1us48e/

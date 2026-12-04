@@ -4,8 +4,7 @@ tags:
   - MySQL
   - mysqldump
 categories:
-  - 服务与中间件
-  - 数据库
+  - 系统运维
 description: mysqldump是备份MySQL数据库的重要工具，可以帮助您创建备份文件并还原整个数据库或特定表。备份和还原数据是数据库管理的重要组成部分，可以帮助您保护数据安全，避免数据丢失。
 abbrlink: 0q8cf78s
 permalink: 0q8cf78s/

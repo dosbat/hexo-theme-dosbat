@@ -3,8 +3,7 @@ title: Grafana设置免登陆访问
 tags:
   - Grafana
 categories:
-  - 服务与中间件
-  - 监控告警
+  - 系统运维
 description: Grafana设置免密查看监控
 abbrlink: l2afjj7m
 permalink: l2afjj7m/

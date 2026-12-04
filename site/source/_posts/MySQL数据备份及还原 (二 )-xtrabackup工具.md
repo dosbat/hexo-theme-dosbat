@@ -4,8 +4,7 @@ tags:
   - MySQL
   - xtrabackup
 categories:
-  - 服务与中间件
-  - 数据库
+  - 系统运维
 description: Xtrabackup是一个对InnoDB做数据备份的工具，支持在线热备份（备份时不影响数据读写），是商业备份工具InnoDB Hotbackup的一个很好的替代品。
 abbrlink: dld6c6wa
 permalink: dld6c6wa/

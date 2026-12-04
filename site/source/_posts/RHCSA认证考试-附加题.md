@@ -3,8 +3,7 @@ title: RHCSA认证考试-附加题
 tags:
   - 考试
 categories:
-  - 资料汇编
-  - 认证备考
+  - 其他分类
 description: RHCSA认证考试附加题
 abbrlink: 3gri66tg
 permalink: 3gri66tg/

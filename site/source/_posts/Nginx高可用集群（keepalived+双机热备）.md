@@ -6,7 +6,6 @@ tags:
   - keepalived
 categories:
   - 系统运维
-  - 中间件
 description: >-
   高可用是分布式系统架构中必须考虑的因素。
 abbrlink: 22as22jp

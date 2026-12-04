@@ -3,8 +3,7 @@ title: Kubernetes集群部署
 tags:
   - Kubernetes
 categories:
-  - 容器与自动化
-  - Kubernetes
+  - 系统运维
 description: >-
   Kubernetes
   是一个可移植、可扩展的开源平台，用于管理容器化工作负载和服务，有助于声明式配置和自动化。它拥有庞大且快速发展的生态系统。Kubernetes

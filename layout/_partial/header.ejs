@@ -8,8 +8,7 @@
         <% if(i===0){ %>
           <details id="category-menu"><summary class="flex">分类 <%- ds_icon('chevron-down') %></summary>
             <div class="drop glass" id="category-options">
-              <% ds_domains().forEach(d=>{ %><a class="nav-link" href="<%- url_for(d.path) %>"><%- ds_icon(d.icon) %><%= d.name %><span class="mono muted small" style="margin-left:auto"><%= d.count %></span></a><% }); %>
-              <a class="nav-link" href="<%- url_for('categories/') %>">全部分类</a>
+              <%- partial('_partial/category-links') %>
             </div>
           </details>
         <% } %>
@@ -22,6 +21,11 @@
     </div>
   </div>
   <div class="drop glass mobile-menu" id="mobile-menu" hidden>
-    <% navItems.forEach((item,i)=>{ %><a class="result" href="<%- url_for(item.path) %>"<% if(navCurrent(item)){ %> aria-current="page"<% } %>><%= item.name %></a><% if(i===0){ %><a class="result" href="<%- url_for('categories/') %>">分类</a><% } }); %>
+    <% navItems.forEach((item,i)=>{ %><a class="result" href="<%- url_for(item.path) %>"<% if(navCurrent(item)){ %> aria-current="page"<% } %>><%= item.name %></a><% if(i===0){ %>
+      <details class="mobile-category"<% if(page.category){ %> open<% } %>>
+        <summary class="result">分类 <%- ds_icon('chevron-down') %></summary>
+        <%- partial('_partial/category-links') %>
+      </details>
+    <% } }); %>
   </div>
 </header>

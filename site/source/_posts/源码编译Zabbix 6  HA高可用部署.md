@@ -4,8 +4,7 @@ tags:
   - HA
   - Zabbix
 categories:
-  - 服务与中间件
-  - 监控告警
+  - 系统运维
 description:  Zabbix 6  HA高可用部署
 abbrlink: q5jxdojr
 permalink: q5jxdojr/

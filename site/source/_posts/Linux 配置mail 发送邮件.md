@@ -3,8 +3,7 @@ title: Linux配置mail发送qq邮箱
 tags:
   - 邮箱
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 description: 日常工作需要发送邮件，用于日志查询监控报警
 abbrlink: 0wuerpf3
 permalink: 0wuerpf3/

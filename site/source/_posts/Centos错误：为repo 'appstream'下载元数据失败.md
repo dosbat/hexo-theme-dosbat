@@ -3,8 +3,7 @@ title: CentOS 错误：为 repo 'appstream' 下载元数据失败...
 tags:
   - repo
 categories:
-  - Linux 系统
-  - 故障排查
+  - 系统运维
 description: 执行 sudo yum install -y yum-utils 报错
 abbrlink: 1d4jg69b
 permalink: 1d4jg69b/

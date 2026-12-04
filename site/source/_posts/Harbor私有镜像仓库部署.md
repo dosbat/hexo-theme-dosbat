@@ -3,8 +3,7 @@ title: Harbor私有镜像仓库部署
 tags:
   - Harbor
 categories:
-  - 容器与自动化
-  - Docker
+  - 系统运维
 description: Harbor 是由 VMware 公司中国团队为企业用户设计的 Registry server 开源项目，包括了权限管理(RBAC)、LDAP、审计、管理界面、自我注册、HA 等企业必需的功能
 abbrlink: mr07chx5
 permalink: mr07chx5/

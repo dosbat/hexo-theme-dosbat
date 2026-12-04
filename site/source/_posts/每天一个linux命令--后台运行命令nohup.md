@@ -3,8 +3,7 @@ title: 每天一个linux命令--后台运行命令nohup
 tags:
   - Nohup
 categories:
-  - Linux 系统
-  - 命令与 Shell
+  - 系统运维
 description: nohup 命令用于将进程放后台运行（不挂断）。
 abbrlink: ixmtl9gh
 permalink: ixmtl9gh/

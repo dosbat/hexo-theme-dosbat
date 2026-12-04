@@ -6,7 +6,6 @@ tags:
   - Jar
 categories:
   - 编程开发
-  - Java 生态
 description: Maven是一个项目管理工具，它包含了一个对象模型。一组标准集合，一个依赖管理系统。和用来运行定义在生命周期阶段中插件目标和逻辑。
 abbrlink: 4vg519qs
 permalink: 4vg519qs/

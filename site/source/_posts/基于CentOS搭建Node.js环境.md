@@ -3,8 +3,7 @@ title: 基于CentOS搭建Node.js环境
 tags:
   - Node.js
 categories:
-  - 服务与中间件
-  - Web 服务
+  - 系统运维
 description: Node.js 是运行在服务端的 JavaScript, 是基于 Chrome JavaScript V8 引擎建立的平台。
 abbrlink: y7jsajp9
 permalink: y7jsajp9/

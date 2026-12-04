@@ -3,8 +3,7 @@ title: 每天一个Linux命令--处理编辑文本文件sed
 tags:
   - Sed
 categories:
-  - Linux 系统
-  - 命令与 Shell
+  - 系统运维
 description: Linux sed 命令是利用脚本来处理文本文件。sed 可依照脚本的指令来处理、编辑文本文件。sed 主要用来自动编辑一个或多个文件、简化对文件的反复操作、编写转换程序等。
 abbrlink: yaand0ct
 permalink: yaand0ct/

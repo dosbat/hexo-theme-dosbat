@@ -3,8 +3,7 @@ title: 每天一个linux命令--egrep
 tags:
   - egrep
 categories:
-  - Linux 系统
-  - 命令与 Shell
+  - 系统运维
 cover: https://s21.ax1x.com/2024/10/16/pANe5p8.png
 description: egrep命令以名称为依据从运行进程队列中查找进程，并显示查找到的进程ID。每一个进程ID以一个十进制数表示，通过一个分割字符串和下一个ID分开，默认的分割字符串是一个新行。对于每个属性选项，用户可以在命令行上指定一个以逗号分割的可能值的集合。
 abbrlink: nkounwom

@@ -4,8 +4,7 @@ tags:
   - Docker
   - Watchtower
 categories:
-  - 容器与自动化
-  - Docker
+  - 系统运维
 description: Watchtower是用来在后台自动更新docker容器镜像的神器，配置部署好docker容器之后，使用watchtower就可以做到后台自动更新。
 abbrlink: x51u9isu
 permalink: x51u9isu/

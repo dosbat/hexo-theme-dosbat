@@ -3,8 +3,7 @@ title: VIM使用手册
 tags:
   - VIM
 categories:
-  - Linux 系统
-  - 命令与 Shell
+  - 系统运维
 description: Vim是一个类似于Vi的高度可定制的文本编辑器，在Vi的基础上改进和增加了很多特性。Vim是自由软件。Vim普遍被推崇为类Vi编辑器中最好的一个，事实上真正的劲敌来自Emacs的不同变体。
 abbrlink: 0qfhhup4
 permalink: 0qfhhup4/

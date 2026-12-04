@@ -3,8 +3,7 @@ title: 处理Centos7.9  yum 坏的解释器：权限不够
 tags:
   - repo
 categories:
-  - Linux 系统
-  - 故障排查
+  - 系统运维
 description: 处理Centos7.9 wget yum 坏的解释器：权限不够
 abbrlink: 5qb04usr
 permalink: 5qb04usr/

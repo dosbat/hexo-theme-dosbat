@@ -3,8 +3,7 @@ title: Centos 7搭建 Docker 环境
 tags:
   - Docker
 categories:
-  - 容器与自动化
-  - Docker
+  - 系统运维
 description: Docker 是一个开源的应用容器引擎，让开发者可以打包他们的应用以及依赖包到一个可移植的镜像中，然后发布到任何流行的 Linux或Windows 机器上，也可以实现虚拟化。容器是完全使用沙箱机制，相互之间不会有任何接口。Docker 是一个开源的应用级别的虚拟化工具，可以将任何应用包装在LXC容器中运行。
 abbrlink: 0q9z9zec
 permalink: 0q9z9zec/

@@ -3,8 +3,7 @@ title: Grafana忘记密码解决
 tags:
   - Grafana
 categories:
-  - 服务与中间件
-  - 监控告警
+  - 系统运维
 description: Grafana忘记密码解决,通常有两种方式
 abbrlink: 9uafifqe
 permalink: 9uafifqe/

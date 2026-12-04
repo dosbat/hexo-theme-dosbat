@@ -3,8 +3,7 @@ title: GeoIP + Nginx：实现网站地域访问控制
 tags:
   - Nginx
 categories:
-  - 服务与中间件
-  - Web 服务
+  - 系统运维
 description: 在 Nginx 中，GeoIP 功能可以通过 GeoIP2 模块来实现。GeoIP2 是 MaxMind 公司提供的一种 IP 地址定位服务，与传统的 GeoIP 数据库相比，提供了更准确的地理位置信息和更好的性能。通过 GeoIP2 模块，您可以在 Nginx 配置中使用一些指令和变量来获取访问者的地理位置信息，从而实现基于地理位置的访问控制、内容定向等功能
 abbrlink: i5ntfvgm
 permalink: i5ntfvgm/

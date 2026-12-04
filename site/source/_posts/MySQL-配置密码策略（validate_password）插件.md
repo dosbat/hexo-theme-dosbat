@@ -3,8 +3,7 @@ title: MySQL-配置密码策略（validate_password）插件
 tags:
   - MySQL
 categories:
-  - 服务与中间件
-  - 数据库
+  - 系统运维
 description: validate_password（密码插件）是MySQL5.6版本开始有的，部分版本默认是不开启的。用于强制要求登入密码符合复杂性规范。
 abbrlink: ummz6tl5
 permalink: ummz6tl5/

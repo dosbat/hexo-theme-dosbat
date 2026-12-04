@@ -3,8 +3,7 @@ title: Nginx.conf--（负载均衡） 基本配置说明
 tags:
   - Nginx
 categories:
-  - 服务与中间件
-  - 高可用
+  - 系统运维
 description: 负载均衡建立在现有网络结构之上，它提供了一种廉价有效透明的方法扩展网络设备和服务器的带宽、增加吞吐量、加强网络数据处理能力、提高网络的灵活性和可用性。
 abbrlink: fpqntvyq
 permalink: fpqntvyq/

@@ -3,8 +3,7 @@ title: Linux系统基线检查
 tags:
   - 基线检查
 categories:
-  - Linux 系统
-  - 安全加固
+  - 系统运维
 cover: https://s1.ax1x.com/2023/09/01/pP0Lmyd.png
 description: Linux系统基线检查
 abbrlink: fn9g2svg

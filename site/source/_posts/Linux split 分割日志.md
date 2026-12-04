@@ -3,8 +3,7 @@ title: Linux split 分割日志
 tags:
   - 日志
 categories:
-  - Linux 系统
-  - 命令与 Shell
+  - 系统运维
 description: split 命令用于将文件平均分割为多个小文件，多用于日志查看。
 abbrlink: 23erx41f
 permalink: 23erx41f/

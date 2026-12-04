@@ -8,8 +8,7 @@ tags:
   - EXT4
   - XFS
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 description: Linux文件系统
 abbrlink: ngmv0du3
 permalink: ngmv0du3/

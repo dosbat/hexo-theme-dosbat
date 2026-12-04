@@ -3,8 +3,7 @@ title: RHCSA认证考试-第二台机器
 tags:
   - 考试
 categories:
-  - 资料汇编
-  - 认证备考
+  - 其他分类
 description: RHCSA认证考试-第二台机器
 abbrlink: zzo8b94p
 permalink: zzo8b94p/

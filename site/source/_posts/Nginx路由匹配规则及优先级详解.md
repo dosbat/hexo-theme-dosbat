@@ -3,8 +3,7 @@ title: Nginx路由匹配规则及优先级详解
 tags:
   - Nginx
 categories:
-  - 服务与中间件
-  - Web 服务
+  - 系统运维
 description: >-
   Nginx作为一个高性能的Web服务器和反向代理服务器，广泛用于负载均衡、请求转发等场景。
 abbrlink: zlb0gqf2

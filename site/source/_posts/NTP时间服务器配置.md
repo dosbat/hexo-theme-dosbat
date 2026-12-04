@@ -3,8 +3,7 @@ title: NTP时间服务器配置
 tags:
   - NTP
 categories:
-  - Linux 系统
-  - 系统管理
+  - 系统运维
 description: NTP（Network Time Protocol）网络时间协议，工作在UDP的123端口。一种来同步计算机时间，实现高精度时间同步，较小的误差的协议。
 abbrlink: 0ygcvcpy
 permalink: 0ygcvcpy/

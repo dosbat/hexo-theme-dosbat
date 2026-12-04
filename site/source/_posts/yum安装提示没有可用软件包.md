@@ -2,8 +2,7 @@
 title: yum安装提示没有可用软件包
 tags: yum
 categories:
-  - Linux 系统
-  - 故障排查
+  - 系统运维
 description: yum安装提示没有可用软件包
 abbrlink: 7c84jm0o
 permalink: 7c84jm0o/

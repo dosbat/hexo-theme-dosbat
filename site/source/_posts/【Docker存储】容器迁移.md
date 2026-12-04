@@ -3,8 +3,7 @@ title: 【Docker存储】容器迁移
 tags:
   - Docker
 categories:
-  - 容器与自动化
-  - Docker
+  - 系统运维
 comments: true
 description: 迁移在许多情况下都是不可避免的。硬件升级、数据中心变化、过时的操作系统，所有这些都可能成为迁移的触发点。
 abbrlink: p6uku8d2

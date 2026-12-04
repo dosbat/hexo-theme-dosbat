@@ -4,7 +4,6 @@ tags:
   - 配置
 categories:
   - 网络技术
-  - 路由交换
 description:  华为无线AC（接入控制器）与AP（接入点）的组网中，数据转发模式主要包括直接转发（本地转发）和隧道转发（集中转发）两种。
 abbrlink: 0eolpof2
 permalink: 0eolpof2/
