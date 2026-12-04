@@ -352,8 +352,6 @@ hexo generate
 
 生产站点使用 `pretty_urls.trailing_index: false`，规范链接和站点地图均采用目录地址。分享卡片优先使用文章的 `cover`，站点默认图片由 `site/_config.dosbat.yml` 中的 `social_image` 指定。
 
-生产构建还会生成 `/atom.xml` 和 `/rss.xml`，订阅源默认包含最新 20 篇文章的摘要与原文链接。使用此主题的其他博客可在站点目录安装 `hexo-generator-feed`，并复制 `site/_config.yml` 中的 `feed` 配置。
-
 ## 手册与收藏夹配置
 
 文档和手册详情页使用三栏布局。左侧目录可以折叠并切换条目，右侧小节目录随滚动高亮。手机端可展开目录查看条目。

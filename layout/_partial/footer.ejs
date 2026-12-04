@@ -1,17 +1,4 @@
 <footer class="site-footer"><div class="wrap footer-inner footer-credits">
-  <% const status = ds_footer_status(), feed = config.feed; %>
-  <div class="footer-status">
-    <span>文章 <b><%= status.posts %></b></span>
-    <span>手册条目 <b><%= status.manuals %></b></span>
-    <% if(status.latest){ %><span>最近更新 <time datetime="<%= date_xml(status.latest) %>"><%= date(status.latest,'YYYY-MM-DD') %></time></span><% } %>
-    <% if(feed && feed.enable!==false && feed.path){ %>
-      <nav class="footer-feeds" aria-label="订阅本站">
-        <% [].concat(feed.type || 'atom').forEach((type, i) => { const path = [].concat(feed.path)[i]; if(path){ %>
-          <a href="<%= url_for(path) %>"><%- ds_icon('rss') %><%= type==='rss2'?'RSS':'Atom' %></a>
-        <% } }); %>
-      </nav>
-    <% } %>
-  </div>
   <div class="footer-credit-line"><p class="footer-copyright">©2019-<%= new Date().getFullYear() %> <a href="<%- url_for('about/') %>">Dosbat</a></p><p class="footer-theme">Powered by <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a> <span>&amp;</span> <a href="https://github.com/dosbat/hexo-theme-dosbat" target="_blank" rel="noopener noreferrer">Theme dosbat</a></p></div>
   <nav class="footer-stack" aria-label="本站技术栈">
     <a class="stack-badge" href="https://hexo.io/" target="_blank" rel="noopener noreferrer"><span>框架</span><b>Hexo</b></a>

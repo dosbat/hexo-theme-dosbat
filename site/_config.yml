@@ -19,7 +19,7 @@ highlight:
   enable: true
   line_number: true
 subtitle: ''
-description: 有人辞官归故里，有人星夜赶科场。
+description: Dosbat 工程知识库，记录编程开发、网络技术、系统运维与弱电工程的实践、排障和查阅手册。
 timezone: Asia/Shanghai
 permalink_defaults: null
 pretty_urls:
@@ -34,8 +34,3 @@ sitemap:
   rel: false # Theme head template adds the link explicitly.
   tags: true
   categories: true
-feed:
-  type: [atom, rss2]
-  path: [atom.xml, rss.xml]
-  limit: 20
-  content: false

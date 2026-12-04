@@ -1,9 +1,5 @@
 'use strict';
 
-const { documents } = require('../lib/content');
-const linux = require('../handbooks/linux.json');
-const technical = require('../handbooks/technical.json');
-const docker = require('../handbooks/docker-official.json');
 const missingLinuxSource = new Set(['bmodinfo', 'telint']);
 
 hexo.extend.helper.register('ds_edit_source', function (page) {
@@ -30,13 +26,4 @@ hexo.extend.helper.register('ds_edit_source', function (page) {
     url: this.theme.edit_repository.replace(/\/$/, '') + '/' + source.split('/').map(encodeURIComponent).join('/'),
     label: page.handbook === 'linux' ? '在 GitHub 编辑本站收录数据' : '在 GitHub 上编辑此页'
   };
-});
-
-hexo.extend.helper.register('ds_footer_status', function () {
-  const posts = this.site.posts.toArray();
-  const latest = [...posts, ...documents(this.site.pages)].reduce((time, item) => {
-    const updated = Number(item.updated || item.date);
-    return Number.isFinite(updated) ? Math.max(time, updated) : time;
-  }, 0);
-  return { posts: posts.length, manuals: linux.length + technical.length + docker.length, latest };
 });

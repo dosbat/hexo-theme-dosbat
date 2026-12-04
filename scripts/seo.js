@@ -25,9 +25,13 @@ hexo.extend.helper.register('ds_archive_title', function (page) {
   return page.year + ' 年' + month + day + '归档';
 });
 
+hexo.extend.helper.register('ds_canonical', function (page) {
+  return pageUrl(this, page.redirect_to || page.canonical_path || page.path || '').split('#')[0];
+});
+
 hexo.extend.helper.register('ds_seo', function (page) {
   const siteName = this.config.title || this.theme.brand || 'dosbat';
-  const canonical = pageUrl(this, page.redirect_to || page.canonical_path || page.path || '').split('#')[0];
+  const canonical = this.ds_canonical(page);
   const technical = page.doc === true || Boolean(page.handbook_title);
   const article = this.is_post() || technical;
   const label = page.archive ? this.ds_archive_title(page) :

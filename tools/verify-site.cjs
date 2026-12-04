@@ -53,24 +53,20 @@ assert(home.includes('name="twitter:card" content="summary_large_image"'));
 assert(home.includes('property="og:image" content="https://dosbat.com/images/hero-17489160.jpg"'));
 const graph=file=>JSON.parse(read(file).match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
 const postGraph=graph('m1kv2rmg/index.html');
+const article=read('m1kv2rmg/index.html');
+const shareCard=article.match(/<section class="article-share"[\s\S]*?<\/section>/)?.[0];
+assert(shareCard?.includes('data-share-article')&&shareCard.includes('data-copy-article'),'Articles have share and copy controls');
+assert(shareCard.includes('class="article-share-url" href="https://dosbat.com/m1kv2rmg/"'));
+assert(shareCard.includes('作者')&&shareCard.includes('发布于')&&shareCard.includes('更新于'));
+assert(!read('about/index.html').includes('id="article-share"'),'About page uses its own endnote');
 assert.equal(postGraph[0]['@type'],'BlogPosting');
 assert.equal(postGraph[0].mainEntityOfPage,'https://dosbat.com/m1kv2rmg/');
 assert(postGraph[0].datePublished&&postGraph[0].dateModified&&postGraph[0].author.name);
 assert.equal(postGraph[1]['@type'],'BreadcrumbList');
 assert.equal(postGraph[1].itemListElement.at(-1).item,postGraph[0].mainEntityOfPage);
 assert.equal(graph('manuals/technical/bash/index.html')[0]['@type'],'TechArticle');
-for(const [format,path,element,link] of [
- ['atom','atom.xml','entry',/<link href="([^"]+)"\/>/],
- ['rss','rss.xml','item',/<link>([^<]+)<\/link>/]
-]){
- assert(home.includes('href="/'+path+'" title="DOS/BAT" type="application/'+format+'+xml"'));
- const entries=read(path).split('<'+element+'>').slice(1);
- assert.equal(entries.length,20,'Expected 20 recent articles in '+path);
- for(const entry of entries){
-  const url=entry.match(link)?.[1];
-  assert(url&&decodedUrls.has(decodeURI(url)),'Feed points to a sitemap canonical: '+url);
- }
-}
+for(const feed of ['atom.xml','rss.xml'])assert(!fs.existsSync(path.join(base,feed)),feed+' is not generated');
+assert(!/type="application\/(atom|rss)\+xml"/.test(home),'Home has no feed discovery links');
 const { domains }=require('js-yaml').load(fs.readFileSync(path.resolve(__dirname,'../site/_config.dosbat.yml'),'utf8'));
 for(const domain of domains){
  const [,target]=desktopMenu.find(link=>link[2].trim()===domain.name);
@@ -109,8 +105,8 @@ for(const route of ['docs/linux.html','manuals/linux/grep/index.html','manuals/t
 }
 assert(read('about/index.html').includes('建站历程')&&read('about/index.html').includes('Pagefind'));
 const footer=home.split('<footer class="site-footer">')[1].split('</footer>')[0];
-assert(footer.includes('href="/atom.xml"')&&footer.includes('href="/rss.xml"'));
-assert(footer.includes('文章 <b>120</b>')&&footer.includes('手册条目 <b>799</b>'));
+assert(!/atom\.xml|rss\.xml|footer-status|手册条目/.test(footer),'Footer excludes feeds and content counts');
+assert(footer.includes('footer-credit-line')&&footer.includes('footer-stack'));
 assert(read('docs/linux.html').includes('/edit/master/site/source/docs/linux.md'));
 assert(read('manuals/linux/grep/index.html').includes('/edit/master/command/grep.md'));
 assert(read('manuals/technical/bash/index.html').includes('/edit/main/docs/bash.md'));

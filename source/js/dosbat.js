@@ -328,6 +328,23 @@
   $('#toc-dialog').addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
   const share = $('#share-link');
   if (share) share.addEventListener('click', () => copy(location.href));
+  const shareCard = $('#article-share');
+  if (shareCard) {
+    const url = shareCard.querySelector('.article-share-url').href;
+    const title = $('#article-share-title').textContent;
+    shareCard.querySelector('[data-copy-article]').addEventListener('click', () => copy(url));
+    shareCard.querySelector('[data-share-article]').addEventListener('click', async () => {
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title, url });
+          return;
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+        }
+      }
+      await copy(url);
+    });
+  }
   all('.prose pre').filter(pre => !pre.closest('.gutter')).forEach(pre => {
     const block = pre.closest('figure.highlight') || pre;
     let wrapper = block.closest('.code-window');
