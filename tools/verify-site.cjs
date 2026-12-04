@@ -27,7 +27,11 @@ for(const kind of ['linux','technical']){
  const entries=require('../handbooks/'+kind+'.json');
  for(const entry of entries){const html=read('manuals/'+kind+'/'+entry.slug+'/index.html');assert(!html.includes('class="handbook-source"'));}
 }
-assert(read('favorites/index.html').includes('103 个站点'));
+const favorites=read('favorites/index.html');
+const bookmarks=require('js-yaml').load(fs.readFileSync(path.resolve(__dirname,'../site/source/_data/bookmarks.yml'),'utf8'));
+const bookmarkCount=bookmarks.groups.reduce((count,group)=>count+group.items.length,0);
+assert(favorites.includes(bookmarkCount+' 个站点 · '+bookmarks.groups.length+' 个分类'));
+assert.equal((favorites.match(/class="bookmark-card"/g)||[]).length,bookmarkCount);
 const sitemap=read('sitemap.xml');
 const sitemapUrls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1].replace(/&amp;/g,'&'));
 assert(sitemapUrls.length>=120,'Sitemap contains article URLs');
@@ -113,4 +117,4 @@ assert(read('manuals/technical/bash/index.html').includes('/edit/main/docs/bash.
 assert(read('manuals/docker/overview/index.html').includes('/edit/master/handbooks/docker/overview.md'));
 assert(read('manuals/linux/index.html').includes('Linux 命令 A–Z'));
 console.log('Sitemap verified: '+sitemapUrls.length+' production URLs, all 120 articles and robots discovery.');
-console.log('Author site: 120 articles, 103 bookmarks, 785 handbook pages and custom domain verified.');
+console.log('Author site: 120 articles, '+bookmarkCount+' bookmarks, 785 handbook pages and custom domain verified.');

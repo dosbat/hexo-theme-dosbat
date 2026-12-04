@@ -168,6 +168,49 @@ groups:
         icon: https://www.jenkins.io/favicon.ico
         host: jenkins.io
     id: bookmark-group-3
+  - name: 网站托管与部署
+    items:
+      - name: Cloudflare Pages
+        url: https://pages.cloudflare.com/
+        description: Cloudflare 的静态站点与前端应用托管
+        host: pages.cloudflare.com
+      - name: GitHub Pages
+        url: https://pages.github.com/
+        description: 将仓库内的静态站点发布到 GitHub Pages
+        host: pages.github.com
+      - name: EdgeOne Pages
+        url: https://pages.edgeone.ai/
+        description: 腾讯云 EdgeOne 的前端项目和静态站托管
+        host: pages.edgeone.ai
+      - name: Vercel
+        url: https://vercel.com/
+        description: 面向前端项目的部署与预览服务
+        host: vercel.com
+      - name: Netlify
+        url: https://www.netlify.com/
+        description: 支持静态构建、部署预览和域名配置
+        host: netlify.com
+      - name: GitLab Pages
+        url: https://docs.gitlab.com/user/project/pages/
+        description: 用 GitLab CI/CD 发布静态网站的官方指南
+        host: docs.gitlab.com
+      - name: Render
+        url: https://render.com/
+        description: 托管静态站点、应用服务与数据库
+        host: render.com
+      - name: Surge
+        url: https://surge.sh/
+        description: 通过命令行发布静态网站
+        host: surge.sh
+      - name: Firebase Hosting
+        url: https://firebase.google.com/products/hosting
+        description: Google Firebase 的 Web 托管服务
+        host: firebase.google.com
+      - name: Zeabur
+        url: https://zeabur.com/
+        description: 部署应用、网站和配套数据库
+        host: zeabur.com
+    id: site-hosting
   - name: 学习教程
     items:
       - name: 菜鸟教程
@@ -199,16 +242,59 @@ groups:
         icon: https://img.icons8.com/fluency/50/chatgpt--v2.png
         host: chatgpt.com
       - name: Kimi
-        url: https://kimi.moonshot.cn/
+        url: https://www.kimi.com/
         description: Kimi.ai - 会推理解析,能深度思考的AI助手
         icon: https://statics.moonshot.cn/kimi-chat/favicon.ico
-        host: kimi.moonshot.cn
+        host: kimi.com
       - name: 豆包
         url: https://www.doubao.com/chat/?from_logout=1
         description: 字节跳动公司基于云雀模型开发的AI工具
         icon: https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/web/logo-icon.png
         host: doubao.com
+      - name: Claude
+        url: https://claude.ai/
+        description: Anthropic 的 AI 助手，支持写作、编程与文档分析
+        host: claude.ai
+      - name: Gemini
+        url: https://gemini.google.com/
+        description: Google 的 AI 助手，可处理文字、图片与文档
+        host: gemini.google.com
+      - name: 通义千问
+        url: https://www.qianwen.com/
+        description: 阿里巴巴的千问助手，支持中文问答与资料整理
+        host: qianwen.com
+      - name: 腾讯元宝
+        url: https://yuanbao.tencent.com/
+        description: 腾讯 AI 助手，可分析网页、文档和公众号文章
+        host: yuanbao.tencent.com
     id: bookmark-group-5
+  - name: AI 模型评测
+    items:
+      - name: LMArena
+        url: https://lmarena.ai/
+        description: 通过用户盲测对比模型表现的公开榜单
+        host: lmarena.ai
+      - name: Artificial Analysis
+        url: https://artificialanalysis.ai/
+        description: 对比模型的能力、推理速度和 API 价格
+        host: artificialanalysis.ai
+      - name: ARC Prize
+        url: https://arcprize.org/
+        description: 发布 ARC-AGI 推理基准、成绩及研究资料
+        host: arcprize.org
+      - name: LiveBench
+        url: https://livebench.ai/
+        description: 持续更新题目的通用大模型评测
+        host: livebench.ai
+      - name: SuperCLUE
+        url: https://www.superclueai.com/
+        description: 面向中文任务的大模型评测与排行榜
+        host: superclueai.com
+      - name: OpenCompass 司南
+        url: https://opencompass.org.cn/
+        description: 开源大模型评测框架、基准和榜单
+        host: opencompass.org.cn
+    id: ai-benchmarks
   - name: 工具
     items:
       - name: iLovePDF
@@ -272,7 +358,66 @@ groups:
         description: 一个向开发人员介绍各种浏览器支持的 Web 技术的网站
         icon: https://caniuse.com/img/favicon-128.png
         host: caniuse.com
+      - name: Squoosh
+        url: https://squoosh.app/
+        description: 在浏览器中比较图片压缩参数和输出效果
+        host: squoosh.app
+      - name: Photopea
+        url: https://www.photopea.com/
+        description: 支持 PSD 等文件的网页图像编辑器
+        host: photopea.com
+      - name: Smallpdf
+        url: https://smallpdf.com/cn
+        description: 提供 PDF 转换、合并和编辑工具
+        host: smallpdf.com
+      - name: CloudConvert
+        url: https://cloudconvert.com/
+        description: 在线转换文档、图片、音频和视频格式
+        host: cloudconvert.com
+      - name: Coolors
+        url: https://coolors.co/
+        description: 生成和调整配色方案
+        host: coolors.co
+      - name: ray.so
+        url: https://ray.so/
+        description: 为代码片段生成适合分享的图片
+        host: ray.so
+      - name: Excalidraw
+        url: https://excalidraw.com/
+        description: 用于绘制手绘风图表的在线白板
+        host: excalidraw.com
+      - name: draw.io
+        url: https://app.diagrams.net/
+        description: 绘制流程图、架构图及关系图
+        host: app.diagrams.net
+      - name: Regex101
+        url: https://regex101.com/
+        description: 在线测试正则表达式并查看匹配解释
+        host: regex101.com
+      - name: ITDOG
+        url: https://www.itdog.cn/
+        description: 从多个节点检测网站响应和网络连通性
+        host: itdog.cn
+      - name: 草料二维码
+        url: https://cli.im/
+        description: 制作和管理二维码
+        host: cli.im
     id: bookmark-group-6
+  - name: 文件传输
+    items:
+      - name: 奶牛快传
+        url: https://cowtransfer.com/
+        description: 通过临时链接发送文件
+        host: cowtransfer.com
+      - name: 文叔叔
+        url: https://www.wenshushu.cn/
+        description: 在线传输文件和文件夹
+        host: wenshushu.cn
+      - name: WeTransfer
+        url: https://wetransfer.com/
+        description: 生成可供收件人下载的文件分享链接
+        host: wetransfer.com
+    id: file-transfer
   - name: 软件
     items:
       - name: 正版中国
@@ -359,15 +504,58 @@ groups:
   - name: 图床
     items:
       - name: 路过图床
-        url: https://imgse.com/
+        url: https://imgchr.com/
         description: 免费图床
-        icon: https://imgse.com/content/images/system/favicon_1587118523486_91617a.png
-        host: imgse.com
+        host: imgchr.com
       - name: SM.MS
         url: https://sm.ms/
         description: 免费图床
         icon: https://sm.ms/favicon-32x32.png
         host: sm.ms
+      - name: PICUI 图床
+        url: https://picui.cn/
+        description: 上传图片并生成可引用的外链
+        host: picui.cn
+      - name: 图床小镇
+        url: https://imgbed.cn/
+        description: 在线上传和分享图片资源
+        host: imgbed.cn
+      - name: img.loc
+        url: https://imgloc.com/
+        description: 为上传的图片生成分享链接
+        host: imgloc.com
+      - name: ImageHub 图仓
+        url: https://imagehub.cc/
+        description: 图片上传、管理与分享
+        host: imagehub.cc
+      - name: 西洋图床
+        url: https://imgsea.com/
+        description: 在线图片托管与外链分享
+        host: imgsea.com
+      - name: 水墨图床
+        url: https://img.ink/
+        description: 将图片上传到网页图床并获取链接
+        host: img.ink
+      - name: Imgos 图床
+        url: https://imgos.cn/
+        description: 提供图片上传与外链管理
+        host: imgos.cn
+      - name: PicGo 图床
+        url: https://picgo.net/
+        description: 可在浏览器内上传图片并获取外链
+        host: picgo.net
+      - name: 聚合图床
+        url: https://www.superbed.cn/
+        description: 通过统一入口上传图片并获取外链
+        host: superbed.cn
+      - name: PicGo
+        url: https://picgo.app/
+        description: 可对接多种存储服务的开源图片上传客户端
+        host: picgo.app
+      - name: PicList
+        url: https://piclist.cn/
+        description: 支持图床管理、图片处理与上传的客户端
+        host: piclist.cn
     id: bookmark-group-11
   - name: 社区
     items:
@@ -441,7 +629,46 @@ groups:
         description: 腾讯开发者社区
         icon: https://cloud.tencent.com/favicon.ico
         host: cloud.tencent.com
+      - name: 知乎
+        url: https://www.zhihu.com/
+        description: 中文问答与知识讨论平台
+        host: zhihu.com
+      - name: 哔哩哔哩
+        url: https://www.bilibili.com/
+        description: 观看公开课程、技术分享和创作视频
+        host: bilibili.com
+      - name: Reddit
+        url: https://www.reddit.com/
+        description: 按主题组织的英文讨论社区
+        host: reddit.com
+      - name: X（原 Twitter）
+        url: https://x.com/
+        description: 关注技术团队、媒体和创作者的动态
+        host: x.com
+      - name: Hacker News
+        url: https://news.ycombinator.com/
+        description: 围绕技术、产品和创业的新闻与讨论社区
+        host: news.ycombinator.com
     id: bookmark-group-12
+  - name: 科技与财经资讯
+    items:
+      - name: 雪球
+        url: https://xueqiu.com/
+        description: 查看市场行情和投资者讨论
+        host: xueqiu.com
+      - name: 少数派
+        url: https://sspai.com/
+        description: 关注数字工具、个人效率与科技生活
+        host: sspai.com
+      - name: 律动 BlockBeats
+        url: https://www.theblockbeats.info/
+        description: 跟踪区块链行业新闻与项目动态
+        host: theblockbeats.info
+      - name: 奇客 Solidot
+        url: https://www.solidot.org/
+        description: 阅读开源、互联网与科学技术新闻
+        host: solidot.org
+    id: tech-and-finance-news
   - name: 短信
     items:
       - name: SMS-activate
@@ -564,3 +791,62 @@ groups:
         icon: https://img.icons8.com/color/50/qq.png
         host: isux.tencent.com
     id: bookmark-group-16
+  - name: 天文与气象
+    items:
+      - name: SpaceX
+        url: https://www.spacex.com/
+        description: 查看 SpaceX 发射任务、直播及资料
+        host: spacex.com
+      - name: 全球光污染地图
+        url: https://www.lightpollutionmap.info/
+        description: 查看各地夜间光污染，辅助选择观星地点
+        host: lightpollutionmap.info
+      - name: Stellarium Web
+        url: https://stellarium-web.org/
+        description: 在浏览器中查找星座、行星和其他天体
+        host: stellarium-web.org
+      - name: Stellarium
+        url: https://stellarium.org/
+        description: 开源桌面星图与天象模拟软件
+        host: stellarium.org
+      - name: Heavens-Above
+        url: https://heavens-above.com/
+        description: 查询国际空间站与人造卫星的可见过境
+        host: heavens-above.com
+      - name: 天文通
+        url: https://laysky.com/
+        description: 查看中文观星预报、云量和天象提醒
+        host: laysky.com
+      - name: NASA Worldview
+        url: https://worldview.earthdata.nasa.gov/
+        description: 浏览 NASA 的地球观测卫星图层
+        host: worldview.earthdata.nasa.gov
+      - name: Zoom Earth
+        url: https://zoom.earth/
+        description: 查看卫星云图、风暴和天气系统
+        host: zoom.earth
+      - name: earth.nullschool
+        url: https://earth.nullschool.net/
+        description: 以动态地图呈现风场、洋流等全球数据
+        host: earth.nullschool.net
+      - name: Windy
+        url: https://www.windy.com/
+        description: 查看风、雨、云等气象预报图层
+        host: windy.com
+      - name: Ventusky
+        url: https://www.ventusky.com/
+        description: 浏览气温、气压、风场和降水预报
+        host: ventusky.com
+      - name: NASA Eyes
+        url: https://eyes.nasa.gov/
+        description: 交互探索行星、地球和太空任务
+        host: eyes.nasa.gov
+      - name: Clear Outside
+        url: https://clearoutside.com/
+        description: 查询观星地点的逐小时云量和天气
+        host: clearoutside.com
+      - name: SunCalc
+        url: https://www.suncalc.org/
+        description: 计算指定地点的日出、日落和太阳方位
+        host: suncalc.org
+    id: astronomy-and-weather
