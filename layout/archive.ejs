@@ -2,7 +2,7 @@
 const entries=(page.posts?page.posts.toArray():ds_posts()).sort((a,b)=>Number(b.date)-Number(a.date));
 const years=new Map();
 entries.forEach(item=>{const year=date(item.date,'YYYY');if(!years.has(year))years.set(year,[]);years.get(year).push(item);});
-const heading=page.year?String(page.year)+' 年'+(page.month?' '+String(page.month).padStart(2,'0')+' 月':'')+'归档':'文章归档';
+const heading=ds_archive_title(page);
 %>
 <div class="library-layout archive-layout">
   <div class="library-content">

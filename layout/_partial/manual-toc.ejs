@@ -1,0 +1,4 @@
+<% const contents = page.toc===false || ds_config().toc.enable===false ? '' : toc(page.content,{list_number:false,max_depth:ds_config().toc.max_depth}); %>
+<aside class="toc manual-toc" aria-label="本页目录"<% if(!contents){ %> hidden<% } %>>
+  <% if(contents){ %><h3><%- ds_icon('list') %>本页目录</h3><%- contents %><% } %>
+</aside>

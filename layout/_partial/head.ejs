@@ -1,9 +1,26 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <% if(page.not_found){ %><meta name="robots" content="noindex, follow"><% } %>
 <% if(config.sitemap){ const sitemapPath=Array.isArray(config.sitemap.path)?config.sitemap.path.find(p=>p.endsWith('.xml')):config.sitemap.path; if(sitemapPath){ %><link rel="sitemap" type="application/xml" title="Sitemap" href="<%- url_for(sitemapPath) %>"><% } } %>
-<% const canonicalPath=page.redirect_to||page.path||''; const canonicalUrl=new URL(url_for(canonicalPath),config.url).href.split('#')[0]; %><link rel="canonical" href="<%= canonicalUrl %>"><% if(page.redirect_to){ %><meta http-equiv="refresh" content="0; url=<%- url_for(page.redirect_to) %>"><% } %>
-<title><%= page.title ? page.title + ' · ' : '' %><%= config.title || theme.brand || 'dosbat' %></title>
-<meta name="description" content="<%= ds_text(page.description || config.description || theme.intro).slice(0,160) %>">
+<% const seo = ds_seo(page); %>
+<link rel="canonical" href="<%= seo.canonical %>">
+<% if(page.redirect_to){ %><meta http-equiv="refresh" content="0; url=<%= url_for(page.redirect_to) %>"><% } %>
+<title><%= seo.title %></title>
+<meta name="description" content="<%= seo.description %>">
+<% if(!page.redirect_to && !page.not_found){ %>
+<meta property="og:type" content="<%= seo.article ? 'article' : 'website' %>">
+<meta property="og:site_name" content="<%= seo.siteName %>">
+<meta property="og:title" content="<%= seo.title %>">
+<meta property="og:description" content="<%= seo.description %>">
+<meta property="og:url" content="<%= seo.canonical %>">
+<meta name="twitter:card" content="<%= seo.image ? 'summary_large_image' : 'summary' %>">
+<meta name="twitter:title" content="<%= seo.title %>">
+<meta name="twitter:description" content="<%= seo.description %>">
+<% if(seo.image){ %>
+<meta property="og:image" content="<%= seo.image %>">
+<meta name="twitter:image" content="<%= seo.image %>">
+<% } %>
+<% if(seo.json){ %><script type="application/ld+json"><%- seo.json %></script><% } %>
+<% } %>
 <link rel="icon" href="<%- url_for('images/favicon.svg') %>" type="image/svg+xml">
 <link rel="stylesheet" href="<%- url_for('css/dosbat.css') %>">
 <script>document.documentElement.classList.add('js');</script>

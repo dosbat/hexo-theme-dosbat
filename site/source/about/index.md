@@ -1,7 +1,7 @@
 ---
 title: 关于本站
 date: 2026-12-02 09:00:00
-updated: 2026-12-03 09:00:00
+updated: 2026-12-04
 ---
 ## 工程经验，随时可查
 
@@ -13,7 +13,7 @@ updated: 2026-12-03 09:00:00
 
 本站使用自行开发的 [Dosbat 主题](https://github.com/dosbat/hexo-theme-dosbat)，基于 Hexo 构建。界面以灰绿阅读区、深绿终端、等宽代码和窗格为主要特征，兼顾桌面与手机阅读，并提供浅色与深色模式。
 
-主题包含文章、分类、标签、文档、手册、收藏夹和年月归档。搜索在浏览器本地完成，支持正文片段、关键词高亮和索引缓存。代码块提供语言标识、行号和复制按钮。
+主题包含文章、分类、标签、手册、收藏夹和年月归档。按 `/` 可以打开搜索面板，按 Linux 手册、技术文档或博客筛选结果。阅读手册时，左侧可切换条目，右侧目录会标出正在阅读的小节。代码块提供语言标识、行号和复制按钮。
 
 主题以 MIT 许可开源，可按 README 安装到自己的 Hexo 博客，修改配置即可使用。欢迎通过 GitHub Issues 反馈问题，或提交 Pull Request 改进。
 
@@ -25,10 +25,15 @@ updated: 2026-12-03 09:00:00
 | [Node.js](https://nodejs.org/) | 本地与自动化构建环境 |
 | [EJS](https://ejs.co/) | 页面布局、导航、目录与局部模板 |
 | HTML、CSS | 语义结构、响应式排版与主题配色 |
-| JavaScript | 本地搜索、代码复制、标签筛选和阅读工具 |
+| JavaScript | 键盘搜索面板、目录滚动高亮、代码复制和标签筛选 |
+| [Pagefind](https://pagefind.app/) | 在构建后为文章和手册生成索引，由浏览器按需加载 |
 | Markdown、YAML | 文章、手册、站点配置与收藏数据 |
 | [GitHub Actions](https://github.com/dosbat/hexo-theme-dosbat/actions) | 自动检查、构建与部署 |
 | [GitHub Pages](https://pages.github.com/) | 静态网站托管与 HTTPS 访问 |
+
+## 建站历程
+
+本站早期用 Hexo 整理文章，后来为工程笔记自研了 Dosbat 主题，并陆续加入文档、Linux 命令、技术速查和 Docker 手册。现在通过手册目录统一查阅长期维护的资料，通过文章和年月归档回看具体实践。
 
 ## 内容与资料
 

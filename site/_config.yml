@@ -23,12 +23,19 @@ description: 有人辞官归故里，有人星夜赶科场。
 timezone: Asia/Shanghai
 permalink_defaults: null
 pretty_urls:
-  trailing_index: true
+  trailing_index: false
   trailing_html: true
 post_asset_folder: false
 relative_link: false
+skip_render:
+  - '[0-9][0-9][0-9][0-9]/**/index.html' # Static legacy article redirects.
 sitemap:
   path: sitemap.xml
   rel: false # Theme head template adds the link explicitly.
   tags: true
   categories: true
+feed:
+  type: [atom, rss2]
+  path: [atom.xml, rss.xml]
+  limit: 20
+  content: false

@@ -1,3 +1,7 @@
+social_image: images/hero-17489160.jpg
+edit_repository: https://github.com/dosbat/hexo-theme-dosbat/edit/master
+search:
+  pagefind: true
 domains:
   - name: 编程开发
     icon: code

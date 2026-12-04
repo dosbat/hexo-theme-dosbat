@@ -1,0 +1,6 @@
+<% const source = ds_edit_source(page); %>
+<% if(source){ %>
+  <p class="edit-page" data-pagefind-ignore>
+    <a href="<%= source.url %>"><%- ds_icon('code') %><%= source.label %></a>
+  </p>
+<% } %>

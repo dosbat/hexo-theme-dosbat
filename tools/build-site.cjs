@@ -6,6 +6,21 @@ fs.rmSync(base,{recursive:true,force:true});fs.mkdirSync(base,{recursive:true});
 for(const name of ['_config.yml','_config.dosbat.yml','source'])fs.cpSync(path.join(root,'site',name),path.join(base,name),{recursive:true});
 const theme=path.join(base,'themes/dosbat');fs.mkdirSync(theme,{recursive:true});
 for(const name of ['_config.yml','layout','lib','scripts','source','handbooks'])fs.cpSync(path.join(root,name),path.join(theme,name),{recursive:true});
-const deps=Object.fromEntries(Object.entries(require('../package.json').devDependencies).filter(([name])=>name!=='hexo'));
+const deps=Object.fromEntries(Object.entries(require('../package.json').devDependencies).filter(([name])=>name.startsWith('hexo-')));
 fs.writeFileSync(path.join(base,'package.json'),JSON.stringify({name:'dosbat-blog',private:true,hexo:{},dependencies:deps}));
-(async()=>{const hexo=new Hexo(base);let errors=0;const log=hexo.log.error.bind(hexo.log);hexo.log.error=(...args)=>{errors++;log(...args);};try{await hexo.init();await hexo.call('generate',{force:true});if(errors)throw Error('Hexo reported '+errors+' errors');if(process.argv.includes('--serve'))await hexo.call('server',{port:4001});}finally{if(!process.argv.includes('--serve'))await hexo.exit();}})().catch(error=>{console.error(error);process.exitCode=1;});
+async function buildSearch(){
+  const pagefind=await import('pagefind');
+  try {
+    const {index,errors}=await pagefind.createIndex({keepIndexUrl:false});
+    if(!index||errors.length)throw Error(errors.join('\n')||'Pagefind could not create an index');
+    const output=path.join(base,'public');
+    const added=await index.addDirectory({path:output});
+    if(added.errors.length||!added.page_count)throw Error(added.errors.join('\n')||'Pagefind found no pages');
+    const written=await index.writeFiles({outputPath:path.join(output,'pagefind')});
+    if(written.errors.length)throw Error(written.errors.join('\n'));
+    console.log('Pagefind processed '+added.page_count+' pages.');
+  } finally {
+    await pagefind.close();
+  }
+}
+(async()=>{const hexo=new Hexo(base);let errors=0;const log=hexo.log.error.bind(hexo.log);hexo.log.error=(...args)=>{errors++;log(...args);};try{await hexo.init();await hexo.call('generate',{force:true});if(errors)throw Error('Hexo reported '+errors+' errors');await buildSearch();if(process.argv.includes('--serve'))await hexo.call('server',{port:4001,static:true});}finally{if(!process.argv.includes('--serve'))await hexo.exit();}})().catch(error=>{console.error(error);process.exitCode=1;});

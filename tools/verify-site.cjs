@@ -34,6 +34,43 @@ assert(sitemapUrls.length>=120,'Sitemap contains article URLs');
 assert(sitemapUrls.every(url=>url.startsWith('https://dosbat.com/')),'Sitemap uses the production domain');
 assert(!sitemap.includes('localhost')&&!sitemap.includes('127.0.0.1'),'No local preview URLs');
 const decodedUrls=new Set(sitemapUrls.map(url=>decodeURI(url)));
+assert.equal(decodedUrls.size,sitemapUrls.length,'Sitemap URLs are unique');
+assert(sitemapUrls.every(url=>!url.endsWith('/index.html')),'No sitemap URL ends in index.html');
+for(const url of sitemapUrls){
+ const route=decodeURIComponent(new URL(url).pathname).replace(/^\//,'');
+ const page=read(!route||route.endsWith('/')?route+'index.html':route);
+ const canonical=page.match(/rel="canonical" href="([^"]+)"/)?.[1].replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+ assert.equal(decodeURI(canonical||''),decodeURI(url),'Sitemap URL matches its rendered canonical: '+url);
+ assert(!page.includes('http-equiv="refresh"'),'Sitemap excludes redirects: '+url);
+}
+assert(home.includes('<title>DOS/BAT</title>'));
+assert(read('archives/index.html').includes('<title>文章归档 · DOS/BAT</title>'));
+assert(read('archives/2026/index.html').includes('<title>2026 年归档 · DOS/BAT</title>'));
+assert(read('page/2/index.html').includes(' · 第 2 页 · DOS/BAT</title>'));
+assert(read('categories/系统运维/index.html').includes('<title>分类：系统运维 · DOS/BAT</title>'));
+assert(home.includes('property="og:url" content="https://dosbat.com/"'));
+assert(home.includes('name="twitter:card" content="summary_large_image"'));
+assert(home.includes('property="og:image" content="https://dosbat.com/images/hero-17489160.jpg"'));
+const graph=file=>JSON.parse(read(file).match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+const postGraph=graph('m1kv2rmg/index.html');
+assert.equal(postGraph[0]['@type'],'BlogPosting');
+assert.equal(postGraph[0].mainEntityOfPage,'https://dosbat.com/m1kv2rmg/');
+assert(postGraph[0].datePublished&&postGraph[0].dateModified&&postGraph[0].author.name);
+assert.equal(postGraph[1]['@type'],'BreadcrumbList');
+assert.equal(postGraph[1].itemListElement.at(-1).item,postGraph[0].mainEntityOfPage);
+assert.equal(graph('manuals/technical/bash/index.html')[0]['@type'],'TechArticle');
+for(const [format,path,element,link] of [
+ ['atom','atom.xml','entry',/<link href="([^"]+)"\/>/],
+ ['rss','rss.xml','item',/<link>([^<]+)<\/link>/]
+]){
+ assert(home.includes('href="/'+path+'" title="DOS/BAT" type="application/'+format+'+xml"'));
+ const entries=read(path).split('<'+element+'>').slice(1);
+ assert.equal(entries.length,20,'Expected 20 recent articles in '+path);
+ for(const entry of entries){
+  const url=entry.match(link)?.[1];
+  assert(url&&decodedUrls.has(decodeURI(url)),'Feed points to a sitemap canonical: '+url);
+ }
+}
 const { domains }=require('js-yaml').load(fs.readFileSync(path.resolve(__dirname,'../site/_config.dosbat.yml'),'utf8'));
 for(const domain of domains){
  const [,target]=desktopMenu.find(link=>link[2].trim()===domain.name);
@@ -59,5 +96,25 @@ assert(read('manuals/index.html').includes('manuals/docker/'));
 for(const doc of dockerDocs){const html=read('manuals/docker/'+doc.slug+'/index.html');assert(html.includes(doc.title));assert(html.includes('Docker 官方文档'));assert(!html.includes('www.yuque.com'));}
 assert(read('manuals/docker/index.html').includes('根据 Docker 官方资料整理的中文手册'));
 assert(read('manual-assets/docker-docs-LICENSE.txt').includes('Apache License'));
+const indexedPages=Object.values(JSON.parse(read('pagefind/pagefind-entry.json')).languages)
+ .reduce((count,language)=>count+language.page_count,0);
+assert.equal(indexedPages,items.length+575+210+dockerDocs.length,'Pagefind includes article and handbook bodies only');
+assert(home.includes('data-pagefind-url="/pagefind/pagefind.js"'));
+for(const scope of ['Linux 手册','技术文档','博客'])assert(home.includes('name="search-scope" value="'+scope+'"'));
+for(const route of ['docs/linux.html','manuals/linux/grep/index.html','manuals/technical/bash/index.html','manuals/docker/'+dockerDocs[0].slug+'/index.html']){
+ const html=read(route);
+ assert(html.indexOf('class="manual-nav"')<html.indexOf('<article class="paper"')&&
+  html.indexOf('<article class="paper"')<html.indexOf('class="toc manual-toc"'),route+' has the three reading columns');
+ assert(html.includes('aria-current="page"'),route+' highlights the current page');
+}
+assert(read('about/index.html').includes('建站历程')&&read('about/index.html').includes('Pagefind'));
+const footer=home.split('<footer class="site-footer">')[1].split('</footer>')[0];
+assert(footer.includes('href="/atom.xml"')&&footer.includes('href="/rss.xml"'));
+assert(footer.includes('文章 <b>120</b>')&&footer.includes('手册条目 <b>799</b>'));
+assert(read('docs/linux.html').includes('/edit/master/site/source/docs/linux.md'));
+assert(read('manuals/linux/grep/index.html').includes('/edit/master/command/grep.md'));
+assert(read('manuals/technical/bash/index.html').includes('/edit/main/docs/bash.md'));
+assert(read('manuals/docker/overview/index.html').includes('/edit/master/handbooks/docker/overview.md'));
+assert(read('manuals/linux/index.html').includes('Linux 命令 A–Z'));
 console.log('Sitemap verified: '+sitemapUrls.length+' production URLs, all 120 articles and robots discovery.');
 console.log('Author site: 120 articles, 103 bookmarks, 785 handbook pages and custom domain verified.');

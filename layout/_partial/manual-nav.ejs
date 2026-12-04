@@ -1,0 +1,25 @@
+<details class="manual-nav" open>
+  <summary><%- ds_icon('book') %><%= page.handbook_title || '文档目录' %><%- ds_icon('chevron-down') %></summary>
+  <nav aria-label="手册与文档">
+    <% if(page.handbook_title){ %>
+      <a class="manual-nav-index" href="<%= url_for('manuals/'+page.handbook+'/') %>">查看<%= page.handbook_title %>索引</a>
+      <% for(const [group, items] of page.handbook_groups){ %>
+        <details class="manual-nav-group"<% if(items.some(item=>item.slug===page.slug)){ %> open<% } %>>
+          <summary><%= group %><small><%= items.length %></small></summary>
+          <ul><% for(const item of items){ %>
+            <li><a href="<%= url_for('manuals/'+page.handbook+'/'+item.slug+'/') %>"<% if(item.slug===page.slug){ %> aria-current="page"<% } %>><%= item.title %></a></li>
+          <% } %></ul>
+        </details>
+      <% } %>
+    <% }else{ %>
+      <%- partial('_partial/doc-tree',{nodes:ds_doc_tree(),current:page.path}) %>
+    <% } %>
+    <div class="manual-nav-sections">
+      <% for(const [kind, title] of [['linux','Linux 手册'],['technical','技术速查'],['docker','Docker 手册']]){ %>
+        <% if(page.handbook!==kind){ %><a class="manual-nav-index" href="<%= url_for('manuals/'+kind+'/') %>"><%= title %></a><% } %>
+      <% } %>
+      <% if(page.handbook){ %><a class="manual-nav-index" href="<%= url_for('manuals/#docs') %>">文档索引</a><% } %>
+    </div>
+    <a class="manual-nav-index" href="<%= url_for('manuals/') %>">全部手册</a>
+  </nav>
+</details>

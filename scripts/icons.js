@@ -1,6 +1,8 @@
 'use strict';
 const shapes={
   "terminal": "<path d=\"m5 6 5 6-5 6m8 0h6\"/>",
+  "rss": "<circle cx=\"5\" cy=\"19\" r=\"1\"/><path d=\"M4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15\"/>",
+  "settings": "<path d=\"M4 7h16M4 17h16\"/><circle cx=\"9\" cy=\"7\" r=\"2\" fill=\"var(--surface)\"/><circle cx=\"15\" cy=\"17\" r=\"2\" fill=\"var(--surface)\"/>",
   "search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5\"/>",
   "moon": "<path d=\"M20 13A8 8 0 0 1 11 4 8 8 0 1 0 20 13Z\"/>",
   "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5\"/>",

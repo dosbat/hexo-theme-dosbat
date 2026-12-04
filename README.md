@@ -350,7 +350,15 @@ hexo generate
 
 配置该博客的站点 `url` 和 `sitemap` 字段，并将 `robots.txt` 中的域名替换为自己的地址。上线后可将站点地图地址提交到自己的搜索引擎站长平台；生成站点地图不代表搜索引擎立即收录。
 
+生产站点使用 `pretty_urls.trailing_index: false`，规范链接和站点地图均采用目录地址。分享卡片优先使用文章的 `cover`，站点默认图片由 `site/_config.dosbat.yml` 中的 `social_image` 指定。
+
+生产构建还会生成 `/atom.xml` 和 `/rss.xml`，订阅源默认包含最新 20 篇文章的摘要与原文链接。使用此主题的其他博客可在站点目录安装 `hexo-generator-feed`，并复制 `site/_config.yml` 中的 `feed` 配置。
+
 ## 手册与收藏夹配置
+
+文档和手册详情页使用三栏布局。左侧目录可以折叠并切换条目，右侧小节目录随滚动高亮。手机端可展开目录查看条目。
+
+作者站点的 `npm run site:build` 在 Hexo 生成 HTML 后为博客、Linux 手册和技术文档生成 Pagefind 索引。搜索面板通过 `/` 或 `Ctrl K` 打开，可按板块筛选，使用上下方向键选择结果、回车打开。其他站点使用主题时，可保留内置 JSON 搜索，也可在生成后运行 `npx pagefind --site public`，并在主题配置中设置 `search.pagefind: true`。
 
 Docker 手册位于 `/manuals/docker/`，包括 14 篇基于 Docker 官方资料整理的中文章节，保留实用命令、配置示例与官方原文链接。范围包含引擎、安装、运行、镜像、网络、数据卷、Dockerfile、多阶段构建、Compose、资源限制、日志、containerd 和安全。各章节按本站阅读需求编写。
 
