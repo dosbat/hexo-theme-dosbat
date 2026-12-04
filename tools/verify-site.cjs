@@ -32,6 +32,11 @@ const bookmarks=require('js-yaml').load(fs.readFileSync(path.resolve(__dirname,'
 const bookmarkCount=bookmarks.groups.reduce((count,group)=>count+group.items.length,0);
 assert(favorites.includes(bookmarkCount+' 个站点 · '+bookmarks.groups.length+' 个分类'));
 assert.equal((favorites.match(/class="bookmark-card"/g)||[]).length,bookmarkCount);
+assert.equal((favorites.match(/data-bookmark-group="/g)||[]).length,bookmarks.groups.length);
+for(const group of bookmarks.groups)for(const alias of group.aliases||[]){
+ assert(favorites.includes('class="bookmark-group-alias" id="'+alias+'"'));
+ assert(!favorites.includes('data-bookmark-group="'+alias+'"'));
+}
 const sitemap=read('sitemap.xml');
 const sitemapUrls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1].replace(/&amp;/g,'&'));
 assert(sitemapUrls.length>=120,'Sitemap contains article URLs');

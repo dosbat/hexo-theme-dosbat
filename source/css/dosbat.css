@@ -813,6 +813,7 @@ body[data-search-enabled="false"] [data-search]{display:none!important}.home-fir
 .bookmark-categories small{margin-left:auto;font:11px var(--mono);opacity:.75}
 .bookmark-categories a:hover,.bookmark-categories a[aria-current="location"]{background:var(--soft);color:var(--accent)}
 .bookmark-sections{min-width:0}.bookmark-group{margin-bottom:35px;scroll-margin-top:110px}.bookmark-group:last-of-type{margin-bottom:0}
+.bookmark-group-alias{display:block;height:0;scroll-margin-top:110px}
 .bookmark-group[hidden],.bookmark-card[hidden],.bookmark-categories a[hidden]{display:none}
 .bookmark-group-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:15px}
 .bookmark-group-head h2{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:650;margin:0;line-height:1.5}
