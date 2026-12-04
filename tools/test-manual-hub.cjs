@@ -11,7 +11,7 @@ for(const profile of ['','-subdir','-empty']){
  }
  const redirectTarget=rootPath+(profile==='-empty'?'manuals/':'docs/linux.html');
  assert(redirect.includes('http-equiv="refresh"'));assert(redirect.includes('0; url='+redirectTarget));assert(redirect.includes('rel="canonical"'));
- const home=read(profile,'index.html');const mobile=home.match(/id="mobile-menu"[\s\S]*?<\/div>/)[0];assert(!/href="[^\"]*\/docs\/"/.test(mobile));assert.equal((mobile.match(/class="result"/g)||[]).length,6);
+ const home=read(profile,'index.html');const mobile=home.match(/id="mobile-menu"[\s\S]*?<\/div>/)[0];assert(!/href="[^\"]*\/docs\/"/.test(mobile));assert.equal((mobile.match(/class="result"/g)||[]).length,profile==='-subdir' ? 7 : 6);
  const navigation=home.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];assert(!/href="[^\"]*\/docs\/"/.test(navigation));assert(navigation.includes('aria-current="page"'));
  const index=JSON.parse(read(profile,'search.json'));assert.equal(new Set(index.map(p=>p.url)).size,index.length,'Search results have no duplicate URL');
  const linux=read(profile,'manuals/linux/index.html');assert(linux.includes('id="linux-command-overview"'));assert(!linux.includes('handbook-disclosure'));assert.match(linux, /id="linux-command-results"[^>]* hidden>/);

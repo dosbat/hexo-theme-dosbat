@@ -42,6 +42,7 @@ samples.slice(0,count).forEach(([slug, title, category, tags], i) => {
 if(count>0)[['linux', 'Linux 服务器基线配置清单', '运维'], ['electric', '二次回路编号规范', '电气'], ['handover', '值班交接手册', '规范']].forEach(([slug, title, group], i) => write('source/docs/' + slug + '.md', `---\ntitle: ${title}\ndate: 2026-11-20 09:00:00\ndoc: true\ndoc_id: ${slug}\n${slug==='handover'?'doc_parent: linux\n':''}doc_group: ${group}\ndoc_order: ${i}\ndescription: 长期维护与反复查阅的工程文档。\n---\n## 适用范围\n说明适用环境与前置条件。\n\n## 操作清单\n- 保留现场记录。\n- 完成检查与验证。\n`));
 if(count>3)write('source/series/network/index.md','---\ntitle: 网络排障\nlayout: series\nseries: 网络排障\ndate: 2026-01-01\n---\n');
 if(profile==='config')write('_config.dosbat.yml','brand: custom-brand\nrecent_posts: 2\nfeatured_docs: 0\ntag_cloud_limit: 0\nhero:\n  hot_tags: 0\nmotd:\n  host: custom.example\n  command: CAT CUSTOM.STATUS\n  author: false\n  category: false\n  fields: [posts, latest]\n  login: false\n  tail: false\nsearch:\n  timeout_ms: 500\n  max_results: 7\n  cache: false\n');
+if(profile==='subdir')write('_config.dosbat.yml','toolbox:\n  enable: true\n');
 if(profile==='disabled')write('_config.dosbat.yml','hero:\n  enable: false\nsearch:\n  enable: false\ntoc:\n  enable: false\n');
 write('source/about/index.md', '---\ntitle: 关于 dosbat\ndate: 2026-12-02 09:00:00\n---\n## 工程师的个人知识库\n把经验留下，让知识可查。\n');
 async function build() {

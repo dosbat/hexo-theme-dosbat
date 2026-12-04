@@ -3,7 +3,8 @@ const panels = {
   brief: ['today', 'briefing'],
   ai: ['ai', 'rank'],
   price: ['cost', 'prices'],
-  ops: ['operations', 'eol']
+  ops: ['operations', 'eol'],
+  toolbox: ['operations', 'cron']
 };
 const section = Object.hasOwn(panels, page.radar_section) ? page.radar_section : 'brief';
 const [panel, firstView] = panels[section];
@@ -27,9 +28,9 @@ const [panel, firstView] = panels[section];
       <% } %>
     </div>
   </header>
-  <%- partial('_partial/radar/' + section) %>
+  <%- partial('_partial/radar/' + (section === 'toolbox' ? 'ops' : section)) %>
   <p id="radar-announcement" class="radar-sr" role="status"></p>
   <noscript><p>请启用 JavaScript 以加载本栏目的数据和工具。</p></noscript>
 </section>
 <script src="<%= url_for('js/radar.js') %>" defer></script>
-<% if (section === 'ops') { %><script src="<%= url_for('js/radar-calculators.js') %>" defer></script><% } %>
+<% if (section === 'ops' || section === 'toolbox') { %><script src="<%= url_for('js/radar-calculators.js') %>" defer></script><% } %>

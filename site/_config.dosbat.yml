@@ -52,6 +52,7 @@ nav:
     path: manuals/
   - name: 工具
     path: tools/
+    dropdown: radar
   - name: 收藏
     path: favorites/
   - name: 归档

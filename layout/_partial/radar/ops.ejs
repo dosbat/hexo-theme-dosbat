@@ -1,6 +1,20 @@
-<section class="radar-panel" aria-label="运维与网络">
+<% const toolbox = page.radar_section === 'toolbox'; %>
+<section class="radar-panel" aria-label="<%= toolbox ? '运维工具箱' : '运维与网络' %>">
+  <% if (!toolbox) { %>
   <div class="radar-subnav" role="group" aria-label="运维与网络"><button type="button" class="radar-action" data-view="eol" aria-pressed="true">EOL 倒计时</button><button type="button" class="radar-action" data-view="ops" aria-pressed="false">运维与版本雷达</button><button type="button" class="radar-action" data-view="mirrors" aria-pressed="false">镜像源探测</button><button type="button" class="radar-action" data-view="dns" aria-pressed="false">DNS 解析查询</button><button type="button" class="radar-action" data-view="patches" aria-pressed="false">微软补丁日</button></div>
-  <div class="radar-subnav" role="group" aria-label="运维实用工具"><button type="button" class="radar-action" data-view="cli" aria-pressed="false">命令行工具</button><button type="button" class="radar-action" data-view="alternatives" aria-pressed="false">开源软件平替</button><button type="button" class="radar-action" data-view="cron" aria-pressed="false">Cron 解析</button><button type="button" class="radar-action" data-view="raid" aria-pressed="false">RAID 计算</button><button type="button" class="radar-action" data-view="cidr" aria-pressed="false">CIDR 计算</button><button type="button" class="radar-action" data-view="ports" aria-pressed="false">端口速查</button><button type="button" class="radar-action" data-view="certificate" aria-pressed="false">SSL 证书</button></div>
+  <% } %>
+  <div class="radar-subnav" role="group" aria-label="运维实用工具">
+    <% if (!toolbox) { %>
+      <button type="button" class="radar-action" data-view="cli" aria-pressed="false">命令行工具</button>
+      <button type="button" class="radar-action" data-view="alternatives" aria-pressed="false">开源软件平替</button>
+    <% } %>
+    <button type="button" class="radar-action" data-view="cron" aria-pressed="<%= toolbox %>">Cron 解析</button>
+    <button type="button" class="radar-action" data-view="raid" aria-pressed="false">RAID 计算</button>
+    <button type="button" class="radar-action" data-view="cidr" aria-pressed="false">CIDR 计算</button>
+    <button type="button" class="radar-action" data-view="ports" aria-pressed="false">端口速查</button>
+    <% if (!toolbox) { %><button type="button" class="radar-action" data-view="certificate" aria-pressed="false">SSL 证书</button><% } %>
+  </div>
+  <% if (!toolbox) { %>
   <section id="radar-eol" data-view-pane="eol" aria-label="EOL 倒计时">
     <div class="radar-content" data-output="eol"></div>
   </section>
@@ -27,7 +41,8 @@
   <section data-view-pane="alternatives" hidden aria-label="开源软件平替">
     <div class="radar-content" data-output="alternatives"></div>
   </section>
-  <section data-view-pane="cron" hidden aria-label="Cron 解析">
+  <% } %>
+  <section data-view-pane="cron"<% if (!toolbox) { %> hidden<% } %> aria-label="Cron 解析">
     <form id="radar-cron-form" class="radar-panel-tools radar-extra-tools">
       <label>五字段表达式<input id="radar-cron-expression" value="0 4 * * 1-5" maxlength="100" required spellcheck="false"></label>
       <label>调度时区<select id="radar-cron-zone"><option value="Asia/Shanghai">北京时间 UTC+8</option><option value="UTC">UTC</option></select></label>
@@ -121,6 +136,7 @@
     </div>
     <div class="radar-content" data-output="ports"></div>
   </section>
+  <% if (!toolbox) { %>
   <section data-view-pane="certificate" hidden aria-label="SSL 证书">
     <form id="radar-certificate-form" class="radar-panel-tools radar-extra-tools">
       <label>公网域名<input id="radar-certificate-host" type="text" placeholder="例如 dosbat.com" required maxlength="254" spellcheck="false" autocomplete="off"></label>
@@ -130,4 +146,5 @@
     <p id="radar-certificate-status" class="radar-note" role="status">请输入域名开始查询。</p>
     <div class="radar-content" data-output="certificate"></div>
   </section>
+  <% } %>
 </section>

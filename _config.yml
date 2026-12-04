@@ -30,6 +30,8 @@ nav:
     path: archives/
   - name: 关于
     path: about/
+toolbox:
+  enable: false
 footer: 把经验留下，让知识可查。
 hero:
   enable: true

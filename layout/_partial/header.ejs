@@ -1,10 +1,18 @@
-<% const currentPath=String(page.path||'').replace(/index\.html$/,''); const navItems=(theme.nav||[]).filter(item=>item.path!=='docs/'&&item.name!=='文档'); const navCurrent=item=>item.path==='/'?!currentPath:item.path==='manuals/'?/^(manuals|docs)\//.test(currentPath):currentPath.startsWith(item.path); %>
+<%
+const currentPath=String(page.path||'').replace(/index\.html$/,'');
+const navItems=(theme.nav||[]).filter(item=>item.path!=='docs/'&&item.name!=='文档');
+if(theme.toolbox?.enable===true && !navItems.some(item=>item.path==='tools/')){
+  const manuals=navItems.findIndex(item=>item.path==='manuals/');
+  navItems.splice(manuals===-1?navItems.length:manuals+1,0,{name:'工具',path:'tools/'});
+}
+const navCurrent=item=>item.path==='/'?!currentPath:item.path==='manuals/'?/^(manuals|docs)\//.test(currentPath):currentPath.startsWith(item.path);
+%>
 <header class="top glass">
   <div class="wrap bar">
     <a class="brand flex" href="<%- url_for('/') %>" aria-label="<%= theme.brand || 'dosbat' %> 首页"><span class="brand-mark" aria-hidden="true"><img src="<%- url_for('images/dosbat-mark.svg') %>" width="44" height="44" alt=""></span><span class="brand-type"><span class="brand-name"><%= theme.brand || 'dosbat' %></span><% if(theme.brand_tagline!==false){ %><span class="brand-tagline"><%= theme.brand_tagline || '工程师知识库' %></span><% } %></span></a>
     <nav class="nav" aria-label="主导航">
       <% navItems.forEach((item,i)=>{ %>
-        <% if(item.path==='tools/'){ %>
+        <% if(item.path==='tools/'&&item.dropdown==='radar'){ %>
           <details id="tools-menu"<% if(navCurrent(item)){ %> data-current="true"<% } %>>
             <summary class="flex"><%= item.name %> <%- ds_icon('chevron-down') %></summary>
             <div class="drop glass tool-menu-options"><%- partial('_partial/tool-links') %></div>
@@ -29,7 +37,7 @@
   </div>
   <div class="drop glass mobile-menu" id="mobile-menu" hidden>
     <% navItems.forEach((item,i)=>{ %>
-      <% if(item.path==='tools/'){ %>
+      <% if(item.path==='tools/'&&item.dropdown==='radar'){ %>
         <details class="mobile-category mobile-tools"<% if(navCurrent(item)){ %> data-current="true"<% } %>>
           <summary class="result"><%= item.name %> <%- ds_icon('chevron-down') %></summary>
           <div class="tool-menu-options"><%- partial('_partial/tool-links') %></div>
