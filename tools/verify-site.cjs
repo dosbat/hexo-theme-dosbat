@@ -92,8 +92,12 @@ assert(read('robots.txt').includes('Sitemap: https://dosbat.com/sitemap.xml'));
 assert(read('index.html').includes('rel="sitemap"'),'Sitemap is linked in the document head');
 assert(!sitemapUrls.some(url=>/\/docs\/(?:index\.html)?$/.test(url)),'Old document index is not in sitemap');
 assert.equal(new Set(items.map(item=>item.url)).size,items.length,'Search index has no duplicate URLs');
-assert(read('docs/index.html').includes('manuals/#docs'));
-assert(read('manuals/index.html').includes('id="docs"'));
+assert(read('docs/index.html').includes('0; url=/docs/linux.html'));
+const homeManuals=home.match(/<section class="section home-manuals"[\s\S]*?<\/section>/)?.[0];
+assert(homeManuals?.includes('常用手册')&&homeManuals.includes('href="/manuals/" aria-label="更多手册"'));
+assert.deepEqual([...homeManuals.matchAll(/class="doc" href="\/manuals\/(\w+)\//g)].map(match=>match[1]),['docker','linux','kubernetes']);
+assert(!read('manuals/index.html').includes('长期维护的文档'));
+for(const doc of ['linux','handover','electric'])assert(read('docs/'+doc+'.html').includes('href="/manuals/"'));
 assert(read('manuals/index.html').includes('来自全部文章'));
 const dockerDocs=require('../handbooks/docker-official.json');
 assert.equal(dockerDocs.length,14);
@@ -101,15 +105,33 @@ assert(read('manuals/index.html').includes('manuals/docker/'));
 for(const doc of dockerDocs){
  const html=read('manuals/docker/'+doc.slug+'/index.html');
  assert(html.includes(doc.title)&&html.includes('Docker 官方文档'));
- assert(html.indexOf('class="manual-nav docker-nav"')<html.indexOf('<article class="paper"'));
+ assert(html.indexOf('class="manual-nav chapter-nav"')>=0);
+ assert(html.indexOf('class="manual-nav chapter-nav"')<html.indexOf('<article class="paper"'));
  assert(html.includes('href="/manuals/docker/'+doc.slug+'/" aria-current="page"'));
- assert(html.includes('class="toc manual-toc docker-inline-toc"'));
+ assert(html.includes('class="toc manual-toc chapter-inline-toc"'));
 }
 assert(read('manuals/docker/index.html').includes('根据 Docker 官方资料整理的中文手册'));
 assert(read('manual-assets/docker-docs-LICENSE.txt').includes('Apache License'));
 const indexedPages=Object.values(JSON.parse(read('pagefind/pagefind-entry.json')).languages)
  .reduce((count,language)=>count+language.page_count,0);
-assert.equal(indexedPages,items.length+575+210+dockerDocs.length,'Pagefind includes article and handbook bodies only');
+const kubernetesDocs=require('../handbooks/kubernetes/index.json');
+assert.equal(kubernetesDocs.length,14);
+const kubernetesIndex=read('manuals/kubernetes/index.html');
+assert(kubernetesIndex.includes('<h1>Kubernetes手册</h1>'));
+assert(read('manuals/index.html').includes('href="/manuals/kubernetes/"'));
+for(const doc of kubernetesDocs){
+ const route='manuals/kubernetes/'+doc.slug+'/';
+ const html=read(route+'index.html');
+ assert(kubernetesIndex.includes('href="/'+route+'"'));
+ assert(html.includes('<h1>'+doc.title+'</h1>'));
+ assert(html.includes('href="/'+route+'" aria-current="page"'));
+ assert(html.includes('class="toc manual-toc chapter-inline-toc"'));
+ assert(html.includes('href="'+doc.source+'"'));
+ assert(html.includes('/edit/master/handbooks/kubernetes/'+doc.slug+'.md'));
+ assert.equal(graph(route+'index.html')[0]['@type'],'TechArticle');
+}
+assert(read('manuals/kubernetes/deployment/index.html').includes('<pre>'));
+assert.equal(indexedPages,items.length+575+210+dockerDocs.length+kubernetesDocs.length,'Pagefind includes article and handbook bodies only');
 assert(home.includes('data-pagefind-url="/pagefind/pagefind.js"'));
 for(const scope of ['Linux 手册','技术文档','博客'])assert(home.includes('name="search-scope" value="'+scope+'"'));
 for(const route of ['docs/linux.html','manuals/linux/grep/index.html','manuals/technical/bash/index.html']){

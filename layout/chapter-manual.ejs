@@ -1,0 +1,11 @@
+<div class="crumb"><a href="<%= url_for('manuals/') %>">手册</a><%- ds_icon('chevron') %><span><%= page.manual.title %></span></div>
+<div class="reading handbook-reading chapter-reading">
+  <%- partial('_partial/chapter-nav') %>
+  <article class="paper">
+    <h1><%= page.manual.title %></h1>
+    <p class="lead"><%= page.manual.summary %></p>
+    <p><%= page.manual.intro %></p>
+    <a class="chip chapter-start" href="<%= page.chapters[0].url %>">开始阅读<%- ds_icon('chevron') %></a>
+    <div class="endnote">资料来源：<a href="<%= page.manual.docsUrl %>"><%= page.manual.sourceName %></a></div>
+  </article>
+</div>

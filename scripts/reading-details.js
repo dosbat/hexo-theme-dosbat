@@ -19,7 +19,7 @@ hexo.extend.helper.register('ds_edit_source', function (page) {
 
   if (!this.theme.edit_repository) return;
   const source = page.doc && page.source ? 'site/source/' + page.source :
-    page.handbook === 'docker' ? 'handbooks/docker/' + page.slug + '.md' :
+    page.sourcePath ? page.sourcePath :
     page.handbook === 'linux' ? 'handbooks/linux.json' : '';
   if (!source) return;
   return {

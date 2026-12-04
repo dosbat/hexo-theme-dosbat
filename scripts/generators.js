@@ -1,9 +1,9 @@
 'use strict';
 const data=require('../lib/content');
 hexo.extend.generator.register('dosbat-indexes',function(locals){
- const routes=[];const occupied=new Set(locals.pages.toArray().map(p=>p.path));
+ const routes=[];const firstDoc=data.documents(locals.pages)[0];const occupied=new Set(locals.pages.toArray().map(p=>p.path));
  if(!locals.posts.length){if(!occupied.has('index.html'))routes.push({path:'index.html',layout:'index',data:{}});if(!occupied.has('archives/index.html'))routes.push({path:'archives/index.html',layout:'archive',data:{title:'时间归档'}});}
- for(const [kind,title] of [['articles','全部文章'],['docs','文档索引'],['categories','分类索引'],['tags','标签索引'],['series','专题索引']]){const path=kind+'/index.html';if(!occupied.has(path))routes.push({path,layout:kind==='docs'?'docs-redirect':kind==='series'?'series':kind==='tags'?'tags':'collection',data:{title,dosbat_kind:kind,...(kind==='docs'?{redirect_to:'manuals/#docs'}:{})}});}
+ for(const [kind,title] of [['articles','全部文章'],['docs','文档索引'],['categories','分类索引'],['tags','标签索引'],['series','专题索引']]){const path=kind+'/index.html';if(!occupied.has(path))routes.push({path,layout:kind==='docs'?'docs-redirect':kind==='series'?'series':kind==='tags'?'tags':'collection',data:{title,dosbat_kind:kind,...(kind==='docs'?{redirect_to:firstDoc?.path||'manuals/',redirect_label:firstDoc?'工程文档':'手册'}:{})}});}
  for(const group of data.seriesPages(locals.posts,locals.pages)){if(!occupied.has(group.path))routes.push({path:group.path,layout:'series',data:{title:group.name,series:group.name}});}
  const categoryPaths=new Set(locals.categories.toArray().map(category=>category.path+'index.html'));
  for (const domain of hexo.theme.config.domains || []) {

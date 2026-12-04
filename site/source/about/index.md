@@ -38,7 +38,7 @@ updated: 2026-12-04
 
 ## 内容与资料
 
-[文章](/articles/) 保留问题处理过程；[文档 ](/manuals/#docs) 整理长期维护的清单；[手册](/manuals/) 提供 Linux 命令和技术速查；[收藏夹](/favorites/) 收集常用文档与工具。可以通过 [标签](/tags/) 和 [归档](/archives/) 查找相关记录。
+[文章](/articles/) 保留问题处理过程；[工程文档](/docs/) 整理长期维护的清单；[手册](/manuals/) 提供命令、技术速查和操作指南；[收藏夹](/favorites/) 收集常用文档与工具。可以通过 [标签](/tags/) 和 [归档](/archives/) 查找相关记录。
 
 手册中的部分资料来自 [linux-command](https://github.com/jaywcjlove/linux-command) 与 [Quick Reference](https://github.com/jaywcjlove/reference)，相应许可随项目保留。主题代码的 MIT 许可不自动改变文章、图片和第三方内容原有的许可。
 

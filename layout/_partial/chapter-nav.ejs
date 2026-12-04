@@ -1,0 +1,17 @@
+<details class="manual-nav chapter-nav" open>
+  <summary><%- ds_icon('book') %><%= page.manual.title %><%- ds_icon('chevron-down') %></summary>
+  <nav aria-label="<%= page.manual.title %>章节目录">
+    <a class="chapter-nav-home" href="<%= url_for(page.manual.path) %>"<% if(!page.slug){ %> aria-current="page"<% } %>>手册首页</a>
+    <ol>
+      <% page.chapters.forEach(chapter=>{ %>
+        <li>
+          <a href="<%= chapter.url %>"<% if(chapter.slug===page.slug){ %> aria-current="page"<% } %>>
+            <span class="chapter-nav-number" aria-hidden="true"><%= String(chapter.order).padStart(2,'0') %></span>
+            <span><%= chapter.title %></span>
+          </a>
+        </li>
+      <% }); %>
+    </ol>
+    <a class="manual-nav-index" href="<%= url_for('manuals/') %>">返回全部手册</a>
+  </nav>
+</details>

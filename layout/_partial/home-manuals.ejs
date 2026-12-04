@@ -1,0 +1,19 @@
+<% const manuals = ds_handbook_catalog(['docker','linux','kubernetes']).slice(0, ds_config().featured_docs); %>
+<% if(manuals.length){ %>
+  <section class="section home-manuals" id="docs">
+    <div class="section-title">
+      <h2><%- ds_icon('book') %>常用手册</h2>
+      <a class="chip home-manuals-more" href="<%= url_for('manuals/') %>" aria-label="更多手册">更多<%- ds_icon('chevron') %></a>
+    </div>
+    <div class="doc-grid">
+      <% manuals.forEach(manual=>{ %>
+        <a class="doc" href="<%= url_for(manual.path) %>">
+          <span class="tile-icon"><%- ds_icon(manual.icon) %></span>
+          <h3><%= manual.title %></h3>
+          <p><%= manual.description %></p>
+          <div class="doc-foot"><span><%= manual.size %></span><%- ds_icon('chevron') %></div>
+        </a>
+      <% }); %>
+    </div>
+  </section>
+<% } %>

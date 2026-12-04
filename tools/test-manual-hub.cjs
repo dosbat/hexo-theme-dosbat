@@ -3,12 +3,18 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'..'),read=(profile,p)=>fs.readFileSync(path.join(root,'.demo'+profile,'public',p),'utf8');
 for(const profile of ['','-subdir','-empty']){
  const hub=read(profile,'manuals/index.html'),redirect=read(profile,'docs/index.html');
- assert(hub.includes('id="docs"'));assert(hub.includes('id="quick-reference"'));assert(hub.includes('<label for="manual-search">'));
- assert(redirect.includes('http-equiv="refresh"'));assert(redirect.includes('manuals/#docs'));assert(redirect.includes('rel="canonical"'));
+ assert(!hub.includes('长期维护的文档'));assert(hub.includes('id="quick-reference"'));assert.match(hub, /<label\b[^>]*\bfor="manual-search"[^>]*>/);
+ assert.equal(hub.split('命令与速查').length - 1, 1, 'Manual catalog has one heading');
+ const rootPath=profile==='-subdir'?'/kb/':'/';
+ for(const kind of ['linux','technical','docker','kubernetes']){
+  assert.equal(hub.split('href="'+rootPath+'manuals/'+kind+'/"').length-1,1,kind+' has exactly one entry on the manual hub');
+ }
+ const redirectTarget=rootPath+(profile==='-empty'?'manuals/':'docs/linux.html');
+ assert(redirect.includes('http-equiv="refresh"'));assert(redirect.includes('0; url='+redirectTarget));assert(redirect.includes('rel="canonical"'));
  const home=read(profile,'index.html');const mobile=home.match(/id="mobile-menu"[\s\S]*?<\/div>/)[0];assert(!/href="[^\"]*\/docs\/"/.test(mobile));assert.equal((mobile.match(/class="result"/g)||[]).length,6);
  const navigation=home.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];assert(!/href="[^\"]*\/docs\/"/.test(navigation));assert(navigation.includes('aria-current="page"'));
  const index=JSON.parse(read(profile,'search.json'));assert.equal(new Set(index.map(p=>p.url)).size,index.length,'Search results have no duplicate URL');
  const linux=read(profile,'manuals/linux/index.html');assert(linux.includes('handbook-disclosure'));assert(!/<details class="handbook-disclosure" open/.test(linux));
 }
-assert(read('','docs/linux.html').includes('manuals/#docs'));
+assert(read('','docs/linux.html').includes('href="/manuals/"'));
 console.log('Manual hub, shared navigation, current state, static redirect, folded indexes and unique search URLs verified.');

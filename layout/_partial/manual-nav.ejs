@@ -15,10 +15,10 @@
       <%- partial('_partial/doc-tree',{nodes:ds_doc_tree(),current:page.path}) %>
     <% } %>
     <div class="manual-nav-sections">
-      <% for(const [kind, title] of [['linux','Linux 手册'],['technical','技术速查'],['docker','Docker 手册']]){ %>
+      <% for(const [kind, title] of [['linux','Linux 手册'],['technical','技术速查'],['docker','Docker 手册'],['kubernetes','Kubernetes手册']]){ %>
         <% if(page.handbook!==kind){ %><a class="manual-nav-index" href="<%= url_for('manuals/'+kind+'/') %>"><%= title %></a><% } %>
       <% } %>
-      <% if(page.handbook){ %><a class="manual-nav-index" href="<%= url_for('manuals/#docs') %>">文档索引</a><% } %>
+      <% if(page.handbook && ds_docs().length){ %><a class="manual-nav-index" href="<%= url_for('docs/') %>">工程文档</a><% } %>
     </div>
     <a class="manual-nav-index" href="<%= url_for('manuals/') %>">全部手册</a>
   </nav>

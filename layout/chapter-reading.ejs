@@ -1,19 +1,21 @@
 <div class="crumb">
   <a href="<%= url_for('manuals/') %>">手册</a><%- ds_icon('chevron') %>
-  <a href="<%= url_for('manuals/docker/') %>">Docker 手册</a><%- ds_icon('chevron') %>
+  <a href="<%= url_for(page.manual.path) %>"><%= page.manual.title %></a><%- ds_icon('chevron') %>
   <span><%= page.title %></span>
 </div>
-<div class="reading handbook-reading docker-reading">
-  <%- partial('_partial/docker-nav') %>
+<div class="reading handbook-reading chapter-reading">
+  <%- partial('_partial/chapter-nav') %>
   <article class="paper" data-pagefind-body data-pagefind-filter="section[data-search-section]" data-search-section="技术文档">
     <h1><%= page.title %></h1>
     <p class="lead"><%= page.description %></p>
     <%- partial('_partial/manual-toc',{inline:true}) %>
     <div class="prose" data-prose><%- page.content %></div>
     <div class="endnote">
-      来源：<a href="<%= page.source %>" target="_blank" rel="noopener noreferrer">Docker 官方文档</a> ·
-      <a href="<%= url_for('manual-assets/docker-docs-LICENSE.txt') %>">Apache-2.0</a><br>
-      2026-12-03 整理。中文内容由 Dosbat 编写，完整指令和平台差异请参阅官方原文。
+      来源：<a href="<%= page.source %>" target="_blank" rel="noopener noreferrer"><%= page.manual.sourceName %></a>
+      <% if(page.manual.licensePath){ %> ·
+      <a href="<%= url_for(page.manual.licensePath) %>">Apache-2.0</a><br>
+      <%= page.manual.attribution %>
+      <% } %>
     </div>
     <nav class="post-links" aria-label="相邻章节">
       <% if(page.previous){ %><a href="<%= page.previous.url %>">上一篇：<%= page.previous.title %></a><% } %>

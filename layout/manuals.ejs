@@ -1,6 +1,27 @@
-<section class="manuals-page manuals-hub"><div class="list-head"><h1>手册</h1><p class="muted">按任务查阅规范、命令与技术速查。</p></div>
-<div class="manual-hub-search"><label for="manual-search">搜索文章与文档</label><button id="manual-search" type="button" class="search-trigger js-only" data-search><%- ds_icon('search') %><span>输入问题、命令或文档关键词…</span><kbd>Ctrl K</kbd></button><noscript><a href="<%- url_for('articles/') %>">浏览全部文章</a></noscript><small>全站搜索包含文章与长文档；命令与速查请使用各索引页的筛选框。</small></div>
-<nav class="manual-intents" aria-label="按任务查阅"><a class="domain" href="#docs"><%- ds_icon('book') %><span><b>查规范与操作步骤</b><small>长期维护的文档与清单</small></span></a><a class="domain" href="<%- url_for('manuals/linux/') %>"><%- ds_icon('terminal') %><span><b>查 Linux 命令</b><small>语法、参数与实例</small></span></a><a class="domain" href="<%- url_for('manuals/technical/') %>"><%- ds_icon('code') %><span><b>查语法与配置</b><small>开发、工具与快捷键</small></span></a></nav>
-<section class="manual-hub-section" id="docs"><h2>文档</h2><details open><summary>长期维护的文档 <span><%= ds_docs().length %> 份</span></summary><div class="manual-docs"><%- partial('_partial/doc-tree',{nodes:ds_doc_tree(),current:''}) %></div></details></section>
-<section class="manual-hub-section" id="quick-reference"><h2>命令与速查</h2><details open><summary>选择要查阅的资料库</summary><div class="manual-portals"><a class="domain" href="<%- url_for('manuals/linux/') %>"><span class="tile-icon"><%- ds_icon('terminal') %></span><span><b>Linux 手册</b><small>575 个命令 · 语法、选项与实例</small></span></a><a class="domain" href="<%- url_for('manuals/technical/') %>"><span class="tile-icon"><%- ds_icon('code') %></span><span><b>技术速查</b><small>210 份速查 · 开发、工具与配置</small></span></a><a class="domain" href="<%- url_for('manuals/docker/') %>"><span class="tile-icon"><%- ds_icon('server') %></span><span><b>Docker 手册</b><small>14 篇文档 · 镜像、容器、网络与编排</small></span></a></div></details></section>
+<section class="manuals-page manuals-hub">
+  <header class="manual-hub-header" id="docs">
+    <div class="list-head">
+      <h1>手册</h1>
+      <p class="muted">查询命令、技术速查与操作手册。</p>
+    </div>
+    <div class="manual-hub-search">
+      <label class="js-only" for="manual-search">搜索文章与手册</label>
+      <button id="manual-search" type="button" class="search-trigger js-only" data-search>
+        <%- ds_icon('search') %><span>输入命令、工具或问题…</span><kbd>Ctrl K</kbd>
+      </button>
+      <noscript><a href="<%= url_for('articles/') %>">浏览全部文章</a></noscript>
+    </div>
+  </header>
+  <section class="manual-hub-section" id="quick-reference" aria-labelledby="manual-catalog-heading">
+    <h2 id="manual-catalog-heading">命令与速查</h2>
+    <div class="manual-portals">
+      <% ds_handbook_catalog(['linux','technical','docker','kubernetes']).forEach(manual=>{ %>
+        <a class="domain manual-portal" href="<%= url_for(manual.path) %>">
+          <span class="manual-portal-top"><span class="tile-icon"><%- ds_icon(manual.icon) %></span><small><%= manual.size %></small></span>
+          <b><%= manual.title %></b>
+          <small><%= manual.description %></small>
+        </a>
+      <% }); %>
+    </div>
+  </section>
 <aside class="manual-crosslinks" aria-labelledby="manual-guides"><h2 id="manual-guides">相关清单与指南 <small>来自全部文章</small></h2><p class="muted">这些记录保留在文章中，这里仅提供相关入口。</p><ul><% (page.manual_items||[]).forEach(item=>{ %><li><a href="<%- url_for(item.path) %>"><%= item.title %></a></li><% }); %></ul><a class="text-btn" href="<%- url_for('articles/') %>">浏览全部文章 <%- ds_icon('chevron') %></a></aside></section>

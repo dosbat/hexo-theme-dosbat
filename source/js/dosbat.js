@@ -253,7 +253,7 @@
 
   const manualNav = $('.manual-nav');
   if (manualNav) {
-    const desktop = matchMedia(manualNav.classList.contains('docker-nav') ? '(min-width: 961px)' : '(min-width: 1021px)');
+    const desktop = matchMedia(manualNav.classList.contains('chapter-nav') ? '(min-width: 961px)' : '(min-width: 1021px)');
     const fitManualNav = () => { manualNav.open = desktop.matches; };
     fitManualNav();
     desktop.addEventListener('change', fitManualNav);

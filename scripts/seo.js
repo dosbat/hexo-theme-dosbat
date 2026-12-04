@@ -59,7 +59,7 @@ hexo.extend.helper.register('ds_seo', function (page) {
     });
     const crumbs = page.handbook_title ?
       [['手册', 'manuals/'], [page.handbook_title, 'manuals/' + page.handbook + '/']] :
-      [['首页', '/'], page.doc ? ['文档', 'manuals/#docs'] : ['文章', 'articles/']];
+      [['首页', '/'], page.doc ? ['手册', 'manuals/'] : ['文章', 'articles/']];
     structured.push({
       '@type': 'BreadcrumbList',
       itemListElement: [...crumbs.map(([name, route]) => [name, pageUrl(this, route)]), [page.title, canonical]]

@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "overview",
+    "title": "集群架构与核心对象",
+    "description": "认识控制平面、工作节点以及 Pod、Deployment 和 Service 的关系。",
+    "source": "https://kubernetes.io/docs/concepts/overview/components/"
+  },
+  {
+    "slug": "local-cluster",
+    "title": "搭建本地练习集群",
+    "description": "用独立的 Minikube 配置启动本地集群，确认节点和系统组件就绪。",
+    "source": "https://kubernetes.io/docs/setup/learning-environment/"
+  },
+  {
+    "slug": "kubectl",
+    "title": "kubectl 与命名空间",
+    "description": "核对当前集群和权限，为示例应用创建独立的练习空间。",
+    "source": "https://kubernetes.io/docs/reference/kubectl/"
+  },
+  {
+    "slug": "deployment",
+    "title": "部署、更新与回滚",
+    "description": "用声明式 YAML 运行 Web 服务，观察发布状态并在需要时回到上一版。",
+    "source": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+  },
+  {
+    "slug": "workloads",
+    "title": "工作负载类型与选型",
+    "description": "区分 Deployment、StatefulSet、DaemonSet、Job 与 CronJob 的适用场景。",
+    "source": "https://kubernetes.io/docs/concepts/workloads/controllers/"
+  },
+  {
+    "slug": "networking",
+    "title": "Service、DNS 与外部入口",
+    "description": "从稳定的集群内地址开始，逐步核对服务端口、后端和访问路径。",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/service/"
+  },
+  {
+    "slug": "configuration",
+    "title": "ConfigMap 与 Secret",
+    "description": "区分普通配置与敏感数据，并选择环境变量或文件注入方式。",
+    "source": "https://kubernetes.io/docs/concepts/configuration/configmap/"
+  },
+  {
+    "slug": "access-control",
+    "title": "ServiceAccount、RBAC 与网络策略",
+    "description": "为应用配置最小 API 权限，理解 Pod 之间的网络边界。",
+    "source": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+  },
+  {
+    "slug": "storage",
+    "title": "持久化存储与 PVC",
+    "description": "理解 PV、PVC 和 StorageClass，并判断存储声明为何等待绑定。",
+    "source": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+  },
+  {
+    "slug": "health",
+    "title": "资源配额与健康探针",
+    "description": "设置资源请求与限制，用探针判定容器能否接收流量和何时需要重启。",
+    "source": "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"
+  },
+  {
+    "slug": "autoscaling",
+    "title": "弹性伸缩与中断预算",
+    "description": "用 HPA 调整副本数，用 PDB 约束节点维护时的自愿中断。",
+    "source": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"
+  },
+  {
+    "slug": "kustomize",
+    "title": "用 Kustomize 管理多环境配置",
+    "description": "共享基础部署清单，按环境覆盖副本数或镜像，并在发布前检查差异。",
+    "source": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/"
+  },
+  {
+    "slug": "maintenance",
+    "title": "节点维护与安全驱逐",
+    "description": "梳理维护前检查、cordon、drain、恢复调度和业务验证的顺序。",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "常见故障排查",
+    "description": "用状态、事件、日志和服务后端逐步定位 Pending、反复重启和访问异常。",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-application/"
+  }
+]

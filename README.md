@@ -135,7 +135,7 @@ motd:
   tail: true
 ```
 
-领域按数组顺序显示，名称匹配文章分类。数量配置允许 0；`featured_docs: 0` 关闭首页文档区，`tag_cloud_limit: 0` 关闭标签云。桌面首屏容纳介绍、CMD 和四个领域入口，后续显示常用文档、最近更新与右侧标签云；小屏纵向排列。
+领域按数组顺序显示，名称匹配文章分类。数量配置允许 0；`featured_docs: 0` 关闭首页常用手册区，`tag_cloud_limit: 0` 关闭标签云。桌面首屏容纳介绍、CMD 和四个领域入口，后续显示常用手册、最近更新与右侧标签云；小屏纵向排列。
 
 最近更新按 `updated` 倒序，同时间按 `date` 倒序；文章与归档按发布时间排列。`brand` 是个人品牌名称，不强行赋予英文缩写。站点标题、作者、描述和 URL 在站点主配置中维护。
 
@@ -360,11 +360,13 @@ hexo generate
 
 Docker 手册位于 `/manuals/docker/`，包括 14 篇基于 Docker 官方资料整理的中文章节，保留实用命令、配置示例与官方原文链接。范围包含引擎、安装、运行、镜像、网络、数据卷、Dockerfile、多阶段构建、Compose、资源限制、日志、containerd 和安全。各章节按本站阅读需求编写。
 
-中文 Markdown 在 `handbooks/docker/`，阅读数据在 `handbooks/docker-official.json`，目录和正文由 `scripts/docker-manual.js` 生成。中文正文覆盖官方资料的主要内容，精简了较长的参数说明和平台差异，完整细节可从各章来源链接查阅。原项目 Apache-2.0 许可和说明位于 `source/manual-assets/docker-docs-LICENSE.txt` 与 `docker-docs-NOTICE.txt`，页面附有来源链接。命令示例是文档内容，构建过程不会执行 Docker、安装或删除命令。
+中文 Markdown 在 `handbooks/docker/`，阅读数据在 `handbooks/docker-official.json`，由 `scripts/chapter-manuals.js` 生成。中文正文覆盖官方资料的主要内容，精简了较长的参数说明和平台差异，完整细节可从各章来源链接查阅。原项目 Apache-2.0 许可和说明位于 `source/manual-assets/docker-docs-LICENSE.txt` 与 `docker-docs-NOTICE.txt`，页面附有来源链接。
 
-顶部导航统一保留“手册”，不再单列“文档”。`/manuals/` 是统一落地页：带标签的全站搜索入口、任务卡、“文档”和“命令与速查”两分区，以及“来自全部文章”的相关指南链接。全站搜索目前覆盖文章与长文档，575 个命令及 210 份速查通过各自索引的筛选框查找。
+Kubernetes手册位于 `/manuals/kubernetes/`，共 14 章。从本地集群练习与 kubectl 入门，逐步覆盖工作负载、网络、配置、RBAC、存储、探针、弹性伸缩、Kustomize、节点维护和排障。章节顺序在 `handbooks/kubernetes/index.json`，正文从同目录下的 Markdown 直接构建。两个手册共用章节目录和阅读模板，文档中的命令只用于展示。
 
-原有三份 `/docs/*.html` 文档和所有文章地址保持不变。`/docs/` 仅保留带 canonical 和即时 meta refresh 的轻量跳转页，目标为 `/manuals/#docs`，不加入 sitemap。当前 GitHub Pages 发布方式下，这是返回 HTTP 200 的 HTML 跳转，不是真正 HTTP 301；若需要真 301，应在支持重定向规则的 CDN 或托管层另外配置。
+顶部导航通过“手册”进入 `/manuals/`。页面提供全站搜索与“命令与速查”资料库，直接展示 Linux 手册、技术速查、Docker 手册和 Kubernetes手册四个入口。相关清单与指南链接到原文章。Linux 命令和技术速查也可通过各自索引页的搜索框查找。
+
+原有三份 `/docs/*.html` 工程文档保留原地址。`/docs/` 跳转到首篇工程文档，其他文档可从其左栏目录打开。
 
 Linux 与技术速查索引按字母或主题默认折叠，筛选命中和分组锚点可展开对应分组。屏外分组使用 `content-visibility` 降低渲染成本，仍保留静态 HTML 和无 JavaScript 阅读能力。构建和搜索结果展示均按规范化 URL 去重；只有真实的别名内容才应设置 `canonical_path`，不要将不同文章 canonical 到 `/articles/` 列表。
 
