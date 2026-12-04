@@ -903,7 +903,11 @@ main:has(>.stats-directory)+footer{margin-top:12px}
 @media(max-width:600px){.paper>.post-links{grid-template-columns:1fr;gap:12px}.paper>.post-links>a{min-height:72px;padding:14px 16px}}
 .site-footer .footer-credit-line{gap:6px 12px;font-size:12px}.site-footer .footer-credit-line .footer-theme{padding-left:12px;gap:5px}.site-footer .footer-copyright a{margin:0 0 0 4px;color:var(--accent);font-weight:500}.site-footer .footer-theme a{font-weight:500}.site-footer .footer-credit-line a:hover{text-decoration:underline;text-underline-offset:3px}@media(max-width:600px){.site-footer .footer-credit-line .footer-theme{padding-left:0}}
 
-.manuals-hub .manual-portals{grid-template-columns:repeat(3,minmax(0,1fr))}.manuals-hub .manual-portals .domain{padding:20px}.docker-source-note{font-size:13px;color:var(--muted);margin:18px 0}.docker-chapters{list-style:none;padding:0;margin:22px 0 28px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.docker-chapters a{display:flex;align-items:center;gap:12px;padding:17px;background:var(--surface);border:1px solid var(--line);border-radius:9px;min-height:74px}.docker-chapters a:hover{border-color:var(--accent);background:var(--soft)}.docker-chapter-order{font:12px var(--mono);color:var(--muted);flex:none}.docker-chapters b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.docker-read-original{display:flex;align-items:center;gap:3px;white-space:nowrap;margin-left:auto;font-size:11px;color:var(--muted)}.docker-read-original svg{width:12px;height:12px}@media(max-width:1000px){.manuals-hub .manual-portals{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.manuals-hub .manual-portals,.docker-chapters{grid-template-columns:1fr}.docker-chapters a{padding:14px}.docker-read-original{font-size:10px}}
+.manuals-hub .manual-portals{grid-template-columns:repeat(3,minmax(0,1fr))}
+.manuals-hub .manual-portals .domain{padding:20px}
+@media(max-width:1000px){.manuals-hub .manual-portals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.manuals-hub .manual-portals{grid-template-columns:1fr}}
+
 .manual-reading {
   --reading-sticky-top: 108px;
   display: grid;
@@ -1160,4 +1164,55 @@ main:has(>.stats-directory)+footer{margin-top:12px}
 @media(max-width: 600px) {
   .article-share-actions button { min-height: 44px; }
   .article-share-meta { column-gap: 14px; }
+}
+
+.reading.docker-reading {
+  --reading-sticky-top: 108px;
+  grid-template-columns: clamp(210px, 23vw, 270px) minmax(0, 800px);
+  gap: clamp(20px, 3vw, 46px);
+  justify-content: center;
+}
+.docker-reading > .docker-nav {
+  padding: 4px 12px 12px 5px;
+  border-inline-end: 1px solid var(--line);
+}
+.docker-nav > summary { padding: 0 6px 9px; }
+.docker-nav ol { list-style: none; padding: 0; margin: 5px 0 10px; }
+.docker-nav ol a, .docker-nav .docker-nav-home {
+  padding: 8px 7px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-inline-start: 2px solid transparent;
+}
+.docker-nav a[aria-current=page] { border-inline-start-color: var(--accent); }
+.docker-nav-number { color: var(--muted); flex: none; font: 11px var(--mono); }
+.docker-start { display: inline-flex; align-items: center; gap: 6px; }
+.docker-start svg { width: 14px; height: 14px; }
+.docker-reading .docker-inline-toc {
+  display: block;
+  position: static;
+  max-height: none;
+  padding: 8px 12px;
+  margin: 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.docker-inline-toc summary { display: flex; align-items: center; gap: 7px; min-height: 32px; font-weight: 650; }
+.docker-inline-toc summary svg { width: 15px; height: 15px; }
+.docker-inline-toc summary svg:last-child { margin-left: auto; }
+.docker-inline-toc ol.toc { display: block; position: static; max-height: none; overflow: visible; }
+.docker-inline-toc a[aria-current=location] { color: var(--accent); border-left-color: var(--accent); }
+@media(max-width: 960px) {
+  .reading.docker-reading { display: block; }
+  .docker-reading > .docker-nav {
+    position: static;
+    max-height: none;
+    padding: 8px 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .docker-nav > summary { padding: 0; min-height: 40px; }
 }

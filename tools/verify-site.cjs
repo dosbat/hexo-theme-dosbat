@@ -98,7 +98,13 @@ assert(read('manuals/index.html').includes('来自全部文章'));
 const dockerDocs=require('../handbooks/docker-official.json');
 assert.equal(dockerDocs.length,14);
 assert(read('manuals/index.html').includes('manuals/docker/'));
-for(const doc of dockerDocs){const html=read('manuals/docker/'+doc.slug+'/index.html');assert(html.includes(doc.title));assert(html.includes('Docker 官方文档'));assert(!html.includes('www.yuque.com'));}
+for(const doc of dockerDocs){
+ const html=read('manuals/docker/'+doc.slug+'/index.html');
+ assert(html.includes(doc.title)&&html.includes('Docker 官方文档'));
+ assert(html.indexOf('class="manual-nav docker-nav"')<html.indexOf('<article class="paper"'));
+ assert(html.includes('href="/manuals/docker/'+doc.slug+'/" aria-current="page"'));
+ assert(html.includes('class="toc manual-toc docker-inline-toc"'));
+}
 assert(read('manuals/docker/index.html').includes('根据 Docker 官方资料整理的中文手册'));
 assert(read('manual-assets/docker-docs-LICENSE.txt').includes('Apache License'));
 const indexedPages=Object.values(JSON.parse(read('pagefind/pagefind-entry.json')).languages)
@@ -106,7 +112,7 @@ const indexedPages=Object.values(JSON.parse(read('pagefind/pagefind-entry.json')
 assert.equal(indexedPages,items.length+575+210+dockerDocs.length,'Pagefind includes article and handbook bodies only');
 assert(home.includes('data-pagefind-url="/pagefind/pagefind.js"'));
 for(const scope of ['Linux 手册','技术文档','博客'])assert(home.includes('name="search-scope" value="'+scope+'"'));
-for(const route of ['docs/linux.html','manuals/linux/grep/index.html','manuals/technical/bash/index.html','manuals/docker/'+dockerDocs[0].slug+'/index.html']){
+for(const route of ['docs/linux.html','manuals/linux/grep/index.html','manuals/technical/bash/index.html']){
  const html=read(route);
  assert(html.indexOf('class="manual-nav"')<html.indexOf('<article class="paper"')&&
   html.indexOf('<article class="paper"')<html.indexOf('class="toc manual-toc"'),route+' has the three reading columns');

@@ -1,4 +1,13 @@
 <% const contents = page.toc===false || ds_config().toc.enable===false ? '' : toc(page.content,{list_number:false,max_depth:ds_config().toc.max_depth}); %>
+<% if(typeof inline!=='undefined' && inline){ %>
+  <% if(contents){ %>
+    <details class="toc manual-toc docker-inline-toc" aria-label="本页目录" data-pagefind-ignore>
+      <summary><%- ds_icon('list') %>本页目录<%- ds_icon('chevron-down') %></summary>
+      <%- contents %>
+    </details>
+  <% } %>
+<% }else{ %>
 <aside class="toc manual-toc" aria-label="本页目录"<% if(!contents){ %> hidden<% } %>>
   <% if(contents){ %><h3><%- ds_icon('list') %>本页目录</h3><%- contents %><% } %>
 </aside>
+<% } %>
