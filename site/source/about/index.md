@@ -2,7 +2,7 @@
 title: 关于本站
 description: Dosbat 是基于 Hexo 与自研 Dosbat 主题构建的工程知识库，收录工程实践、技术手册与排障记录，并提供运维与网络工具。
 date: 2026-12-02 09:00:00
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 ## 工程经验，随时可查
 
@@ -47,7 +47,9 @@ updated: 2026-12-04
 
 顶部「工具」菜单下有四个栏目。[今日简报](/tools/) 汇总资讯、GitHub 趋势和服务状态，[AI 与模型](/tools/ai/) 提供项目榜单和模型资料，[价格与额度](/tools/price/) 可查订阅、API 价格和免费额度，[运维与网络](/tools/ops/) 可查软件维护期限并使用网络工具。
 
-主题自带可选的运维工具箱，包含 [Cron 解析](/tools/ops/?view=cron)、[RAID 计算](/tools/ops/?view=raid)、[IPv4 子网计算与划分](/tools/ops/?view=cidr) 和 [端口速查](/tools/ops/?view=ports)。计算在浏览器中运行，端口表随主题提供。Hexo 站点可在 `_config.dosbat.yml` 中将 `toolbox.enable` 设为 `true` 来启用，无需配置 Vercel 或 API 密钥。[主题 README 启用说明](https://github.com/dosbat/hexo-theme-dosbat/blob/master/README.md#运维工具箱)
+主题自带可选的运维工具箱，包含 [Cron 解析](/tools/ops/?view=cron)、[RAID 计算](/tools/ops/?view=raid)、[IPv4 子网计算与划分](/tools/ops/?view=cidr) 和 [端口速查](/tools/ops/?view=ports)。Cron 支持常用模板、北京时间和 UTC，也可以查看未来 5 或 10 次执行。端口表支持端口范围、服务名和 TCP／UDP 筛选，并附公网暴露与加固建议。这些计算和查询在浏览器中完成。Hexo 站点可在 `_config.dosbat.yml` 中将 `toolbox.enable` 设为 `true` 来启用，无需配置 Vercel 或 API 密钥。[主题 README 启用说明](https://github.com/dosbat/hexo-theme-dosbat/blob/master/README.md#运维工具箱)
+
+本站的 [系统版本与生命周期](/tools/ops/?view=systems) 提供 Linux、Windows、Windows Server 和 macOS 的版本日期、支持期限及官方下载入口。[域名注册与续费](/tools/price/?view=domains) 分列普通首注、续费、促销条件和最低购买年限，并支持人民币和美元换算。
 
 ## 构建与维护
 
