@@ -19,13 +19,6 @@ const [panel, firstView] = panels[section];
     </div>
     <div class="radar-toolbar">
       <div class="radar-update"><time id="radar-updated" aria-live="polite">等待更新</time><button type="button" class="radar-action" id="radar-refresh">刷新</button></div>
-      <% if (section === 'price') { %>
-        <fieldset class="radar-controls" id="radar-currency-controls" aria-label="显示货币">
-          <legend>显示货币</legend>
-          <label><input type="radio" name="radar-currency" value="CNY" checked><span>¥ CNY</span></label>
-          <label><input type="radio" name="radar-currency" value="USD"><span>$ USD</span></label>
-        </fieldset>
-      <% } %>
     </div>
   </header>
   <%- partial('_partial/radar/' + (section === 'toolbox' ? 'ops' : section)) %>

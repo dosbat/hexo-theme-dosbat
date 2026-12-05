@@ -1,7 +1,7 @@
 <% const toolbox = page.radar_section === 'toolbox'; %>
 <section class="radar-panel" aria-label="<%= toolbox ? '运维工具箱' : '运维与网络' %>">
   <% if (!toolbox) { %>
-  <div class="radar-subnav" role="group" aria-label="运维与网络"><button type="button" class="radar-action" data-view="eol" aria-pressed="true">EOL 倒计时</button><button type="button" class="radar-action" data-view="ops" aria-pressed="false">运维与版本雷达</button><button type="button" class="radar-action" data-view="mirrors" aria-pressed="false">镜像源探测</button><button type="button" class="radar-action" data-view="dns" aria-pressed="false">DNS 解析查询</button><button type="button" class="radar-action" data-view="patches" aria-pressed="false">微软补丁日</button></div>
+  <div class="radar-subnav" role="group" aria-label="运维与网络"><button type="button" class="radar-action" data-view="eol" aria-pressed="true">EOL 倒计时</button><button type="button" class="radar-action" data-view="systems" aria-pressed="false">系统版本</button><button type="button" class="radar-action" data-view="ops" aria-pressed="false">运维与版本雷达</button><button type="button" class="radar-action" data-view="mirrors" aria-pressed="false">镜像源探测</button><button type="button" class="radar-action" data-view="dns" aria-pressed="false">DNS 解析查询</button><button type="button" class="radar-action" data-view="patches" aria-pressed="false">微软补丁日</button></div>
   <% } %>
   <div class="radar-subnav" role="group" aria-label="运维实用工具">
     <% if (!toolbox) { %>
@@ -12,12 +12,12 @@
     <button type="button" class="radar-action" data-view="raid" aria-pressed="false">RAID 计算</button>
     <button type="button" class="radar-action" data-view="cidr" aria-pressed="false">CIDR 计算</button>
     <button type="button" class="radar-action" data-view="ports" aria-pressed="false">端口速查</button>
-    <% if (!toolbox) { %><button type="button" class="radar-action" data-view="certificate" aria-pressed="false">SSL 证书</button><% } %>
   </div>
   <% if (!toolbox) { %>
   <section id="radar-eol" data-view-pane="eol" aria-label="EOL 倒计时">
     <div class="radar-content" data-output="eol"></div>
   </section>
+  <section data-view-pane="systems" class="radar-content" data-output="systems" hidden aria-label="系统版本与生命周期"></section>
   <section id="radar-ops" data-view-pane="ops" hidden aria-label="运维与版本雷达">
   <div class="radar-content" data-output="ops"></div>
   </section>
@@ -44,11 +44,20 @@
   <% } %>
   <section data-view-pane="cron"<% if (!toolbox) { %> hidden<% } %> aria-label="Cron 解析">
     <form id="radar-cron-form" class="radar-panel-tools radar-extra-tools">
+      <label>常用模板<select id="radar-cron-preset"><option value="">自定义</option><option value="*/5 * * * *">每 5 分钟</option><option value="0 * * * *">每小时整点</option><option value="30 2 * * *">每日 02:30</option><option value="0 4 * * 1-5">工作日 04:00</option><option value="0 9 * * 1">周一 09:00</option><option value="0 0 1 * *">每月 1 日 00:00</option></select></label>
       <label>五字段表达式<input id="radar-cron-expression" value="0 4 * * 1-5" maxlength="100" required spellcheck="false"></label>
       <label>调度时区<select id="radar-cron-zone"><option value="Asia/Shanghai">北京时间 UTC+8</option><option value="UTC">UTC</option></select></label>
+      <label>预览次数<select id="radar-cron-count"><option>5</option><option>10</option></select></label>
       <button type="submit" class="radar-action">解析</button>
     </form>
     <p class="radar-note">按 Linux crontab 规则计算。日期与星期均受限时，任一条件命中即可执行。星期日可写 0 或 7。</p>
+    <details class="radar-extra-entry radar-cron-reference">
+      <summary>五个字段与符号速查</summary>
+      <p><code>分钟 (0–59)　小时 (0–23)　日 (1–31)　月 (1–12)　星期 (0–7)</code></p>
+      <dl><div><dt><code>*</code></dt><dd>任意值</dd></div><div><dt><code>1,3,5</code></dt><dd>列出多个值</dd></div><div><dt><code>1-5</code></dt><dd>包含两端的范围</dd></div><div><dt><code>*/15</code></dt><dd>在该字段范围内每隔 15 个值</dd></div></dl>
+      <p>适用五字段 Linux crontab。请将预览时区设为与实际调度器一致。</p>
+      <a href="https://man7.org/linux/man-pages/man5/crontab.5.html" target="_blank" rel="noopener noreferrer">查看 crontab 手册</a>
+    </details>
     <div id="radar-cron-result" class="radar-extra-entry" aria-live="polite"></div>
   </section>
   <section data-view-pane="raid" hidden aria-label="RAID 计算">
@@ -132,19 +141,10 @@
   </section>
   <section data-view-pane="ports" hidden aria-label="常见与敏感端口速查">
     <div class="radar-panel-tools">
-      <label>端口号或服务名<input id="radar-port-query" type="search" placeholder="例如 3389、6379、RDP、Redis" autocomplete="off"></label>
+      <label>端口号或服务名<input id="radar-port-query" type="search" placeholder="例如 3389、8000-9000、Redis" autocomplete="off"></label>
+      <label>传输协议<select id="radar-port-protocol"><option value="">全部协议</option><option>TCP</option><option>UDP</option></select></label>
+      <label>公网访问<select id="radar-port-exposure"><option value="">全部</option><option value="restricted">避免或禁止直接暴露</option></select></label>
     </div>
     <div class="radar-content" data-output="ports"></div>
   </section>
-  <% if (!toolbox) { %>
-  <section data-view-pane="certificate" hidden aria-label="SSL 证书">
-    <form id="radar-certificate-form" class="radar-panel-tools radar-extra-tools">
-      <label>公网域名<input id="radar-certificate-host" type="text" placeholder="例如 dosbat.com" required maxlength="254" spellcheck="false" autocomplete="off"></label>
-      <button type="submit" class="radar-action">检查证书</button>
-    </form>
-    <p class="radar-note">从服务端连接目标的 443 端口，分别尝试 TLS 1.2 和 TLS 1.3。结果取自探测节点所见证书。</p>
-    <p id="radar-certificate-status" class="radar-note" role="status">请输入域名开始查询。</p>
-    <div class="radar-content" data-output="certificate"></div>
-  </section>
-  <% } %>
 </section>

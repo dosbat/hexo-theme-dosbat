@@ -22,7 +22,7 @@
     }
     return values;
   }
-  function upcoming(fields,offset,now=Date.now()) {
+  function upcoming(fields,offset,limit,now=Date.now()) {
     const [minutes,hours,dates,months,weekdays] = fields.map((field,index)=>{
       try { return parse(field,...bounds[index],index===4); }
       catch(error) { throw Error(fieldNames[index]+'字段：'+error.message); }
@@ -32,13 +32,13 @@
     const firstDay = Math.floor(localNow/day)*day;
     const next = [];
     const combine = fields[2].startsWith('*') || fields[4].startsWith('*') ? (a,b)=>a&&b : (a,b)=>a||b;
-    for (let date=firstDay;date<firstDay+32*366*day && next.length<5;date+=day) {
+    for (let date=firstDay;date<firstDay+32*366*day && next.length<limit;date+=day) {
       const calendar = new Date(date);
       if (!months.has(calendar.getUTCMonth()+1) || !combine(dates.has(calendar.getUTCDate()),weekdays.has(calendar.getUTCDay()))) continue;
       for (const time of times) {
         if (date+time <= localNow) continue;
         next.push(date+time-offset);
-        if(next.length===5) break;
+        if(next.length===limit) break;
       }
     }
     return next;
@@ -64,7 +64,8 @@
     try {
       if (fields.length!==5) throw Error('需要 5 个字段，按分钟、小时、日期、月份、星期依次填写。');
       const zone = find('#radar-cron-zone').value;
-      const next = upcoming(fields,zone==='UTC'?0:8*60*minute);
+      const limit = Number(find('#radar-cron-count').value);
+      const next = upcoming(fields,zone==='UTC'?0:8*60*minute,limit);
       const weekday = ['日','一','二','三','四','五','六','日'];
       function formatField(field,index) {
         if(field==='*') return '任意'+fieldNames[index];
@@ -82,7 +83,7 @@
       const format = new Intl.DateTimeFormat('zh-CN',{dateStyle:'full',timeStyle:'short',timeZone:zone});
       const list = document.createElement('ol');
       next.forEach(time=>list.append(node('li',format.format(time))));
-      output.replaceChildren(node('p',sentence),node('h3','未来 '+next.length+' 次执行'),list);
+      output.replaceChildren(node('p',sentence),node('h3','未来 '+next.length+' 次执行 · '+(zone==='UTC'?'UTC':'北京时间')),list);
       if (!next.length) output.append(node('p','未来 32 年内没有匹配时间，请检查日期和月份组合。'));
     } catch(error) { output.replaceChildren(node('p',error.message)); }
   }
@@ -317,7 +318,20 @@
     calculate();
   }
   find('#radar-cron-form').addEventListener('submit',event=>{event.preventDefault();cron();});
+  const cronPreset = find('#radar-cron-preset');
+  const cronExpression = find('#radar-cron-expression');
+  cronPreset.value = cronExpression.value;
+  cronPreset.addEventListener('change',()=>{
+    if (!cronPreset.value) { cronExpression.focus(); return; }
+    cronExpression.value = cronPreset.value;
+    cron();
+  });
+  cronExpression.addEventListener('input',()=>{
+    const value = cronExpression.value.trim();
+    cronPreset.value = [...cronPreset.options].some(option=>option.value===value) ? value : '';
+  });
   find('#radar-cron-zone').addEventListener('change',cron);
+  find('#radar-cron-count').addEventListener('change',cron);
   find('#radar-raid-form').addEventListener('submit',event=>{event.preventDefault();raid();});
   find('#radar-raid-form').addEventListener('input',raid);
   cron();

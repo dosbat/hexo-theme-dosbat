@@ -31,7 +31,7 @@
 
 命令行工具与开源替代方案使用 `toolbox.json`，每天从 GitHub 刷新。开源软件页优先使用 Vercel 的 `/api/project-stars` 短缓存数据。编程工具比较在 `ai-tools.json` 维护。域名快照在 `domains.json`，Porkbun API 与可读取的 Cloudflare 官价由工作流更新，其余注册商逐条核价并保留报价日期。未核实的价格显示待核价。
 
-Cron 与 RAID 在浏览器直接计算。证书检查经 Vercel 的 `/api/certificate?host=dosbat.com` 运行。仅连接经过地址校验的公网 443 端口并报告可完成的 TLS 1.2／1.3 握手，证书信任与过期信息单独显示。这两个新增 Vercel 路由随 API 项目重新部署。
+Cron 与 RAID 在浏览器直接计算。Cron 支持常用模板、时区选择和未来 5 或 10 次执行预览。
 
 GitHub AI 榜的排序、赛道和属性筛选可组合使用。日、周、月的实际增星取自 GitHub Trending。赛道或属性筛选使用 GitHub Search，页面会显示对应的建库时间窗口和排序口径。关键词与语言筛选作用于当前榜单。
 

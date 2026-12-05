@@ -21,14 +21,14 @@ assert(desktopTools&&mobileTools,'Tools disclosure is rendered on desktop and mo
 for (const menu of [desktopTools,mobileTools]) {
  assert(menu.includes('aria-label="工具栏目"')&&!/实时雷达|独立项目|镜像源探测/.test(menu));
  const links=[...menu.matchAll(/<a class="nav-link"[^>]*href="([^"]+)"/g)].map(match=>match[1]);
- assert.deepEqual(links,['/tools/','/tools/ai/','/tools/price/','/tools/ops/','/tools/price/?view=prices']);
+ assert.deepEqual(links,['/tools/','/tools/ai/','/tools/price/','/tools/ops/','/tools/price/?view=prices','/tools/ops/?view=systems']);
  assert(!menu.includes('target="_blank"'));
 }
 const radarPages = {
  'tools/index.html':['briefing','notices'],
  'tools/ai/index.html':['rank','local-models','benchmarks','hardware','ai-tools'],
  'tools/price/index.html':['prices','models','cloud','free-api','domains'],
- 'tools/ops/index.html':['eol','ops','mirrors','dns','patches','cli','alternatives','cron','raid','cidr','ports','certificate']
+ 'tools/ops/index.html':['eol','systems','ops','mirrors','dns','patches','cli','alternatives','cron','raid','cidr','ports']
 };
 for (const [file,expected] of Object.entries(radarPages)) {
  const page=read(file);

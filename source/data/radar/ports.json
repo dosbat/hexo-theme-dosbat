@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-04",
+  "at": "2026-12-05",
   "items": [
     {
       "port": 21,
@@ -34,6 +34,14 @@
       "hardening": "禁用开放中继，配置邮件身份验证和投递策略。"
     },
     {
+      "port": 49,
+      "name": "TACACS+",
+      "protocol": "TCP",
+      "exposure": "仅管理网",
+      "aliases": "AAA 网络设备认证",
+      "hardening": "将认证服务器放在管理网，并限定授权设备的来源地址。"
+    },
+    {
       "port": 53,
       "name": "DNS",
       "protocol": "TCP / UDP",
@@ -50,12 +58,36 @@
       "hardening": "在接入交换机启用 DHCP Snooping，并限制可信上联端口。"
     },
     {
+      "port": 68,
+      "name": "DHCP 客户端",
+      "protocol": "UDP",
+      "exposure": "仅局域网",
+      "aliases": "动态主机配置",
+      "hardening": "对接入交换机启用 DHCP Snooping，限制非授权服务器响应。"
+    },
+    {
+      "port": 69,
+      "name": "TFTP",
+      "protocol": "UDP",
+      "exposure": "避免直接暴露",
+      "aliases": "PXE 设备固件",
+      "hardening": "仅在受控部署网启用，限制可访问目录，按需关闭写入。"
+    },
+    {
       "port": 80,
       "name": "HTTP",
       "protocol": "TCP",
       "exposure": "按业务开放",
       "aliases": "web 网页",
       "hardening": "将正常访问跳转至 HTTPS，单独保留确实需要的公开路径。"
+    },
+    {
+      "port": 88,
+      "name": "Kerberos",
+      "protocol": "TCP / UDP",
+      "exposure": "仅可信网络",
+      "aliases": "KDC 域认证 AD",
+      "hardening": "限制域客户端来源，保持时钟同步并使用现代加密配套。"
     },
     {
       "port": 110,
@@ -66,12 +98,52 @@
       "hardening": "优先使用带 TLS 的 POP3S，停用明文登录。"
     },
     {
+      "port": 111,
+      "name": "rpcbind / Portmapper",
+      "protocol": "TCP / UDP",
+      "exposure": "禁止公网直连",
+      "aliases": "RPC NFS",
+      "hardening": "仅放行已有 RPC 服务依赖的可信网段，按需禁用。"
+    },
+    {
       "port": 123,
       "name": "NTP",
       "protocol": "UDP",
       "exposure": "按需限流",
       "aliases": "时间同步",
       "hardening": "限制管理查询来源，按需允许客户端授时并设置限流。"
+    },
+    {
+      "port": 135,
+      "name": "Windows RPC Endpoint Mapper",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "MSRPC DCOM",
+      "hardening": "使用管理网络或 VPN，按角色限制 Windows 防火墙来源。"
+    },
+    {
+      "port": 137,
+      "name": "NetBIOS 名称服务",
+      "protocol": "UDP",
+      "exposure": "仅局域网",
+      "aliases": "NBNS WINS",
+      "hardening": "无遗留依赖时关闭 NetBIOS over TCP/IP。"
+    },
+    {
+      "port": 138,
+      "name": "NetBIOS 数据报",
+      "protocol": "UDP",
+      "exposure": "仅局域网",
+      "aliases": "旧版 Windows 发现",
+      "hardening": "避免跨网段转发，淘汰不再使用的 NetBIOS 服务。"
+    },
+    {
+      "port": 139,
+      "name": "NetBIOS 会话服务",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "旧版 SMB Windows 文件共享",
+      "hardening": "清理遗留 SMBv1 依赖并限制文件共享来源。"
     },
     {
       "port": 143,
@@ -88,6 +160,14 @@
       "exposure": "仅管理网",
       "aliases": "网管 监控",
       "hardening": "优先使用具有认证和加密的 SNMPv3，限制管理端来源。"
+    },
+    {
+      "port": 179,
+      "name": "BGP",
+      "protocol": "TCP",
+      "exposure": "限制访问",
+      "aliases": "边界网关协议 路由",
+      "hardening": "仅允许已配置的邻居连接，按需配置会话认证与路由过滤。"
     },
     {
       "port": 389,
@@ -123,6 +203,30 @@
       "hardening": "启用 TLS 和认证，限制提交权限，防止开放中继。"
     },
     {
+      "port": 514,
+      "name": "Syslog（传统）",
+      "protocol": "UDP",
+      "exposure": "避免直接暴露",
+      "aliases": "日志收集",
+      "hardening": "限制到内部日志网络。需要可靠传输或加密时使用 TLS Syslog。"
+    },
+    {
+      "port": 546,
+      "name": "DHCPv6 客户端",
+      "protocol": "UDP",
+      "exposure": "仅局域网",
+      "aliases": "IPv6 动态配置",
+      "hardening": "区分客户端与中继角色，限制未经授权的 DHCPv6 通告。"
+    },
+    {
+      "port": 547,
+      "name": "DHCPv6 服务端／中继",
+      "protocol": "UDP",
+      "exposure": "仅局域网",
+      "aliases": "IPv6 动态配置",
+      "hardening": "仅向预期 VLAN 和中继开放，监视未知服务端。"
+    },
+    {
       "port": 587,
       "name": "SMTP Submission",
       "protocol": "TCP",
@@ -131,12 +235,28 @@
       "hardening": "要求身份认证和 TLS，配置发信速率限制。"
     },
     {
+      "port": 631,
+      "name": "IPP / CUPS",
+      "protocol": "TCP",
+      "exposure": "限制访问",
+      "aliases": "打印服务",
+      "hardening": "限制打印网段和管理权限，为远程连接启用加密。"
+    },
+    {
       "port": 636,
       "name": "LDAPS",
       "protocol": "TCP",
       "exposure": "仅可信网络",
       "aliases": "加密目录 Active Directory",
       "hardening": "启用证书验证，限制查询范围及来源网络。"
+    },
+    {
+      "port": 853,
+      "name": "DNS over TLS",
+      "protocol": "TCP",
+      "exposure": "限制访问",
+      "aliases": "DoT 加密 DNS",
+      "hardening": "递归解析服务仅向授权客户端开放，管理接口独立隔离。"
     },
     {
       "port": 993,
@@ -155,6 +275,14 @@
       "hardening": "启用 TLS，仅为有收信需求的账户开放。"
     },
     {
+      "port": 1080,
+      "name": "SOCKS 代理",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "SOCKS5",
+      "hardening": "要求身份认证并限制客户端与转发目标，避免形成开放代理。"
+    },
+    {
       "port": 1433,
       "name": "Microsoft SQL Server",
       "protocol": "TCP",
@@ -169,6 +297,30 @@
       "exposure": "仅可信网络",
       "aliases": "数据库",
       "hardening": "限定监听器访问来源，按需配置 TCPS 与数据库认证。"
+    },
+    {
+      "port": 1812,
+      "name": "RADIUS 认证",
+      "protocol": "UDP",
+      "exposure": "仅管理网",
+      "aliases": "AAA 802.1X",
+      "hardening": "只允许配置过的网络设备访问，使用独立共享密钥。"
+    },
+    {
+      "port": 1813,
+      "name": "RADIUS 计费",
+      "protocol": "UDP",
+      "exposure": "仅管理网",
+      "aliases": "AAA Accounting 802.1X",
+      "hardening": "限制计费流量来源和日志访问权限。"
+    },
+    {
+      "port": 1883,
+      "name": "MQTT",
+      "protocol": "TCP",
+      "exposure": "避免直接暴露",
+      "aliases": "IoT 消息队列",
+      "hardening": "关闭匿名连接，按主题授权。跨网络连接使用 TLS。"
     },
     {
       "port": 2049,
@@ -197,6 +349,24 @@
       "url": "https://docs.docker.com/engine/security/protect-access/"
     },
     {
+      "port": 2379,
+      "name": "etcd 客户端 API",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "Kubernetes 控制面 键值存储",
+      "hardening": "仅授权控制面访问，启用双向 TLS 和身份认证。",
+      "url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/"
+    },
+    {
+      "port": 2380,
+      "name": "etcd 节点通信",
+      "protocol": "TCP",
+      "exposure": "仅管理网",
+      "aliases": "Kubernetes 共识 peer",
+      "hardening": "仅允许 etcd 成员通信，启用节点双向 TLS。",
+      "url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/"
+    },
+    {
       "port": 3306,
       "name": "MySQL / MariaDB",
       "protocol": "TCP",
@@ -212,6 +382,30 @@
       "aliases": "远程桌面 Windows",
       "hardening": "通过 VPN 或 RD Gateway 接入，启用网络级别身份验证，按条件启用 MFA。",
       "url": "https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-v2-network-security"
+    },
+    {
+      "port": 4500,
+      "name": "IPsec NAT Traversal",
+      "protocol": "UDP",
+      "exposure": "按业务开放",
+      "aliases": "VPN NAT-T IKE",
+      "hardening": "仅在 VPN 网关开放，限制管理入口并使用受支持的加密策略。"
+    },
+    {
+      "port": 5060,
+      "name": "SIP",
+      "protocol": "TCP / UDP",
+      "exposure": "限制访问",
+      "aliases": "语音信令 VoIP",
+      "hardening": "限定信令对端与中继，优先使用加密信令。"
+    },
+    {
+      "port": 5061,
+      "name": "SIP over TLS",
+      "protocol": "TCP",
+      "exposure": "限制访问",
+      "aliases": "SIPS VoIP",
+      "hardening": "核对证书与对端身份，限制未授权中继。"
     },
     {
       "port": 5432,
@@ -248,6 +442,14 @@
       "hardening": "限制控制面访问来源，启用身份认证、RBAC 和审计。"
     },
     {
+      "port": 6514,
+      "name": "Syslog over TLS",
+      "protocol": "TCP",
+      "exposure": "仅可信网络",
+      "aliases": "加密日志 收集器",
+      "hardening": "验证服务器证书，按来源或客户端证书限制写入。"
+    },
+    {
       "port": 8080,
       "name": "HTTP（常见备用端口）",
       "protocol": "TCP",
@@ -264,12 +466,47 @@
       "hardening": "核对管理界面暴露范围，并设置认证和网络访问控制。"
     },
     {
+      "port": 8883,
+      "name": "MQTT over TLS",
+      "protocol": "TCP",
+      "exposure": "限制访问",
+      "aliases": "IoT MQTTS",
+      "hardening": "使用可信证书、设备认证和最小主题权限。"
+    },
+    {
       "port": 9200,
       "name": "Elasticsearch HTTP API",
       "protocol": "TCP",
       "exposure": "禁止公网直连",
       "aliases": "elastic 搜索",
       "hardening": "限定应用网段，开启 HTTPS、认证与角色权限。"
+    },
+    {
+      "port": 10250,
+      "name": "Kubelet API",
+      "protocol": "TCP",
+      "exposure": "禁止公网直连",
+      "aliases": "Kubernetes 节点管理",
+      "hardening": "限控制面和授权监控使用，禁用匿名访问并启用鉴权。",
+      "url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/"
+    },
+    {
+      "port": 10257,
+      "name": "kube-controller-manager",
+      "protocol": "TCP",
+      "exposure": "仅管理网",
+      "aliases": "Kubernetes 控制面",
+      "hardening": "限制到所需控制面或监控来源，保护健康和指标端点。",
+      "url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/"
+    },
+    {
+      "port": 10259,
+      "name": "kube-scheduler",
+      "protocol": "TCP",
+      "exposure": "仅管理网",
+      "aliases": "Kubernetes 调度器",
+      "hardening": "限制到所需控制面或监控来源，保护健康和指标端点。",
+      "url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/"
     },
     {
       "port": 27017,
