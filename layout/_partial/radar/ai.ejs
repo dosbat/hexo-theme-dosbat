@@ -1,5 +1,11 @@
 <section class="radar-panel" aria-label="AI 与模型">
-  <div class="radar-subnav" role="group" aria-label="AI 与模型"><button type="button" class="radar-action" data-view="rank" aria-pressed="true">GitHub AI 榜</button><button type="button" class="radar-action" data-view="local-models" aria-pressed="false">本地模型 / Ollama</button><button type="button" class="radar-action" data-view="benchmarks" aria-pressed="false">模型能力榜</button><button type="button" class="radar-action" data-view="hardware" aria-pressed="false">本地推理硬件</button><button type="button" class="radar-action" data-view="ai-tools" aria-pressed="false">AI 编程工具</button></div>
+  <div class="radar-subnav" role="group" aria-label="AI 与模型">
+    <button type="button" class="radar-action" data-view="rank" aria-pressed="true">GitHub AI 榜</button>
+    <button type="button" class="radar-action" data-view="models" aria-pressed="false">API 价格与额度</button>
+    <button type="button" class="radar-action" data-view="benchmarks" aria-pressed="false">模型能力榜</button>
+    <button type="button" class="radar-action" data-view="local-models" aria-pressed="false">本地模型／Ollama</button>
+    <button type="button" class="radar-action" data-view="ai-tools" aria-pressed="false">AI 编程工具</button>
+  </div>
   <section id="radar-rank" data-view-pane="rank" aria-label="GitHub AI 榜">
   <div class="radar-rank-filters">
     <div class="radar-panel-tools">
@@ -29,15 +35,27 @@
   </div>
   <div class="radar-content" data-output="rank"></div>
   </section>
-  <section id="radar-local-models" data-view-pane="local-models" hidden aria-label="本地模型 / Ollama">
-    <div class="radar-content" data-output="local-models"></div>
+  <section id="radar-models" data-view-pane="models" aria-label="API 价格天梯" hidden>
+  <div class="radar-panel-tools" data-currency-slot>
+    <label>厂商<span class="radar-provider-control"><span id="radar-provider-logo" hidden></span><select id="radar-provider"><option value="">全部厂商</option></select></span></label>
+    <label>排序<select id="radar-sort"><option value="output">输出价从低到高</option><option value="input">输入价从低到高</option></select></label>
+    <label>模型<input id="radar-model-query" type="search" placeholder="模型名或 ID"></label>
+    <%- partial('_partial/radar/currency') %>
+  </div>
+  <div class="radar-content" data-output="models"></div>
+    <section id="radar-free-api" class="radar-free-api-section" aria-labelledby="radar-free-api-title">
+    <h2 id="radar-free-api-title">免费模型 API</h2>
+    <div class="radar-content" data-model-free-api></div>
   </section>
-  <section data-view-pane="benchmarks" hidden aria-label="模型能力榜">
+  </section>
+  <section data-view-pane="benchmarks" aria-label="模型能力榜" hidden>
     <div class="radar-panel-tools radar-extra-tools"><label>榜单<select id="radar-benchmark"><option value="swe">SWE-bench Verified · 编程</option><option value="live">LiveBench 2.0 · 综合</option></select></label></div>
     <div class="radar-content" data-output="benchmarks"></div>
   </section>
-  <section data-view-pane="hardware" class="radar-content" data-output="hardware" hidden aria-label="本地推理硬件"></section>
-  <section data-view-pane="ai-tools" hidden aria-label="AI 编程工具">
+  <section id="radar-local-models" data-view-pane="local-models" aria-label="本地模型 / Ollama" hidden>
+    <div class="radar-content" data-output="local-models"></div>
+  </section>
+  <section data-view-pane="ai-tools" aria-label="AI 编程工具" hidden>
     <div class="radar-content" data-output="ai-tools"></div>
   </section>
 </section>

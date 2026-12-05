@@ -2,8 +2,11 @@
 const panels = {
   brief: ['today', 'briefing'],
   ai: ['ai', 'rank'],
-  price: ['cost', 'prices'],
-  ops: ['operations', 'eol'],
+  deals: ['cost', 'prices'],
+  calc: ['operations', 'cron'],
+  net: ['operations', 'dns'],
+  lifecycle: ['operations', 'systems'],
+  resources: ['operations', 'cli'],
   toolbox: ['operations', 'cron']
 };
 const section = Object.hasOwn(panels, page.radar_section) ? page.radar_section : 'brief';
@@ -21,9 +24,9 @@ const [panel, firstView] = panels[section];
       <div class="radar-update"><time id="radar-updated" aria-live="polite">等待更新</time><button type="button" class="radar-action" id="radar-refresh">刷新</button></div>
     </div>
   </header>
-  <%- partial('_partial/radar/' + (section === 'toolbox' ? 'ops' : section)) %>
+  <%- partial('_partial/radar/' + (section === 'toolbox' ? 'calc' : section)) %>
   <p id="radar-announcement" class="radar-sr" role="status"></p>
   <noscript><p>请启用 JavaScript 以加载本栏目的数据和工具。</p></noscript>
 </section>
 <script src="<%= url_for('js/radar.js') %>" defer></script>
-<% if (section === 'ops' || section === 'toolbox') { %><script src="<%= url_for('js/radar-calculators.js') %>" defer></script><% } %>
+<% if (section === 'calc' || section === 'toolbox') { %><script src="<%= url_for('js/radar-calculators.js') %>" defer></script><% } %>

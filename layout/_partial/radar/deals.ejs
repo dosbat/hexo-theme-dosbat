@@ -1,0 +1,29 @@
+<section class="radar-panel" aria-label="全球比价">
+  <div class="radar-subnav" role="group" aria-label="全球比价">
+    <button type="button" class="radar-action" data-view="prices" aria-pressed="true">全球订阅比价</button>
+    <button type="button" class="radar-action" data-view="cloud" aria-pressed="false">免费云额度</button>
+    <button type="button" class="radar-action" data-view="domains" aria-pressed="false">域名注册与续费</button>
+    <button type="button" class="radar-action" data-view="hardware" aria-pressed="false">本地推理硬件</button>
+  </div>
+  <section id="radar-prices" data-view-pane="prices" aria-label="全球订阅比价">
+  <div class="radar-subscription-tools" data-currency-slot>
+  <fieldset class="radar-apps" aria-label="选择订阅平台">
+<legend class="radar-sr">选择订阅平台</legend>
+<label><input type="radio" name="radar-app" value="chatgpt" checked><span><img data-brand="openai" alt="" width="18" height="18">ChatGPT Plus</span></label>
+<label><input type="radio" name="radar-app" value="claude"><span><img data-brand="claude" alt="" width="18" height="18">Claude Pro</span></label>
+<label><input type="radio" name="radar-app" value="perplexity"><span><img data-brand="perplexity" alt="" width="18" height="18">Perplexity Pro</span></label>
+</fieldset>
+  </div>
+  <div class="radar-content" data-output="prices"></div>
+  </section>
+  <section id="radar-cloud" data-view-pane="cloud" aria-label="免费云额度" hidden>
+    <div class="radar-content" data-output="cloud"></div>
+  </section>
+  <section data-view-pane="domains" aria-label="域名注册与续费" hidden>
+    <div class="radar-panel-tools" data-currency-slot><label>后缀<select id="radar-domain-suffix"><option value="com">.com</option><option value="net">.net</option><option value="org">.org</option><option value="cn">.cn</option><option value="com.cn">.com.cn</option><option value="ai">.ai</option><option value="io">.io</option><option value="dev">.dev</option><option value="app">.app</option><option value="me">.me</option><option value="xyz">.xyz</option></select></label>
+        <%- partial('_partial/radar/currency') %>
+    </div>
+    <div class="radar-content" data-output="domains"></div>
+  </section>
+  <section data-view-pane="hardware" class="radar-content" data-output="hardware" aria-label="本地推理硬件" hidden></section>
+</section>

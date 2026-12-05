@@ -1,9 +1,8 @@
-<% const tools = url_for('tools/'); %>
 <div class="tool-menu-group" role="group" aria-label="工具栏目">
-  <a class="nav-link" data-radar-tab="brief" href="<%= tools %>"<% if(page.radar_section==='brief'){ %> aria-current="page"<% } %>>今日简报</a>
-  <a class="nav-link" data-radar-tab="ai" href="<%= url_for('tools/ai/') %>"<% if(page.radar_section==='ai'){ %> aria-current="page"<% } %>>AI 与模型</a>
-  <a class="nav-link" data-radar-tab="price" href="<%= url_for('tools/price/') %>"<% if(page.radar_section==='price'){ %> aria-current="page"<% } %>>价格与额度</a>
-  <a class="nav-link" data-radar-tab="ops" href="<%= url_for('tools/ops/') %>"<% if(page.radar_section==='ops'){ %> aria-current="page"<% } %>>运维与网络</a>
-  <a class="nav-link" data-radar-tab="price" data-radar-view="prices" href="<%= url_for('tools/price/') %>?view=prices">全球比价</a>
-  <a class="nav-link" data-radar-tab="ops" data-radar-view="systems" href="<%= url_for('tools/ops/') %>?view=systems">系统版本与生命周期</a>
+  <a class="nav-link" href="<%= url_for('tools/') %>"<% if(page.radar_section==='brief'){ %> aria-current="page"<% } %>>今日简报</a>
+  <a class="nav-link" href="<%= url_for('tools/calc/') %>"<% if(page.radar_section==='calc'){ %> aria-current="page"<% } %>>运维计算器</a>
+  <a class="nav-link" href="<%= url_for('tools/net/') %>"<% if(page.radar_section==='net'){ %> aria-current="page"<% } %>>网络诊断</a>
+  <a class="nav-link" href="<%= url_for('tools/lifecycle/') %>"<% if(page.radar_section==='lifecycle'){ %> aria-current="page"<% } %>>版本与生命周期</a>
+  <a class="nav-link" href="<%= url_for('tools/ai/') %>"<% if(page.radar_section==='ai'){ %> aria-current="page"<% } %>>AI 与模型</a>
+  <a class="nav-link" href="<%= url_for('tools/deals/') %>"<% if(page.radar_section==='deals'){ %> aria-current="page"<% } %>>全球比价</a>
 </div>

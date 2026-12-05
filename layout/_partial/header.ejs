@@ -5,7 +5,7 @@ if(theme.toolbox?.enable===true && !navItems.some(item=>item.path==='tools/')){
   const manuals=navItems.findIndex(item=>item.path==='manuals/');
   navItems.splice(manuals===-1?navItems.length:manuals+1,0,{name:'工具',path:'tools/'});
 }
-const navCurrent=item=>item.path==='/'?!currentPath:item.path==='manuals/'?/^(manuals|docs)\//.test(currentPath):currentPath.startsWith(item.path);
+const navCurrent=item=>item.dropdown==='radar'? currentPath==='tools/'||/^tools\/(calc|net|lifecycle|ai|deals)\//.test(currentPath):item.path==='/'?!currentPath:item.path==='manuals/'?/^(manuals|docs)\//.test(currentPath):currentPath.startsWith(item.path);
 %>
 <header class="top glass">
   <div class="wrap bar">

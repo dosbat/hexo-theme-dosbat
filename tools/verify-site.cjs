@@ -21,29 +21,36 @@ assert(desktopTools&&mobileTools,'Tools disclosure is rendered on desktop and mo
 for (const menu of [desktopTools,mobileTools]) {
  assert(menu.includes('aria-label="工具栏目"')&&!/实时雷达|独立项目|镜像源探测/.test(menu));
  const links=[...menu.matchAll(/<a class="nav-link"[^>]*href="([^"]+)"/g)].map(match=>match[1]);
- assert.deepEqual(links,['/tools/','/tools/ai/','/tools/price/','/tools/ops/','/tools/price/?view=prices','/tools/ops/?view=systems']);
+ assert.deepEqual(links,['/tools/','/tools/calc/','/tools/net/','/tools/lifecycle/','/tools/ai/','/tools/deals/']);
  assert(!menu.includes('target="_blank"'));
 }
 const radarPages = {
  'tools/index.html':['briefing','notices'],
- 'tools/ai/index.html':['rank','local-models','benchmarks','hardware','ai-tools'],
- 'tools/price/index.html':['prices','models','cloud','free-api','domains'],
- 'tools/ops/index.html':['eol','systems','ops','mirrors','dns','patches','cli','alternatives','cron','raid','cidr','ports']
+ 'tools/calc/index.html':['cron','raid','cidr','ports'],
+ 'tools/net/index.html':['ping','trace','tcp','ipv6','dns','mirrors'],
+ 'tools/lifecycle/index.html':['systems','eol','patches','ops'],
+ 'tools/ai/index.html':['rank','models','benchmarks','local-models','ai-tools'],
+ 'tools/deals/index.html':['prices','cloud','domains','hardware'],
+ 'favorites/software/index.html':['cli','alternatives']
 };
 for (const [file,expected] of Object.entries(radarPages)) {
  const page=read(file);
  const views=[...page.matchAll(/data-view-pane="([^"]+)"/g)].map(match=>match[1]);
  assert.deepEqual(views,expected,file);
- assert(!page.includes('class="radar-tabs"'));
  assert(page.includes('class="radar-heading-mark" aria-hidden="true"'));
- assert(!page.includes('radar-hub-link'));
- const legacy = read(file.replace('tools/', 'radar/'));
- const destination = '/' + file.replace(/index\.html$/, '');
- assert(legacy.includes('rel="canonical" href="https://dosbat.com' + destination + '"'));
- assert(legacy.includes('name="robots" content="noindex, follow"'));
- assert(legacy.includes('data-tools-target="' + destination + '"'));
  assert.equal(page.includes('id="radar-status"'),file==='tools/index.html');
- assert.equal(page.includes('id="radar-currency-controls"'),file==='tools/price/index.html');
+ assert.equal(page.includes('id="radar-currency-controls"'),file==='tools/ai/index.html'||file==='tools/deals/index.html');
+}
+assert(home.includes('class="hero-briefing" href="/tools/">') && home.includes('今日简报'));
+assert(read('favorites/index.html').includes('href="/favorites/software/"'));
+for (const [from,to] of [
+ ['radar/','tools/'],['radar/ai/','tools/ai/'],['radar/ops/','tools/lifecycle/'],['radar/price/','tools/deals/'],
+ ['tools/ops/','tools/lifecycle/'],['tools/price/','tools/deals/']
+]) {
+ const legacy=read(from+'index.html');
+ assert(legacy.includes('rel="canonical" href="https://dosbat.com/'+to+'"'));
+ assert(legacy.includes('name="robots" content="noindex, follow"'));
+ assert(legacy.includes('data-tools-target="/'+to+'"'));
 }
 for(const [,url,name,count] of desktopMenu){
  const expected=articles.filter(article=>article.category===name.trim()).map(article=>decodeURI(article.url)).sort();

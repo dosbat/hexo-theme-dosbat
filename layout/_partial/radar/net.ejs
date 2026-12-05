@@ -1,0 +1,103 @@
+<section class="radar-panel" aria-label="网络诊断">
+  <div class="radar-subnav radar-network-nav" role="group" aria-label="网络诊断工具">
+    <button type="button" class="radar-action" data-view="ping" aria-pressed="false" aria-controls="radar-net-ping">Ping</button>
+    <button type="button" class="radar-action" data-view="tcp" aria-pressed="false" aria-controls="radar-net-tcp">TCPing</button>
+    <button type="button" class="radar-action" data-view="mirrors" aria-pressed="false" aria-controls="radar-mirrors">网站测速</button>
+    <button type="button" class="radar-action" data-view="dns" aria-pressed="true" aria-controls="radar-net-dns">DNS 查询</button>
+    <button type="button" class="radar-action" data-view="trace" aria-pressed="false" aria-controls="radar-net-trace">路由追踪</button>
+    <button type="button" class="radar-action" data-view="ipv6" aria-pressed="false" aria-controls="radar-net-ipv6">IPv6 工具</button>
+  </div>
+  <%
+  const commandTools = [
+    ['ping', 'Ping', [
+      ['Ping', 'ping -n 4 dosbat.com', 'ping -c 4 dosbat.com'],
+      ['本站与 API 批量 Ping', 'ping -n 4 dosbat.com\nping -n 4 api.dosbat.com', 'ping -c 4 dosbat.com\nping -c 4 api.dosbat.com'],
+      ['自定义目标', 'ping -n 4 {host}', 'ping -c 4 {host}']
+    ], '在本机终端运行，复制输出到下方即可查看每次回包与丢包情况。'],
+    ['trace', '路由追踪', [
+      ['本站', 'tracert -d dosbat.com', 'traceroute -n dosbat.com'],
+      ['本站 API', 'tracert -d api.dosbat.com', 'traceroute -n api.dosbat.com'],
+      ['自定义目标', 'tracert -d {host}', 'traceroute -n {host}']
+    ], '在本机终端运行，复制输出到下方查看每一跳。某一跳超时可能只是设备未回应。'],
+    ['tcp', 'TCPing', [
+      ['TCP 443 连通性', 'Test-NetConnection dosbat.com -Port 443', 'nc -vz -w 5 dosbat.com 443', 'nc -vz -G 5 dosbat.com 443'],
+      ['批量 TCPing', 'Test-NetConnection dosbat.com -Port 443\nTest-NetConnection api.dosbat.com -Port 443', 'nc -vz -w 5 dosbat.com 443\nnc -vz -w 5 api.dosbat.com 443', 'nc -vz -G 5 dosbat.com 443\nnc -vz -G 5 api.dosbat.com 443'],
+      ['自定义目标', 'Test-NetConnection -ComputerName {host} -Port {port}', 'nc -vz -w 5 {host} {port}', 'nc -vz -G 5 {host} {port}']
+    ], '在本机确认 HTTPS 的 TCP 443 端口是否能建立连接。连接成功后可用「网站测速」查看 HTTP 响应。'],
+    ['ipv6', 'IPv6 工具', [
+      ['IPv6 Ping', 'ping -6 -n 4 cloudflare.com', 'ping -6 -c 4 cloudflare.com', 'ping6 -c 4 cloudflare.com'],
+      ['自定义目标', 'ping -6 -n 4 {host}', 'ping -6 -c 4 {host}', 'ping6 -c 4 {host}']
+    ], '在本机验证 IPv6 连通性。也可以用「DNS 查询」查看域名是否发布了 AAAA 记录。']
+  ];
+  commandTools.forEach(([view, title, commands, tip]) => { %>
+    <section id="radar-net-<%= view %>" data-view-pane="<%= view %>" class="radar-network-panel" aria-label="<%= title %>" hidden>
+      <h2><%= title %></h2>
+      <p class="radar-note"><%= tip %></p>
+      <% if (view === 'ipv6') { %>
+        <div class="radar-network-actions">
+          <button type="button" class="radar-action" id="radar-net-ipv6-check">检测当前 IPv6</button>
+          <button type="button" class="radar-action" data-net-dns="AAAA">查询本站 AAAA 记录</button>
+        </div>
+        <p class="radar-note">点击检测后，浏览器会向 ipify 发出请求，查看当前网络的公网 IPv6 地址。</p>
+        <p id="radar-net-ipv6-result" class="radar-note" role="status"></p>
+      <% } %>
+      <% if (view === 'tcp') { %>
+        <form class="radar-panel-tools radar-network-controls" id="radar-net-tcp-form">
+          <label>检测目标<select id="radar-net-tcp-target"><option value="all">本站与 API</option><option value="site">dosbat.com</option><option value="api">api.dosbat.com</option></select></label>
+          <button type="submit" class="radar-action">开始 TCP 检测</button>
+        </form>
+        <p class="radar-note" id="radar-net-tcp-status" role="status">检测由服务端发起，固定使用 443 端口。</p>
+        <div id="radar-net-tcp-result"></div>
+        <details class="radar-network-details"><summary>在本机检测</summary>
+      <% } %>
+      <div class="radar-panel-tools radar-network-controls" data-net-controls>
+        <label>检测项目<select data-net-command>
+          <% commands.forEach(([label, win, linux, mac = linux]) => { %><option data-win="<%= win %>" data-linux="<%= linux %>" data-mac="<%= mac %>"><%= label %></option><% }); %>
+        </select></label>
+        <label>终端<select data-net-platform><option value="win">Windows PowerShell</option><option value="linux">Linux</option><option value="mac">macOS</option></select></label>
+        <label data-net-host-field hidden>域名或单个 IP<input data-net-host type="text" maxlength="253" spellcheck="false" autocomplete="off" placeholder="例如 example.com 或 192.168.1.1"></label>
+        <% if (view === 'tcp') { %><label data-net-port-field hidden>端口<input data-net-port type="number" min="1" max="65535" step="1" value="443"></label><% } %>
+        <button type="button" class="radar-action" data-net-copy>复制命令</button>
+      </div>
+      <p class="radar-note" data-net-command-note role="status" hidden></p>
+      <pre class="radar-network-command"><code data-net-code><%= commands[0][1] %></code></pre>
+      <p class="radar-sr" role="status" data-net-copy-status></p>
+      <% if (view === 'tcp') { %></details><% } %>
+      <% if (view === 'ping' || view === 'trace') { %>
+        <form class="radar-network-parse" data-net-parse="<%= view %>">
+          <label>粘贴终端输出<textarea rows="4" maxlength="20000" required spellcheck="false" placeholder="将完整命令输出粘贴到这里"></textarea></label>
+          <div class="radar-network-actions"><button type="submit" class="radar-action">解析结果</button><button type="reset" class="radar-action">清空</button></div>
+          <p class="radar-note" role="status"></p>
+          <div data-net-parsed></div>
+        </form>
+      <% } %>
+    </section>
+  <% }); %>
+  <section id="radar-net-dns" data-view-pane="dns" class="radar-network-panel" aria-label="DNS 查询">
+    <h2>DNS 查询</h2>
+    <form id="radar-dns-form" class="radar-panel-tools radar-extra-tools">
+      <label>域名<input id="radar-dns-name" type="text" placeholder="例如 example.com" required maxlength="254" spellcheck="false" autocomplete="off"></label>
+      <label>记录类型<select id="radar-dns-type"><option>A</option><option>AAAA</option><option>CNAME</option><option>MX</option><option>TXT</option><option>NS</option></select></label>
+      <button type="submit" class="radar-action">查询</button>
+    </form>
+    <div class="radar-network-actions" aria-label="DNS 快捷查询"><button type="button" class="radar-action" data-net-dns="A">本站 A 记录</button><button type="button" class="radar-action" data-net-dns="AAAA">本站 AAAA 记录</button></div>
+    <p class="radar-note">查询会直接发送给三个公共 DNS。不同应答也可能来自缓存、负载均衡或地区节点。</p>
+    <p id="radar-dns-status" class="radar-note" role="status">请输入域名开始查询。</p>
+    <div class="radar-content" data-output="dns"></div>
+  </section>
+  <section id="radar-mirrors" data-view-pane="mirrors" aria-label="网站测速" hidden>
+    <div class="radar-network-panel">
+      <h2>网站测速</h2>
+      <p class="radar-note">使用浏览器测量响应头耗时。自定义网址需允许跨域读取 HEAD 响应；留空测本站。下方表格展示服务端对镜像源的批量探测结果。</p>
+      <form class="radar-panel-tools radar-network-controls" id="radar-net-http-form">
+        <label>网址<input type="text" id="radar-net-http-url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="例如 https://example.com"></label>
+        <label>测量次数<select id="radar-net-http-samples"><option>1</option><option selected>3</option><option>5</option></select></label>
+        <button type="submit" class="radar-action" id="radar-net-http">开始测速</button>
+      </form>
+      <p id="radar-net-http-result" class="radar-note" role="status"></p>
+      <div id="radar-net-http-samples-result"></div>
+    </div>
+    <h2 class="radar-network-results-title">批量 HTTP(S) · 镜像源探测</h2>
+    <div class="radar-content" data-output="mirrors"></div>
+  </section>
+</section>

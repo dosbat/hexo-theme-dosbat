@@ -45,11 +45,11 @@ updated: 2026-12-05
 
 ## 工具与运维工具箱
 
-顶部「工具」菜单下有四个栏目。[今日简报](/tools/) 汇总资讯、GitHub 趋势和服务状态，[AI 与模型](/tools/ai/) 提供项目榜单和模型资料，[价格与额度](/tools/price/) 可查订阅、API 价格和免费额度，[运维与网络](/tools/ops/) 可查软件维护期限并使用网络工具。
+顶部「工具」菜单第一项为 [今日简报](/tools/)，其后是 [运维计算器](/tools/calc/)、[网络诊断](/tools/net/)、[版本与生命周期](/tools/lifecycle/)、[AI 与模型](/tools/ai/) 和 [全球比价](/tools/deals/)。网络诊断可查询 DNS、测试 HTTPS 响应、检查站内节点 TCP 连通性、查看镜像源状态，也可为自定义域名或 IP 生成本机排查命令。[命令行工具与开源软件平替](/favorites/software/) 可从「收藏」打开。
 
-主题自带可选的运维工具箱，包含 [Cron 解析](/tools/ops/?view=cron)、[RAID 计算](/tools/ops/?view=raid)、[IPv4 子网计算与划分](/tools/ops/?view=cidr) 和 [端口速查](/tools/ops/?view=ports)。Cron 支持常用模板、北京时间和 UTC，也可以查看未来 5 或 10 次执行。端口表支持端口范围、服务名和 TCP／UDP 筛选，并附公网暴露与加固建议。这些计算和查询在浏览器中完成。Hexo 站点可在 `_config.dosbat.yml` 中将 `toolbox.enable` 设为 `true` 来启用，无需配置 Vercel 或 API 密钥。[主题 README 启用说明](https://github.com/dosbat/hexo-theme-dosbat/blob/master/README.md#运维工具箱)
+主题自带可选的运维工具箱，包含 [Cron 解析](/tools/calc/?view=cron)、[RAID 计算](/tools/calc/?view=raid)、[IPv4 子网计算与划分](/tools/calc/?view=cidr) 和 [端口速查](/tools/calc/?view=ports)。Cron 支持常用模板、北京时间和 UTC，也可以查看未来 5 或 10 次执行。端口表支持端口范围、服务名和 TCP／UDP 筛选，并附公网暴露与加固建议。这些计算和查询在浏览器中完成。Hexo 站点可在 `_config.dosbat.yml` 中将 `toolbox.enable` 设为 `true` 来启用，无需配置 Vercel 或 API 密钥。[主题 README 启用说明](https://github.com/dosbat/hexo-theme-dosbat/blob/master/README.md#运维工具箱)
 
-本站的 [系统版本与生命周期](/tools/ops/?view=systems) 提供 Linux、Windows、Windows Server 和 macOS 的版本日期、支持期限及官方下载入口。[域名注册与续费](/tools/price/?view=domains) 分列普通首注、续费、促销条件和最低购买年限，并支持人民币和美元换算。
+本站的 [系统版本与生命周期](/tools/lifecycle/) 提供 Linux、Windows、Windows Server 和 macOS 的版本日期、支持期限及官方下载入口。[域名注册与续费](/tools/deals/?view=domains) 分列普通首注、续费、促销条件和最低购买年限，并支持人民币和美元换算。
 
 ## 构建与维护
 

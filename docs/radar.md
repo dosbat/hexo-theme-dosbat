@@ -1,6 +1,6 @@
 # AI & 极客情报台
 
-工具以独立页面发布。今日简报位于 `/tools/`，AI 与模型位于 `/tools/ai/`，价格与额度位于 `/tools/price/`，运维与网络位于 `/tools/ops/`。旧的 `/radar/` 路径会跳转到对应栏目，保留 `view` 等参数和页内锚点，旧版 `tab` 参数仍能定位栏目。主题的 `source/data/radar/` 随 Hexo 复制到发布目录。
+工具菜单依次为今日简报、运维计算器、网络诊断、版本与生命周期、AI 与模型和全球比价，分别位于 `/tools/`、`/tools/calc/`、`/tools/net/`、`/tools/lifecycle/`、`/tools/ai/` 和 `/tools/deals/`。首页也可进入今日简报，收藏可进入 `/favorites/software/` 软件资源。旧 `/radar/`、`/tools/ops/` 和 `/tools/price/` 链接根据栏目跳转。
 
 ## 本地联调
 
@@ -21,7 +21,9 @@
 
 品牌与旗帜图标随站点本地构建。来源为 [Lobe Icons](https://github.com/lobehub/lobe-icons)、[Devicon](https://github.com/devicons/devicon)、[Simple Icons](https://github.com/simple-icons/simple-icons) 和 [Flag Icons](https://github.com/lipis/flag-icons)。各项目许可文件随 SVG 一同保留。
 
-技术雷达分为今日简报、AI 与模型、价格与额度、运维与网络。新增 /api/briefing 与 /api/mirrors 需重新部署 Vercel 项目。镜像探测仅向预设地址发送 HEAD 请求，结果代表该 Vercel 探测点到源站的连通性和响应耗时。EOL 倒计时按北京时间计算，Ollama 显存区间用于权重和短上下文的粗略参考。
+今日简报及网络诊断使用独立 API。新增 /api/briefing 与 /api/mirrors 需重新部署 Vercel 项目。镜像探测仅向预设地址发送 HEAD 请求，结果代表该 Vercel 探测点到源站的连通性和响应耗时。EOL 倒计时按北京时间计算，Ollama 显存区间用于权重和短上下文的粗略参考。
+
+在线 TCP 检测使用 `/api/network-tcp`，部署 API 后即可从网页检测本站与 API 的 TCP 443 端口。自定义域名、IP 与 TCP 端口通过本机命令检测。Ping 与路由追踪结果在浏览器解析，终端输出留在本地。自定义 HTTPS 测速由浏览器直接发起，目标需允许跨域读取 HEAD 响应。
 
 镜像源标识另使用清华 TUNA 和 DaoCloud 的 GitHub 组织图标，以及中科大镜像站、npmmirror 和腾讯云官网的公开图标。GHFast 使用站内文字标记。
 

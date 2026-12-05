@@ -137,6 +137,25 @@ main:has(>.radar)+footer{margin-top:12px}
 .radar-update .radar-action{min-height:36px}
 .radar-subnav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 13px}
 .radar-subnav [aria-pressed=true]{border-color:var(--accent);background:var(--soft);font-weight:700}
+.radar-network-nav{gap:4px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.radar-network-nav .radar-action{min-height:44px;border-color:transparent;background:transparent}
+.radar-network-nav .radar-action:hover{background:var(--soft)}
+.radar-network-nav [aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.radar-network-panel{padding:clamp(12px,2vw,22px);border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.radar-network-panel h2,.radar-network-results-title{margin:0 0 6px;font-size:1.05rem}
+.radar-network-results-title{margin-top:14px}
+.radar-network-panel .radar-panel-tools{padding:0;margin:10px 0;border:0}
+.radar-network-controls [hidden]{display:none}
+.radar-network-controls [data-net-port-field]{flex:0 1 120px}
+.radar-network-panel .radar-note:empty{display:none}
+.radar-network-command{margin:0;padding:12px;border-radius:8px;background:#0f172a;color:#e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono)}
+.radar-network-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.radar-network-actions .radar-action,.radar-network-controls .radar-action,[data-net-dns]{min-height:44px}
+.radar-network-details,.radar-network-parse{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.radar-network-details summary{cursor:pointer;color:var(--text);font-weight:650;padding:8px 0}
+.radar-network-parse label{display:grid;gap:6px;font-weight:650}
+.radar-network-parse textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-family:var(--mono);resize:vertical}
+.radar-network-panel [data-net-dns]{margin-top:8px}
 .radar-context-links{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;color:var(--accent);font-size:13px}
 .radar-context-links a{text-decoration:underline;text-underline-offset:3px}
 .radar-meter{display:grid;gap:4px;min-width:145px}
@@ -210,3 +229,6 @@ main:has(>.radar)+footer{margin-top:12px}
 .radar-cron-reference p{overflow-wrap:anywhere}
 .radar-cron-reference dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
 .radar-cron-reference dd{margin:2px 0 0;color:var(--muted)}
+
+.radar-free-api-section{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);scroll-margin-top:100px}
+.radar-free-api-section>h2{margin:0 0 10px;font-size:18px}

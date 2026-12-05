@@ -1,7 +1,8 @@
 ---
-title: 运维与网络
+title: 版本与生命周期
 layout: tools-redirect
-redirect_to: tools/ops/
+redirect_to: tools/lifecycle/
 tools_redirect: true
+redirect_group: ops
 sitemap: false
 ---

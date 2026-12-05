@@ -1429,3 +1429,13 @@ main.wrap { position: relative; }
   .linux-topics, .linux-quick ul { grid-template-columns: minmax(0,1fr); }
   .linux-topic a, .linux-quick a { min-height: 40px; align-content: center; }
 }
+
+.hero-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.hero-actions .hero-search{flex:1 1 240px;width:auto;min-width:0}
+.hero-briefing{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  padding:8px 13px;border:1px solid var(--secondary-line);border-radius:10px;
+  background:var(--surface);color:var(--ink);font-size:14px;font-weight:650;white-space:nowrap
+}
+.hero-briefing svg{width:17px;height:17px;color:var(--accent)}
+.hero-briefing:is(:hover,:focus-visible){border-color:var(--accent);background:var(--soft)}

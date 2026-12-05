@@ -1,6 +1,8 @@
 ---
-title: 运维与网络
-layout: radar
-radar_section: ops
-description: 查软件维护期限、系统补丁、DNS 与证书，使用网络和运维计算工具。
+title: 版本与生命周期
+layout: tools-redirect
+redirect_to: tools/lifecycle/
+tools_redirect: true
+redirect_group: ops
+sitemap: false
 ---

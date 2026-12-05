@@ -788,6 +788,13 @@
     );
   }
 
+  function apiPricing(target,payload) {
+    models(target,payload);
+    const directory = $('[data-model-free-api]');
+    if (payload.freeDirectory) freeApi(directory,{...payload.freeDirectory,models:payload});
+    else message(directory,'免费 API 清单暂不可用。',()=>render(true));
+  }
+
   function freeApi(target, payload) {
     const catalog = payload.models;
     target.replaceChildren(note('RPM 为每分钟请求数，RPD 为每天请求数。额度随模型、账户及地区变化，请以控制台为准。'));
@@ -1050,8 +1057,8 @@
       : ['商业软件','开源项目','GitHub Star','适用场景'],rows,cli?'现代命令行工具':'开源软件平替',[cli?4:2]));
   }
 
-  const renderers = { briefing, rank, prices, models, ops, eol, systems, cloud, mirrors, benchmarks, hardware, patches, notices,
-    'free-api':freeApi, 'local-models':localModels, 'ai-tools':aiTools, domains:domainPrices, ports,
+  const renderers = { briefing, rank, prices, models:apiPricing, ops, eol, systems, cloud, mirrors, benchmarks, hardware, patches, notices,
+    'local-models':localModels, 'ai-tools':aiTools, domains:domainPrices, ports,
     cli:(target,payload)=>projectTable(target,payload,'cli'),
     alternatives:(target,payload)=>projectTable(target,payload,'apps') };
   function key() {
@@ -1069,12 +1076,218 @@
   const updated = $('#radar-updated');
   const refresher = $('#radar-refresh');
   const hour = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false});
+  root.querySelectorAll('[data-net-dns]').forEach(button => button.addEventListener('click', () => {
+    if (active !== 'dns') $('[data-view=dns]').click();
+    dnsField.value = 'dosbat.com';
+    dnsField.setCustomValidity('');
+    $('#radar-dns-type').value = button.dataset.netDns;
+    $('[data-view=dns]').focus();
+    dnsForm.requestSubmit();
+  }));
+  function diagnosticHost(value, ipv6Only) {
+    const input = value.trim();
+    if (input.includes(':')) {
+      const bare = input.replace(/^\[(.*)\]$/, '$1');
+      if (!/^[a-f0-9:.]+$/i.test(bare)) return null;
+      try { return new URL('http://['+bare+']/').hostname.slice(1,-1); } catch { return null; }
+    }
+    if (/^[\d.]+$/.test(input)) {
+      return !ipv6Only && /^(?:\d{1,3}\.){3}\d{1,3}$/.test(input) &&
+        input.split('.').every(part => Number(part)<=255 && String(Number(part))===part) ? input : null;
+    }
+    const labels = input.replace(/\.$/,'').split('.');
+    return input.length<=253 && labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)) ? input : null;
+  }
+  root.querySelectorAll('[data-net-controls]').forEach(controls => {
+    const panel = controls.parentElement;
+    const command = controls.querySelector('[data-net-command]');
+    const platform = controls.querySelector('[data-net-platform]');
+    const copy = controls.querySelector('[data-net-copy]');
+    const code = panel.querySelector('[data-net-code]');
+    const feedback = panel.querySelector('[data-net-copy-status]');
+    const message = panel.querySelector('[data-net-command-note]');
+    const hostField = controls.querySelector('[data-net-host-field]');
+    const portField = controls.querySelector('[data-net-port-field]');
+    const hostInput = controls.querySelector('[data-net-host]');
+    const portInput = controls.querySelector('[data-net-port]');
+    function updateCommand() {
+      let template = command.selectedOptions[0].dataset[platform.value];
+      const custom = template.includes('{host}');
+      const view = panel.closest('[data-view-pane]').dataset.viewPane;
+      const diagnosticPort = portInput?.valueAsNumber;
+      const portReady = !portInput || (Number.isInteger(diagnosticPort) && diagnosticPort>=1 && diagnosticPort<=65535);
+      const host = custom && diagnosticHost(hostInput.value, view==='ipv6');
+      const valid = !custom || Boolean(host && portReady);
+      if (host && host.includes(':') && platform.value === 'mac') {
+        if (view === 'trace') template = template.replace(/^traceroute\b/,'traceroute6');
+        if (view === 'ping') template = template.replace(/^ping\b/,'ping6');
+      }
+      hostField.hidden = !custom;
+      if (portField) portField.hidden = !custom;
+      message.hidden = valid;
+      message.textContent = host ? '请输入 1–65535 之间的端口。' : '请输入域名或单个 IP 地址。IPv6 检测使用域名或 IPv6 地址。';
+      code.parentElement.hidden = !valid;
+      code.textContent = !custom ? template : valid ? template.replace('{host}',host).replace('{port}',String(diagnosticPort)) : '';
+      copy.disabled = !valid;
+      copy.textContent = '复制命令';
+      feedback.textContent = '';
+    }
+    command.addEventListener('change', updateCommand);
+    platform.addEventListener('change', updateCommand);
+    hostInput.addEventListener('input', updateCommand);
+    portInput?.addEventListener('input', updateCommand);
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        copy.textContent = feedback.textContent = '已复制命令';
+      } catch {
+        feedback.textContent = '复制失败，请手动选择命令。';
+        copy.textContent = '请手动复制';
+      }
+    });
+  });
+  root.querySelectorAll('[data-net-parse]').forEach(form => {
+    const status = form.querySelector('[role=status]');
+    const result = form.querySelector('[data-net-parsed]');
+    const clear = () => { status.textContent = ''; result.replaceChildren(); };
+    form.addEventListener('reset', clear);
+    form.addEventListener('input', clear);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const lines = form.querySelector('textarea').value.split(/\r?\n/);
+      const trace = form.dataset.netParse === 'trace';
+      const rows = [];
+      const summaries = [];
+      for (const line of lines) {
+        if (trace) {
+          const hop = /^\s*(\d{1,3})\s+(.+)/.exec(line);
+          if (!hop) continue;
+          const samples = hop[2].match(/\*|<?\s*\d+(?:\.\d+)?\s*ms\b/gi);
+          if (!samples) continue;
+          const address = hop[2].replace(/\*|<?\s*\d+(?:\.\d+)?\s*ms\b/gi, ' ').trim();
+          rows.push([hop[1], address || '—', samples.map(value => value.trim() === '*' ? '超时' : value.trim()).join(' / ')]);
+        } else {
+          const latency = /(?:time|时间|時間)\s*(=|<)\s*(\d+(?:\.\d+)?)\s*ms\b/i.exec(line);
+          if (latency) rows.push([rows.length + 1, '收到回包', (latency[1] === '<' ? '< ' : '') + latency[2] + ' ms']);
+          if (/request timeout|request timed out|请求超时|要求等候逾時|destination (?:host |net )?unreachable|无法访问目标主机/i.test(line)) {
+            rows.push([rows.length + 1, '未收到回包', '—']);
+          }
+          if (/\d+(?:\.\d+)?%\s*(?:packet loss|loss|丢失|遺失)/i.test(line)) summaries.push(line.trim());
+        }
+      }
+      const counts = trace ? '已解析 '+rows.length+' 个跳点。' : '已解析 '+rows.length+' 条回包或失败记录。';
+      status.textContent = rows.length ? counts : summaries.length ? '只找到统计行。' : '未识别到记录，请粘贴完整终端输出。';
+      result.replaceChildren();
+      if (rows.length) result.append(table(trace ? ['跳数','地址或提示','探测耗时'] : ['序号','状态','往返耗时'], rows, '本机检测结果'));
+      summaries.forEach(line => result.append(note(line)));
+    });
+  });
+  const tcpForm = $('#radar-net-tcp-form');
+  tcpForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const controls = [...tcpForm.elements];
+    const result = $('#radar-net-tcp-result');
+    const status = $('#radar-net-tcp-status');
+    const target = $('#radar-net-tcp-target').value;
+    controls.forEach(control => { control.disabled = true; });
+    status.textContent = '正在建立 TCP 连接…';
+    skeleton(result, 2);
+    try {
+      const payload = await json(api+'network-tcp?'+new URLSearchParams({target}));
+      const states = {connected:'已连接',timeout:'超时',refused:'连接被拒绝',unreachable:'不可达'};
+      const rows = payload.items.map(item => [item.host, item.port, states[item.state] || '未知', item.ms === null ? '—' : item.ms+' ms']);
+      result.replaceChildren(table(['目标','端口','连接状态','建连耗时'], rows, 'TCP 检测结果', [1,3]));
+      const location = payload.region || '本地开发环境';
+      status.textContent = '探测点 '+location+' · '+hour.format(new Date(payload.at))+'（北京时间）';
+    } catch {
+      result.replaceChildren();
+      status.textContent = '暂时无法读取在线结果。请重试，或展开「在本机检测」。';
+    } finally {
+      result.removeAttribute('aria-busy');
+      controls.forEach(control => { control.disabled = false; });
+    }
+  });
+  const ipv6Check = $('#radar-net-ipv6-check');
+  ipv6Check?.addEventListener('click', async () => {
+    const result = $('#radar-net-ipv6-result');
+    ipv6Check.disabled = true;
+    result.textContent = '正在连接 IPv6 测试服务…';
+    try {
+      const response = await fetch('https://api6.ipify.org?format=json', {
+        cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(5500)
+      });
+      if (!response.ok) throw Error('IPv6 endpoint unavailable');
+      const { ip } = await response.json();
+      if (!/^[\da-f.:]+$/i.test(ip) || !ip.includes(':')) throw Error('No IPv6 address');
+      result.textContent = 'IPv6 连接成功 · '+ip;
+    } catch {
+      result.textContent = '本次未能连接 IPv6 测试服务。也可以运行下方本机命令交叉验证。';
+    } finally {
+      ipv6Check.disabled = false;
+    }
+  });
+  const httpForm = $('#radar-net-http-form');
+  const httpAddress = $('#radar-net-http-url');
+  httpAddress?.addEventListener('input',()=>httpAddress.setCustomValidity(''));
+  httpForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const httpTest = $('#radar-net-http');
+    const output = $('#radar-net-http-result');
+    const sampleSelect = $('#radar-net-http-samples');
+    const result = $('#radar-net-http-samples-result');
+    const count = Number(sampleSelect.value);
+    const times = [];
+    const rows = [];
+    const input = httpAddress.value.trim();
+    let destination = siteBase;
+    if (input) {
+      try {
+        destination = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(input) ? input : 'https://'+input);
+        if (destination.protocol !== 'https:' || destination.username || destination.password) throw Error('Invalid HTTPS URL');
+      } catch {
+        httpAddress.setCustomValidity('请输入有效的 HTTPS 网址，例如 https://example.com。');
+        httpAddress.reportValidity();
+        return;
+      }
+    }
+    httpTest.disabled = true;
+    httpAddress.disabled = true;
+    sampleSelect.disabled = true;
+    result.replaceChildren();
+    try {
+      for (let attempt=1; attempt<=count; attempt++) {
+        output.textContent = '正在测量 '+attempt+' / '+count+'…';
+        const started = performance.now();
+        try {
+          const response = await fetch(destination, {
+            method:'HEAD', cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(3500)
+          });
+          const elapsed = Math.round(performance.now() - started);
+          times.push(elapsed);
+          rows.push([attempt,'HTTP '+response.status,elapsed+' ms']);
+        } catch (error) {
+          rows.push([attempt,error.name === 'TimeoutError' ? '超时' : '连接失败','—']);
+        }
+      }
+      times.sort((a,b)=>a-b);
+      const median = Math.round((times[Math.floor((times.length-1)/2)]+times[Math.floor(times.length/2)])/2);
+      output.textContent = destination.host+' · '+(times.length
+        ? times.length+'/'+count+' 次收到响应 · 中位数 '+median+' ms（响应头）'
+        : '浏览器未能读取响应。可能是目标不允许跨域、HTTPS 证书异常，或网络不可达。');
+      result.replaceChildren(table(['样本','请求状态','响应耗时'], rows, '网站响应样本', [0,2]));
+    } finally {
+      httpTest.disabled = false;
+      httpAddress.disabled = false;
+      sampleSelect.disabled = false;
+    }
+  });
   refresher.addEventListener('click',() => render(true));
   function render(force = false) {
-    if (['cron','raid','cidr'].includes(active)) {
+    const commandView = ['ping','trace','tcp','ipv6'].includes(active);
+    if (commandView || ['cron','raid','cidr'].includes(active)) {
       updated.removeAttribute('title');
       updated.removeAttribute('datetime');
-      updated.textContent='浏览器本地计算';
+      updated.textContent=active === 'tcp' ? '按需检测' : commandView ? '在本机终端运行' : '浏览器本地计算';
       refresher.disabled=true;
       return;
     }
@@ -1111,9 +1324,9 @@
         : name === 'domains'
           ? Promise.all([json(endpoint(name)),json(endpoint('models')).catch(() => null)])
               .then(([domains,fx]) => ({ ...domains, fx }))
-        : name === 'free-api'
-          ? Promise.all([json(endpoint(name)),json(endpoint('models')).catch(() => null)])
-              .then(([free,models]) => ({ ...free, models }))
+        : name === 'models'
+          ? Promise.all([json(endpoint(name)),json(endpoint('free-api')).catch(() => null)])
+              .then(([models,freeDirectory]) => ({ ...models, freeDirectory }))
           : name === 'alternatives'
             ? Promise.all([json(endpoint(name)),json(api+'project-stars').catch(()=>null)])
                 .then(([snapshot,live])=>({...snapshot,at:live?.at || snapshot.at,live}))
@@ -1130,15 +1343,6 @@
     refresher.disabled=true;
     skeleton(target,active === 'rank' ? 6 : 3);
   }
-  const headerTitle = $('#radar-section-title');
-  const headerDescription = $('#radar-section-description');
-  const defaultHeading = {title:headerTitle.textContent,description:headerDescription.textContent};
-  const defaultDocumentTitle = document.title;
-  const shortcuts = {
-    prices:{title:'全球订阅比价',description:'比较 ChatGPT、Claude 和 Perplexity 在不同 App Store 地区的订阅报价。'},
-    systems:{title:'系统版本与生命周期',description:'查看 Linux、Windows、Windows Server 和 macOS 的版本日期、支持期限与官方下载入口。'},
-    mirrors:{title:'镜像源探测',description:'查看常用镜像源的连通性、HTTP 状态和响应耗时。'}
-  };
   const viewButtons = [...root.querySelectorAll('[data-view]')];
   const panes = [...root.querySelectorAll('[data-view-pane]')];
   function readRadarView() {
@@ -1149,15 +1353,6 @@
     panes.forEach(pane=>{pane.hidden=pane.dataset.viewPane!==active;});
     const currencySlot = $('[data-view-pane=' + active + '] [data-currency-slot]');
     if (currencySlot && currencyControls && currencyControls.parentElement !== currencySlot) currencySlot.append(currencyControls);
-    const shortcut = selected && Object.hasOwn(shortcuts,selected) ? shortcuts[selected] : null;
-    const heading = shortcut || defaultHeading;
-    headerTitle.textContent=heading.title;
-    headerDescription.textContent=heading.description;
-    document.title=shortcut ? heading.title+' · 技术雷达 · DOS/BAT' : defaultDocumentTitle;
-    document.querySelectorAll('header [data-radar-tab]').forEach(link=>{
-      if (link.dataset.radarTab===section && (shortcut ? link.dataset.radarView===selected : !link.dataset.radarView)) link.setAttribute('aria-current','page');
-      else link.removeAttribute('aria-current');
-    });
     render();
   }
   viewButtons.forEach(button=>button.addEventListener('click',()=>{

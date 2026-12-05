@@ -3,20 +3,10 @@
 <% if(config.sitemap){ const sitemapPath=Array.isArray(config.sitemap.path)?config.sitemap.path.find(p=>p.endsWith('.xml')):config.sitemap.path; if(sitemapPath){ %><link rel="sitemap" type="application/xml" title="Sitemap" href="<%- url_for(sitemapPath) %>"><% } } %>
 <% const seo = ds_seo(page); %>
 <link rel="canonical" href="<%= seo.canonical %>">
+<% if(page.tools_redirect || page.radar_section==='ai'){ %>
+<script src="<%= url_for('js/tools-redirect.js') %>" data-tools-target="<%= page.redirect_to ? url_for(page.redirect_to) : '' %>" data-tools-base="<%= url_for('/') %>" data-tools-group="<%= page.redirect_group || 'ai' %>"></script>
+<% } %>
 <% if(page.tools_redirect){ %>
-<script data-tools-target="<%= url_for(page.redirect_to) %>" data-tools-root="<%= url_for('tools/') %>">
-  (() => {
-    const { toolsTarget, toolsRoot } = document.currentScript.dataset;
-    const current = new URL(location.href);
-    const tab = current.searchParams.get('tab');
-    const path = toolsTarget === toolsRoot && ['ai', 'price', 'ops'].includes(tab) ? toolsRoot + tab + '/' : toolsTarget;
-    const target = new URL(path, current);
-    current.searchParams.delete('tab');
-    target.search = current.search;
-    target.hash = current.hash;
-    location.replace(target.href);
-  })();
-</script>
 <noscript><meta http-equiv="refresh" content="0; url=<%= url_for(page.redirect_to) %>"></noscript>
 <% } else if(page.redirect_to){ %><meta http-equiv="refresh" content="0; url=<%= url_for(page.redirect_to) %>"><% } %>
 <title><%= seo.title %></title>

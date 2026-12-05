@@ -1,0 +1,16 @@
+<section class="radar-panel" aria-label="版本与生命周期">
+  <div class="radar-subnav" role="group" aria-label="版本与生命周期">
+    <button type="button" class="radar-action" data-view="systems" aria-pressed="true">系统版本</button>
+    <button type="button" class="radar-action" data-view="eol" aria-pressed="false">EOL 倒计时</button>
+    <button type="button" class="radar-action" data-view="patches" aria-pressed="false">微软补丁日</button>
+    <button type="button" class="radar-action" data-view="ops" aria-pressed="false">运维与版本雷达</button>
+  </div>
+  <section data-view-pane="systems" class="radar-content" data-output="systems" aria-label="系统版本与生命周期"></section>
+  <section id="radar-eol" data-view-pane="eol" aria-label="EOL 倒计时" hidden>
+    <div class="radar-content" data-output="eol"></div>
+  </section>
+  <section data-view-pane="patches" class="radar-content" data-output="patches" aria-label="微软补丁日" hidden></section>
+  <section id="radar-ops" data-view-pane="ops" aria-label="运维与版本雷达" hidden>
+  <div class="radar-content" data-output="ops"></div>
+  </section>
+</section>
