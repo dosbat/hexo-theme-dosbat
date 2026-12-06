@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "start",
+    "title": "解释器、执行方式与参数",
+    "description": "区分 Bash 与 sh，读取参数并正确返回退出码。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Invoking-Bash.html"
+  },
+  {
+    "slug": "quoting",
+    "title": "变量、引号与参数展开",
+    "description": "使路径中的空格、通配符和空参数得到正确处理。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Shell-Expansions.html"
+  },
+  {
+    "slug": "control",
+    "title": "条件、循环和函数",
+    "description": "写出可复用的检查逻辑并区分返回码与输出。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Shell-Compound-Commands.html"
+  },
+  {
+    "slug": "streams",
+    "title": "标准流、管道和日志过滤",
+    "description": "在管道里保留错误状态，用 awk 汇总文本。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Redirections.html"
+  },
+  {
+    "slug": "files",
+    "title": "文件遍历与错误处理",
+    "description": "处理特殊文件名、临时文件和中断退出。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html"
+  },
+  {
+    "slug": "schedule",
+    "title": "实战：报告脚本与 Cron 调度",
+    "description": "生成日志行数报告，为定时任务设置一致的工作环境。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Shell-Scripts.html"
+  },
+  {
+    "slug": "getopts",
+    "title": "命令行选项与用法提示",
+    "description": "解析短选项，校验缺失值和额外参数。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html"
+  },
+  {
+    "slug": "arrays",
+    "title": "数组、字符串与模式匹配",
+    "description": "保留数组元素边界，区分 glob 和扩展正则。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Arrays.html"
+  },
+  {
+    "slug": "input",
+    "title": "逐行读入、子 Shell 与状态保留",
+    "description": "处理反斜杠、末行缺失换行及管道循环计数。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+  },
+  {
+    "slug": "jobs",
+    "title": "后台任务、wait 与退出状态",
+    "description": "等待每个后台任务并保留其独立的退出码。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html"
+  },
+  {
+    "slug": "portability",
+    "title": "POSIX sh 与 Linux、macOS 兼容",
+    "description": "判断哪些语法与工具选项需要特定实现。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Bash-POSIX-Mode.html"
+  },
+  {
+    "slug": "publish-report",
+    "title": "实战：生成并安全替换巡检报告",
+    "description": "先写同目录临时文件，成功后替换旧报告。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html"
+  },
+  {
+    "slug": "environment",
+    "title": "登录环境、PATH 与定时任务诊断",
+    "description": "用干净环境复现定时运行差异并核对命令来源。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html"
+  },
+  {
+    "slug": "pipeline-status",
+    "title": "管道分段诊断与失败定位",
+    "description": "读取 PIPESTATUS，区分匹配为空和下游处理失败。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Bash-Variables.html"
+  },
+  {
+    "slug": "archive",
+    "title": "实战：归档、清单核对与恢复演练",
+    "description": "用 tar 生成备份，在独立目录恢复并比对内容。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Shell-Scripts.html"
+  },
+  {
+    "slug": "regression",
+    "title": "脚本自测与发布前检查",
+    "description": "用小型测试脚本约束输出、退出码与错误路径。",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Shell-Scripts.html"
+  }
+]

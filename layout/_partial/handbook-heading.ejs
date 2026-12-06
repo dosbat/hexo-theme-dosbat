@@ -1,0 +1,9 @@
+<% const [entry] = ds_handbook_catalog([kind]); %>
+<header class="handbook-heading" data-handbook="<%= kind %>">
+  <span class="handbook-heading-art" aria-hidden="true"
+    style="--handbook-mark: url('<%= url_for('manual-assets/' + entry.logo) %>')"></span>
+  <div class="handbook-heading-content">
+    <h1><%= title %></h1>
+    <p><%= summary %></p>
+  </div>
+</header>

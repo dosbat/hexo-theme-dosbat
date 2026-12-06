@@ -22,6 +22,24 @@ const manuals = [
     docsUrl: 'https://kubernetes.io/docs/',
     sourceName: 'Kubernetes 官方文档',
     entries: require('../handbooks/kubernetes/index.json')
+  },
+  {
+    id: 'python',
+    title: 'Python 手册',
+    summary: '从 Python 3 基础到可测试的运维脚本。',
+    intro: '搭建独立环境，练习数据处理、文件读写、错误诊断与命令行工具开发。',
+    docsUrl: 'https://docs.python.org/3/',
+    sourceName: 'Python 官方文档',
+    entries: require('../handbooks/python/index.json')
+  },
+  {
+    id: 'shell',
+    title: 'Shell 手册',
+    summary: '面向 Linux 和 macOS 的 Bash 脚本实战。',
+    intro: '从引号与参数开始，学习管道、文件遍历、错误处理和定时运行。章节中标注 Bash 与 POSIX sh 的区别。',
+    docsUrl: 'https://www.gnu.org/software/bash/manual/',
+    sourceName: 'GNU Bash 官方手册',
+    entries: require('../handbooks/shell/index.json')
   }
 ];
 

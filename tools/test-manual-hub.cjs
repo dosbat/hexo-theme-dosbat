@@ -6,9 +6,9 @@ for(const profile of ['','-subdir','-empty']){
  assert(!hub.includes('长期维护的文档'));assert(hub.includes('id="quick-reference"'));assert.match(hub, /<label\b[^>]*\bfor="manual-search"[^>]*>/);
  assert.equal(hub.split('命令与速查').length - 1, 1, 'Manual catalog has one heading');
  assert.equal([...hub.matchAll(/class="domain manual-portal"[\s\S]*?<\/a>/g)].filter(match=>
-  [...match[0].matchAll(/<small>/g)].length===1).length,4,'Manual cards display descriptions without item counts');
+  [...match[0].matchAll(/<small>/g)].length===1).length,6,'Manual cards display descriptions without item counts');
  const rootPath=profile==='-subdir'?'/kb/':'/';
- for(const kind of ['linux','technical','docker','kubernetes']){
+ for(const kind of ['linux','technical','docker','kubernetes','python','shell']){
   assert.equal(hub.split('href="'+rootPath+'manuals/'+kind+'/"').length-1,1,kind+' has exactly one entry on the manual hub');
  }
  const redirectTarget=rootPath+(profile==='-empty'?'manuals/':'docs/linux.html');

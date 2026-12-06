@@ -1,12 +1,20 @@
 <footer class="site-footer"><div class="wrap footer-inner footer-credits">
   <div class="footer-credit-line"><p class="footer-copyright">©2019-<%= new Date().getFullYear() %> <a href="<%- url_for('about/') %>">Dosbat</a></p><p class="footer-theme">Powered by <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a> <span>&amp;</span> <a href="https://github.com/dosbat/hexo-theme-dosbat" target="_blank" rel="noopener noreferrer">Theme dosbat</a></p></div>
   <nav class="footer-stack" aria-label="本站技术栈">
-    <a class="stack-badge" href="https://hexo.io/" target="_blank" rel="noopener noreferrer"><span>框架</span><b>Hexo</b></a>
-    <a class="stack-badge" href="https://nodejs.org/" target="_blank" rel="noopener noreferrer"><span>构建</span><b>Node.js</b></a>
-    <a class="stack-badge" href="https://ejs.co/" target="_blank" rel="noopener noreferrer"><span>模板</span><b>EJS</b></a>
-    <span class="stack-badge"><span>交互</span><b>JavaScript</b></span>
-    <span class="stack-badge"><span>样式</span><b>CSS</b></span>
-    <a class="stack-badge" href="https://pages.github.com/" target="_blank" rel="noopener noreferrer"><span>托管</span><b>GitHub Pages</b></a>
-    <a class="stack-badge" href="https://github.com/dosbat/hexo-theme-dosbat" target="_blank" rel="noopener noreferrer"><span>源码</span><b>GitHub</b></a>
+    <% const stack = [
+      ['框架','Hexo','images/hexo-mark.svg','https://hexo.io/'],
+      ['构建','Node.js','data/radar/brands/nodejs.svg','https://nodejs.org/'],
+      ['模板','EJS','manual-assets/ejs.svg','https://ejs.co/'],
+      ['交互','JavaScript','manual-assets/javascript.svg'],
+      ['样式','CSS','manual-assets/css.svg'],
+      ['托管','GitHub Pages','data/radar/brands/github.svg','https://pages.github.com/'],
+      ['源码','GitHub','data/radar/brands/github.svg','https://github.com/dosbat/hexo-theme-dosbat']
+    ]; %>
+    <% for (const [role, name, logo, href] of stack) { %>
+      <% if (href) { %><a class="stack-badge" href="<%= href %>" target="_blank" rel="noopener noreferrer"><% } else { %><span class="stack-badge"><% } %>
+        <span><%= role %></span>
+        <b><img src="<%= url_for(logo) %>" width="14" height="14" alt="" loading="lazy" decoding="async"><%= name %></b>
+      <% if (href) { %></a><% } else { %></span><% } %>
+    <% } %>
   </nav>
 </div></footer>

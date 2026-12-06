@@ -10,7 +10,7 @@
 | `brand_tagline` | 品牌副标题，`false` 隐藏 |
 | `hero_title` / `intro` | 首页标题与介绍 |
 | `recent_posts` | 最近更新数量，0–100；0 不展示文章条目 |
-| `featured_docs` | 首页常用手册数量，最多 3 张，0 关闭此区 |
+| `featured_docs` | 首页常用手册数量，默认 5 张，0 关闭此区 |
 | `tag_cloud_limit` | 标签云数量，0 关闭标签云；侧边栏最多展示 10 个，More 进入全部标签页 |
 | `hero.enable` | 是否显示首屏介绍与 CMD |
 | `hero.search` / `hero.hot_tags` | 首屏搜索与热门标签数量 |
@@ -79,7 +79,7 @@ series: 网络排障
 ## 作者指定关联
 
 ```yaml
-related: [dns-check, docs/linux.html, linux-baseline]
+related: [dns-check, docs/service-check.html, service-check]
 ```
 
 依次匹配文章 `slug`、生成路径、文档 `doc_id` 或去掉 `.html/index.html` 后的路径。按作者数组顺序优先展示，其次补充共同标签内容，最多三条；不关联当前页面，不填充无关联文章。文档可与文章互相关联。

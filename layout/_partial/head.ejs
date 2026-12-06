@@ -29,9 +29,8 @@
 <link rel="icon" href="<%- url_for('images/favicon.svg') %>" type="image/svg+xml">
 <script>
   document.documentElement.classList.add('js');
-  try {
-    if (localStorage.getItem('dosbat-theme') === 'light') document.documentElement.classList.remove('dark');
-  } catch { /* The default theme is available without storage. */ }
+  const dosbatHour = new Date().getHours();
+  document.documentElement.classList.toggle('dark', dosbatHour < 6 || dosbatHour >= 20);
 </script>
 <link rel="stylesheet" href="<%- url_for('css/dosbat.css') %>">
 <script defer src="<%- url_for('js/search-index.js') %>"></script>

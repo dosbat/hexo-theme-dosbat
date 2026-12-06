@@ -21,7 +21,8 @@ for(const prefix of ['', '-subdir']){
  const manuals=read(prefix,'manuals/index.html');assert(manuals.includes(base+'manuals/linux/'));assert(manuals.includes(base+'manuals/technical/'));
  const doc=read(prefix,'manuals/technical/bash/index.html');assert(doc.includes('code-window'));assert(!doc.includes('class="handbook-source"'));
  assert(read(prefix,'manuals/technical/index.html').includes('筛选手册条目'));
- const related=read(prefix,'posts/tcp/index.html').split('<aside class="related">')[1].split('</aside>')[0];assert(!related.includes('<p>'));
+ const related=read(prefix,'posts/tcp/index.html').match(/<aside class="related"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
+ assert(related && !related.includes('<p>'));
  const post=read(prefix,'posts/tcp/index.html');assert(post.includes('post-tags'));assert(post.includes('code-copy'));
  assert(read(prefix,'favorites/index.html').includes('<h1>收藏</h1>'));
 }

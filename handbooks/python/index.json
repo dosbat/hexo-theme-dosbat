@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "setup",
+    "title": "环境、虚拟环境与依赖",
+    "description": "确认解释器路径，隔离项目依赖并重建运行环境。",
+    "source": "https://docs.python.org/3/library/venv.html"
+  },
+  {
+    "slug": "language",
+    "title": "语法、容器和数据整理",
+    "description": "用循环、字典、集合与排序整理一组记录。",
+    "source": "https://docs.python.org/3/tutorial/datastructures.html"
+  },
+  {
+    "slug": "structure",
+    "title": "函数、模块与类型提示",
+    "description": "把输入输出与可测试的业务逻辑拆开。",
+    "source": "https://docs.python.org/3/tutorial/controlflow.html"
+  },
+  {
+    "slug": "files",
+    "title": "文件、JSON 与 CSV",
+    "description": "显式处理编码，读写结构化数据并校验输入。",
+    "source": "https://docs.python.org/3/tutorial/inputoutput.html"
+  },
+  {
+    "slug": "errors",
+    "title": "异常、日志与单元测试",
+    "description": "区分输入错误和代码缺陷，用测试固定边界。",
+    "source": "https://docs.python.org/3/library/unittest.html"
+  },
+  {
+    "slug": "cli",
+    "title": "实战：制作日志统计工具",
+    "description": "用 argparse、正则与退出码构建可复用的小命令。",
+    "source": "https://docs.python.org/3/library/argparse.html"
+  },
+  {
+    "slug": "classes",
+    "title": "类、数据类与组合",
+    "description": "用数据类表示巡检记录，用组合组织统计逻辑。",
+    "source": "https://docs.python.org/3/library/dataclasses.html"
+  },
+  {
+    "slug": "iterators",
+    "title": "迭代器、生成器与流式处理",
+    "description": "逐行处理大文件，按批输出结果并限制内存占用。",
+    "source": "https://docs.python.org/3/tutorial/classes.html#generators"
+  },
+  {
+    "slug": "subprocess",
+    "title": "子进程、退出码与超时",
+    "description": "使用参数列表运行本地命令，区分找不到命令、超时和退出失败。",
+    "source": "https://docs.python.org/3/library/subprocess.html"
+  },
+  {
+    "slug": "http-json",
+    "title": "HTTP 客户端与 JSON 响应",
+    "description": "在本机验证请求、响应解码与错误路径。",
+    "source": "https://docs.python.org/3/library/urllib.request.html"
+  },
+  {
+    "slug": "sqlite",
+    "title": "SQLite、参数绑定与事务",
+    "description": "写入巡检记录，使用事务与聚合查询验证结果。",
+    "source": "https://docs.python.org/3/library/sqlite3.html"
+  },
+  {
+    "slug": "concurrency",
+    "title": "并发执行与逐项处理失败",
+    "description": "用固定大小的线程池并发读取文件，单项失败仍有结果。",
+    "source": "https://docs.python.org/3/library/concurrent.futures.html"
+  },
+  {
+    "slug": "configuration",
+    "title": "配置文件、环境变量与覆盖顺序",
+    "description": "读取 INI，验证数值与布尔值，并明确配置优先级。",
+    "source": "https://docs.python.org/3/library/configparser.html"
+  },
+  {
+    "slug": "timezones",
+    "title": "日志时间、UTC 与时区转换",
+    "description": "还原带偏移量的时间，统一以 UTC 汇总后按地区展示。",
+    "source": "https://docs.python.org/3/library/zoneinfo.html"
+  },
+  {
+    "slug": "debugging",
+    "title": "断点调试、变量检查与错误复现",
+    "description": "用 pdb 定位批处理脚本中的数据错误。",
+    "source": "https://docs.python.org/3/library/pdb.html"
+  },
+  {
+    "slug": "inventory",
+    "title": "实战：生成可核验的文件清单",
+    "description": "分块计算 SHA-256 并输出稳定顺序的 JSON 清单。",
+    "source": "https://docs.python.org/3/library/hashlib.html"
+  }
+]

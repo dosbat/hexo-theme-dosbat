@@ -1,6 +1,8 @@
 <% const items=page.handbook_items,groups=new Map();items.forEach(item=>{if(!groups.has(item.group))groups.set(item.group,[]);groups.get(item.group).push(item);}); %>
 <div class="crumb"><a href="<%- url_for('manuals/') %>">手册</a><%- ds_icon('chevron') %><span><%= page.title %></span></div>
-<section class="handbook-index<%= page.handbook==='linux'?' linux-handbook':'' %>"><div class="list-head"><h1><%= page.title %></h1><p class="muted"><%= page.handbook==='linux'?'查命令、看参数，按实例确认用法。':'按技术分类查阅语法、常用操作和快捷键。' %></p></div>
+<section class="handbook-index<%= page.handbook==='linux'?' linux-handbook':'' %>">
+<%- partial('_partial/handbook-heading', {kind: page.handbook, title: page.title,
+  summary: page.handbook==='linux'?'查命令、看参数，按实例确认用法。':'按技术分类查阅语法、常用操作和快捷键。'}) %>
 <form class="handbook-search js-only" id="handbook-filter">
   <% if(page.linux_overview){ %><div class="linux-query-field"><% } %>
     <label for="handbook-query">

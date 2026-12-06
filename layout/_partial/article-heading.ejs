@@ -1,0 +1,27 @@
+<% const categories = page.categories?.toArray() || [];
+   const tags = page.tags?.toArray() || [];
+   const domain = (ds_config().domains || []).find(item => categories.some(category => category.name === item.name));
+   const motif = domain?.icon || 'folder'; %>
+<header class="article-heading" data-motif="<%= motif %>">
+  <div class="article-heading-art" aria-hidden="true"><%- ds_icon(motif) %></div>
+  <div class="article-heading-content">
+    <div class="article-heading-categories">
+      <%- ds_icon(motif) %>
+      <% for (const category of categories) { %>
+        <a href="<%= url_for(category.path) %>"><%= category.name %></a>
+      <% } %>
+      <% if (!categories.length) { %><span>文章</span><% } %>
+    </div>
+    <h1><%= page.title %></h1>
+    <% if (page.description) { %><p class="lead"><%- ds_description(page.description) %></p><% } %>
+    <%- partial('_partial/meta', {item: page, hideCategory: true}) %>
+    <% if (tags.length) { %>
+      <nav class="post-tags" aria-label="文章标签">
+        <%- ds_icon('tag') %>
+        <% for (const tag of tags) { %>
+          <a data-tone="<%= ds_tag_tone(tag.name) %>" href="<%= url_for(tag.path) %>"><%= tag.name %></a>
+        <% } %>
+      </nav>
+    <% } %>
+  </div>
+</header>

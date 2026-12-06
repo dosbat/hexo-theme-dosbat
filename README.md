@@ -113,7 +113,7 @@ brand: dosbat
 hero_title: 工程经验，随时可查。
 intro: 把排障过程、配置与现场经验整理下来。给下一次遇到问题的自己，也给正在寻找答案的人。
 recent_posts: 9
-featured_docs: 3
+featured_docs: 5
 tag_cloud_limit: 30
 since: '2022-01-01'
 motd_notice: '*** System restart required ***'
@@ -135,7 +135,7 @@ motd:
   tail: true
 ```
 
-领域按数组顺序显示，名称匹配文章分类。数量配置允许 0；`featured_docs: 0` 关闭首页常用手册区，`tag_cloud_limit: 0` 关闭标签云。桌面首屏容纳介绍、CMD 和四个领域入口，后续显示常用手册、最近更新与右侧标签云。常用手册卡片显示图标、标题和简介，点击卡片即可打开手册。小屏纵向排列。
+「领域探索」卡片按配置顺序显示，使用与文章分类对应的图标。首页默认展示五张带 Logo 的常用手册卡片，小屏会自动换行。`featured_docs: 0` 关闭首页常用手册区，`tag_cloud_limit: 0` 关闭标签云。页脚技术栈徽章使用本地 Logo 并保留名称与链接。
 
 最近更新按 `updated` 倒序，同时间按 `date` 倒序；文章与归档按发布时间排列。`brand` 是个人品牌名称，不强行赋予英文缩写。站点标题、作者、描述和 URL 在站点主配置中维护。
 
@@ -157,7 +157,7 @@ tags: [TCP, 抓包, 排障]
 description: 从环境与证据出发，建立可以复用的排查路径。
 series: 网络排障
 series_order: 0
-related: [dns-check, linux-baseline]
+related: [dns-check, service-check]
 ---
 ```
 
@@ -169,9 +169,9 @@ related: [dns-check, linux-baseline]
 
 ```yaml
 ---
-title: Linux 服务器基线配置清单
+title: 服务上线验收清单
 doc: true
-doc_id: linux-baseline
+doc_id: service-check
 doc_group: 运维
 doc_order: 0
 description: 上线前需要确认的配置与检查清单。
@@ -204,11 +204,17 @@ node tools/new-content.cjs --site /path/to/hexo-site --type postmortem --title "
 
 ## 阅读与组件
 
+文章顶部默认将标题、摘要、分类、标签和阅读时间集中在一张横幅卡片中。背景复用主题的线框图标，根据 `domains` 中与文章分类同名的条目选取 `icon`，其余使用通用图案。适配深浅主题，无需外部图片。
+
+页面可在 front matter 中填写 `related_links`，为「浏览本站」卡片指定 `title`、站内 `path`、`icon` 和 `description`。桌面端显示在正文旁，手机端显示在正文下方。
+
 主题自动生成根目录 `404.html`，提供首页、归档、标签、手册与搜索入口。GitHub Pages 会使用该文件显示未找到的路径；页面包含 `noindex`，不加入站点地图。关闭 JavaScript 时，普通导航链接仍可使用。其他托管服务需自行将错误页配置为 `/404.html`。本地可直接访问 `/404.html` 预览；普通静态服务器未必会自动将不存在的路径映射到它。自定义布局在 `layout/404.ejs`，样式以 `.not-found` 开头；站点自行提供 `404.html` 时，主题不会重复生成。
 
 正文、元信息、分类、标签、专题、文档树和导航由 Hexo 输出，禁用 JavaScript 仍可阅读和跳转。脚本增强目录高亮、代码复制、深浅色切换、移动导航和浮层。长代码与宽表格在内容区域内横向滚动。
 
 界面包含分类下拉、SVG 图标与 favicon、玻璃遮罩搜索框、右侧标签云和滚动后显示的紧凑工具条。无注册、认证和账号系统。
+
+启用 JavaScript 后，主题默认按访客设备的本地时间自动切换，06:00 起使用浅色，20:00 起使用深色，无需额外配置。顶部与悬浮工具栏用太阳表示浅色、月亮表示深色，也可点击图标临时切换，当前页面在下一时段恢复自动配色，重新加载时也会按时间应用。
 
 ## 部署到 GitHub Pages
 
@@ -376,7 +382,7 @@ toolbox:
 
 文档和手册详情页使用三栏布局。左侧目录可以折叠并切换条目，右侧小节目录随滚动高亮。手机端可展开目录查看条目。
 
-作者站点的 `npm run site:build` 在 Hexo 生成 HTML 后为博客、Linux 手册和技术文档生成 Pagefind 索引。搜索面板通过 `/` 或 `Ctrl K` 打开，可按板块筛选，使用上下方向键选择结果、回车打开。其他站点使用主题时，可保留内置 JSON 搜索，也可在生成后运行 `npx pagefind --site public`，并在主题配置中设置 `search.pagefind: true`。
+作者站点的 `npm run site:build` 在 Hexo 生成 HTML 后为文章、Linux 手册和技术文档生成 Pagefind 索引。搜索面板通过 `/` 或 `Ctrl K` 打开，提供示例关键词与清空按钮。启用 Pagefind 后可按「全部内容」「Linux 命令」「技术文档」「文章」筛选，使用上下方向键选择结果、回车打开。其他站点使用主题时，可保留内置 JSON 搜索，也可在生成后运行 `npx pagefind --site public`，并在主题配置中设置 `search.pagefind: true`。
 
 Docker 手册位于 `/manuals/docker/`，包括 14 篇基于 Docker 官方资料整理的中文章节，保留实用命令、配置示例与官方原文链接。范围包含引擎、安装、运行、镜像、网络、数据卷、Dockerfile、多阶段构建、Compose、资源限制、日志、containerd 和安全。各章节按本站阅读需求编写。
 
@@ -384,9 +390,15 @@ Docker 手册位于 `/manuals/docker/`，包括 14 篇基于 Docker 官方资料
 
 Kubernetes手册位于 `/manuals/kubernetes/`，共 14 章。从本地集群练习与 kubectl 入门，逐步覆盖工作负载、网络、配置、RBAC、存储、探针、弹性伸缩、Kustomize、节点维护和排障。章节顺序在 `handbooks/kubernetes/index.json`，正文从同目录下的 Markdown 直接构建。两个手册共用章节目录和阅读模板，文档中的命令只用于展示。
 
-顶部导航通过“手册”进入 `/manuals/`。页面提供全站搜索与“命令与速查”资料库，直接展示 Linux 手册、技术速查、Docker 手册和 Kubernetes手册四个入口。相关清单与指南链接到原文章。Linux 命令和技术速查也可通过各自索引页的搜索框查找。
+Python 手册位于 `/manuals/python/`，覆盖语法、测试、HTTP、SQLite、并发，以及配置、时区、断点调试和校验清单。Shell 手册位于 `/manuals/shell/`，覆盖参数、管道、Cron、后台任务、POSIX 兼容，以及运行环境诊断、备份恢复和脚本自测。两本手册各 16 章，默认生成，共用章节导航和搜索索引，无需额外配置。正文和章节顺序分别维护在 `handbooks/python/` 和 `handbooks/shell/`。
 
-原有三份 `/docs/*.html` 工程文档保留原地址。`/docs/` 跳转到首篇工程文档，其他文档可从其左栏目录打开。
+顶部导航通过“手册”进入 `/manuals/`。页面提供全站搜索和六个资料库入口。相关清单与指南链接到原文章。Linux 命令和技术速查也可通过各自索引页的搜索框查找。
+
+各手册索引页的标题卡片从手册目录复用本地图标，并采用各自的主题色。
+
+配置 `edit_repository` 后，站内维护的章节和工程文档可显示源码编辑入口。Linux 命令和技术速查正文页保留资料来源与许可说明。
+
+本站旧版三份工程文档已下线，`/docs/` 会跳转到手册总览。其他使用主题的站点可继续维护自己的工程文档，存在文档时旧索引会跳转到第一篇。
 
 [本站手册页](https://dosbat.com/manuals/) 用图标、标题和简介展示 Linux、技术速查、Docker 与 Kubernetes 入口。Linux 手册首页按用途展示常用命令，搜索覆盖完整命令库。技术速查按主题折叠，筛选命中和分组锚点可展开对应分组。屏外分组使用 `content-visibility` 降低渲染成本，仍保留静态 HTML 和无 JavaScript 阅读能力。构建和搜索结果展示均按规范化 URL 去重；只有真实的别名内容才应设置 `canonical_path`，不要将不同文章 canonical 到 `/articles/` 列表。
 

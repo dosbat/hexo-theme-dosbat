@@ -9,6 +9,8 @@
   const query = $('#query');
   const results = $('#results');
   const status = $('#search-status');
+  const suggestions = $('#search-suggestions');
+  const clearQuery = $('#search-clear');
   const toastBox = $('#toast');
   let toastTimer;
   function toast(message) {
@@ -47,7 +49,10 @@
     if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol)) return null;
     link.className = 'result';
     link.href = url.href;
-    for (const [tag, text] of [['small', item.category ? item.type + ' / ' + item.category : item.type], ['b', item.title], ['p', item.excerpt ?? (terms.length ? DosbatSearch.excerpt(item, terms) : item.desc)]]) {
+    const summary = item.excerpt ?? (terms.length ? DosbatSearch.excerpt(item, terms) : item.desc);
+    const type = item.type === '博客' ? '文章' : item.type;
+    for (const [tag, text] of [['b', item.title], ['small', item.category ? type + ' · ' + item.category : type], ['p', summary]]) {
+      if (!text) continue;
       const child = document.createElement(tag);
       for (const part of DosbatSearch.highlightParts(text, terms)) {
         if (part.match) {
@@ -97,18 +102,20 @@
     const raw = query.value.trim();
     results.replaceChildren();
     results.hidden = !raw;
+    suggestions.hidden = Boolean(raw);
+    clearQuery.hidden = !query.value;
     if (!raw) {
-      status.textContent = 'grep: ready · 输入关键词开始检索';
+      status.textContent = '';
       return;
     }
 
     const terms = raw.toLowerCase().split(/\s+/);
     const scope = $('input[name="search-scope"]:checked')?.value || '';
-    status.textContent = 'grep: 正在检索…';
+    status.textContent = '正在搜索…';
     try {
       const { items, total, fallback } = await findMatches(raw, terms, scope);
       if (request !== searchRequest || !search.open) return;
-      status.textContent = 'grep: ' + (total ? total + ' 条结果' : '没有匹配结果') + (fallback ? ' · 基础索引' : '');
+      status.textContent = (total ? total + ' 条结果' : '没有匹配结果') + (fallback ? ' · 基础索引' : '');
       for (const item of items) {
         const node = resultNode(item, terms);
         if (node) results.append(node);
@@ -116,12 +123,12 @@
       if (!total || total > resultLimit) {
         const hint = document.createElement('p');
         hint.className = !total ? 'empty grep-empty' : 'muted small';
-        hint.textContent = !total ? '没有找到相关内容。试试更短的关键词。' : '仅展示前 ' + resultLimit + ' 条，可以缩小范围后再查找。';
+        hint.textContent = !total ? '试试更短的关键词，或切回「全部内容」。' : '仅展示前 ' + resultLimit + ' 条，可按范围缩小结果。';
         results.append(hint);
       }
     } catch {
       if (request !== searchRequest || !search.open) return;
-      status.textContent = 'grep: 搜索索引暂时不可用';
+      status.textContent = '搜索暂时不可用';
       const retry = document.createElement('button');
       retry.className = 'chip';
       retry.textContent = '重新加载';
@@ -145,6 +152,14 @@
     searchTimer = setTimeout(paint, 140);
   }
   all('[data-search]').forEach(button => button.addEventListener('click', () => openSearch()));
+  clearQuery.addEventListener('click', () => openSearch());
+  suggestions.querySelectorAll('button').forEach(button => {
+    button.addEventListener('click', () => {
+      const scope = $('input[name="search-scope"][value=""]');
+      if (scope) scope.checked = true;
+      openSearch(button.textContent.trim());
+    });
+  });
   query.addEventListener('input', scheduleSearch);
   query.addEventListener('compositionend', scheduleSearch);
   all('input[name="search-scope"]').forEach(input => input.addEventListener('change', () => {
@@ -188,6 +203,8 @@
   const root = document.documentElement;
   let darkTheme = root.classList.contains('dark');
   let themeTransition;
+  let themeTimer;
+  let themeBoundary;
 
   function applyTheme() {
     root.classList.toggle('dark', darkTheme);
@@ -196,11 +213,30 @@
       button.setAttribute('aria-label', darkTheme ? '切换浅色模式' : '切换深色模式');
     }
   }
-  applyTheme();
+  function syncScheduledTheme() {
+    const now = new Date();
+    const hour = now.getHours();
+    const next = new Date(now);
+    if (hour >= 20) next.setDate(next.getDate() + 1);
+    next.setHours(hour >= 6 && hour < 20 ? 20 : 6, 0, 0, 0);
+    if (themeBoundary !== next.getTime()) {
+      themeBoundary = next.getTime();
+      themeTransition?.skipTransition();
+      darkTheme = hour < 6 || hour >= 20;
+      applyTheme();
+    }
+    clearTimeout(themeTimer);
+    themeTimer = setTimeout(syncScheduledTheme, themeBoundary - now.getTime());
+  }
+  syncScheduledTheme();
+  window.addEventListener('pageshow', syncScheduledTheme);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncScheduledTheme();
+  });
 
   function toggleTheme(event) {
+    syncScheduledTheme();
     darkTheme = !darkTheme;
-    try { localStorage.setItem('dosbat-theme', darkTheme ? 'dark' : 'light'); } catch { /* Storage is optional. */ }
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       applyTheme();
       return;

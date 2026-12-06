@@ -1,29 +1,11 @@
 'use strict';
 
-const missingLinuxSource = new Set(['bmodinfo', 'telint']);
-
 hexo.extend.helper.register('ds_edit_source', function (page) {
-  const slug = encodeURIComponent(page.slug || '');
-  if (page.handbook === 'technical') {
-    return {
-      url: 'https://github.com/jaywcjlove/reference/edit/main/docs/' + slug + '.md',
-      label: '在 GitHub 编辑上游 Markdown'
-    };
-  }
-  if (page.handbook === 'linux' && !missingLinuxSource.has(page.slug)) {
-    return {
-      url: 'https://github.com/jaywcjlove/linux-command/edit/master/command/' + slug + '.md',
-      label: '在 GitHub 编辑上游 Markdown'
-    };
-  }
-
   if (!this.theme.edit_repository) return;
-  const source = page.doc && page.source ? 'site/source/' + page.source :
-    page.sourcePath ? page.sourcePath :
-    page.handbook === 'linux' ? 'handbooks/linux.json' : '';
+  const source = page.doc && page.source ? 'site/source/' + page.source : page.sourcePath;
   if (!source) return;
   return {
     url: this.theme.edit_repository.replace(/\/$/, '') + '/' + source.split('/').map(encodeURIComponent).join('/'),
-    label: page.handbook === 'linux' ? '在 GitHub 编辑本站收录数据' : '在 GitHub 上编辑此页'
+    label: '在 GitHub 上编辑此页'
   };
 });

@@ -2,7 +2,24 @@
 title: 关于本站
 description: Dosbat 是基于 Hexo 与自研 Dosbat 主题构建的工程知识库，收录工程实践、技术手册与排障记录，并提供运维与网络工具。
 date: 2026-12-02 09:00:00
-updated: 2026-12-05
+updated: 2026-12-06
+related_links:
+  - title: 文章库
+    path: articles/
+    icon: file
+    description: 工程实践与排障记录
+  - title: 手册总览
+    path: manuals/
+    icon: book
+    description: 命令、速查与操作指南
+  - title: 运维工具箱
+    path: tools/calc/
+    icon: terminal
+    description: Cron、RAID 与子网计算
+  - title: 收藏
+    path: favorites/
+    icon: folder
+    description: 常用文档、项目与工具
 ---
 ## 工程经验，随时可查
 
@@ -12,11 +29,17 @@ updated: 2026-12-05
 
 ## 本站主题
 
-本站使用自行开发的 [Dosbat 主题](https://github.com/dosbat/hexo-theme-dosbat)，基于 Hexo 构建。界面提供亮色和暗色模式，使用翡翠绿强调色、等宽代码和终端窗格，兼顾桌面与手机阅读。
+本站使用自行开发的 [Dosbat 主题](https://github.com/dosbat/hexo-theme-dosbat)，基于 Hexo 构建。界面按设备本地时间在 06:00 切换浅色、20:00 切换深色，也可点击工具栏的太阳或月亮临时切换。翡翠绿强调色、等宽代码和终端窗格兼顾桌面与手机阅读。 [主题阅读与组件说明](https://github.com/dosbat/hexo-theme-dosbat#阅读与组件)
 
-主题包含文章、分类、标签、手册、收藏和年月归档。按 `/` 可以打开搜索面板，按 Linux 手册、技术文档或博客筛选结果。阅读手册时，左侧可切换条目，右侧目录会标出正在阅读的小节。代码块提供语言标识、行号和复制按钮。文章末尾可复制链接或使用分享按钮。
+主题包含文章、分类、标签、手册、收藏和年月归档。按 `/` 可以打开搜索面板，按 Linux 命令、技术文档或文章筛选结果，也可以点击示例关键词开始搜索。阅读手册时，左侧可切换条目，右侧目录会标出正在阅读的小节。代码块提供语言标识、行号和复制按钮。文章末尾可复制链接或使用分享按钮。
 
-首页的常用手册卡片可直接打开 Docker、Linux 和 Kubernetes 手册。[手册总览](/manuals/) 也提供技术速查入口，各卡片显示用途简介。主题配置示例见 [README 的首页说明](https://github.com/dosbat/hexo-theme-dosbat#首页与终端)。
+文章顶部按分类展示背景图案，集中显示标题、摘要与阅读信息。 [主题阅读与组件说明](https://github.com/dosbat/hexo-theme-dosbat#阅读与组件)
+
+首页「领域探索」按分类展示入口图标，常用手册卡片可直接打开 Docker、Linux、Kubernetes、Python 和 Shell 手册。[手册总览](/manuals/) 也提供技术速查入口，六张卡片均显示对应 Logo 与用途简介。页脚可通过 Logo 和名称识别本站使用的技术。 [README 的首页说明](https://github.com/dosbat/hexo-theme-dosbat#首页与终端)
+
+打开任一手册后，索引顶部会显示与手册对应的图案和简介。
+
+[Python 手册](/manuals/python/) 包含数据处理、并发、配置、时区和断点调试。[Shell 手册](/manuals/shell/) 包含 Bash 参数、日志处理、定时任务、备份恢复和脚本自测。两本手册各 16 章，附有代码示例、排错方法及官方参考。 [README 的手册配置说明](https://github.com/dosbat/hexo-theme-dosbat#手册与收藏夹配置)
 
 主题以 MIT 许可开源，可按 README 安装到自己的 Hexo 博客，修改配置即可使用。欢迎通过 GitHub Issues 反馈问题，或提交 Pull Request 改进。
 
@@ -41,9 +64,11 @@ updated: 2026-12-05
 
 ## 内容与资料
 
-[文章](/articles/) 保留问题处理过程；[工程文档](/docs/) 整理长期维护的清单；[手册](/manuals/) 提供命令、技术速查和操作指南；[收藏](/favorites/) 收集常用文档与工具。可以通过 [标签](/tags/) 和 [归档](/archives/) 查找相关记录。
+[文章](/articles/) 保留问题处理过程；[手册](/manuals/) 提供命令、技术速查和操作指南；[收藏](/favorites/) 收集常用文档与工具。可以通过 [标签](/tags/) 和 [归档](/archives/) 查找相关记录。
 
-手册中的部分资料来自 [linux-command](https://github.com/jaywcjlove/linux-command) 与 [Quick Reference](https://github.com/jaywcjlove/reference)，相应许可随项目保留。主题代码的 MIT 许可不自动改变文章、图片和第三方内容原有的许可。
+「浏览本站」卡片可直达常用栏目，桌面端位于正文旁，手机端位于正文下方。
+
+手册中的部分资料来自 [linux-command](https://github.com/jaywcjlove/linux-command) 与 [Quick Reference](https://github.com/jaywcjlove/reference)，相应许可随项目保留。站内维护的章节可从页底打开对应源码。主题代码的 MIT 许可不自动改变文章、图片和第三方内容原有的许可。
 
 ## 工具与运维工具箱
 

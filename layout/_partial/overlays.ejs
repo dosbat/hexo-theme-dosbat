@@ -1,5 +1,5 @@
 <aside class="floating glass js-only" aria-label="页面工具">
-  <button class="rail-button tip" id="rail-theme" type="button" aria-label="切换深色模式"><%- ds_icon('moon') %></button>
+  <button class="rail-button tip" id="rail-theme" type="button" aria-label="切换深色模式"><span class="theme-sun"><%- ds_icon('sun') %></span><span class="theme-moon"><%- ds_icon('moon') %></span></button>
   <details class="floating-settings">
     <summary class="rail-button tip" aria-label="阅读设置"><%- ds_icon('settings') %></summary>
     <div class="rail-popover glass"><h2>阅读工具</h2>
@@ -14,11 +14,29 @@
   </button>
 </aside>
 
-<dialog id="search-dialog" class="grep-dialog" aria-labelledby="grep-title"><div class="grep-heading"><div><h2 id="grep-title">搜索</h2></div><button class="icon-btn" id="search-close" aria-label="关闭搜索"><i><%- ds_icon("x") %></i></button></div><div class="grep-input-wrap"><span class="grep-prompt mono" aria-hidden="true">$ grep</span><input id="query" type="search" placeholder="搜索标题、关键词、标签…" aria-label="输入搜索关键词" autocomplete="off" spellcheck="false"></div><% if(ds_config().search.pagefind){ %>
-<fieldset class="search-scopes" aria-label="搜索板块">
-  <% for(const scope of ['全部','Linux 手册','技术文档','博客']){ %>
-    <label><input type="radio" name="search-scope" value="<%= scope==='全部'?'':scope %>"<% if(scope==='全部'){ %> checked<% } %>><span><%= scope %></span></label>
+<dialog id="search-dialog" class="grep-dialog" aria-labelledby="grep-title">
+  <div class="grep-heading">
+    <h2 id="grep-title">搜索知识库</h2>
+    <button type="button" class="icon-btn" id="search-close" aria-label="关闭搜索"><%- ds_icon("x") %></button>
+  </div>
+  <div class="grep-input-wrap">
+    <%- ds_icon("search") %>
+    <input id="query" type="search" placeholder="输入命令、标题或关键词" aria-label="搜索关键词" autocomplete="off" spellcheck="false">
+    <button type="button" id="search-clear" class="search-clear" aria-label="清空关键词" hidden>清空</button>
+  </div>
+  <% if(ds_config().search.pagefind){ %>
+    <fieldset class="search-scopes" aria-label="搜索范围">
+      <% for(const [value,label] of [["","全部内容"],["Linux 手册","Linux 命令"],["技术文档","技术文档"],["博客","文章"]]){ %>
+        <label><input type="radio" name="search-scope" value="<%= value %>"<% if(!value){ %> checked<% } %>><span><%= label %></span></label>
+      <% } %>
+    </fieldset>
   <% } %>
-</fieldset>
-<% } %><div class="grep-divider" aria-hidden="true"><i><%- ds_icon("search") %></i><span></span></div><div class="search-status" id="search-status" role="status" aria-live="polite"></div><div class="results" id="results"></div><div class="search-footer"><span><span class="mono">↑ ↓</span> 选择结果　<span class="mono">Enter</span> 打开</span><span><span class="mono">Esc</span> 关闭</span></div></dialog>
+  <div id="search-suggestions" class="search-suggestions">
+    <span>试试搜索</span>
+    <% for(const word of ["grep","Docker","Python"]){ %><button type="button" class="chip"><%= word %></button><% } %>
+  </div>
+  <div class="search-status" id="search-status" role="status" aria-live="polite"></div>
+  <div class="results" id="results" hidden></div>
+  <div class="search-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择 <kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></div>
+</dialog>
 <dialog id="toc-dialog" aria-label="文章目录"><div class="search-line"><strong>本文目录</strong><button style="margin-left:auto" class="icon-btn" id="toc-close" aria-label="关闭目录"><i><%- ds_icon("x") %></i></button></div><div id="toc-links" class="results"></div></dialog><div class="toast" role="status" id="toast"></div>

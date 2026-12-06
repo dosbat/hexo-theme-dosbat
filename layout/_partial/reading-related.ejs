@@ -1,0 +1,22 @@
+<% const customLinks = Array.isArray(page.related_links) ? page.related_links : [];
+   const related = customLinks.length ? customLinks : ds_related(page);
+   const links = related.length ? related : ds_docs().filter(item => item.path !== page.path).slice(0, 3); %>
+<% if (links.length) { %>
+  <aside class="related<%= customLinks.length ? ' related-guide' : '' %>" aria-labelledby="reading-related-heading">
+    <h3 id="reading-related-heading"><%- ds_icon(customLinks.length ? 'layers' : 'network') %><%= customLinks.length ? '浏览本站' : '相关内容' %></h3>
+    <% for (const link of links) { %>
+      <a href="<%= url_for(link.path) %>">
+        <% if (customLinks.length) { %>
+          <span class="related-guide-icon"><%- ds_icon(link.icon || 'file') %></span>
+          <span class="related-guide-copy">
+            <b><%= link.title %></b>
+            <% if (link.description) { %><small><%= link.description %></small><% } %>
+          </span>
+          <%- ds_icon('chevron') %>
+        <% } else { %>
+          <b><%- ds_icon('file') %><%= link.title %></b>
+        <% } %>
+      </a>
+    <% } %>
+  </aside>
+<% } %>
