@@ -29,7 +29,7 @@
     deepseek:['DeepSeek','deepseek'], qwen:['Qwen','qwen'], 'meta-llama':['Meta','meta'], 'x-ai':['xAI','xai'],
     mistralai:['Mistral AI','mistral'], moonshotai:['Moonshot AI','moonshot'], 'z-ai':['Zhipu AI','zai'], minimax:['MiniMax','minimax'] };
   const productLogos = { 'moby/moby':'docker', 'nginx/nginx':'nginx', 'ollama/ollama':'ollama', 'openwrt/openwrt':'openwrt', 'microsoft/vscode':'vscode' };
-  const monochrome = new Set(['openai','anthropic','xai','moonshot','zai','github','ollama','openwrt','vercel']);
+  const monochrome = new Set(['openai','anthropic','xai','moonshot','zai','github','ollama','openwrt','vercel','sonos','elevenlabs']);
   const bitmapBrands = {tuna:'png',ustc:'png',daocloud:'png',npmmirror:'png',tencentcloud:'ico',
     porkbun:'png',spaceship:'png',namecheap:'png',godaddy:'ico',dynadot:'png',west:'png',huaweicloud:'ico',
     redhat:'ico',centos:'png',fedora:'ico',archlinux:'png',opensuse:'png',linuxmint:'ico',apple:'ico'};
@@ -601,6 +601,32 @@
     ['Ubuntu 安全公告','ubuntu'],
     ['Kubernetes 安全公告','kubernetes']
   ];
+  const marketCoins = new Set(['btc','eth','sol','bnb','xrp','doge','ada','trx','gram','sui','usdt','usdc','paxg']);
+  const marketMarks = { gold:'Au',silver:'Ag',nasdaq:'IXIC',sp500:'S&P',sse:'上证',wti:'WTI',sentiment:'F&G' };
+  function marketAsset(key,label) {
+    const asset=el('span',null,'radar-market-asset');
+    const code=key.toLowerCase()==='ton' ? 'gram' : key.toLowerCase();
+    if(marketCoins.has(code)) {
+      const icon=el('img',null,'radar-market-logo');
+      icon.src=new URL('market-icons/'+code+'.png',data);
+      icon.alt='';
+      icon.width=20;
+      icon.height=20;
+      icon.addEventListener('error',()=>icon.remove(),{once:true});
+      asset.append(icon);
+    } else if(key==='fx') {
+      const flags=el('span',null,'radar-market-flags');
+      flags.append(regionFlag('US'),regionFlag('CN'));
+      asset.append(flags);
+    } else if(Object.hasOwn(marketMarks,key)){
+      const mark=el('span',marketMarks[key],'radar-market-mark');
+      mark.dataset.market=key;
+      mark.setAttribute('aria-hidden','true');
+      asset.append(mark);
+    }
+    asset.append(code==='gram' ? 'GRAM（原 TON）' : label);
+    return asset;
+  }
   function market(feeds) {
     const target=$('#radar-market');
     const tokens = feeds.crypto?.data || [];
@@ -615,36 +641,38 @@
     };
     const cards=['BTC','ETH','SOL'].map(symbol=>{
       const row=tokens.find(item=>item.symbol===symbol);
-      return [symbol,row?.usd!=null ? money(row.usd,'USD') : row?.usdt!=null ? row.usdt+' USDT' : '暂无',
+      return [symbol,symbol,row?.usd!=null ? money(row.usd,'USD') : row?.usdt!=null ? row.usdt+' USDT' : '暂无',
         (row ? [change(row.change),row.source,stamp(row,feeds.crypto)].filter(Boolean).join(' · ') : '24 小时变化')];
     });
     cards.push(
-      ['国际黄金',gold ? money(gold.usd,'USD')+' / 盎司' : '暂无',gold ? money(gold.cny/31.1035,'CNY')+' / 克 · 日更 '+stamp(gold,feeds.xau) : '日更参考价'],
-      ['USD/CNY',fx ? fx.cny.toFixed(4) : '暂无',fx ? '日更参考汇率 · '+stamp(fx,feeds.usd) : '日更参考汇率']
+      ['gold','国际黄金',gold ? money(gold.usd,'USD')+' / 盎司' : '暂无',gold ? money(gold.cny/31.1035,'CNY')+' / 克 · 日更 '+stamp(gold,feeds.xau) : '日更参考价'],
+      ['fx','USD/CNY',fx ? fx.cny.toFixed(4) : '暂无',fx ? '日更参考汇率 · '+stamp(fx,feeds.usd) : '日更参考汇率']
     );
     const strip=el('div',null,'radar-market-strip');
     strip.tabIndex=0;
     strip.setAttribute('role','region');
     strip.setAttribute('aria-label','核心行情，可横向滚动');
-    cards.forEach(([name,value,meta])=>{
+    cards.forEach(([key,name,value,meta])=>{
       const item=el('article',null,'radar-market-card');
-      item.append(el('h3',name),el('strong',value),el('small',meta));
+      const heading=el('h3');
+      heading.append(marketAsset(key,name));
+      item.append(heading,el('strong',value),el('small',meta));
       strip.append(item);
     });
     const details=el('details',null,'radar-column radar-market-details');
     details.append(el('summary','加密行情速览与全球市场'));
-    const rows=tokens.map(item=>[item.symbol,item.usd!=null ? money(item.usd,'USD',5) : item.usdt!=null ? item.usdt+' USDT' : '—',
+    const rows=tokens.map(item=>[marketAsset(item.symbol,item.symbol),item.usd!=null ? money(item.usd,'USD',5) : item.usdt!=null ? item.usdt+' USDT' : '—',
       item.cny!=null ? money(item.cny,'CNY',5) : item.usd!=null&&fx ? '约 '+money(item.usd*fx.cny,'CNY',5) : '—',
       change(item.change) || '—',item.source,stamp(item,feeds.crypto)]);
     if(rows.length) details.append(table(['币种','报价','折合人民币','24 小时变化','来源','报价时间'],rows,'加密行情'));
     else details.append(note('币种报价暂不可用。'));
     const indexes=[['纳斯达克综合指数','nasdaq'],['标普 500','sp500'],['WTI 原油期货','wti'],['上证指数','sse']].map(([name,key])=>{
       const row=feeds[key]?.data;
-      return [name,row?.price!=null ? count(row.price) : '—',change(row?.change)||'—',row?.source || 'Yahoo Finance',stamp(row,feeds[key])];
+      return [marketAsset(key,name),row?.price!=null ? count(row.price) : '—',change(row?.change)||'—',row?.source || 'Yahoo Finance',stamp(row,feeds[key])];
     });
-    indexes.push(['国际白银',silver ? money(silver.usd,'USD')+' / 盎司 · '+money(silver.cny/31.1035,'CNY')+' / 克' : '—','—','Currency API',stamp(silver,feeds.xag)]);
+    indexes.push([marketAsset('silver','国际白银'),silver ? money(silver.usd,'USD')+' / 盎司 · '+money(silver.cny/31.1035,'CNY')+' / 克' : '—','—','Currency API',stamp(silver,feeds.xag)]);
     const fng=feeds.sentiment?.data;
-    indexes.push(['加密恐慌与贪婪指数',fng ? fng.score+' / 100':'—','—',
+    indexes.push([marketAsset('sentiment','加密恐慌与贪婪指数'),fng ? fng.score+' / 100':'—','—',
       anchor('https://alternative.me/crypto/fear-and-greed-index/','Alternative.me'),stamp(fng,feeds.sentiment)]);
     details.append(table(['指标','最新值','涨跌幅','来源','数据日期'],indexes,'全球市场'));
     target.replaceChildren(strip,note('行情来自定时快照。指数与期货可能延迟，休市时显示最近交易价。'),details);
@@ -1237,6 +1265,26 @@
       : ['商业软件','开源项目','GitHub Star','适用场景'],rows,cli?'现代命令行工具':'开源软件平替',[cli?4:2]));
   }
 
+  const skillBrands = new Map([
+    ['steipete/sonoscli','sonos'],['steipete/gog','google'],['steipete/github','github'],
+    ['steipete/openai-whisper','openai'],['steipete/notion','notion'],['steipete/obsidian','obsidian'],
+    ['steipete/gemini','googlegemini'],['steipete/nano-banana-pro','googlegemini'],['steipete/video-frames','ffmpeg'],
+    ['steipete/sag','elevenlabs'],['steipete/goplaces','google'],['steipete/slack','slack'],
+    ['michaelgathara/youtube-watcher','youtube']
+  ]);
+  function skillMark(item) {
+    const mark=el('span',null,'radar-skill-mark');
+    mark.setAttribute('aria-hidden','true');
+    const fallback=()=>{mark.textContent=(item.name.match(/[\p{L}\p{N}]/u)?.[0] || item.id[0]).toUpperCase();};
+    const key=skillBrands.get(item.id);
+    if (key) {
+      const icon=brandIcon(key,true);
+      mark.dataset.brand=key;
+      icon.addEventListener('error',fallback,{once:true});
+      mark.append(icon);
+    } else fallback();
+    return mark;
+  }
   function skills(target,payload) {
     const sort=$('#radar-skill-sort').value;
     const board=payload.boards?.[sort];
@@ -1245,9 +1293,11 @@
     if(!board) {target.append(note('该榜单当前没有可用快照。'));return;}
     const rows=board.items.map((item,index)=>({...item,rank:index+1}));
     target.append(pagedTable(['排名','Skill','下载','收藏'],rows,item=>{
-      const label=el('div');
-      label.append(anchor(item.url,item.name),el('small',item.id,'radar-id'));
-      label.append(el('p',item.summaryZh || '中文简介待补充，点名称查看项目原文。','radar-skill-description'));
+      const label=el('div',null,'radar-skill-label');
+      const content=el('div',null,'radar-skill-copy');
+      content.append(anchor(item.url,item.name),el('small',item.id,'radar-id'),
+        el('p',item.summaryZh || '中文简介待补充，点名称查看项目原文。','radar-skill-description'));
+      label.append(skillMark(item),content);
       return [item.rank,label,item.downloads==null?'—':count(item.downloads),item.stars==null?'—':count(item.stars)];
     },'ClawHub Skill 热门榜',[0,2,3]));
   }

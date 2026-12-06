@@ -27,9 +27,11 @@
 
 `tools/radar/briefing.cjs` 通过 GitHub Pages 工作流每小时第 12、42 分钟聚合资讯、行情、平台状态与安全公告。简报读取同域 `data/radar/briefing.json`，来源故障时尽可能沿用上次成功快照。贵金属与汇率标注日更，市场指数可能延迟。Pages 使用平台默认缓存。出口网络仅在访客点击后由 IP.SB 查询。
 
+行情区的币种图标取自 CoinGecko 的市场数据接口，存放于 `source/data/radar/market-icons/` 并随站点部署。美元兑人民币复用已有国旗图标，贵金属和市场指数使用简写徽标。GRAM 的币种名称按 TON 官方媒体资料显示，保留「原 TON」提示。
+
 简报依次显示 GitHub 今日趋势、Gitee 今日热榜、Hacker News 热帖、V2EX 热门、Hugging Face 每日论文、运维快讯和官方工程动态。GitHub 显示累计 Star 和来源提供的当日增量。Gitee 采用带日期的官方榜单快照，原样显示来源的 Star 数，维护在 `source/data/radar/gitee-hot.json`。查看最新排行可使用卡片的官方榜单链接。官方工程动态默认展示五源去重列表，可按来源筛选。CISA KEV 与常用软件 EOL 汇总在「版本与生命周期」的运维与版本雷达，停服与协议预警在同栏的独立页签。Cron、RAID、CIDR 共享运维计算器，端口速查与镜像测速使用独立入口。
 
-Skill 排行通过 ClawHub 的公开 `/api/v1/skills` 采集每榜前 20 条。总榜按累计下载量，热门榜按收藏数，趋势榜使用平台趋势排序。中文简介维护在 `tools/radar/skills-zh.json`，榜单新条目待补译时可点名称查看项目原文。每日 Radar 工作流更新 `source/data/radar/skills.json`，单榜失败时保留上次快照并标注时间。
+Skill 排行通过 ClawHub 的公开 `/api/v1/skills` 采集每榜前 20 条。总榜按累计下载量，热门榜按收藏数，趋势榜使用平台趋势排序。明确关联品牌的项目复用站内图标，部分素材来自 Devicon 和 Simple Icons，其余项目显示首字母。中文简介维护在 `tools/radar/skills-zh.json`，榜单新条目待补译时可点名称查看项目原文。每日 Radar 工作流更新 `source/data/radar/skills.json`，单榜失败时保留上次快照并标注时间。
 
 推送触发的发布会先运行工具审计，并保存 `dosbat-tools-audit` 成品。也可本地运行 `node tools/audit-tools.cjs http://127.0.0.1:4001/tools/ ../dosbat-tools-audit --strict`。运行前准备 Playwright Core 和 Chromium，可通过 `DOSBAT_PLAYWRIGHT_MODULE` 与 `DOSBAT_BROWSER_PATH` 指定已有安装。报告标记小于 1.5 KB 的主入口及大于 1 MB 的整页截图。检索目录的短文本作为复核项保留，工具页签按合并后页面的文本量复核。
 

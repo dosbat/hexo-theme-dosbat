@@ -125,6 +125,14 @@ main:has(>.radar)+footer{margin-top:12px}
 .radar-market-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(160px,1fr);gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
 .radar-market-card{scroll-snap-align:start;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .radar-market-card h3{margin:0;font-size:.85rem}
+.radar-market-asset{display:inline-flex;align-items:center;gap:7px;min-height:22px}
+.radar-market-logo{width:20px;height:20px;flex:none;object-fit:contain;border-radius:50%;background:#192435}
+.radar-market-mark{display:inline-grid;place-items:center;min-width:23px;height:20px;padding-inline:4px;border-radius:5px;background:var(--soft);color:var(--accent);font:700 10px var(--mono);white-space:nowrap}
+.radar-market-mark[data-market="gold"]{background:#f6e5ad;color:#664510}
+.radar-market-mark[data-market="silver"]{background:#e2e8f0;color:#344357}
+.radar-market-flags{display:inline-flex;align-items:center;isolation:isolate}
+.radar-market-flags .radar-flag{width:18px;height:13px;object-fit:cover;border:1px solid var(--surface);border-radius:2px}
+.radar-market-flags .radar-flag + .radar-flag{margin-inline-start:-4px}
 .radar-market-card strong{display:block;margin:3px 0;font-size:1.16rem;font-variant-numeric:tabular-nums}
 .radar-market-card small{display:block;font-size:.75rem}
 .radar-market-details{margin:10px 0}
@@ -139,6 +147,12 @@ main:has(>.radar)+footer{margin-top:12px}
 .radar-quick-filters label:has(input:checked){background:var(--soft);border-color:var(--accent)}
 @media(max-width:700px){.radar-brief-top{grid-template-columns:minmax(0,1fr)}}
 .radar-skill-description{margin:4px 0 0;font-size:.82rem;line-height:1.5;overflow-wrap:anywhere}
+.radar-skill-label{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start;gap:8px}
+.radar-skill-copy{min-width:0;overflow-wrap:anywhere}
+.radar-skill-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:700 12px var(--mono)}
+.radar-skill-mark[data-brand]{background:var(--surface)}
+.radar-skill-mark[data-brand="notion"]{background:#fff}
+.radar-skill-mark .radar-brand-icon{width:17px;height:17px}
 @media(max-width:950px){.radar-feed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.radar-feed-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1050px){

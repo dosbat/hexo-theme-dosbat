@@ -53,9 +53,9 @@ updated: 2026-12-05
 
 本站的 [系统版本与生命周期](/tools/lifecycle/) 提供 Linux、Windows、Windows Server 和 macOS 的版本日期、支持期限及官方下载入口。[域名注册与续费](/tools/deals/?view=domains) 分列普通首注、续费、促销条件和最低购买年限，并支持人民币和美元换算。
 
-[今日简报](/tools/) 汇总市场行情、平台状态、GitHub 与 Gitee 项目榜、工程动态和运维公告，由 GitHub Actions 生成静态快照。Gitee 卡片会显示快照日期和官方榜单入口。[工具总览](/tools/all/) 支持用 ip、cron、btc 等缩写查找工具。
+[今日简报](/tools/) 汇总市场行情、平台状态、GitHub 与 Gitee 项目榜、工程动态和运维公告，由 GitHub Actions 生成静态快照。行情区以币种图标、国旗和市场徽标辅助识别。Gitee 卡片显示快照日期和官方榜单入口。[工具总览](/tools/all/) 支持用 ip、cron、btc 等缩写查找工具。
 
-[Skill 热门榜](/tools/ai/?view=skills) 收录 ClawHub 的总榜、热门榜及趋势榜，直接展示中文简介。[版本与生命周期](/tools/lifecycle/?view=ops) 汇总 CISA KEV 和常用软件 EOL，并设有 [停服与协议预警](/tools/lifecycle/?view=notices) 页签。
+[Skill 热门榜](/tools/ai/?view=skills) 收录 ClawHub 的总榜、热门榜及趋势榜，展示中文简介及项目标识。[版本与生命周期](/tools/lifecycle/?view=ops) 汇总 CISA KEV 和常用软件 EOL，并设有 [停服与协议预警](/tools/lifecycle/?view=notices) 页签。
 
 ## 构建与维护
 
