@@ -6,8 +6,8 @@
   const tab = current.searchParams.get('tab');
   const group = toolsGroup === 'root' && ['ops','price','ai'].includes(tab) ? tab : toolsGroup;
   const byView = {
-    ops: { cron:'tools/calc/', raid:'tools/calc/', cidr:'tools/calc/', ports:'tools/calc/',
-      dns:'tools/net/', mirrors:'tools/net/', cli:'favorites/software/', alternatives:'favorites/software/' },
+    ops: { cron:'tools/calc/', raid:'tools/calc/', cidr:'tools/calc/', ports:'tools/ports/',
+      dns:'tools/net/', mirrors:'tools/mirrors/', cli:'favorites/software/', alternatives:'favorites/software/' },
     price: { models:'tools/ai/', 'free-api':'tools/ai/' },
     ai: { hardware:'tools/deals/' }
   };

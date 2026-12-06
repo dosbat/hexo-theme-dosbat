@@ -5,6 +5,7 @@
     <button type="button" class="radar-action" data-view="benchmarks" aria-pressed="false">模型能力榜</button>
     <button type="button" class="radar-action" data-view="local-models" aria-pressed="false">本地模型／Ollama</button>
     <button type="button" class="radar-action" data-view="ai-tools" aria-pressed="false">AI 编程工具</button>
+    <button type="button" class="radar-action" data-view="skills" aria-pressed="false">Skill 热门榜</button>
   </div>
   <section id="radar-rank" data-view-pane="rank" aria-label="GitHub AI 榜">
   <div class="radar-rank-filters">
@@ -40,6 +41,7 @@
     <label>厂商<span class="radar-provider-control"><span id="radar-provider-logo" hidden></span><select id="radar-provider"><option value="">全部厂商</option></select></span></label>
     <label>排序<select id="radar-sort"><option value="output">输出价从低到高</option><option value="input">输入价从低到高</option></select></label>
     <label>模型<input id="radar-model-query" type="search" placeholder="模型名或 ID"></label>
+    <fieldset class="radar-quick-filters"><legend>计费</legend><label><input name="radar-model-price" type="radio" value="" checked>全部</label><label><input name="radar-model-price" type="radio" value="free">免费</label><label><input name="radar-model-price" type="radio" value="paid">付费</label></fieldset>
     <%- partial('_partial/radar/currency') %>
   </div>
   <div class="radar-content" data-output="models"></div>
@@ -57,5 +59,11 @@
   </section>
   <section data-view-pane="ai-tools" aria-label="AI 编程工具" hidden>
     <div class="radar-content" data-output="ai-tools"></div>
+  </section>
+  <section data-view-pane="skills" aria-label="Skill 热门榜" hidden>
+    <div class="radar-panel-tools">
+      <label>榜单<select id="radar-skill-sort"><option value="downloads">总榜单</option><option value="stars">热门榜单</option><option value="trending">趋势榜单</option></select></label>
+    </div>
+    <div class="radar-content" data-output="skills"></div>
   </section>
 </section>

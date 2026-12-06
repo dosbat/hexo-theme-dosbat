@@ -1,12 +1,16 @@
 <section class="radar-panel" aria-label="今日简报">
+  <section id="radar-market" aria-label="市场行情"></section>
   <section class="radar-status" aria-labelledby="radar-status-title">
-    <h2 id="radar-status-title">服务状态</h2>
-    <div class="radar-status-grid" id="radar-status"></div>
+    <div class="radar-brief-top">
+      <div><h2 id="radar-status-title">服务状态</h2><p id="radar-status-time" class="radar-note"></p><div class="radar-status-grid" id="radar-status"></div></div>
+      <div class="radar-visitor">
+        <button class="radar-action" type="button" id="radar-ip-check">查看我的出口网络</button>
+        <p class="radar-note" id="radar-ip-result" role="status">点击后由 IP.SB 查询出口 IP、归属地和运营商。</p>
+      </div>
+    </div>
     <p class="radar-message" id="radar-status-message" role="status" hidden></p>
   </section>
-  <div class="radar-subnav" role="group" aria-label="今日简报"><button type="button" class="radar-action" data-view="briefing" aria-pressed="true">每日简报</button><button type="button" class="radar-action" data-view="notices" aria-pressed="false">停服与协议预警</button></div>
   <section id="radar-briefing" data-view-pane="briefing" aria-label="今日简报">
     <div class="radar-content" data-output="briefing"></div>
   </section>
-  <section data-view-pane="notices" class="radar-content" data-output="notices" hidden aria-label="停服与协议预警"></section>
 </section>

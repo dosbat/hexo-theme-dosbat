@@ -21,15 +21,19 @@ assert(desktopTools&&mobileTools,'Tools disclosure is rendered on desktop and mo
 for (const menu of [desktopTools,mobileTools]) {
  assert(menu.includes('aria-label="工具栏目"')&&!/实时雷达|独立项目|镜像源探测/.test(menu));
  const links=[...menu.matchAll(/<a class="nav-link"[^>]*href="([^"]+)"/g)].map(match=>match[1]);
- assert.deepEqual(links,['/tools/','/tools/calc/','/tools/net/','/tools/lifecycle/','/tools/ai/','/tools/deals/']);
+ assert.deepEqual(links,['/tools/','/tools/net/','/tools/calc/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/mirrors/','/tools/lifecycle/']);
+ assert.equal([...menu.matchAll(/data-tool-featured/g)].length,5);
+ assert(!menu.includes('href="/tools/all/"'));
  assert(!menu.includes('target="_blank"'));
 }
 const radarPages = {
- 'tools/index.html':['briefing','notices'],
- 'tools/calc/index.html':['cron','raid','cidr','ports'],
- 'tools/net/index.html':['ping','trace','tcp','ipv6','dns','mirrors'],
- 'tools/lifecycle/index.html':['systems','eol','patches','ops','lifecycle-news'],
- 'tools/ai/index.html':['rank','models','benchmarks','local-models','ai-tools'],
+ 'tools/index.html':['briefing'],
+ 'tools/calc/index.html':['cron','raid','cidr'],
+ 'tools/ports/index.html':['ports'],
+ 'tools/mirrors/index.html':['mirrors'],
+ 'tools/net/index.html':['ping','trace','tcp','ipv6','dns'],
+ 'tools/lifecycle/index.html':['systems','eol','patches','ops','notices'],
+ 'tools/ai/index.html':['rank','models','benchmarks','local-models','ai-tools','skills'],
  'tools/deals/index.html':['prices','cloud','domains','hardware'],
  'favorites/software/index.html':['cli','alternatives']
 };
@@ -42,6 +46,13 @@ for (const [file,expected] of Object.entries(radarPages)) {
  assert.equal(page.includes('id="radar-currency-controls"'),file==='tools/ai/index.html'||file==='tools/deals/index.html');
 }
 assert(home.includes('class="hero-briefing" href="/tools/">') && home.includes('今日简报'));
+assert(read('tools/all/index.html').includes('id="tool-overview-query"'));
+assert.equal([...read('tools/all/index.html').matchAll(/class="tool-menu-heading"/g)].length,4);
+const briefingSnapshot = JSON.parse(read('data/radar/briefing.json'));
+assert(briefingSnapshot.at && briefingSnapshot.feeds && briefingSnapshot.notices?.items);
+assert.equal(briefingSnapshot.gitee?.items.length,10);
+assert(briefingSnapshot.gitee.items.every(item=>typeof item.stars==='string' && /^\d+(?:\.\d+)?K?$/.test(item.stars)));
+assert(!Object.hasOwn(briefingSnapshot.feeds.briefing?.data || {},'solidot'));
 assert(read('favorites/index.html').includes('href="/favorites/software/"'));
 for (const [from,to] of [
  ['radar/','tools/'],['radar/ai/','tools/ai/'],['radar/ops/','tools/lifecycle/'],['radar/price/','tools/deals/'],

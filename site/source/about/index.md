@@ -45,13 +45,15 @@ updated: 2026-12-05
 
 ## 工具与运维工具箱
 
-顶部「工具」菜单第一项为 [今日简报](/tools/)，其后是 [运维计算器](/tools/calc/)、[网络诊断](/tools/net/)、[版本与生命周期](/tools/lifecycle/)、[AI 与模型](/tools/ai/) 和 [全球比价](/tools/deals/)。网络诊断可查询 DNS、测试 HTTPS 响应、检查站内节点 TCP 连通性、查看镜像源状态，也可为自定义域名或 IP 生成本机排查命令。[命令行工具与开源软件平替](/favorites/software/) 可从「收藏」打开。
+顶部「工具」菜单按使用频率排列，[工具总览](/tools/all/) 可按每日必看、运维与网络、AI 与模型、选型与比价查找。[网络综合诊断](/tools/net/) 可查询 DNS、检查站内节点 TCP 连通性和为自定义目标生成本机排查命令。镜像源状态与响应耗时可在 [镜像测速](/tools/mirrors/) 查看。[命令行工具与开源软件平替](/favorites/software/) 可从「收藏」打开。
 
 主题自带可选的运维工具箱，包含 [Cron 解析](/tools/calc/?view=cron)、[RAID 计算](/tools/calc/?view=raid)、[IPv4 子网计算与划分](/tools/calc/?view=cidr) 和 [端口速查](/tools/calc/?view=ports)。Cron 支持常用模板、北京时间和 UTC，也可以查看未来 5 或 10 次执行。端口表支持端口范围、服务名和 TCP／UDP 筛选，并附公网暴露与加固建议。这些计算和查询在浏览器中完成。Hexo 站点可在 `_config.dosbat.yml` 中将 `toolbox.enable` 设为 `true` 来启用，无需配置 Vercel 或 API 密钥。[主题 README 启用说明](https://github.com/dosbat/hexo-theme-dosbat/blob/master/README.md#运维工具箱)
 
 本站的 [系统版本与生命周期](/tools/lifecycle/) 提供 Linux、Windows、Windows Server 和 macOS 的版本日期、支持期限及官方下载入口。[域名注册与续费](/tools/deals/?view=domains) 分列普通首注、续费、促销条件和最低购买年限，并支持人民币和美元换算。
 
-[今日简报](/tools/) 汇总 GitHub、Kubernetes、Cloudflare、Go 和 CNCF 官方工程动态，支持按来源筛选，并提供 Solidot 中文科技新闻。[内核与安全公告](/tools/lifecycle/?view=lifecycle-news) 提供 Linux 内核稳定版与 LTS 更新，以及 Ubuntu 和 Kubernetes 的官方安全公告。
+[今日简报](/tools/) 汇总市场行情、平台状态、GitHub 与 Gitee 项目榜、工程动态和运维公告，由 GitHub Actions 生成静态快照。Gitee 卡片会显示快照日期和官方榜单入口。[工具总览](/tools/all/) 支持用 ip、cron、btc 等缩写查找工具。
+
+[Skill 热门榜](/tools/ai/?view=skills) 收录 ClawHub 的总榜、热门榜及趋势榜，直接展示中文简介。[版本与生命周期](/tools/lifecycle/?view=ops) 汇总 CISA KEV 和常用软件 EOL，并设有 [停服与协议预警](/tools/lifecycle/?view=notices) 页签。
 
 ## 构建与维护
 

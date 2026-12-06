@@ -1,6 +1,6 @@
 # AI & 极客情报台
 
-工具菜单依次为今日简报、运维计算器、网络诊断、版本与生命周期、AI 与模型和全球比价，分别位于 `/tools/`、`/tools/calc/`、`/tools/net/`、`/tools/lifecycle/`、`/tools/ai/` 和 `/tools/deals/`。首页也可进入今日简报，收藏可进入 `/favorites/software/` 软件资源。旧 `/radar/`、`/tools/ops/` 和 `/tools/price/` 链接根据栏目跳转。
+桌面和手机工具下拉均采用单列，依次展示常用入口和其他工具。端口、镜像测速和版本分别位于 `/tools/ports/`、`/tools/mirrors/` 和 `/tools/lifecycle/`。工具总览仍可通过 `/tools/all/` 访问。收藏可进入 `/favorites/software/` 软件资源。旧 `/radar/`、`/tools/ops/` 和 `/tools/price/` 链接根据栏目跳转。
 
 ## 本地联调
 
@@ -23,9 +23,15 @@
 
 今日简报及网络诊断使用独立 API。新增 /api/briefing 与 /api/mirrors 需重新部署 Vercel 项目。镜像探测仅向预设地址发送 HEAD 请求，结果代表该 Vercel 探测点到源站的连通性和响应耗时。EOL 倒计时按北京时间计算，Ollama 显存区间用于权重和短上下文的粗略参考。
 
-在线 TCP 检测使用 `/api/network-tcp`，部署 API 后即可从网页检测本站与 API 的 TCP 443 端口。自定义域名、IP 与 TCP 端口通过本机命令检测。Ping 与路由追踪结果在浏览器解析，终端输出留在本地。自定义 HTTPS 测速由浏览器直接发起，目标需允许跨域读取 HEAD 响应。
+在线 TCP 检测使用 `/api/network-tcp`，部署 API 后即可从网页检测本站与 API 的 TCP 443 端口。自定义域名、IP 与 TCP 端口通过本机命令检测。Ping 与路由追踪结果在浏览器解析，终端输出留在本地。
 
-`/api/briefing` 将 GitHub Changelog、Kubernetes Blog、Cloudflare Blog、Go Blog 和 CNCF 合并为 10 条官方工程动态，也保留各来源的最新条目供筛选。中文科技精选展示 Solidot 最新 10 条。`/api/lifecycle-news` 独立聚合 Kernel.org 稳定版与 LTS、Ubuntu 安全公告和 Kubernetes 官方安全公告。接口边缘缓存 30 分钟，各来源独立降级。简报各卡片最多 10 条，运维快讯限最近 14 天。
+`tools/radar/briefing.cjs` 通过 GitHub Pages 工作流每小时第 12、42 分钟聚合资讯、行情、平台状态与安全公告。简报读取同域 `data/radar/briefing.json`，来源故障时尽可能沿用上次成功快照。贵金属与汇率标注日更，市场指数可能延迟。Pages 使用平台默认缓存。出口网络仅在访客点击后由 IP.SB 查询。
+
+简报依次显示 GitHub 今日趋势、Gitee 今日热榜、Hacker News 热帖、V2EX 热门、Hugging Face 每日论文、运维快讯和官方工程动态。GitHub 显示累计 Star 和来源提供的当日增量。Gitee 采用带日期的官方榜单快照，原样显示来源的 Star 数，维护在 `source/data/radar/gitee-hot.json`。查看最新排行可使用卡片的官方榜单链接。官方工程动态默认展示五源去重列表，可按来源筛选。CISA KEV 与常用软件 EOL 汇总在「版本与生命周期」的运维与版本雷达，停服与协议预警在同栏的独立页签。Cron、RAID、CIDR 共享运维计算器，端口速查与镜像测速使用独立入口。
+
+Skill 排行通过 ClawHub 的公开 `/api/v1/skills` 采集每榜前 20 条。总榜按累计下载量，热门榜按收藏数，趋势榜使用平台趋势排序。中文简介维护在 `tools/radar/skills-zh.json`，榜单新条目待补译时可点名称查看项目原文。每日 Radar 工作流更新 `source/data/radar/skills.json`，单榜失败时保留上次快照并标注时间。
+
+推送触发的发布会先运行工具审计，并保存 `dosbat-tools-audit` 成品。也可本地运行 `node tools/audit-tools.cjs http://127.0.0.1:4001/tools/ ../dosbat-tools-audit --strict`。运行前准备 Playwright Core 和 Chromium，可通过 `DOSBAT_PLAYWRIGHT_MODULE` 与 `DOSBAT_BROWSER_PATH` 指定已有安装。报告标记小于 1.5 KB 的主入口及大于 1 MB 的整页截图。检索目录的短文本作为复核项保留，工具页签按合并后页面的文本量复核。
 
 镜像源标识另使用清华 TUNA 和 DaoCloud 的 GitHub 组织图标，以及中科大镜像站、npmmirror 和腾讯云官网的公开图标。GHFast 使用站内文字标记。
 

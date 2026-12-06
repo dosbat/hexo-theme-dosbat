@@ -3,7 +3,8 @@
     <button type="button" class="radar-action" data-view="cron" aria-pressed="true">Cron 解析</button>
     <button type="button" class="radar-action" data-view="raid" aria-pressed="false">RAID 计算</button>
     <button type="button" class="radar-action" data-view="cidr" aria-pressed="false">CIDR 子网计算</button>
-    <button type="button" class="radar-action" data-view="ports" aria-pressed="false">端口速查</button>
+    <% if (page.radar_section!=='toolbox') { %><a class="radar-action" href="<%= url_for('tools/ports/') %>">端口速查</a><% } else { %>
+    <button type="button" class="radar-action" data-view="ports" aria-pressed="false">端口速查</button><% } %>
   </div>
   <section data-view-pane="cron" aria-label="Cron 解析">
     <form id="radar-cron-form" class="radar-panel-tools radar-extra-tools">
@@ -102,12 +103,5 @@
       </div>
     </div>
   </section>
-  <section data-view-pane="ports" aria-label="常见与敏感端口速查" hidden>
-    <div class="radar-panel-tools">
-      <label>端口号或服务名<input id="radar-port-query" type="search" placeholder="例如 3389、8000-9000、Redis" autocomplete="off"></label>
-      <label>传输协议<select id="radar-port-protocol"><option value="">全部协议</option><option>TCP</option><option>UDP</option></select></label>
-      <label>公网访问<select id="radar-port-exposure"><option value="">全部</option><option value="restricted">避免或禁止直接暴露</option></select></label>
-    </div>
-    <div class="radar-content" data-output="ports"></div>
-  </section>
+  <% if(page.radar_section==='toolbox'){ %><%- partial('_partial/radar/ports') %><% } %>
 </section>

@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           successes=0
-          for source in models ops eol local-models benchmarks patches toolbox domains prices; do
+          for source in models ops eol local-models benchmarks patches toolbox domains prices skills; do
             if node "tools/radar/$source.cjs"; then
               successes=$((successes + 1))
             else
@@ -38,7 +38,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          git add -- source/data/radar/{prices,models,ops,eol,local-models,benchmarks,patches,toolbox,domains}.json
+          git add -- source/data/radar/{prices,models,ops,eol,local-models,benchmarks,patches,toolbox,domains,skills}.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

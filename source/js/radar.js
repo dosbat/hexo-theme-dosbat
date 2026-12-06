@@ -5,6 +5,15 @@
   const $ = selector => root.querySelector(selector);
   const section = root.dataset.radarKey;
   const siteBase = new URL(root.dataset.siteBase,location.href);
+  const requestedView = new URLSearchParams(location.search).get('view');
+  const migrated = {'calc:ports':'tools/ports/','net:mirrors':'tools/mirrors/',
+    'lifecycle:lifecycle-news':'tools/lifecycle/?view=ops','brief:notices':'tools/lifecycle/?view=notices',
+    'brief:#radar-notices':'tools/lifecycle/?view=notices','brief:#radar-brief-ops':'tools/lifecycle/?view=ops'};
+  const nextPage=migrated[section+':'+requestedView] || migrated[section+':'+location.hash];
+  if (nextPage) {
+    location.replace(new URL(nextPage,siteBase));
+    return;
+  }
   const state = new Map();
   const pending = new Map();
   const labels = { none:'正常', minor:'部分异常', major:'服务中断', critical:'严重中断', unknown:'状态未知' };
@@ -137,42 +146,24 @@
 
   const services = [
     ['OpenAI','https://status.openai.com','openai'],['Claude','https://status.anthropic.com','claude'],
-    ['千问','https://help.aliyun.com/zh/model-studio/','qwen',true],
-    ['DeepSeek','https://status.deepseek.com','deepseek'],['Kimi','https://status.moonshot.cn','moonshot'],
-    ['腾讯混元','https://cloud.tencent.com/product/hunyuan','tencentcloud',true],
-    ['智谱 GLM','https://open.bigmodel.cn','zai',true],['MiniMax','https://platform.minimax.cn','minimax',true],
-    ['小米 MiMo','https://mimo.xiaomi.com',null,true],['豆包','https://www.volcengine.com/product/ark',null,true],
     ['GitHub','https://www.githubstatus.com','github'],['Cloudflare','https://www.cloudflarestatus.com','cloudflare']
   ];
-  async function status() {
+  function status(rows = []) {
     const statusGrid = $('#radar-status');
     const statusMessage = $('#radar-status-message');
-    statusMessage.hidden = true;
-    statusGrid.setAttribute('aria-busy','true');
-    statusGrid.replaceChildren(...services.map(() => el('div',null,'radar-skeleton')));
-    let rows;
-    try {
-      rows = await json(api + 'status');
-      if (!Array.isArray(rows)) throw Error('Invalid service data');
-    } catch { rows = []; }
-    statusGrid.replaceChildren(...services.map(([name,url,logo,providerOnly]) => {
+    const core = ['GitHub','Cloudflare','OpenAI','Claude'];
+    statusGrid.replaceChildren(...core.map(name=>services.find(service=>service[0]===name)).map(([name,url,logo]) => {
       const item = rows.find(row => row.name === name);
       const level = Object.hasOwn(labels,item?.indicator) ? item.indicator : 'unknown';
       const node = anchor(url,null,'radar-status-card');
       node.dataset.level = level;
-      node.append(el('span',null,'radar-dot ' + level),brandLabel(name,logo,name.slice(0,1)),el('small',providerOnly?'仅官网':labels[level]));
-      if (providerOnly) node.title = '查看官方产品页，暂无可用状态源';
-      else if (item?.description) node.title = item.description;
+      node.append(el('span',null,'radar-dot ' + level),brandLabel(name,logo,name.slice(0,1)),el('small',labels[level]));
+      if (item?.description) node.title = item.description;
       return node;
     }));
     statusGrid.removeAttribute('aria-busy');
-    if (!rows.some(item => item.indicator !== 'unknown')) {
-      statusMessage.hidden = false;
-      const retry = el('button','重试状态','radar-action');
-      retry.type = 'button';
-      retry.addEventListener('click',status);
-      statusMessage.replaceChildren('实时状态暂不可用，仍可打开各官方页面。 ',retry);
-    }
+    statusMessage.hidden = rows.some(item => item.indicator !== 'unknown');
+    statusMessage.textContent = '状态快照暂不可用，可查看各服务的官方状态页。';
   }
   function table(columns, rows, label, numeric = []) {
     const wrap = el('div',null,'radar-table-wrap');
@@ -199,6 +190,38 @@
     });
     wrap.append(tbl);
     return wrap;
+  }
+  function pagedTable(columns, records, row, label, numeric = []) {
+    const pageSize=15;
+    const pages=Math.ceil(records.length/pageSize);
+    const container=el('div');
+    const result=el('div');
+    let page=0;
+    const navigation=el('div',null,'radar-subnet-pagination');
+    const prev=el('button','上一页','radar-action');
+    const next=el('button','下一页','radar-action');
+    const range=el('span');
+    range.setAttribute('role','status');
+    for (const button of [prev,next]) button.type='button';
+    function show() {
+      const start=page*pageSize;
+      result.replaceChildren(table(columns,records.slice(start,start+pageSize).map((item,index)=>row(item,start+index)),label,numeric));
+      range.textContent=(page+1)+' / '+pages+' 页 · '+records.length+' 条';
+      prev.disabled=page===0;
+      next.disabled=page+1>=pages;
+    }
+    prev.addEventListener('click',()=>{page--;show();if(prev.disabled)next.focus();});
+    next.addEventListener('click',()=>{page++;show();if(next.disabled)prev.focus();});
+    navigation.append(prev,range,next);
+    container.append(result);
+    if(pages>1) container.append(navigation);
+    show();
+    return container;
+  }
+  function rowDetails(label,content) {
+    const item=el('details',null,'radar-row-details');
+    item.append(el('summary',label),content);
+    return item;
   }
   function options(select, values, title, label = value => value) {
     const previous = select.value;
@@ -420,19 +443,20 @@
       'https://open.er-api.com/v6/latest/USD','查看汇率'));
     if (allMarkets.length) target.append(note('App Store 覆盖 ' + allMarkets.length + ' 个地区 · ' + rows.length + ' 个地区有报价'));
     if (!rows.length) target.append(el('p','这款订阅暂无可验证的月付价格。','radar-message'));
-    else target.append(table(['排名','地区','当地原价','折合 ' + currency,'对比美区'],rows.map((item,index) => {
+    else target.append(pagedTable(['排名','地区','折合 ' + currency,'对比美区'],rows,(item,index) => {
       const market = item.market.toUpperCase();
       const region = el('span');
       const link = anchor(item.url,null,'radar-region');
       if (/^[A-Z]{2}$/.test(market)) link.append(regionFlag(market));
       link.append(regions.of(market));
       region.append(link);
-      if (item.checkedAt !== payload.at) region.append(el('small','旧记录 ' + when(item.checkedAt),'radar-id'));
+      const detail=el('span','当地原价 '+money(item.local,item.currency)+(item.checkedAt !== payload.at ? ' · 旧记录 '+when(item.checkedAt) : ''));
+      region.append(rowDetails('原价与记录',detail));
       const d = item.delta;
       const label = item.market === 'us' ? '基准' : d == null ? '—' : (d > 0 ? '+' : '') + d + '%';
-      return [index + 1,region,money(item.local,item.currency),money(currency === 'CNY' ? item.cny : item.usd,currency),
+      return [index + 1,region,money(currency === 'CNY' ? item.cny : item.usd,currency),
         el('span',label,'radar-delta' + (d < 0 ? ' saving' : d > 0 ? ' higher' : ''))];
-    }),'订阅比价表',[0,2,3,4]));
+    },'订阅比价表',[0,2,3]));
     if (unpriced.length) target.append(noQuoteMarkets(unpriced));
   }
   function models(target,payload) {
@@ -447,40 +471,60 @@
     selectedLogo.replaceChildren(...(selection ? [brandIcon(selection)] : []));
     const query = $('#radar-model-query').value.trim().toLowerCase();
     const sort = $('#radar-sort').value;
+    const pricing=$('input[name=radar-model-price]:checked').value;
     const rows = payload.items.filter(item => (!provider.value || item.provider === provider.value) &&
+      (!pricing || (pricing==='free')===(item.input===0 && item.output===0)) &&
       (item.name + ' ' + item.id).toLowerCase().includes(query)).sort((a,b) => a[sort] - b[sort] || a.id.localeCompare(b.id));
     const rate = currency === 'CNY' ? payload.usdToCny : 1;
     target.replaceChildren(note('OpenRouter · ' + when(payload.at) + ' · 每百万 Token'
        + (currency === 'CNY' ? (rate ? ' · 汇率 ' + when(payload.fxAt) : ' · 暂无汇率，可切换美元查看') : ''),
        'https://openrouter.ai/models','查看模型原价'));
     if (!rows.length) { target.append(el('p','暂无符合条件的模型价格。','radar-message')); return; }
-    target.append(table(['模型','上下文','输入价','输出价','能力'],rows.map(item => {
+    target.append(pagedTable(['模型','输入价','输出价','能力'],rows,item => {
       const model = el('span',null,'radar-model-label');
       const logo = logoFor(item.provider);
       if (logo) model.append(brandIcon(logo,true));
       const label = el('span');
-      label.append(el('strong',item.name),el('span',item.id,'radar-id'));
+      label.append(el('strong',item.name),rowDetails('参数详情',el('span',item.id+' · 上下文 '+(item.context ? count(item.context) : '—'))));
       model.append(label);
-      return [model,item.context ? count(item.context) : '—',money(rate ? item.input * rate : null,currency,6),
+      return [model,money(rate ? item.input * rate : null,currency,6),
         money(rate ? item.output * rate : null,currency,6),item.vision ? '视觉' : item.multimodal ? '多模态' : '文本'];
-    }),'模型 API 价格表',[1,2,3]));
+    },'模型 API 价格表',[1,2]));
   }
   function ops(target,payload) {
     const wrapper = el('div',null,'radar-ops');
     const kev = el('section',null,'radar-column');
     const versions = el('section',null,'radar-column');
-    kev.append(el('h2','CISA KEV · 已知被利用漏洞'),note(
-      (payload.kevStale ? '上次可用记录 · ' : '更新 · ') + when(payload.kevAt),
+    const snapshot=payload.brief || {};
+    const feeds=snapshot.feeds || {};
+    const latest=new Map(payload.kev.map(item=>[item.id,item]));
+    for (const item of feeds.kev?.data || []) latest.set(item.id,{...latest.get(item.id),...item});
+    const kevRows=[...latest.values()].sort((a,b)=>b.added.localeCompare(a.added));
+    kev.append(el('h2','CISA 已知在野利用漏洞'),note(
+      (feeds.kev?.stale || !feeds.kev && payload.kevStale ? '上次可用记录 · ' : '更新 · ') + when(feeds.kev?.at || payload.kevAt),
       'https://www.cisa.gov/known-exploited-vulnerabilities-catalog','查看官方目录'));
-    const list = el('ul');
-    payload.kev.forEach(item => {
-      const node = el('li');
-      node.append(anchor(item.url,item.id + ' · ' + item.vendor + ' ' + item.product,'radar-kev'),el('p',item.name),
-        el('span','加入 ' + item.added + ' · CISA 修复截止 ' + (item.due || '—'),'radar-date'));
-      list.append(node);
+    const renderKev=rows=>table(['CVE','产品','收录日期','修复截止日期'],rows.map(item=>{
+      const product=el('span',item.vendor+' '+item.product);
+      if(item.name) product.append(el('small',item.name,'radar-id'));
+      return [item.url ? anchor(item.url,item.id) : item.id,product,item.added,item.due || '—'];
+    }),'CISA 已知在野利用漏洞');
+    kev.append(kevRows.length ? renderKev(kevRows.slice(0,5)) : note('暂无可用的 KEV 快照。'));
+    if(kevRows.length>5) kev.append(rowDetails('查看其余 '+(kevRows.length-5)+' 条记录',renderKev(kevRows.slice(5))));
+    versions.append(el('h2','常用软件版本与 EOL'),note('软件发布快照 · '+when(payload.at)));
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
+    const eolRows=(snapshot.eol?.items || []).flatMap(item=>{
+      const release=item.releases.find(row=>row.released<=today && !row.ended);
+      if(!release) return [];
+      const days=(Date.parse(release.eol)-Date.parse(today))/86400000;
+      return [[item.name,release.label || release.version,release.eol
+        ? release.eol+(days>=0&&days<=180?' · 剩余 '+days+' 天':'') : '暂无日期']];
     });
-    kev.append(payload.kev.length ? list : note('暂无可用的 KEV 快照。'));
-    versions.append(el('h2','常用软件版本'),note('更新 · ' + when(payload.at)));
+    if(eolRows.length) versions.append(table(['软件','维护中的版本','停止维护'],eolRows,'运维生命周期提醒'));
+    const kernel=feeds.kernel?.data || [];
+    const labels={mainline:'主线',stable:'稳定版',longterm:'LTS'};
+    if(kernel.length) versions.append(note(kernel.map(item=>labels[item.kind]+' '+item.version+'（'+when(item.date)+'）').join(' · '),
+      'https://www.kernel.org/releases.html','Kernel.org'));
+    versions.append(internal('tools/lifecycle/?view=eol','完整 EOL 倒计时'));
     if (payload.missing?.length) versions.append(note('部分工具未更新 · ' + payload.missing.join('、')));
     const releases = el('ul');
     payload.versions.forEach(item => {
@@ -553,16 +597,69 @@
     return section;
   }
   const lifecycleFeeds = [
-    ['Linux 内核版本','kernel','https://www.kernel.org/releases.html'],
-    ['Ubuntu 安全公告','ubuntu','https://ubuntu.com/security/notices'],
-    ['Kubernetes 安全公告','kubernetes','https://kubernetes.io/docs/reference/issues-security/official-cve-feed/']
+    ['Linux 内核版本','kernel'],
+    ['Ubuntu 安全公告','ubuntu'],
+    ['Kubernetes 安全公告','kubernetes']
   ];
-  function lifecycleNews(target,payload) {
-    const grid=el('div',null,'radar-feed-grid radar-feed-lifecycle');
-    lifecycleFeeds.forEach(([title,key,url])=>grid.append(feedCard(title,payload[key],url)));
-    target.replaceChildren(grid);
+  function market(feeds) {
+    const target=$('#radar-market');
+    const tokens = feeds.crypto?.data || [];
+    const gold=feeds.xau?.data;
+    const silver=feeds.xag?.data;
+    const fx=feeds.usd?.data;
+    const prior = feed=>feed?.stale ? ' · 上次可用' : '';
+    const change=value=>Number.isFinite(value) ? (value>0?'+':'')+value.toFixed(2)+'%' : '';
+    const stamp=(row,feed)=>{
+      const at=row?.date || feed?.at;
+      return when(at)+(at?.includes('T')&&Number.isFinite(Date.parse(at))?' '+hour.format(new Date(at)):'')+prior(feed);
+    };
+    const cards=['BTC','ETH','SOL'].map(symbol=>{
+      const row=tokens.find(item=>item.symbol===symbol);
+      return [symbol,row?.usd!=null ? money(row.usd,'USD') : row?.usdt!=null ? row.usdt+' USDT' : '暂无',
+        (row ? [change(row.change),row.source,stamp(row,feeds.crypto)].filter(Boolean).join(' · ') : '24 小时变化')];
+    });
+    cards.push(
+      ['国际黄金',gold ? money(gold.usd,'USD')+' / 盎司' : '暂无',gold ? money(gold.cny/31.1035,'CNY')+' / 克 · 日更 '+stamp(gold,feeds.xau) : '日更参考价'],
+      ['USD/CNY',fx ? fx.cny.toFixed(4) : '暂无',fx ? '日更参考汇率 · '+stamp(fx,feeds.usd) : '日更参考汇率']
+    );
+    const strip=el('div',null,'radar-market-strip');
+    strip.tabIndex=0;
+    strip.setAttribute('role','region');
+    strip.setAttribute('aria-label','核心行情，可横向滚动');
+    cards.forEach(([name,value,meta])=>{
+      const item=el('article',null,'radar-market-card');
+      item.append(el('h3',name),el('strong',value),el('small',meta));
+      strip.append(item);
+    });
+    const details=el('details',null,'radar-column radar-market-details');
+    details.append(el('summary','加密行情速览与全球市场'));
+    const rows=tokens.map(item=>[item.symbol,item.usd!=null ? money(item.usd,'USD',5) : item.usdt!=null ? item.usdt+' USDT' : '—',
+      item.cny!=null ? money(item.cny,'CNY',5) : item.usd!=null&&fx ? '约 '+money(item.usd*fx.cny,'CNY',5) : '—',
+      change(item.change) || '—',item.source,stamp(item,feeds.crypto)]);
+    if(rows.length) details.append(table(['币种','报价','折合人民币','24 小时变化','来源','报价时间'],rows,'加密行情'));
+    else details.append(note('币种报价暂不可用。'));
+    const indexes=[['纳斯达克综合指数','nasdaq'],['标普 500','sp500'],['WTI 原油期货','wti'],['上证指数','sse']].map(([name,key])=>{
+      const row=feeds[key]?.data;
+      return [name,row?.price!=null ? count(row.price) : '—',change(row?.change)||'—',row?.source || 'Yahoo Finance',stamp(row,feeds[key])];
+    });
+    indexes.push(['国际白银',silver ? money(silver.usd,'USD')+' / 盎司 · '+money(silver.cny/31.1035,'CNY')+' / 克' : '—','—','Currency API',stamp(silver,feeds.xag)]);
+    const fng=feeds.sentiment?.data;
+    indexes.push(['加密恐慌与贪婪指数',fng ? fng.score+' / 100':'—','—',
+      anchor('https://alternative.me/crypto/fear-and-greed-index/','Alternative.me'),stamp(fng,feeds.sentiment)]);
+    details.append(table(['指标','最新值','涨跌幅','来源','数据日期'],indexes,'全球市场'));
+    target.replaceChildren(strip,note('行情来自定时快照。指数与期货可能延迟，休市时显示最近交易价。'),details);
   }
-  function briefing(target,payload) {
+  function briefing(target,snapshot) {
+    const feeds=snapshot.feeds || {};
+    const payload=feeds.briefing?.data || {};
+    market(feeds);
+    const serviceFeed=feeds.status;
+    const serviceTime=Date.parse(serviceFeed?.at);
+    const statusFresh=Number.isFinite(serviceTime) && Date.now()-serviceTime<90*60000;
+    status(statusFresh ? serviceFeed.data : []);
+    $('#radar-status-time').textContent=statusFresh
+      ? '采集于 '+date.format(serviceTime)+' '+hour.format(serviceTime)+(serviceFeed.stale?' · 上次可用':'')
+      : '暂无近期状态快照';
     const toolbar = el('div',null,'radar-brief-toolbar');
     const title = el('h2','大家都在看');
     const refresh = el('button','刷新榜单','radar-action radar-brief-refresh');
@@ -570,18 +667,32 @@
     refresh.addEventListener('click',()=>render(true));
     toolbar.append(title,refresh);
     const wrapper = el('div',null,'radar-brief-grid');
+    function repoStars(total,today) {
+      const stats=el('small',null,'radar-hot-meta radar-repo-stars');
+      if(total!=null) stats.append(el('span',(typeof total==='number'?count(total):total)+' Star'));
+      if(today!=null) stats.append(el('span','今日 +'+count(today),'radar-repo-gain'));
+      return stats.childElementCount ? stats : null;
+    }
     const sections = [
+      ['GitHub 今日趋势','github',payload.github,
+        item=>[item.name,item.url,repoStars(item.stars,item.periodStars)],
+        'https://github.com/trending?since=daily',payload.githubSource==='search'?'趋势源暂不可用，显示近期 AI 新项目。':'',true],
+      ['Gitee 今日热榜',null,snapshot.gitee?.items,item=>[item.name,item.url,repoStars(item.stars)],
+        snapshot.gitee?.url || 'https://gitee.com/explore',snapshot.gitee?.date ? '官方榜单快照 · '+when(snapshot.gitee.date) : '',true],
       ['Hacker News 热帖','hackernews',payload.hn,item=>[item.title,item.url,count(item.score)+' 分 · '+count(item.comments)+' 条评论']],
-      [payload.githubSource==='search'?'GitHub AI 新项目（备用）':'GitHub 今日趋势','github',payload.github,
-        item=>[item.name,item.url,item.periodStars==null?count(item.stars)+' Star':'今日 +'+count(item.periodStars)+' Star']],
       ['V2EX 热门',null,payload.v2ex,item=>[item.title,item.url,(item.latest?'最新 · ':'')+count(item.comments)+' 条回复'],'https://www.v2ex.com/?tab=hot'],
       ['Hugging Face 每日论文',null,payload.papers,item=>[item.title,item.url,count(item.upvotes)+' 赞'],'https://huggingface.co/papers']
     ];
-    for(const [title,logo,items,describe,source] of sections) {
-      const section=el('section',null,'radar-column');
+    for(const [title,logo,items,describe,source,caption,repo] of sections) {
+      const section=el('section',null,repo?'radar-column radar-repo-rank':'radar-column');
       const heading=el('h2');
-      heading.append(brandLabel(title,logo,title.slice(0,1)));
+      if (repo) {
+        const flame=el('span',null,'radar-repo-flame');
+        flame.setAttribute('aria-hidden','true');
+        heading.append(flame,title);
+      } else heading.append(brandLabel(title,logo,title.slice(0,1)));
       section.append(heading);
+      if(caption) section.append(note(caption));
       if (!items?.length && source) section.append(anchor(source,'查看官方榜单'));
       else if (!items?.length) section.append(note('该来源暂时没有可用数据。'));
       else {
@@ -594,8 +705,8 @@
           const link=anchor(url,name,'radar-hot-title');
           link.title=name;
           li.append(marker,link);
-          if (meta) li.append(el('small',meta,'radar-hot-meta'));
-          if (index<3) li.append(el('span','TOP '+(index+1),'radar-hot-badge'));
+          if (meta) li.append(meta instanceof Node ? meta : el('small',meta,'radar-hot-meta'));
+          if (index<3) li.append(el('span',repo?'热':'TOP '+(index+1),'radar-hot-badge'));
           list.append(li);
         }
         section.append(list);
@@ -603,28 +714,21 @@
       }
       wrapper.append(section);
     }
-    const feeds=el('div',null,'radar-feed-grid');
+    const feedGrid=el('div',null,'radar-feed-grid');
     const official=feedCard('官方工程动态',payload.engineering?.items,null,payload.engineering?.sources);
     if (payload.engineering?.missing?.length) {
       official.append(note('以下来源暂未更新 · '+payload.engineering.missing.join('、')));
     }
-    feeds.append(official,feedCard('中文科技精选',payload.solidot?.map(item=>({...item,source:'Solidot'})),'https://www.solidot.org/'));
-    const link=internal('tools/lifecycle/?view=lifecycle-news','查看内核与安全公告');
-    const updates=el('div',null,'radar-context-links');
-    updates.append(link);
-    target.replaceChildren(toolbar,wrapper,feeds,updates);
-    json(endpoint('lifecycle-news')).then(payload=>{
-      if (!target.contains(updates)) return;
-      const cutoff=Date.now()-14*86400000;
-      const recent=lifecycleFeeds.flatMap(([source,key])=>(payload[key] ?? [])
-        .filter(item=>Date.parse(item.date)>=cutoff)
-        .map(item=>({...item,source})))
-        .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
-      if (!recent.length) return;
-      const card=feedCard('运维快讯',recent);
-      card.append(link);
-      updates.replaceWith(card);
-    }).catch(()=>{});
+    const lifecycle=feeds.lifecycle?.data || {};
+    const cutoff=Date.now()-14*86400000;
+    const recent=lifecycleFeeds.flatMap(([source,key])=>(lifecycle[key] ?? [])
+      .filter(item=>Date.parse(item.date)>=cutoff)
+      .map(item=>({...item,source})))
+      .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+    const updates=feedCard('运维快讯',recent);
+    updates.append(internal('tools/lifecycle/?view=ops','查看版本与安全快照'));
+    feedGrid.append(updates,official);
+    target.replaceChildren(toolbar,wrapper,feedGrid);
   }
   const releasePolicies = {
     ubuntu:'https://ubuntu.com/about/release-cycle', debian:'https://www.debian.org/releases/',
@@ -1133,8 +1237,21 @@
       : ['商业软件','开源项目','GitHub Star','适用场景'],rows,cli?'现代命令行工具':'开源软件平替',[cli?4:2]));
   }
 
-  const renderers = { briefing, rank, prices, models:apiPricing, ops, eol, systems, cloud, mirrors, benchmarks, hardware, patches, notices,
-    'lifecycle-news': lifecycleNews,
+  function skills(target,payload) {
+    const sort=$('#radar-skill-sort').value;
+    const board=payload.boards?.[sort];
+    const metric={trending:'趋势榜单 · 按 ClawHub 趋势排序',downloads:'总榜单 · 按累计下载量排序',stars:'热门榜单 · 按收藏数排序'};
+    target.replaceChildren(note(metric[sort]+(board?.at ? ' · 快照 '+when(board.at) : ''),'https://clawhub.ai/','ClawHub'));
+    if(!board) {target.append(note('该榜单当前没有可用快照。'));return;}
+    const rows=board.items.map((item,index)=>({...item,rank:index+1}));
+    target.append(pagedTable(['排名','Skill','下载','收藏'],rows,item=>{
+      const label=el('div');
+      label.append(anchor(item.url,item.name),el('small',item.id,'radar-id'));
+      label.append(el('p',item.summaryZh || '中文简介待补充，点名称查看项目原文。','radar-skill-description'));
+      return [item.rank,label,item.downloads==null?'—':count(item.downloads),item.stars==null?'—':count(item.stars)];
+    },'ClawHub Skill 热门榜',[0,2,3]));
+  }
+  const renderers = { briefing, rank, prices, models:apiPricing, ops, eol, systems, cloud, mirrors, benchmarks, hardware, patches, notices, skills,
     'local-models':localModels, 'ai-tools':aiTools, domains:domainPrices, ports,
     cli:(target,payload)=>projectTable(target,payload,'cli'),
     alternatives:(target,payload)=>projectTable(target,payload,'apps') };
@@ -1148,7 +1265,7 @@
     return 'rank:'+query;
   }
   const endpoint = name => name.startsWith('rank:') ? api + 'ai-rank?' + name.slice(5)
-    : ['briefing','mirrors','lifecycle-news'].includes(name) ? api + name
+    : name==='mirrors' ? api + name
     : new URL((name === 'systems' ? 'eol' : ['cli','alternatives'].includes(name) ? 'toolbox' : name) + '.json',data);
   const updated = $('#radar-updated');
   const refresher = $('#radar-refresh');
@@ -1303,61 +1420,6 @@
       ipv6Check.disabled = false;
     }
   });
-  const httpForm = $('#radar-net-http-form');
-  const httpAddress = $('#radar-net-http-url');
-  httpAddress?.addEventListener('input',()=>httpAddress.setCustomValidity(''));
-  httpForm?.addEventListener('submit', async event => {
-    event.preventDefault();
-    const httpTest = $('#radar-net-http');
-    const output = $('#radar-net-http-result');
-    const sampleSelect = $('#radar-net-http-samples');
-    const result = $('#radar-net-http-samples-result');
-    const count = Number(sampleSelect.value);
-    const times = [];
-    const rows = [];
-    const input = httpAddress.value.trim();
-    let destination = siteBase;
-    if (input) {
-      try {
-        destination = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(input) ? input : 'https://'+input);
-        if (destination.protocol !== 'https:' || destination.username || destination.password) throw Error('Invalid HTTPS URL');
-      } catch {
-        httpAddress.setCustomValidity('请输入有效的 HTTPS 网址，例如 https://example.com。');
-        httpAddress.reportValidity();
-        return;
-      }
-    }
-    httpTest.disabled = true;
-    httpAddress.disabled = true;
-    sampleSelect.disabled = true;
-    result.replaceChildren();
-    try {
-      for (let attempt=1; attempt<=count; attempt++) {
-        output.textContent = '正在测量 '+attempt+' / '+count+'…';
-        const started = performance.now();
-        try {
-          const response = await fetch(destination, {
-            method:'HEAD', cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(3500)
-          });
-          const elapsed = Math.round(performance.now() - started);
-          times.push(elapsed);
-          rows.push([attempt,'HTTP '+response.status,elapsed+' ms']);
-        } catch (error) {
-          rows.push([attempt,error.name === 'TimeoutError' ? '超时' : '连接失败','—']);
-        }
-      }
-      times.sort((a,b)=>a-b);
-      const median = Math.round((times[Math.floor((times.length-1)/2)]+times[Math.floor(times.length/2)])/2);
-      output.textContent = destination.host+' · '+(times.length
-        ? times.length+'/'+count+' 次收到响应 · 中位数 '+median+' ms（响应头）'
-        : '浏览器未能读取响应。可能是目标不允许跨域、HTTPS 证书异常，或网络不可达。');
-      result.replaceChildren(table(['样本','请求状态','响应耗时'], rows, '网站响应样本', [0,2]));
-    } finally {
-      httpTest.disabled = false;
-      httpAddress.disabled = false;
-      sampleSelect.disabled = false;
-    }
-  });
   refresher.addEventListener('click',() => render(true));
   function render(force = false) {
     const commandView = ['ping','trace','tcp','ipv6'].includes(active);
@@ -1401,6 +1463,9 @@
         : name === 'domains'
           ? Promise.all([json(endpoint(name)),json(endpoint('models')).catch(() => null)])
               .then(([domains,fx]) => ({ ...domains, fx }))
+        : name === 'ops'
+          ? Promise.all([json(endpoint(name)),json(endpoint('briefing')).catch(()=>null)])
+              .then(([ops,brief])=>({...ops,brief}))
         : name === 'models'
           ? Promise.all([json(endpoint(name)),json(endpoint('free-api')).catch(() => null)])
               .then(([models,freeDirectory]) => ({ ...models, freeDirectory }))
@@ -1444,15 +1509,25 @@
     try { localStorage.setItem('dosbat-radar-currency',currency); } catch {}
     if (['models','prices','domains'].includes(active)) render();
   }));
-  root.querySelectorAll('input[name=radar-app]').forEach(input => input.addEventListener('change',() => render()));
-  ['period','language','provider','sort','benchmark'].forEach(id => $('#radar-' + id)?.addEventListener('change',() => render()));
+  root.querySelectorAll('input[name=radar-app],input[name=radar-model-price]').forEach(input => input.addEventListener('change',() => render()));
+  ['period','language','provider','sort','benchmark','skill-sort'].forEach(id => $('#radar-' + id)?.addEventListener('change',() => render()));
   $('#radar-domain-suffix')?.addEventListener('change',()=>render());
   $('#radar-port-query')?.addEventListener('input',()=>render());
   ['protocol','exposure'].forEach(filter=>$('#radar-port-'+filter)?.addEventListener('change',()=>render()));
   root.querySelectorAll('input[name=radar-rank-track], #radar-rank-docker, #radar-rank-license')
     .forEach(input=>input.addEventListener('change',()=>render()));
   ['rank-query','model-query'].forEach(id => $('#radar-' + id)?.addEventListener('input',() => render()));
-  if (section==='brief') status();
+  $('#radar-ip-check')?.addEventListener('click',async event=>{
+    const button=event.currentTarget, output=$('#radar-ip-result');
+    button.disabled=true;
+    output.textContent='正在查询出口网络…';
+    try {
+      const row=await json('https://api.ip.sb/geoip');
+      if (typeof row.ip!=='string') throw Error('Missing public IP');
+      output.textContent=[row.ip,[row.country,row.region,row.city].filter(Boolean).join(' / '),row.isp || row.organization].filter(Boolean).join(' · ');
+    } catch { output.textContent='出口信息暂不可用，可稍后重试。'; }
+    finally { button.disabled=false; }
+  });
   window.addEventListener('popstate',readRadarView);
   readRadarView();
 })();

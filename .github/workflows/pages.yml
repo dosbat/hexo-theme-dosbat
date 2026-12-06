@@ -3,6 +3,8 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  schedule:
+    - cron: '12,42 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -19,8 +21,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+        if: github.event_name != 'schedule'
       - run: npm run site:build
       - run: node tools/verify-site.cjs
+      - run: node tools/radar/briefing.cjs .site-build/public/data/radar/briefing.json
+      - name: Audit tool navigation and page weight
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/dosbat-audit-deps" --no-save playwright-core@1.65.2
+          python3 -m http.server 4001 --bind 127.0.0.1 --directory .site-build/public &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 10 --retry-connrefused http://127.0.0.1:4001/tools/ -o /dev/null
+          export DOSBAT_PLAYWRIGHT_MODULE="$RUNNER_TEMP/dosbat-audit-deps/node_modules/playwright-core"
+          export DOSBAT_BROWSER_PATH="$(command -v google-chrome)"
+          export DOSBAT_AUDIT_PUBLIC_API=1
+          node tools/audit-tools.cjs http://127.0.0.1:4001/tools/ "$RUNNER_TEMP/dosbat-tools-audit" --strict
+      - name: Save tool audit
+        if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dosbat-tools-audit
+          path: ${{ runner.temp }}/dosbat-tools-audit
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .site-build/public
