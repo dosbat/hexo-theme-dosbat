@@ -204,6 +204,20 @@ for (const kind of ['python','shell']) {
  }
 }
 assert.equal(indexedPages,items.length+575+210+dockerDocs.length+kubernetesDocs.length+languageChapters,'Pagefind includes article and handbook bodies only');
+for (const [route,tokens] of [
+ ['manuals/shell/start/index.html',['keyword','string','variable','meta']],
+ ['manuals/python/structure/index.html',['keyword','string','number']]
+]) {
+ const example=read(route);
+ for (const token of tokens) {
+  assert(example.includes('class="'+token+'"'),route+' highlights '+token);
+ }
+ assert(example.includes('class="code-window"') && example.includes('class="gutter"'));
+}
+const shellStart=read('manuals/shell/start/index.html');
+for (const syntax of ['$0','$#','$1','[[ ]]','pipefail','sh','[ ]','case']) {
+ assert(shellStart.includes('<code>'+syntax+'</code>'),'Shell prose marks '+syntax+' as inline code');
+}
 assert(home.includes('data-pagefind-url="/pagefind/pagefind.js"'));
 for(const scope of ['Linux 手册','技术文档','博客'])assert(home.includes('name="search-scope" value="'+scope+'"'));
 for(const route of ['manuals/linux/grep/index.html','manuals/technical/bash/index.html']){

@@ -28,9 +28,20 @@
 <% } %>
 <link rel="icon" href="<%- url_for('images/favicon.svg') %>" type="image/svg+xml">
 <script>
-  document.documentElement.classList.add('js');
-  const dosbatHour = new Date().getHours();
-  document.documentElement.classList.toggle('dark', dosbatHour < 6 || dosbatHour >= 20);
+  (() => {
+    const root = document.documentElement;
+    const now = new Date();
+    const hour = now.getHours();
+    let dark = hour < 6 || hour >= 20;
+    try {
+      const preference = JSON.parse(sessionStorage.getItem('dosbat-theme-override'));
+      if (preference?.until > now.getTime() && typeof preference.dark === 'boolean') {
+        dark = preference.dark;
+      }
+    } catch { /* Use the schedule when storage is unavailable. */ }
+    root.classList.add('js');
+    root.classList.toggle('dark', dark);
+  })();
 </script>
 <link rel="stylesheet" href="<%- url_for('css/dosbat.css') %>">
 <script defer src="<%- url_for('js/search-index.js') %>"></script>

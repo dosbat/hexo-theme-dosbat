@@ -1,6 +1,6 @@
 ## 使用显式路径和可诊断的输出
 
-将脚本保存为 report.sh。传入日志路径后，脚本输出时间戳与行数，并将检查失败的原因写入 stderr。
+将脚本保存为 `report.sh`。传入日志路径后，脚本输出时间戳与行数，并将检查失败的原因写入 `stderr`。
 
 ~~~bash
 #!/usr/bin/env bash
@@ -15,7 +15,7 @@ stamp="$(date '+%Y-%m-%dT%H:%M:%S%z')" || exit 1
 printf '%s lines=%s\n' "$stamp" "$lines"
 ~~~
 
-先用实际文件手动执行。确认 bash 路径与脚本路径后，再用 crontab -e 增加任务。
+先用实际文件手动执行。确认 `bash` 路径与脚本路径后，再用 `crontab -e` 增加任务。
 
 ~~~cron
 PATH=/usr/local/bin:/usr/bin:/bin

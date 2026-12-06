@@ -58,7 +58,7 @@ hexo.extend.generator.register('dosbat-chapter-manuals', async function (locals)
     for (const [index, entry] of entries.entries()) {
       const sourcePath = 'handbooks/' + manual.id + '/' + entry.slug + '.md';
       const content = entry.content === undefined
-        ? await hexo.render.render({ path: path.join(hexo.theme_dir, sourcePath) })
+        ? (await hexo.post.render(path.join(hexo.theme_dir, sourcePath), { disableNunjucks: true })).content
         : entry.content.replace(/(href|src)="\/(manuals|manual-assets)\//g, (_, attr, section) => attr + '="' + root + section + '/');
       routes.push({
         path: manual.path + entry.slug + '/index.html',
