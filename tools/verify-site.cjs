@@ -144,6 +144,7 @@ assert(read('docs/index.html').includes('0; url=/docs/linux.html'));
 const homeManuals=home.match(/<section class="section home-manuals"[\s\S]*?<\/section>/)?.[0];
 assert(homeManuals?.includes('常用手册')&&homeManuals.includes('href="/manuals/" aria-label="更多手册"'));
 assert.deepEqual([...homeManuals.matchAll(/class="doc" href="\/manuals\/(\w+)\//g)].map(match=>match[1]),['docker','linux','kubernetes']);
+assert(!homeManuals.includes('class="doc-foot"'),'Homepage handbook cards omit the footer');
 assert(!read('manuals/index.html').includes('长期维护的文档'));
 for(const doc of ['linux','handover','electric'])assert(read('docs/'+doc+'.html').includes('href="/manuals/"'));
 assert(read('manuals/index.html').includes('来自全部文章'));

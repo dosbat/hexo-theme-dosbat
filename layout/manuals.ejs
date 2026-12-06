@@ -17,7 +17,7 @@
     <div class="manual-portals">
       <% ds_handbook_catalog(['linux','technical','docker','kubernetes']).forEach(manual=>{ %>
         <a class="domain manual-portal" data-tone="<%= manual.tone %>" href="<%= url_for(manual.path) %>">
-          <span class="manual-portal-top"><span class="tile-icon"><%- ds_icon(manual.icon) %></span><small><%= manual.size %></small></span>
+          <span class="tile-icon"><%- ds_icon(manual.icon) %></span>
           <b><%= manual.title %></b>
           <small><%= manual.description %></small>
         </a>

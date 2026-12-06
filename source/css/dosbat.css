@@ -856,7 +856,10 @@ body[data-search-enabled="false"] [data-search]{display:none!important}.home-fir
 .bookmark-categories a:hover,.bookmark-categories a[aria-current="location"]{background:var(--soft);color:var(--accent)}
 .bookmark-sections{min-width:0}.bookmark-group{margin-bottom:35px;scroll-margin-top:110px}.bookmark-group:last-of-type{margin-bottom:0}
 .bookmark-group-alias{display:block;height:0;scroll-margin-top:110px}
-.home-manuals .doc-foot { justify-content: space-between; }
+.home-manuals .doc { padding: 15px 17px; }
+.home-manuals .tile-icon { width: 34px; height: 34px; border-radius: 8px; }
+.home-manuals .tile-icon svg { width: 18px; height: 18px; }
+.home-manuals .doc h3 { margin: 9px 0 4px; }
 .home-manuals-more { display: inline-flex; align-items: center; gap: 5px; }
 .home-manuals-more svg { width: 14px; height: 14px; }
 .bookmark-group[hidden],.bookmark-card[hidden],.bookmark-categories a[hidden]{display:none}
@@ -946,13 +949,11 @@ main:has(>.stats-directory)+footer{margin-top:12px}
 .manual-crosslinks h2{margin:0 0 13px}
 .manual-hub-section h2{margin:0;line-height:36px}
 .manual-hub-section .manual-portals{margin:10px 0 0;gap:12px}
-.manuals-hub .manual-portals .manual-portal{display:flex;flex-direction:column;gap:6px;min-height:0;padding:14px}
-.manual-portal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;align-self:stretch;margin-bottom:3px}
-.manual-portal-top .tile-icon{width:34px;height:34px;flex:none}
-.manual-portal-top .tile-icon svg{width:18px;height:18px}
+.manuals-hub .manual-portals .manual-portal{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:0;padding:12px 14px}
+.manual-portal > .tile-icon{width:30px;height:30px;flex:none;border-radius:8px}
+.manual-portal > .tile-icon svg{width:16px;height:16px}
 .manuals-hub .manual-portal b{font-size:16px;overflow-wrap:anywhere}
 .manuals-hub .manual-portal small{line-height:1.55}
-.manual-portal-top small{white-space:nowrap}
 @media(max-width:760px){.manual-hub-header{grid-template-columns:1fr;gap:12px;margin-bottom:16px}}
 .manual-crosslinks{border-top:1px solid var(--line);padding-top:24px;margin:30px 0}.manual-crosslinks h2 small{font-size:12px;font-weight:400;color:var(--muted);margin-left:10px}.manual-crosslinks p{font-size:13px}.manual-crosslinks ul{display:grid;grid-template-columns:1fr 1fr;gap:9px 25px;padding-left:20px;font-size:14px}.manual-crosslinks a:hover{text-decoration:underline}.legacy-docs{max-width:700px;margin:70px auto;min-height:30vh}.handbook-group{content-visibility:auto;contain-intrinsic-size:auto 110px}.handbook-disclosure>summary{cursor:pointer;font-size:13px;padding:12px 14px;background:var(--soft);border-radius:6px;color:var(--accent);min-height:44px}.handbook-disclosure>summary span{font:11px var(--mono);margin-left:6px}.handbook-disclosure[open]>summary{margin-bottom:10px}.nav>a[aria-current=page]{font-weight:750;text-decoration:underline;text-underline-offset:9px;text-decoration-thickness:2px}.mobile-menu>a[aria-current=page]{font-weight:750;text-decoration:underline;text-underline-offset:5px}.mobile-menu{max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain}@media(max-width:760px){.manual-hub-section .manual-portals{grid-template-columns:1fr}.manual-crosslinks ul{grid-template-columns:1fr}.manual-crosslinks h2 small{display:block;margin:5px 0}.manual-hub-section{scroll-margin-top:90px}.manual-hub-section{padding:14px}.manual-hub-search kbd{display:none}.manual-hub-search .search-trigger{font-size:13px;padding:12px}.manuals-hub{padding-top:24px}}
 .not-found{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:70px;max-width:1060px;margin:auto;padding:80px 0 70px;min-height:60vh}.not-found-status{font-size:12px;letter-spacing:1.5px;color:var(--accent);margin:0 0 20px}.not-found h1{font-size:34px;letter-spacing:-1px;line-height:1.5;margin:0 0 20px}.not-found-copy>.muted{font-size:15px;line-height:1.9;max-width:420px}.not-found-actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 22px}.not-found-actions a,.not-found-actions button{align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:7px;padding:10px 17px;font-size:14px}.not-found-home{display:inline-flex;background:var(--accent);color:var(--surface)}.not-found-search{background:var(--surface);border:1px solid var(--line)}.not-found-actions svg{width:17px;height:17px}.not-found-links{display:flex;flex-wrap:wrap;gap:8px 22px}.not-found-links a{display:inline-flex;align-items:center;gap:3px;min-height:32px;font-size:12px;color:var(--muted)}.not-found-links svg{width:12px;height:12px}.not-found-links a:hover{color:var(--accent)}.not-found-terminal{border:1px solid #25624d;border-radius:12px;overflow:hidden;background:var(--code-bg);color:#d8eee4;box-shadow:var(--shadow)}.not-found-terminal-head{display:flex;justify-content:space-between;gap:20px;padding:12px 18px;border-bottom:1px solid #ffffff16;color:#95c6b0;font:11px var(--mono)}.not-found-terminal-head>span:last-child{letter-spacing:4px;color:#75ae95}.not-found-terminal-body{padding:25px 28px 30px;font:13px/1.8 var(--mono)}.not-found-terminal-body p{margin:0 0 10px}.not-found-terminal-body p>span{color:#7ed8aa}.not-found-terminal-body strong{font:600 96px/1.5 var(--mono);letter-spacing:-8px;color:#b5e3cb}.not-found-cursor{padding-left:7px}@media(max-width:760px){.not-found{grid-template-columns:1fr;gap:30px;padding:36px 0 30px;min-height:0}.not-found h1{font-size:27px}.not-found-terminal-body strong{font-size:72px}.not-found-terminal{max-width:460px;width:100%}.not-found-links{gap:8px 16px}}
@@ -971,7 +972,6 @@ main:has(>.stats-directory)+footer{margin-top:12px}
 .site-footer .footer-credit-line{gap:6px 12px;font-size:12px}.site-footer .footer-credit-line .footer-theme{padding-left:12px;gap:5px}.site-footer .footer-copyright a{margin:0 0 0 4px;color:var(--accent);font-weight:500}.site-footer .footer-theme a{font-weight:500}.site-footer .footer-credit-line a:hover{text-decoration:underline;text-underline-offset:3px}@media(max-width:600px){.site-footer .footer-credit-line .footer-theme{padding-left:0}}
 
 .manuals-hub .manual-portals{grid-template-columns:repeat(4,minmax(0,1fr))}
-.manuals-hub .manual-portals .domain{padding:20px}
 @media(max-width:1000px){.manuals-hub .manual-portals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.manuals-hub .manual-portals{grid-template-columns:1fr}}
 
