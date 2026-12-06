@@ -1,0 +1,15 @@
+<header class="article-heading library-heading" data-motif="<%= motif %>">
+  <div class="article-heading-art" aria-hidden="true"><%- ds_icon(motif) %></div>
+  <div class="article-heading-content">
+    <div class="library-heading-copy">
+      <h1<% if (typeof headingId !== 'undefined' && headingId) { %> id="<%= headingId %>"<% } %>><%= title %></h1>
+      <% if (description) { %><p class="library-heading-description"><%= description %></p><% } %>
+    </div>
+    <% if (typeof headingAction !== 'undefined' && headingAction) { %>
+      <a class="chip library-heading-action" href="<%= url_for(headingAction.path) %>">
+        <%- ds_icon('terminal') %><%= headingAction.title %><%- ds_icon('chevron') %>
+      </a>
+    <% } %>
+    <% if (typeof headingAddon !== 'undefined' && headingAddon) { %><%- headingAddon %><% } %>
+  </div>
+</header>

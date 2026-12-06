@@ -6,7 +6,7 @@
   const section = root.dataset.radarKey;
   const siteBase = new URL(root.dataset.siteBase,location.href);
   const requestedView = new URLSearchParams(location.search).get('view');
-  const migrated = {'calc:ports':'tools/ports/','net:mirrors':'tools/mirrors/',
+  const migrated = {'calc:ports':'tools/ports/',
     'lifecycle:lifecycle-news':'tools/lifecycle/?view=ops','brief:notices':'tools/lifecycle/?view=notices',
     'brief:#radar-notices':'tools/lifecycle/?view=notices','brief:#radar-brief-ops':'tools/lifecycle/?view=ops'};
   const nextPage=migrated[section+':'+requestedView] || migrated[section+':'+location.hash];
@@ -44,14 +44,38 @@
       'https://mirrors.aliyun.com/ubuntu/','https://developer.aliyun.com/mirror/ubuntu'],
     'mirrors.ustc.edu.cn': ['ustc','这是 Ubuntu 仓库地址。请先查看与你的系统版本和架构对应的 APT 配置模板。',
       'https://mirrors.ustc.edu.cn/ubuntu/','https://mirrors.ustc.edu.cn/help/ubuntu.html'],
+    'mirrors.nju.edu.cn': [null,'南京大学 Ubuntu 镜像。按发行版代号和架构配置 APT。',
+      'https://mirrors.nju.edu.cn/ubuntu/','https://mirrors.nju.edu.cn/'],
+    'mirrors.bfsu.edu.cn': [null,'北外 Ubuntu 镜像。先核对发行版代号与架构。',
+      'https://mirrors.bfsu.edu.cn/ubuntu/','https://mirrors.bfsu.edu.cn/help/ubuntu/'],
+    'mirrors.cloud.tencent.com': ['tencentcloud','腾讯云 Ubuntu 镜像。此地址用于 APT 仓库配置。',
+      'https://mirrors.cloud.tencent.com/ubuntu/','https://mirrors.cloud.tencent.com/'],
+    'mirrors.huaweicloud.com': ['huaweicloud','华为云 Ubuntu 镜像。ARM 等架构请核对是否需要 Ubuntu Ports。',
+      'https://mirrors.huaweicloud.com/ubuntu/','https://mirrors.huaweicloud.com/'],
+    'archive.ubuntu.com': ['ubuntu','Ubuntu 官方软件包仓库。切换镜像后应保留系统已有的软件源签名配置。',
+      'https://archive.ubuntu.com/ubuntu/','https://ubuntu.com/project/docs/staging/package-archive/'],
+    'deb.debian.org': ['debian','Debian 官方 CDN。按系统发行版配置 APT，并保留安全更新条目。',
+      'https://deb.debian.org/debian/','https://www.debian.org/mirror/list.html'],
+    'dl-cdn.alpinelinux.org': [null,'Alpine 官方 CDN。APK 源请使用与本机一致的版本分支。',
+      null,'https://wiki.alpinelinux.org/wiki/Repositories'],
+    'ghcr.io': ['github','用于拉取公开容器镜像。私有镜像按仓库权限登录。',
+      null,'https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry'],
+    'registry.k8s.io': [null,'Kubernetes 官方镜像仓库，可能重定向到区域后端。',
+      null,'https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-init/'],
     'pypi.org': ['pypi','在虚拟环境中运行下方命令，本次安装使用 PyPI 官方源。',
       'python -m pip install --index-url https://pypi.org/simple requests','https://pip.pypa.io/en/stable/cli/pip_install/'],
     'pypi.tuna.tsinghua.edu.cn': ['tuna','在虚拟环境中运行下方命令，本次安装使用清华 PyPI 镜像。',
       'python -m pip install --index-url https://pypi.tuna.tsinghua.edu.cn/simple requests','https://mirrors.tuna.tsinghua.edu.cn/help/pypi/'],
+    'repo.huaweicloud.com': ['huaweicloud','在虚拟环境中使用华为云 PyPI 镜像，仅影响本次安装。',
+      'python -m pip install --index-url https://repo.huaweicloud.com/repository/pypi/simple requests','https://www.huaweicloud.com/special/pypi-jingxiang.html'],
     'registry.npmjs.org': ['npm','用 npm 查询公开包版本。--registry 只对本次命令生效。',
       'npm view npm version --registry=https://registry.npmjs.org','https://docs.npmjs.com/cli/npm-view/'],
     'registry.npmmirror.com': ['npmmirror','用 npm 查询镜像中的公开包版本，保持本机默认源配置。',
       'npm view npm version --registry=https://registry.npmmirror.com','https://npmmirror.com/'],
+    'repo.maven.apache.org': [null,'Maven Central 官方仓库。多数 Maven 项目默认使用 Central。',
+      'https://repo.maven.apache.org/maven2/','https://maven.apache.org/guides/mini/guide-mirror-settings.html'],
+    'maven.aliyun.com': ['alibabacloud','将阿里云公共仓库配置为 Maven 镜像前，请核对项目需要的仓库范围。',
+      'https://maven.aliyun.com/repository/public','https://developer.aliyun.com/mvn/guide'],
     'raw.githubusercontent.com': ['github','在公开仓库的文件页面点击 Raw，即可取得纯文本或原始文件地址。',
       null,'https://docs.github.com/en/repositories/working-with-files/using-files/viewing-a-file'],
     'ghfast.top': [null,'第三方代理只用于公开文件。将公开 GitHub 文件 URL 粘贴到服务首页，按页面说明生成链接。',
@@ -938,12 +962,25 @@
     const intro = note('点「使用方法」查看配置、命令和说明。探测地址用于测 HTTP 响应，浏览器直接打开可能显示 JSON、原始文件或触发下载。');
     const probe = note((payload.region ? '探测点 Vercel '+payload.region : '探测点为本地开发环境')+
       '。耗时为 HEAD 请求的响应时间，实际下载速度取决于你的网络。Docker 仓库返回 HTTP 401 时仍可能可达。');
-    const rows = payload.items.map(item=>{
-      const guide = mirrorGuides[new URL(item.url).hostname];
-      return [brandLabel(item.name,guide?.[0],'GHF'),mirrorUsage(item.url,guide),item.category,
-        label[item.state]||'未知',item.status??'—',item.ms==null?'—':item.ms+' ms'];
-    });
-    target.replaceChildren(intro,probe,table(['源站','怎么用','类型','状态','HTTP','响应耗时'],rows,'镜像源探测与使用',[4,5]));
+    const groups = new Map([['cn',{title:'国内镜像',rows:[]}],['global',{title:'海外与官方源',rows:[]}],
+      ['third-party',{title:'第三方代理',rows:[]}]]);
+    const legacyDomestic = new Set(['docker.m.daocloud.io','mirrors.tuna.tsinghua.edu.cn','mirrors.aliyun.com',
+      'mirrors.ustc.edu.cn','pypi.tuna.tsinghua.edu.cn','registry.npmmirror.com']);
+    for (const item of payload.items) {
+      const host = new URL(item.url).hostname;
+      const scope = item.scope || (host==='ghfast.top' ? 'third-party' : legacyDomestic.has(host) ? 'cn' : 'global');
+      const guide = mirrorGuides[host];
+      (groups.get(scope) || groups.get('global')).rows.push([
+        brandLabel(item.name,guide?.[0],'源'),mirrorUsage(item.url,guide),item.category,
+        label[item.state] || '未知',item.status ?? '—',item.ms == null ? '—' : item.ms+' ms'
+      ]);
+    }
+    target.replaceChildren(intro,probe);
+    for (const {title,rows} of groups.values()) {
+      if (!rows.length) continue;
+      target.append(el('h3',title,'radar-mirror-group-title'),
+        table(['源站','怎么用','类型','状态','HTTP','响应耗时'],rows,title,[4,5]));
+    }
   }
   function modelLogo(name, org = '') {
     const key = (org + ' ' + name).toLowerCase();
@@ -1079,91 +1116,6 @@
       return [brandLabel(item.name,'windows11','Win'),when(item.date),anchor(item.url,item.kb),item.build,issue];
     }),'微软月度安全更新'));
     else target.append(note('暂无补丁快照。','https://learn.microsoft.com/windows/release-health/','微软发布健康状态'));
-  }
-
-  const dnsProviders = [
-    ['阿里公共 DNS','alibabacloud','https://dns.alidns.com/resolve'],
-    ['腾讯 DNSPod','tencentcloud','https://doh.pub/dns-query'],
-    ['Cloudflare','cloudflare','https://cloudflare-dns.com/dns-query']
-  ];
-  const dnsTypes = {A:1,AAAA:28,CNAME:5,MX:15,TXT:16,NS:2};
-  const dnsForm = $('#radar-dns-form');
-  const dnsField = $('#radar-dns-name');
-  let dnsLast;
-  let dnsRequest;
-  let dnsAt;
-  dnsField?.addEventListener('input',()=>dnsField.setCustomValidity(''));
-  dnsForm?.addEventListener('submit', event => {
-    event.preventDefault();
-    const input = dnsField.value.trim().replace(/\.$/,'');
-    let host;
-    if (input && !/[\s:/?#@%\\]/u.test(input)) {
-      try { host = new URL('https://' + input).hostname; } catch {}
-    }
-    if (!host || host.length > 253 || host.split('.').some(part=>!/^[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?$/i.test(part))
-      || /^\d+\.\d+\.\d+\.\d+$/.test(host)) {
-      dnsField.setCustomValidity('请输入有效域名，例如 example.com。');
-      dnsField.reportValidity();
-      return;
-    }
-    dnsLast = { host,type:$('#radar-dns-type').value };
-    lookupDns();
-  });
-
-  function showDnsTime() {
-    refresher.disabled = !dnsLast || Boolean(dnsRequest);
-    updated.removeAttribute('title');
-    updated.removeAttribute('datetime');
-    updated.textContent = dnsRequest ? '正在查询' : dnsAt ? '查询于 ' + hour.format(dnsAt) : '按需查询';
-    if (dnsAt && !dnsRequest) updated.dateTime = dnsAt.toISOString();
-  }
-
-  async function lookupDns() {
-    if (!dnsLast) return;
-    dnsRequest?.abort();
-    const request = new AbortController();
-    dnsRequest = request;
-    const {host,type} = dnsLast;
-    const target = $('[data-output=dns]');
-    const status = $('#radar-dns-status');
-    status.textContent = '正在查询 ' + host + ' 的 ' + type + ' 记录…';
-    showDnsTime();
-    skeleton(target,3);
-    const results = await Promise.all(dnsProviders.map(async ([name,brand,endpoint]) => {
-      const url = new URL(endpoint);
-      url.search = new URLSearchParams({name:host,type:String(dnsTypes[type])});
-      try {
-        const response = await fetch(url,{ headers:{Accept:'application/dns-json'}, signal:AbortSignal.any([request.signal,AbortSignal.timeout(6500)]) });
-        if (!response.ok) throw Error('HTTP ' + response.status);
-        const result = await response.json();
-        if (!Number.isInteger(result.Status)) throw Error('响应格式异常');
-        const records = [...new Set((result.Answer || []).filter(item=>typeof item.data==='string').map(item=> {
-          const value = [2,5,15,28].includes(item.type) ? item.data.replace(/\.$/,'').toLowerCase() : item.data;
-          return (Object.keys(dnsTypes).find(key=>dnsTypes[key]===item.type) || 'TYPE'+item.type) + ' ' + value;
-        }))].sort();
-        return {name,brand,url,records,code:result.Status};
-      } catch (error) {
-        const label = error.name==='TimeoutError' ? '查询超时' : error instanceof TypeError ? '浏览器无法直接读取' : error.message;
-        return {name,brand,url,error:label};
-      }
-    }));
-    if (dnsRequest !== request) return;
-    dnsRequest = null;
-    dnsAt = new Date();
-    if (active==='dns') showDnsTime();
-    const successful = results.filter(item=>!item.error);
-    const match = new Set(successful.map(item=>JSON.stringify([item.code,item.records]))).size===1;
-    status.textContent = host+' · '+type+' · '+successful.length+'/3 个服务返回结果。'+
-      (successful.length < 2 ? '有效应答不足，无法比较。' : match ? '已返回的记录集合相同。' : '已返回的记录集合或状态不同。');
-    const codes = {0:'NOERROR',1:'FORMERR',2:'SERVFAIL',3:'NXDOMAIN',4:'NOTIMP',5:'REFUSED'};
-    const rows = results.map(item => {
-      const records = el('ul',null,'radar-dns-values');
-      (item.records || []).forEach(value=>records.append(el('li',value)));
-      return [brandLabel(item.name,item.brand,'DNS'),item.error || (codes[item.code] || 'RCODE '+item.code),
-        item.error ? anchor(item.url,'直接打开查询') : item.records.length ? records : '无应答记录'];
-    });
-    target.removeAttribute('aria-busy');
-    target.replaceChildren(table(['解析服务','查询状态','应答记录'],rows,'DoH 解析对照'));
   }
 
   function aiTools(target,payload) {
@@ -1320,169 +1272,13 @@
   const updated = $('#radar-updated');
   const refresher = $('#radar-refresh');
   const hour = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false});
-  root.querySelectorAll('[data-net-dns]').forEach(button => button.addEventListener('click', () => {
-    if (active !== 'dns') $('[data-view=dns]').click();
-    dnsField.value = 'dosbat.com';
-    dnsField.setCustomValidity('');
-    $('#radar-dns-type').value = button.dataset.netDns;
-    $('[data-view=dns]').focus();
-    dnsForm.requestSubmit();
-  }));
-  function diagnosticHost(value, ipv6Only) {
-    const input = value.trim();
-    if (input.includes(':')) {
-      const bare = input.replace(/^\[(.*)\]$/, '$1');
-      if (!/^[a-f0-9:.]+$/i.test(bare)) return null;
-      try { return new URL('http://['+bare+']/').hostname.slice(1,-1); } catch { return null; }
-    }
-    if (/^[\d.]+$/.test(input)) {
-      return !ipv6Only && /^(?:\d{1,3}\.){3}\d{1,3}$/.test(input) &&
-        input.split('.').every(part => Number(part)<=255 && String(Number(part))===part) ? input : null;
-    }
-    const labels = input.replace(/\.$/,'').split('.');
-    return input.length<=253 && labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)) ? input : null;
-  }
-  root.querySelectorAll('[data-net-controls]').forEach(controls => {
-    const panel = controls.parentElement;
-    const command = controls.querySelector('[data-net-command]');
-    const platform = controls.querySelector('[data-net-platform]');
-    const copy = controls.querySelector('[data-net-copy]');
-    const code = panel.querySelector('[data-net-code]');
-    const feedback = panel.querySelector('[data-net-copy-status]');
-    const message = panel.querySelector('[data-net-command-note]');
-    const hostField = controls.querySelector('[data-net-host-field]');
-    const portField = controls.querySelector('[data-net-port-field]');
-    const hostInput = controls.querySelector('[data-net-host]');
-    const portInput = controls.querySelector('[data-net-port]');
-    function updateCommand() {
-      let template = command.selectedOptions[0].dataset[platform.value];
-      const custom = template.includes('{host}');
-      const view = panel.closest('[data-view-pane]').dataset.viewPane;
-      const diagnosticPort = portInput?.valueAsNumber;
-      const portReady = !portInput || (Number.isInteger(diagnosticPort) && diagnosticPort>=1 && diagnosticPort<=65535);
-      const host = custom && diagnosticHost(hostInput.value, view==='ipv6');
-      const valid = !custom || Boolean(host && portReady);
-      if (host && host.includes(':') && platform.value === 'mac') {
-        if (view === 'trace') template = template.replace(/^traceroute\b/,'traceroute6');
-        if (view === 'ping') template = template.replace(/^ping\b/,'ping6');
-      }
-      hostField.hidden = !custom;
-      if (portField) portField.hidden = !custom;
-      message.hidden = valid;
-      message.textContent = host ? '请输入 1–65535 之间的端口。' : '请输入域名或单个 IP 地址。IPv6 检测使用域名或 IPv6 地址。';
-      code.parentElement.hidden = !valid;
-      code.textContent = !custom ? template : valid ? template.replace('{host}',host).replace('{port}',String(diagnosticPort)) : '';
-      copy.disabled = !valid;
-      copy.textContent = '复制命令';
-      feedback.textContent = '';
-    }
-    command.addEventListener('change', updateCommand);
-    platform.addEventListener('change', updateCommand);
-    hostInput.addEventListener('input', updateCommand);
-    portInput?.addEventListener('input', updateCommand);
-    copy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(code.textContent);
-        copy.textContent = feedback.textContent = '已复制命令';
-      } catch {
-        feedback.textContent = '复制失败，请手动选择命令。';
-        copy.textContent = '请手动复制';
-      }
-    });
-  });
-  root.querySelectorAll('[data-net-parse]').forEach(form => {
-    const status = form.querySelector('[role=status]');
-    const result = form.querySelector('[data-net-parsed]');
-    const clear = () => { status.textContent = ''; result.replaceChildren(); };
-    form.addEventListener('reset', clear);
-    form.addEventListener('input', clear);
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const lines = form.querySelector('textarea').value.split(/\r?\n/);
-      const trace = form.dataset.netParse === 'trace';
-      const rows = [];
-      const summaries = [];
-      for (const line of lines) {
-        if (trace) {
-          const hop = /^\s*(\d{1,3})\s+(.+)/.exec(line);
-          if (!hop) continue;
-          const samples = hop[2].match(/\*|<?\s*\d+(?:\.\d+)?\s*ms\b/gi);
-          if (!samples) continue;
-          const address = hop[2].replace(/\*|<?\s*\d+(?:\.\d+)?\s*ms\b/gi, ' ').trim();
-          rows.push([hop[1], address || '—', samples.map(value => value.trim() === '*' ? '超时' : value.trim()).join(' / ')]);
-        } else {
-          const latency = /(?:time|时间|時間)\s*(=|<)\s*(\d+(?:\.\d+)?)\s*ms\b/i.exec(line);
-          if (latency) rows.push([rows.length + 1, '收到回包', (latency[1] === '<' ? '< ' : '') + latency[2] + ' ms']);
-          if (/request timeout|request timed out|请求超时|要求等候逾時|destination (?:host |net )?unreachable|无法访问目标主机/i.test(line)) {
-            rows.push([rows.length + 1, '未收到回包', '—']);
-          }
-          if (/\d+(?:\.\d+)?%\s*(?:packet loss|loss|丢失|遺失)/i.test(line)) summaries.push(line.trim());
-        }
-      }
-      const counts = trace ? '已解析 '+rows.length+' 个跳点。' : '已解析 '+rows.length+' 条回包或失败记录。';
-      status.textContent = rows.length ? counts : summaries.length ? '只找到统计行。' : '未识别到记录，请粘贴完整终端输出。';
-      result.replaceChildren();
-      if (rows.length) result.append(table(trace ? ['跳数','地址或提示','探测耗时'] : ['序号','状态','往返耗时'], rows, '本机检测结果'));
-      summaries.forEach(line => result.append(note(line)));
-    });
-  });
-  const tcpForm = $('#radar-net-tcp-form');
-  tcpForm?.addEventListener('submit', async event => {
-    event.preventDefault();
-    const controls = [...tcpForm.elements];
-    const result = $('#radar-net-tcp-result');
-    const status = $('#radar-net-tcp-status');
-    const target = $('#radar-net-tcp-target').value;
-    controls.forEach(control => { control.disabled = true; });
-    status.textContent = '正在建立 TCP 连接…';
-    skeleton(result, 2);
-    try {
-      const payload = await json(api+'network-tcp?'+new URLSearchParams({target}));
-      const states = {connected:'已连接',timeout:'超时',refused:'连接被拒绝',unreachable:'不可达'};
-      const rows = payload.items.map(item => [item.host, item.port, states[item.state] || '未知', item.ms === null ? '—' : item.ms+' ms']);
-      result.replaceChildren(table(['目标','端口','连接状态','建连耗时'], rows, 'TCP 检测结果', [1,3]));
-      const location = payload.region || '本地开发环境';
-      status.textContent = '探测点 '+location+' · '+hour.format(new Date(payload.at))+'（北京时间）';
-    } catch {
-      result.replaceChildren();
-      status.textContent = '暂时无法读取在线结果。请重试，或展开「在本机检测」。';
-    } finally {
-      result.removeAttribute('aria-busy');
-      controls.forEach(control => { control.disabled = false; });
-    }
-  });
-  const ipv6Check = $('#radar-net-ipv6-check');
-  ipv6Check?.addEventListener('click', async () => {
-    const result = $('#radar-net-ipv6-result');
-    ipv6Check.disabled = true;
-    result.textContent = '正在连接 IPv6 测试服务…';
-    try {
-      const response = await fetch('https://api6.ipify.org?format=json', {
-        cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(5500)
-      });
-      if (!response.ok) throw Error('IPv6 endpoint unavailable');
-      const { ip } = await response.json();
-      if (!/^[\da-f.:]+$/i.test(ip) || !ip.includes(':')) throw Error('No IPv6 address');
-      result.textContent = 'IPv6 连接成功 · '+ip;
-    } catch {
-      result.textContent = '本次未能连接 IPv6 测试服务。也可以运行下方本机命令交叉验证。';
-    } finally {
-      ipv6Check.disabled = false;
-    }
-  });
   refresher.addEventListener('click',() => render(true));
   function render(force = false) {
-    const commandView = ['ping','trace','tcp','ipv6'].includes(active);
-    if (commandView || ['cron','raid','cidr'].includes(active)) {
+    if (['cron','raid','cidr'].includes(active)) {
       updated.removeAttribute('title');
       updated.removeAttribute('datetime');
-      updated.textContent=active === 'tcp' ? '按需检测' : commandView ? '在本机终端运行' : '浏览器本地计算';
+      updated.textContent='浏览器本地计算';
       refresher.disabled=true;
-      return;
-    }
-    if (active === 'dns') {
-      if (force) lookupDns();
-      showDnsTime();
       return;
     }
     const name = key();

@@ -21,7 +21,7 @@ assert(desktopTools&&mobileTools,'Tools disclosure is rendered on desktop and mo
 for (const menu of [desktopTools,mobileTools]) {
  assert(menu.includes('aria-label="工具栏目"')&&!/实时雷达|独立项目|镜像源探测/.test(menu));
  const links=[...menu.matchAll(/<a class="nav-link"[^>]*href="([^"]+)"/g)].map(match=>match[1]);
- assert.deepEqual(links,['/tools/','/tools/net/','/tools/calc/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/mirrors/','/tools/lifecycle/']);
+ assert.deepEqual(links,['/tools/','/tools/net/','/tools/calc/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/lifecycle/']);
  assert.equal([...menu.matchAll(/data-tool-featured/g)].length,5);
  assert(!menu.includes('href="/tools/all/"'));
  assert(!menu.includes('target="_blank"'));
@@ -30,8 +30,7 @@ const radarPages = {
  'tools/index.html':['briefing'],
  'tools/calc/index.html':['cron','raid','cidr'],
  'tools/ports/index.html':['ports'],
- 'tools/mirrors/index.html':['mirrors'],
- 'tools/net/index.html':['ping','trace','tcp','ipv6','dns'],
+ 'tools/net/index.html':['mirrors'],
  'tools/lifecycle/index.html':['systems','eol','patches','ops','notices'],
  'tools/ai/index.html':['rank','models','benchmarks','local-models','ai-tools','skills'],
  'tools/deals/index.html':['prices','cloud','domains','hardware'],
@@ -41,11 +40,13 @@ for (const [file,expected] of Object.entries(radarPages)) {
  const page=read(file);
  const views=[...page.matchAll(/data-view-pane="([^"]+)"/g)].map(match=>match[1]);
  assert.deepEqual(views,expected,file);
- assert(page.includes('class="radar-heading-mark" aria-hidden="true"'));
+ assert(page.includes('class="article-heading library-heading"') && page.includes('id="radar-refresh"'));
  assert.equal(page.includes('id="radar-status"'),file==='tools/index.html');
  assert.equal(page.includes('id="radar-currency-controls"'),file==='tools/ai/index.html'||file==='tools/deals/index.html');
 }
 assert(home.includes('class="hero-briefing" href="/tools/">') && home.includes('今日简报'));
+assert(read('tools/mirrors/index.html').includes('data-tools-target="/tools/net/"'));
+assert(read('tools/net/index.html').includes('<h1 id="radar-section-title">镜像测速</h1>'));
 assert(read('tools/all/index.html').includes('id="tool-overview-query"'));
 assert.equal([...read('tools/all/index.html').matchAll(/class="tool-menu-heading"/g)].length,4);
 const briefingSnapshot = JSON.parse(read('data/radar/briefing.json'));
@@ -125,8 +126,11 @@ assert.equal(graph('manuals/technical/bash/index.html')[0]['@type'],'TechArticle
 for(const feed of ['atom.xml','rss.xml'])assert(!fs.existsSync(path.join(base,feed)),feed+' is not generated');
 assert(!/type="application\/(atom|rss)\+xml"/.test(home),'Home has no feed discovery links');
 const { domains }=require('js-yaml').load(fs.readFileSync(path.resolve(__dirname,'../site/_config.dosbat.yml'),'utf8'));
+assert(read('articles/index.html').includes('class="article-heading library-heading" data-motif="file"'));
+assert(read('archives/index.html').includes('class="article-heading library-heading" data-motif="calendar"'));
 for(const domain of domains){
  const [,target]=desktopMenu.find(link=>link[2].trim()===domain.name);
+ assert(read(decodeURI(target).slice(1)+'index.html').includes('class="article-heading library-heading" data-motif="'+domain.icon+'"'));
  for(const alias of domain.category_aliases){
   const route='categories/'+alias+'/';
   const redirect=read(route+'index.html');

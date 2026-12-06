@@ -5,28 +5,21 @@ const panels = {
   deals: ['cost', 'prices'],
   calc: ['operations', 'cron'],
   ports: ['operations', 'ports'],
-  mirrors: ['operations', 'mirrors'],
-  net: ['operations', 'dns'],
+  net: ['operations', 'mirrors'],
   lifecycle: ['operations', 'systems'],
   resources: ['operations', 'cli'],
   toolbox: ['operations', 'cron']
 };
 const section = Object.hasOwn(panels, page.radar_section) ? page.radar_section : 'brief';
 const [panel, firstView] = panels[section];
+const motif = {brief:'file',ai:'layers',deals:'tag',calc:'terminal',ports:'network',net:'server',
+  lifecycle:'calendar',resources:'folder',toolbox:'terminal'}[section];
 %>
 <link rel="stylesheet" href="<%= url_for('css/radar.css') %>">
 <section class="radar" data-radar-panel="<%= panel %>" data-radar-key="<%= section %>" data-first-view="<%= firstView %>" data-site-base="<%= url_for('/') %>" data-pagefind-ignore>
-  <header class="radar-heading">
-    <span class="radar-heading-mark" aria-hidden="true"><%- ds_icon('terminal') %></span>
-    <div class="radar-heading-copy">
-      <h1 id="radar-section-title"><%= page.title %></h1>
-      <p id="radar-section-description"><%= page.description %></p>
-    </div>
-    <div class="radar-toolbar">
-      <div class="radar-update"><time id="radar-updated" aria-live="polite">等待更新</time><button type="button" class="radar-action" id="radar-refresh">刷新</button></div>
-    </div>
-  </header>
-  <%- partial('_partial/radar/' + (section === 'toolbox' ? 'calc' : section)) %>
+  <%- partial('_partial/library-heading',{motif,title:page.title,description:page.description,
+    headingId:'radar-section-title',headingAddon:partial('_partial/radar-toolbar')}) %>
+  <%- partial('_partial/radar/' + ({toolbox:'calc',net:'mirrors'}[section] || section)) %>
   <p id="radar-announcement" class="radar-sr" role="status"></p>
   <noscript><p>请启用 JavaScript 以加载本栏目的数据和工具。</p></noscript>
 </section>

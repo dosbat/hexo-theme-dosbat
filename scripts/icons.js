@@ -12,6 +12,7 @@ const shapes={
   "book": "<path d=\"M3 3h7a3 3 0 0 1 3 3v16a4 4 0 0 0-4-3H3Zm10 3a3 3 0 0 1 3-3h6v16h-5a4 4 0 0 0-4 3\"/>",
   "file": "<path d=\"M14 2H5v20h14V7Zm0 0v5h5M8 12h8m-8 4h6\"/>",
   "folder": "<path d=\"M3 6V4h7l2 3h9v13H3V6Z\"/>",
+  "bookmark": "<path d=\"M6 4h12v17l-6-4-6 4z\"/>",
   "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
   "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 2v6m10-6v6M3 11h18\"/>",
   "tag": "<path d=\"M3 3h8l10 10-8 8L3 11Z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1\"/>",

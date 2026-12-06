@@ -6,10 +6,7 @@ const heading=ds_archive_title(page);
 %>
 <div class="library-layout archive-layout">
   <div class="library-content">
-    <div class="list-head archive-head">
-      <h1><%= heading %></h1>
-      <p class="muted"><%= entries.length %> 篇记录，按发布时间倒序排列。</p>
-    </div>
+    <%- partial('_partial/library-heading', {motif:'calendar', title:heading, description:entries.length+' 篇记录，按发布时间倒序排列。'}) %>
     <section class="logs-archive" aria-label="按年份浏览文章">
       <% let position=0; years.forEach((posts,year)=>{ %>
       <details class="logs-year" id="logs-<%= year %>"<% if(position++===0){ %> open<% } %>>

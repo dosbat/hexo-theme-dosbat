@@ -190,8 +190,8 @@
     }
     if (event.key === 'Escape') {
       if (search.open) search.close();
-      const toolDetails = document.activeElement.closest('#tools-menu[open]');
-      if (toolDetails) toolDetails.querySelector('summary').focus();
+      const desktopMenu = document.activeElement.closest('.nav > details[open]');
+      if (desktopMenu) desktopMenu.querySelector('summary').focus();
       if (document.activeElement.closest('#mobile-menu')) $('#menu-toggle').focus();
       all('header details[open], .floating details[open]').forEach(details => { details.open = false; });
       $('#mobile-menu').hidden = true;
@@ -242,7 +242,7 @@
     if (!document.hidden) syncScheduledTheme();
   });
 
-  function toggleTheme(event) {
+  function toggleTheme() {
     syncScheduledTheme();
     darkTheme = !darkTheme;
     themeOverride = { dark: darkTheme, until: themeBoundary };
@@ -253,18 +253,10 @@
       return;
     }
 
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = event.detail ? event.clientX : rect.left + rect.width / 2;
-    const y = event.detail ? event.clientY : rect.top + rect.height / 2;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     themeTransition?.skipTransition();
     root.classList.add('theme-transition');
     const transition = themeTransition = document.startViewTransition(applyTheme);
-    transition.ready.then(() => {
-      root.animate({
-        clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)']
-      }, { duration: 330, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' });
-    }).catch(() => {});
+    transition.ready.catch(() => {});
     transition.finished.catch(() => {}).finally(() => {
       if (themeTransition === transition) {
         themeTransition = undefined;
@@ -273,6 +265,28 @@
     });
   }
   themeButtons.forEach(button => button.addEventListener('click', toggleTheme));
+  const desktopMenus = all('.nav > details');
+  for (const details of desktopMenus) {
+    let closeTimer;
+    const closeWhenOutside = () => {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        if (!details.matches(':hover, :focus-within')) details.open = false;
+      }, 140);
+    };
+    details.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(closeTimer);
+      for (const other of desktopMenus) {
+        if (other !== details) other.open = false;
+      }
+      details.open = true;
+    });
+    details.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse') closeWhenOutside();
+    });
+    details.addEventListener('focusout', closeWhenOutside);
+  }
   const menu = $('#mobile-menu');
   $('#menu-toggle').addEventListener('click', () => {
     menu.hidden = !menu.hidden;

@@ -1,3 +1,21 @@
-<% const kind=page.dosbat_kind || (page.type==='docs'?'docs':'articles'); const docs=kind==='docs'; const items=docs?ds_docs():(page.posts?page.posts.toArray():ds_posts()); %><div class="library-layout"><div class="library-content"><div class="list-head"><h1><%= page.title || (page.category?'分类：'+page.category:page.tag?'标签：'+page.tag:'时间归档') %></h1><p class="muted"><%= docs?'可以反复查阅的清单、规范与操作手册。':'按问题、领域和时间，找到需要的那一份经验。' %></p><div class="filterbar"><a class="chip" href="<%- url_for('articles/') %>">全部文章</a><% ds_domains().forEach(d=>{ %><a class="chip" href="<%- url_for(d.path) %>"><%= d.name %></a><% }); %></div></div><% if(docs&&ds_docs().length){ %><details class="doc-outline" open><summary>文档目录</summary><%- partial('_partial/doc-tree',{nodes:ds_doc_tree(),current:''}) %></details><% } %><div class="library-count"><span><%- ds_icon(docs?'book':'file') %>共 <%= items.length %> <%= docs?'份文档':'篇内容' %></span><span><%= docs?'按文档顺序排列':'按发布时间排列' %></span></div>
+<%
+const kind=page.dosbat_kind || (page.type==='docs'?'docs':'articles');
+const docs=kind==='docs';
+const items=docs?ds_docs():(page.posts?page.posts.toArray():ds_posts());
+const domains=ds_domains();
+const domain=domains.find(entry=>entry.name===page.category);
+const title=page.title || (page.category?'分类：'+page.category:page.tag?'标签：'+page.tag:'时间归档');
+const motif=page.category ? (domain?.icon || 'folder') : page.tag || kind==='tags' ? 'tag' : kind==='categories' ? 'layers' : docs ? 'book' : 'file';
+const description=domain?.description || (docs?'可以反复查阅的清单、规范与操作手册。':page.tag?'查看使用此标签的文章。':'按问题、领域和时间，找到需要的那一份经验。');
+%>
+<div class="library-layout"><div class="library-content">
+  <%- partial('_partial/library-heading',{motif,title,description}) %>
+  <nav class="filterbar library-filters" aria-label="按分类浏览">
+    <a class="chip" href="<%= url_for('articles/') %>"<% if(page.path==='articles/index.html'){ %> aria-current="page"<% } %>>全部文章</a>
+    <% for (const entry of domains) { %>
+      <a class="chip" href="<%= url_for(entry.path) %>"<% if(page.category===entry.name){ %> aria-current="page"<% } %>><%= entry.name %></a>
+    <% } %>
+  </nav>
+<% if(docs&&ds_docs().length){ %><details class="doc-outline" open><summary>文档目录</summary><%- partial('_partial/doc-tree',{nodes:ds_doc_tree(),current:''}) %></details><% } %><div class="library-count"><span><%- ds_icon(docs?'book':'file') %>共 <%= items.length %> <%= docs?'份文档':'篇内容' %></span><span><%= docs?'按文档顺序排列':'按发布时间排列' %></span></div>
 <% if(kind==='categories'||kind==='tags'){ %><div class="filterbar"><% (kind==='tags'?ds_tags():site.categories.toArray()).forEach(t=>{ %><a class="chip" href="<%- url_for(t.path) %>"><%= t.name %> · <%= t.length %></a><% }); %></div><% }else{ %><section class="<%= docs?'library-grid':'' %>"><% let year=''; items.forEach(item=>{ const y=date(item.date,'YYYY'); if(kind==='archives'&&y!==year){year=y; %><h2 class="mono"><%= y %></h2><% } %><%- partial(docs?'_partial/doc-card':'_partial/post-row',{item}) %><% }); if(!items.length){ %><p class="empty">暂时没有内容。</p><% } %></section><% } %>
 <% if(page.total>1){ %><nav class="pager" aria-label="分页"><%- paginator({prev_text:'上一页',next_text:'下一页'}) %></nav><% } %></div><%- partial('_partial/library-sidebar',{docs}) %></div>

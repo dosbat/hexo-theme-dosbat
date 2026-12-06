@@ -1,0 +1,7 @@
+<div class="manual-hub-search">
+  <label class="js-only" for="manual-search">搜索文章与手册</label>
+  <button id="manual-search" type="button" class="search-trigger js-only" data-search aria-haspopup="dialog" aria-controls="search-dialog">
+    <%- ds_icon('search') %><span>搜索命令、手册或文章</span><kbd>Ctrl K</kbd>
+  </button>
+  <noscript><a href="<%= url_for('articles/') %>">浏览全部文章</a></noscript>
+</div>

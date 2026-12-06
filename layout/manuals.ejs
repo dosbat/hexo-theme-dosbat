@@ -1,17 +1,6 @@
-<section class="manuals-page manuals-hub">
-  <header class="manual-hub-header" id="docs">
-    <div class="list-head">
-      <h1>手册</h1>
-      <p class="muted">查询命令、技术速查与操作手册。</p>
-    </div>
-    <div class="manual-hub-search">
-      <label class="js-only" for="manual-search">搜索文章与手册</label>
-      <button id="manual-search" type="button" class="search-trigger js-only" data-search aria-haspopup="dialog" aria-controls="search-dialog">
-        <%- ds_icon('search') %><span>搜索命令、手册或文章</span><kbd>Ctrl K</kbd>
-      </button>
-      <noscript><a href="<%= url_for('articles/') %>">浏览全部文章</a></noscript>
-    </div>
-  </header>
+<section class="manuals-page manuals-hub" id="docs">
+  <%- partial('_partial/library-heading',{motif:'book',title:'手册',description:'查询命令、技术速查与操作手册。',
+    headingAddon:partial('_partial/manual-search')}) %>
   <section class="manual-hub-section" id="quick-reference" aria-labelledby="manual-catalog-heading">
     <h2 id="manual-catalog-heading">命令与速查</h2>
     <div class="manual-portals">

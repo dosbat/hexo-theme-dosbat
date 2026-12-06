@@ -1,6 +1,8 @@
-<% const groups=(site.data.bookmarks&&site.data.bookmarks.groups)||[], total=groups.reduce((n,g)=>n+g.items.length,0); %>
+<% const groups=(site.data.bookmarks&&site.data.bookmarks.groups)||[], total=groups.reduce((n,g)=>n+g.items.length,0);
+   const headingAction=(theme.nav||[]).some(item=>item.dropdown==='radar')
+     ? {path:'favorites/software/',title:'命令行工具与开源平替'} : null; %>
 <section class="bookmarks-page">
-  <div class="bookmarks-heading"><h1>收藏</h1><p class="muted">常用文档、工具与资料。</p><% if((theme.nav||[]).some(item=>item.dropdown==='radar')){ %><a class="chip" href="<%= url_for('favorites/software/') %>">命令行工具与开源平替</a><% } %></div>
+  <%- partial('_partial/library-heading',{motif:'bookmark',title:'收藏',description:'常用文档、工具与资料。',headingAction}) %>
   <div class="bookmarks-tools"><div class="bookmark-search js-only"><label for="bookmark-query">查找收藏</label><div><%- ds_icon('search') %><input id="bookmark-query" type="search" placeholder="网站名称、用途或域名…" autocomplete="off"></div></div><p class="muted small" id="bookmark-result-count" role="status" aria-live="polite"><%= total %> 个站点 · <%= groups.length %> 个分类</p></div>
   <div class="bookmarks-layout">
     <nav class="bookmark-categories" aria-label="收藏分类"><% groups.forEach(g=>{ %><a href="#<%= g.id %>" data-bookmark-group="<%= g.id %>"><span><%= g.name %></span><small><%= g.items.length %></small></a><% }); %></nav>

@@ -1,6 +1,6 @@
 # AI & 极客情报台
 
-桌面和手机工具下拉均采用单列，依次展示常用入口和其他工具。端口、镜像测速和版本分别位于 `/tools/ports/`、`/tools/mirrors/` 和 `/tools/lifecycle/`。工具总览仍可通过 `/tools/all/` 访问。收藏可进入 `/favorites/software/` 软件资源。旧 `/radar/`、`/tools/ops/` 和 `/tools/price/` 链接根据栏目跳转。
+桌面和手机工具下拉均采用单列，依次展示常用入口和其他工具。端口与版本分别位于 `/tools/ports/` 和 `/tools/lifecycle/`。镜像测速位于 `/tools/net/`，旧地址 `/tools/mirrors/` 会跳转至此。工具总览仍可通过 `/tools/all/` 访问。收藏可进入 `/favorites/software/` 软件资源。旧 `/radar/`、`/tools/ops/` 和 `/tools/price/` 链接根据栏目跳转。
 
 ## 本地联调
 
@@ -21,7 +21,7 @@
 
 品牌与旗帜图标随站点本地构建。来源为 [Lobe Icons](https://github.com/lobehub/lobe-icons)、[Devicon](https://github.com/devicons/devicon)、[Simple Icons](https://github.com/simple-icons/simple-icons) 和 [Flag Icons](https://github.com/lipis/flag-icons)。各项目许可文件随 SVG 一同保留。
 
-今日简报及网络诊断使用独立 API。新增 /api/briefing 与 /api/mirrors 需重新部署 Vercel 项目。镜像探测仅向预设地址发送 HEAD 请求，结果代表该 Vercel 探测点到源站的连通性和响应耗时。EOL 倒计时按北京时间计算，Ollama 显存区间用于权重和短上下文的粗略参考。
+今日简报及镜像测速使用独立 API。新增 /api/briefing 与 /api/mirrors 需重新部署 Vercel 项目。镜像探测仅向预设地址发送 HEAD 请求，按国内镜像、海外与官方源、第三方代理分组。结果代表该 Vercel 探测点到源站的连通性和响应耗时。扩充来源后需要部署 Radar API 才会在生产环境显示新条目。EOL 倒计时按北京时间计算，Ollama 显存区间用于权重和短上下文的粗略参考。
 
 在线 TCP 检测使用 `/api/network-tcp`，部署 API 后即可从网页检测本站与 API 的 TCP 443 端口。自定义域名、IP 与 TCP 端口通过本机命令检测。Ping 与路由追踪结果在浏览器解析，终端输出留在本地。
 
@@ -29,7 +29,7 @@
 
 行情区的币种图标取自 CoinGecko 的市场数据接口，存放于 `source/data/radar/market-icons/` 并随站点部署。美元兑人民币复用已有国旗图标，贵金属和市场指数使用简写徽标。GRAM 的币种名称按 TON 官方媒体资料显示，保留「原 TON」提示。
 
-简报依次显示 GitHub 今日趋势、Gitee 今日热榜、Hacker News 热帖、V2EX 热门、Hugging Face 每日论文、运维快讯和官方工程动态。GitHub 显示累计 Star 和来源提供的当日增量。Gitee 采用带日期的官方榜单快照，原样显示来源的 Star 数，维护在 `source/data/radar/gitee-hot.json`。查看最新排行可使用卡片的官方榜单链接。官方工程动态默认展示五源去重列表，可按来源筛选。CISA KEV 与常用软件 EOL 汇总在「版本与生命周期」的运维与版本雷达，停服与协议预警在同栏的独立页签。Cron、RAID、CIDR 共享运维计算器，端口速查与镜像测速使用独立入口。
+简报依次显示 GitHub 今日趋势、Gitee 今日热榜、Hacker News 热帖、V2EX 热门、Hugging Face 每日论文、运维快讯和官方工程动态。GitHub 显示累计 Star 和来源提供的当日增量。Gitee 采用带日期的官方榜单快照，原样显示来源的 Star 数，维护在 `source/data/radar/gitee-hot.json`。查看最新排行可使用卡片的官方榜单链接。官方工程动态默认展示五源去重列表，可按来源筛选。CISA KEV 与常用软件 EOL 汇总在「版本与生命周期」的运维与版本雷达，停服与协议预警在同栏的独立页签。Cron、RAID、CIDR 共享运维计算器，端口速查与镜像测速各有入口。
 
 Skill 排行通过 ClawHub 的公开 `/api/v1/skills` 采集每榜前 20 条。总榜按累计下载量，热门榜按收藏数，趋势榜使用平台趋势排序。明确关联品牌的项目复用站内图标，部分素材来自 Devicon 和 Simple Icons，其余项目显示首字母。中文简介维护在 `tools/radar/skills-zh.json`，榜单新条目待补译时可点名称查看项目原文。每日 Radar 工作流更新 `source/data/radar/skills.json`，单榜失败时保留上次快照并标注时间。
 

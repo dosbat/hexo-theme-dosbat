@@ -1,5 +1,5 @@
 <section class="wrap tool-overview">
-  <h1><%= page.title %></h1>
+  <%- partial('_partial/library-heading',{motif:'layers',title:page.title,description:'按场景查找本站工具。'}) %>
   <label for="tool-overview-query">搜索工具</label>
   <input id="tool-overview-query" type="search" placeholder="试试 ip、cron、btc 或域名" autocomplete="off">
   <%- partial('_partial/tool-links', {toolDirectory:true}) %>
@@ -7,7 +7,6 @@
   <details>
     <summary>按任务查找工具</summary>
     <ul>
-      <li>检查网络故障：先查 DNS 记录，再选择 Ping、TCPing 或路由追踪定位。IPv6 可另查 AAAA 记录及本机连通性。</li>
       <li>配置网络与服务器：用 CIDR 划分子网，用 Cron 预览执行时间，用 RAID 估算容量与容错盘数，再查端口对应的默认服务。</li>
       <li>排查下载或安装慢：打开镜像测速，核对探测点、HTTP 状态与响应耗时。每个镜像源还附有使用方法。</li>
       <li>排维护窗口：到系统版本与生命周期核对操作系统版本、支持期限与微软补丁日。近期安全公告汇总在今日简报。</li>

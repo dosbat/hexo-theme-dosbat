@@ -1,5 +1,6 @@
 ---
 title: 关于本站
+heading_icon: info
 description: Dosbat 是基于 Hexo 与自研 Dosbat 主题构建的工程知识库，收录工程实践、技术手册与排障记录，并提供运维与网络工具。
 date: 2026-12-02 09:00:00
 updated: 2026-12-06
@@ -29,11 +30,11 @@ related_links:
 
 ## 本站主题
 
-本站使用自行开发的 [Dosbat 主题](https://github.com/dosbat/hexo-theme-dosbat)，基于 Hexo 构建。界面按设备本地时间在 06:00 切换浅色、20:00 切换深色。点击月亮进入深色，点击太阳进入浅色，同一标签页内换章节时会保留选择，直到下次自动切换。翡翠绿强调色、等宽代码和终端窗格兼顾桌面与手机阅读。 [主题阅读与组件说明](https://github.com/dosbat/hexo-theme-dosbat#阅读与组件)
+本站使用自行开发的 [Dosbat 主题](https://github.com/dosbat/hexo-theme-dosbat)，基于 Hexo 构建。界面按设备本地时间在 06:00 切换浅色、20:00 切换深色。点击月亮进入深色，点击太阳进入浅色，支持的浏览器会短暂淡入新主题。同一标签页内换章节时会保留选择，直到下次自动切换。翡翠绿强调色、等宽代码和终端窗格兼顾桌面与手机阅读。 [主题阅读与组件说明](https://github.com/dosbat/hexo-theme-dosbat#阅读与组件)
 
 主题包含文章、分类、标签、手册、收藏和年月归档。按 `/` 可以打开搜索面板，按 Linux 命令、技术文档或文章筛选结果，也可以点击示例关键词开始搜索。阅读手册时，左侧可切换条目，右侧目录会标出正在阅读的小节。代码块提供语法高亮、语言标识、行号和复制按钮。文章末尾可复制链接或使用分享按钮。
 
-文章顶部按分类展示背景图案，集中显示标题、摘要与阅读信息。 [主题阅读与组件说明](https://github.com/dosbat/hexo-theme-dosbat#阅读与组件)
+文章顶部按分类展示背景图案，集中显示标题、摘要与阅读信息。分类列表使用对应的领域图案与简介，全部文章、归档、收藏、手册和工具页也有各自的标题卡片。 [主题阅读与组件说明](https://github.com/dosbat/hexo-theme-dosbat#阅读与组件)
 
 首页「领域探索」按分类展示入口图标，常用手册卡片可直接打开 Docker、Linux、Kubernetes、Python 和 Shell 手册。[手册总览](/manuals/) 也提供技术速查入口，六张卡片均显示对应 Logo 与用途简介。页脚可通过 Logo 和名称识别本站使用的技术。 [README 的首页说明](https://github.com/dosbat/hexo-theme-dosbat#首页与终端)
 
@@ -72,7 +73,7 @@ related_links:
 
 ## 工具与运维工具箱
 
-顶部「工具」菜单按使用频率排列，[工具总览](/tools/all/) 可按每日必看、运维与网络、AI 与模型、选型与比价查找。[网络综合诊断](/tools/net/) 可查询 DNS、检查站内节点 TCP 连通性和为自定义目标生成本机排查命令。镜像源状态与响应耗时可在 [镜像测速](/tools/mirrors/) 查看。[命令行工具与开源软件平替](/favorites/software/) 可从「收藏」打开。
+桌面端悬停「分类」或「工具」即可展开，手机端使用点击。「工具」菜单按使用频率排列，[工具总览](/tools/all/) 可按每日必看、运维与网络、AI 与模型、选型与比价查找。[镜像测速](/tools/net/) 按国内镜像、海外与官方源、第三方代理分组展示响应状态与耗时，并附接入说明。[命令行工具与开源软件平替](/favorites/software/) 可从「收藏」打开。
 
 主题自带可选的运维工具箱，包含 [Cron 解析](/tools/calc/?view=cron)、[RAID 计算](/tools/calc/?view=raid)、[IPv4 子网计算与划分](/tools/calc/?view=cidr) 和 [端口速查](/tools/calc/?view=ports)。Cron 支持常用模板、北京时间和 UTC，也可以查看未来 5 或 10 次执行。端口表支持端口范围、服务名和 TCP／UDP 筛选，并附公网暴露与加固建议。这些计算和查询在浏览器中完成。Hexo 站点可在 `_config.dosbat.yml` 中将 `toolbox.enable` 设为 `true` 来启用，无需配置 Vercel 或 API 密钥。[主题 README 启用说明](https://github.com/dosbat/hexo-theme-dosbat/blob/master/README.md#运维工具箱)
 
