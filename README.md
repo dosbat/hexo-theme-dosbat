@@ -370,6 +370,8 @@ toolbox:
 
 作者站的工具菜单以今日简报为首项，其后是运维计算器、网络诊断、版本与生命周期、AI 与模型、全球比价。命令行工具与开源软件平替归入收藏。网络诊断支持公共 DNS 查询、自定义 HTTPS 测速和镜像源探测。TCP 建连检测有在线预设节点，自定义域名、IP 或端口可生成终端命令。Ping 与路由追踪还可解析本机输出。简报、服务状态、镜像源和在线 TCP 检测依赖单独部署的 API。主题用户启用 `toolbox.enable` 后可使用本节的四个运维计算器。 [本站工具页](https://dosbat.com/tools/calc/) · [本站数据与部署说明](docs/radar.md)
 
+本站「今日简报」聚合 GitHub Changelog、Kubernetes Blog、Cloudflare Blog、Go Blog、CNCF 和 Solidot。工程动态支持按来源筛选。「内核与安全公告」汇总 Linux 内核稳定版与 LTS、Ubuntu 和 Kubernetes 官方公告。这两项依赖本站的 Vercel API，主题默认配置无需开通外部服务。
+
 ## 手册与收藏夹配置
 
 文档和手册详情页使用三栏布局。左侧目录可以折叠并切换条目，右侧小节目录随滚动高亮。手机端可展开目录查看条目。

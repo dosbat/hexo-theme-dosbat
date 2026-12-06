@@ -25,6 +25,8 @@
 
 在线 TCP 检测使用 `/api/network-tcp`，部署 API 后即可从网页检测本站与 API 的 TCP 443 端口。自定义域名、IP 与 TCP 端口通过本机命令检测。Ping 与路由追踪结果在浏览器解析，终端输出留在本地。自定义 HTTPS 测速由浏览器直接发起，目标需允许跨域读取 HEAD 响应。
 
+`/api/briefing` 将 GitHub Changelog、Kubernetes Blog、Cloudflare Blog、Go Blog 和 CNCF 合并为 10 条官方工程动态，也保留各来源的最新条目供筛选。中文科技精选展示 Solidot 最新 10 条。`/api/lifecycle-news` 独立聚合 Kernel.org 稳定版与 LTS、Ubuntu 安全公告和 Kubernetes 官方安全公告。接口边缘缓存 30 分钟，各来源独立降级。简报各卡片最多 10 条，运维快讯限最近 14 天。
+
 镜像源标识另使用清华 TUNA 和 DaoCloud 的 GitHub 组织图标，以及中科大镜像站、npmmirror 和腾讯云官网的公开图标。GHFast 使用站内文字标记。
 
 模型能力榜和微软补丁通过同一工作流更新。分别用 `node tools/radar/benchmarks.cjs` 和 `node tools/radar/patches.cjs` 单独刷新。SWE-bench 每个公开模型保留最佳 Verified 提交并标注代理框架。LiveBench 使用官方发布的套件权重计算综合分。微软补丁按版本筛选月度 B 更新，官方 KB 的已知问题可能已解决，具体状态以该 KB 为准。

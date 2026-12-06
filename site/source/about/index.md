@@ -51,6 +51,8 @@ updated: 2026-12-05
 
 本站的 [系统版本与生命周期](/tools/lifecycle/) 提供 Linux、Windows、Windows Server 和 macOS 的版本日期、支持期限及官方下载入口。[域名注册与续费](/tools/deals/?view=domains) 分列普通首注、续费、促销条件和最低购买年限，并支持人民币和美元换算。
 
+[今日简报](/tools/) 汇总 GitHub、Kubernetes、Cloudflare、Go 和 CNCF 官方工程动态，支持按来源筛选，并提供 Solidot 中文科技新闻。[内核与安全公告](/tools/lifecycle/?view=lifecycle-news) 提供 Linux 内核稳定版与 LTS 更新，以及 Ubuntu 和 Kubernetes 的官方安全公告。
+
 ## 构建与维护
 
 站点源文件和主题一起保存在 [GitHub 仓库](https://github.com/dosbat/hexo-theme-dosbat)。提交更新后，GitHub Actions 执行检查与 Hexo 构建，再将生成的静态文件发布到 GitHub Pages。工具栏目的低频数据由 GitHub Actions 更新为静态 JSON，实时服务状态等数据由 Vercel 接口提供。

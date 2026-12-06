@@ -28,7 +28,7 @@ const radarPages = {
  'tools/index.html':['briefing','notices'],
  'tools/calc/index.html':['cron','raid','cidr','ports'],
  'tools/net/index.html':['ping','trace','tcp','ipv6','dns','mirrors'],
- 'tools/lifecycle/index.html':['systems','eol','patches','ops'],
+ 'tools/lifecycle/index.html':['systems','eol','patches','ops','lifecycle-news'],
  'tools/ai/index.html':['rank','models','benchmarks','local-models','ai-tools'],
  'tools/deals/index.html':['prices','cloud','domains','hardware'],
  'favorites/software/index.html':['cli','alternatives']

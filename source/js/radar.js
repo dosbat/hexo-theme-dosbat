@@ -507,6 +507,61 @@
     node.append(internal('manuals/docker/','Docker 手册'),internal('manuals/linux/','Linux 手册'),internal('manuals/','全部手册'));
     return node;
   }
+  function feedCard(title,items,source,filters = []) {
+    const section = el('section',null,'radar-column radar-feed-card');
+    section.append(el('h2',title,'radar-feed-heading'));
+    const content = el('div',null,'radar-feed-content');
+    function show(entries) {
+      if (!entries?.length) {
+        content.replaceChildren(note(entries ? '暂时没有符合筛选条件的更新。' : '这个来源暂不可用，请稍后刷新。'));
+        return;
+      }
+      const list=el('ul',null,'radar-feed-items');
+      for (const item of entries.slice(0,10)) {
+        const row=el('li');
+        const link=anchor(item.url,item.title,'radar-feed-title');
+        const meta=el('div',null,'radar-feed-meta');
+        if (item.source) meta.append(el('span',item.source,'radar-feed-source'));
+        const time=el('time',when(item.date.slice(0,10)));
+        time.dateTime=item.date;
+        meta.append(time);
+        row.append(link,meta);
+        list.append(row);
+      }
+      content.replaceChildren(list);
+    }
+    if (filters.length) {
+      const toolbar=el('div',null,'radar-feed-filters');
+      toolbar.setAttribute('role','group');
+      toolbar.setAttribute('aria-label','筛选工程动态来源');
+      content.setAttribute('aria-live','polite');
+      for (const [index,filter] of [{name:'全部',items}, ...filters].entries()) {
+        const button=el('button',filter.name,'radar-action');
+        button.type='button';
+        button.setAttribute('aria-pressed',String(index===0));
+        button.addEventListener('click',()=>{
+          for (const option of toolbar.children) option.setAttribute('aria-pressed',String(option===button));
+          show(filter.items);
+        });
+        toolbar.append(button);
+      }
+      section.append(toolbar);
+    }
+    show(items);
+    section.append(content);
+    if (source) section.append(anchor(source,'查看来源','radar-feed-footer'));
+    return section;
+  }
+  const lifecycleFeeds = [
+    ['Linux 内核版本','kernel','https://www.kernel.org/releases.html'],
+    ['Ubuntu 安全公告','ubuntu','https://ubuntu.com/security/notices'],
+    ['Kubernetes 安全公告','kubernetes','https://kubernetes.io/docs/reference/issues-security/official-cve-feed/']
+  ];
+  function lifecycleNews(target,payload) {
+    const grid=el('div',null,'radar-feed-grid radar-feed-lifecycle');
+    lifecycleFeeds.forEach(([title,key,url])=>grid.append(feedCard(title,payload[key],url)));
+    target.replaceChildren(grid);
+  }
   function briefing(target,payload) {
     const toolbar = el('div',null,'radar-brief-toolbar');
     const title = el('h2','大家都在看');
@@ -519,7 +574,7 @@
       ['Hacker News 热帖','hackernews',payload.hn,item=>[item.title,item.url,count(item.score)+' 分 · '+count(item.comments)+' 条评论']],
       [payload.githubSource==='search'?'GitHub AI 新项目（备用）':'GitHub 今日趋势','github',payload.github,
         item=>[item.name,item.url,item.periodStars==null?count(item.stars)+' Star':'今日 +'+count(item.periodStars)+' Star']],
-      ['V2EX 热门',null,payload.v2ex,item=>[item.title,item.url,count(item.comments)+' 条回复'],'https://www.v2ex.com/?tab=hot'],
+      ['V2EX 热门',null,payload.v2ex,item=>[item.title,item.url,(item.latest?'最新 · ':'')+count(item.comments)+' 条回复'],'https://www.v2ex.com/?tab=hot'],
       ['Hugging Face 每日论文',null,payload.papers,item=>[item.title,item.url,count(item.upvotes)+' 赞'],'https://huggingface.co/papers']
     ];
     for(const [title,logo,items,describe,source] of sections) {
@@ -531,7 +586,7 @@
       else if (!items?.length) section.append(note('该来源暂时没有可用数据。'));
       else {
         const list=el('ol',null,'radar-hot-list');
-        for(const [index,item] of items.entries()){
+        for(const [index,item] of items.slice(0,10).entries()){
           const [name,url,meta]=describe(item);
           const li=el('li');
           const marker=el('span',null,'radar-hot-dot');
@@ -548,7 +603,28 @@
       }
       wrapper.append(section);
     }
-    target.replaceChildren(toolbar,wrapper);
+    const feeds=el('div',null,'radar-feed-grid');
+    const official=feedCard('官方工程动态',payload.engineering?.items,null,payload.engineering?.sources);
+    if (payload.engineering?.missing?.length) {
+      official.append(note('以下来源暂未更新 · '+payload.engineering.missing.join('、')));
+    }
+    feeds.append(official,feedCard('中文科技精选',payload.solidot?.map(item=>({...item,source:'Solidot'})),'https://www.solidot.org/'));
+    const link=internal('tools/lifecycle/?view=lifecycle-news','查看内核与安全公告');
+    const updates=el('div',null,'radar-context-links');
+    updates.append(link);
+    target.replaceChildren(toolbar,wrapper,feeds,updates);
+    json(endpoint('lifecycle-news')).then(payload=>{
+      if (!target.contains(updates)) return;
+      const cutoff=Date.now()-14*86400000;
+      const recent=lifecycleFeeds.flatMap(([source,key])=>(payload[key] ?? [])
+        .filter(item=>Date.parse(item.date)>=cutoff)
+        .map(item=>({...item,source})))
+        .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+      if (!recent.length) return;
+      const card=feedCard('运维快讯',recent);
+      card.append(link);
+      updates.replaceWith(card);
+    }).catch(()=>{});
   }
   const releasePolicies = {
     ubuntu:'https://ubuntu.com/about/release-cycle', debian:'https://www.debian.org/releases/',
@@ -1058,6 +1134,7 @@
   }
 
   const renderers = { briefing, rank, prices, models:apiPricing, ops, eol, systems, cloud, mirrors, benchmarks, hardware, patches, notices,
+    'lifecycle-news': lifecycleNews,
     'local-models':localModels, 'ai-tools':aiTools, domains:domainPrices, ports,
     cli:(target,payload)=>projectTable(target,payload,'cli'),
     alternatives:(target,payload)=>projectTable(target,payload,'apps') };
@@ -1071,7 +1148,7 @@
     return 'rank:'+query;
   }
   const endpoint = name => name.startsWith('rank:') ? api + 'ai-rank?' + name.slice(5)
-    : ['briefing','mirrors'].includes(name) ? api + name
+    : ['briefing','mirrors','lifecycle-news'].includes(name) ? api + name
     : new URL((name === 'systems' ? 'eol' : ['cli','alternatives'].includes(name) ? 'toolbox' : name) + '.json',data);
   const updated = $('#radar-updated');
   const refresher = $('#radar-refresh');
