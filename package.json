@@ -48,7 +48,7 @@
   "scripts": {
     "demo:build": "node tools/build-demo.cjs",
     "demo:serve": "node tools/build-demo.cjs --serve",
-    "test": "node tools/test-content.cjs && node tools/test-search.cjs && node tools/test-migration.cjs && node tools/test-matrix.cjs && node tools/verify-build.cjs && node tools/test-ui-features.cjs && node tools/test-manual-hub.cjs",
+    "test": "node --test tools/test-radar-eol.cjs && node tools/test-content.cjs && node tools/test-search.cjs && node tools/test-migration.cjs && node tools/test-matrix.cjs && node tools/verify-build.cjs && node tools/test-ui-features.cjs && node tools/test-manual-hub.cjs",
     "test:matrix": "node tools/test-matrix.cjs",
     "site:build": "node tools/build-site.cjs",
     "site:serve": "node tools/build-site.cjs --serve"
