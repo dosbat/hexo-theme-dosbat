@@ -32,6 +32,7 @@ class Element {
     this.tag = tag;
     this.children = [];
     this.attributes = new Map();
+    this.listeners = new Map();
     this.dataset = {};
     this.textContent = '';
     this.value = '';
@@ -40,10 +41,15 @@ class Element {
   replaceChildren(...children) { this.children = children; }
   setAttribute(name,value) { this.attributes.set(name,value); }
   removeAttribute(name) { this.attributes.delete(name); }
-  addEventListener() {}
-  querySelectorAll() { return []; }
-  querySelector(tag) { return this.children.flatMap(child=>child instanceof Element
-    ? (child.tag===tag?[child]:[child.querySelector(tag)].filter(Boolean)) : [])[0] ?? null; }
+  addEventListener(event,listener) { this.listeners.set(event,listener); }
+  fire(event) { this.listeners.get(event)?.(); }
+  showModal() { this.open = true; }
+  focus() {}
+  querySelectorAll(tag) {
+    return this.children.filter(child=>child instanceof Element).flatMap(child=>
+      [...(child.tag===tag?[child]:[]),...child.querySelectorAll(tag)]);
+  }
+  querySelector(tag) { return this.querySelectorAll(tag)[0] ?? null; }
   add(tag) { const child = new Element(tag); this.append(child); return child; }
   createTHead() { return this.add('thead'); }
   createTBody() { return this.add('tbody'); }
@@ -75,27 +81,32 @@ async function render(instant = at) {
     }
   },{filename:'radar.js'});
   await new Promise(resolve=>setImmediate(resolve));
-  const body = target.querySelector('tbody');
-  assert.ok(body,'EOL table should render');
-  return (name,version)=>{
-    const row = body.children.find(({children})=>
-      children[0].querySelector('a')?.children[0].children.includes(name)&&children[1].textContent===version);
+  assert.ok(target.querySelector('tbody'),'EOL table should render');
+  const find = (name,version)=>{
+    const row = target.querySelector('tbody')?.children.find(({children})=>
+      children[0].querySelector('a')?.textContent===name&&children[0].querySelector('small')?.textContent===version);
     assert.ok(row,name+' '+version+' should render');
-    const [, ,active,regular,extended,status] = row.children;
-    const meter = status.children[0];
+    const [, ,phase,regular,extended,finish,action] = row.children;
+    action.querySelector('button').fire('click');
+    const dialog = target.querySelector('dialog');
+    const [,meter] = dialog.children;
     return {
-      active:active.textContent,regular:regular.textContent,extended:extended.textContent,
+      active:dialog.querySelectorAll('dd')[2].textContent,regular:regular.textContent,extended:extended.textContent,
+      phase:phase.children[0].textContent,end:finish.querySelector('strong').textContent,
       status:meter.children[0].textContent,expired:meter.className.split(' ').includes('expired'),
       progress:meter.querySelector('progress')
     };
   };
+  return Object.assign(find,{target});
 }
 
 test('December snapshot shows extended support and both dates for RabbitMQ and MariaDB',async()=>{
   const find = await render();
   const rabbit = find('RabbitMQ','4.2');
   assert.equal(rabbit.status,'常规维护已结束 · 延长支持剩余 1301 天');
+  assert.equal(rabbit.phase,'延长支持');
   assert.equal(rabbit.regular,'2026-07-31');
+  assert.equal(rabbit.end,'2030-07-01');
   assert.equal(rabbit.extended,'2030-06-30');
   assert.equal(rabbit.expired,false);
   assert.equal(rabbit.progress.value,129);
@@ -145,4 +156,42 @@ test('Missing dates, confirmed EOL and active-support dates have separate meanin
   const valkey = find('Valkey','9.2');
   assert.equal(valkey.active,'2029-11-19');
   assert.equal(valkey.status,'常规维护剩余 1808 天');
+});
+
+test('Ledger combines search, category and status filters and sorts end dates',async()=>{
+  const find = await render();
+  const {target} = find;
+  const search = target.querySelector('input');
+  const [category,phase] = target.querySelectorAll('select');
+  const rowCount = ()=>target.querySelector('tbody')?.children.length ?? 0;
+  const card = key=>target.querySelectorAll('button').find(button=>button.dataset.phase===key);
+  const dates = ()=>target.querySelector('tbody').children.map(row=>row.children[5].querySelector('strong').textContent);
+  assert.equal(rowCount(),8);
+  assert.equal(card('all').querySelector('strong').textContent,'8');
+  assert.equal(card('extended').querySelector('strong').textContent,'2');
+
+  card('extended').fire('click');
+  assert.equal(phase.value,'extended');
+  assert.equal(card('extended').attributes.get('aria-pressed'),'true');
+  assert.equal(rowCount(),2);
+  category.value='数据库';
+  category.fire('change');
+  assert.equal(rowCount(),1);
+  assert.equal(find('MariaDB','10.6').end,'2029-08-24');
+
+  search.value='rabbit 4.2';
+  search.fire('input');
+  assert.equal(rowCount(),0);
+  category.value='';
+  category.fire('change');
+  assert.equal(rowCount(),1);
+  assert.equal(find('RabbitMQ','4.2').phase,'延长支持');
+
+  search.value='';
+  search.fire('input');
+  const sort=target.querySelectorAll('button').find(button=>button.className==='radar-eol-sort');
+  sort.fire('click');
+  assert.deepEqual(dates(),['2029-08-24','2030-07-01']);
+  sort.fire('click');
+  assert.deepEqual(dates(),['2030-07-01','2029-08-24']);
 });
