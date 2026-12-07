@@ -160,3 +160,6 @@ vite.config.ts.timestamp-*
 
 # Generated production site
 .site-build/
+
+# Private author site checked out by GitHub Actions or local maintainers
+/site/

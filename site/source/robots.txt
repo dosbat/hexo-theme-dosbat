@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://dosbat.com/sitemap.xml

@@ -14,7 +14,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout public theme
+        uses: actions/checkout@v4
+      - name: Checkout private site content
+        uses: actions/checkout@v4
+        with:
+          repository: dosbat/dosbat-blog
+          token: ${{ secrets.BLOG_REPO_TOKEN }}
+          path: site
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22

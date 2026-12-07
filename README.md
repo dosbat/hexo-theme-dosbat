@@ -318,30 +318,31 @@ hexo server
 - **Pages 404**：确认部署到了正确仓库、`gh-pages` 分支存在、Pages 来源选择正确，以及构建已完成。
 - **部署显示连接重置或认证失败**：先解决到 GitHub 的网络连接或 Git 身份认证，再执行部署命令；这属于 Git 推送阶段的问题。
 
-## 本仓库的真实博客与域名部署
+## 作者博客与域名部署
 
-本仓库同时保存可独立安装的主题，以及作者公开博客的源文件。`site/source/_posts/` 是真实文章目录，`site/source/_data/bookmarks.yml` 是收藏夹数据。安装主题到其他 Hexo 站点时，不会自动导入作者文章。
+本仓库只公开可独立安装的主题代码，不保存 dosbat.com 的文章、收藏夹或站点配置。作者博客源码位于私有仓库 `dosbat/dosbat-blog`；GitHub Actions 构建时使用仓库 Secret `BLOG_REPO_TOKEN` 将它临时检出到 `site/`。安装主题到其他 Hexo 站点时，不会导入作者文章。
 
 在仓库根目录执行：
 
 ```bash
 npm ci
+# 先将有权限访问的 dosbat/dosbat-blog 检出到 site/
 npm run site:build
 npm run site:serve
 ```
 
-真实博客生成到 `.site-build/public/`，本地预览地址为 `http://localhost:4001/`。`site:build` 会重新创建生成目录，文章源文件仍保存在 `site/source/`。
+真实博客生成到 `.site-build/public/`，本地预览地址为 `http://localhost:4001/`。`site:build` 会重新创建生成目录，但不会复制或提交私有文章到本仓库。只开发公开主题时使用 `npm run demo:build`、`npm run demo:serve` 和 `npm test`，不需要访问私有仓库。
 
-仓库的 `.github/workflows/pages.yml` 在推送 `master` 后运行测试、构建真实博客并发布到 GitHub Pages。无需额外保存 GitHub Token。
+仓库的 `.github/workflows/pages.yml` 在推送 `master` 后运行测试、构建真实博客并发布到 GitHub Pages。工作流中的 `BLOG_REPO_TOKEN` 必须是仅限 `dosbat/dosbat-blog`、`Contents: Read-only` 的细粒度令牌。工作流也在每小时第 12、42 分钟运行，因此私有内容更新最迟约 30 分钟会进入下一次部署；需要立即发布时可手动运行 **Deploy blog to GitHub Pages**。
 
 1. 仓库 Settings → Pages → Source 选择 **GitHub Actions**。
 2. Custom domain 填写 `dosbat.com` 并保存。
 3. DNS 为根域添加四条 A 记录，主机记录均为 `@`：`185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`。切换根域会让 `dosbat.com` 展示本站，应替换 `@` 下冲突的旧网站解析，保留邮件等其他用途记录。
 4. 等待 Actions 部署完成、DNS 检查通过与证书签发完成，再启用 Enforce HTTPS。
 
-本站配置位于 `site/_config.yml`：`url: https://dosbat.com`、`root: /`。`site/source/CNAME` 同步保存域名。修改域名时同时更新以上配置和 GitHub Pages 设置；Actions 部署以 Pages 设置中的域名为准。
+本站配置位于私有仓库的 `_config.yml`：`url: https://dosbat.com`、`root: /`。`source/CNAME` 同步保存域名。修改域名时同时更新以上配置和 GitHub Pages 设置；Actions 部署以 Pages 设置中的域名为准。
 
-以后修改 `site/source/_posts/` 或主题文件，提交并推送后自动部署。在 Actions 中查看 **Deploy blog to GitHub Pages** 的 build / deploy 结果。分支部署方式和 Actions 部署方式择一使用。
+以后文章和站点内容只提交到私有 `dosbat-blog`，主题代码只提交到本仓库。主题推送会立即触发部署，私有内容由定时任务或手动运行工作流发布。在 Actions 中查看 **Deploy blog to GitHub Pages** 的 build / deploy 结果。
 
 ## 生产站点地图
 
@@ -349,7 +350,7 @@ npm run site:serve
 
 - 站点地图：`https://dosbat.com/sitemap.xml`
 - 搜索引擎发现入口：`https://dosbat.com/robots.txt`
-- 配置位置：`site/_config.yml` 的 `sitemap` 字段，包含文章、源文件页面、标签和分类；插件默认不收录主题生成器产生的手册详情路由。
+- 配置位置：私有仓库 `_config.yml` 的 `sitemap` 字段，包含文章、源文件页面、标签和分类；插件默认不收录主题生成器产生的手册详情路由。
 - 排除某篇文章：在 front matter 设置 `sitemap: false`。
 
 安装主题到其他 Hexo 博客时，需要在该博客根目录单独安装插件，而不是安装到主题目录：
@@ -362,7 +363,7 @@ hexo generate
 
 配置该博客的站点 `url` 和 `sitemap` 字段，并将 `robots.txt` 中的域名替换为自己的地址。上线后可将站点地图地址提交到自己的搜索引擎站长平台；生成站点地图不代表搜索引擎立即收录。
 
-生产站点使用 `pretty_urls.trailing_index: false`，规范链接和站点地图均采用目录地址。分享卡片优先使用文章的 `cover`，站点默认图片由 `site/_config.dosbat.yml` 中的 `social_image` 指定。
+生产站点使用 `pretty_urls.trailing_index: false`，规范链接和站点地图均采用目录地址。分享卡片优先使用文章的 `cover`，站点默认图片由私有仓库 `_config.dosbat.yml` 中的 `social_image` 指定。
 
 ## 运维工具箱
 
@@ -443,7 +444,7 @@ groups:
 | 页脚版权、主题链接、技术栈 | 主题 `layout/_partial/footer.ejs` |
 | 页脚布局与徽章配色 | 主题 `source/css/dosbat.css` 的 `Footer credits` 段 |
 
-本仓库作者站点的配置在 `site/_config.dosbat.yml`；通过 Git 安装到其他博客时，站点配置在博客根目录。当前页脚版权及徽章由模板直接定义，修改 `brand` 或旧版 `footer` 字段不会自动替换页脚版权。
+作者站点的配置在私有 `dosbat-blog/_config.dosbat.yml`；通过 Git 安装到其他博客时，站点配置在博客根目录。当前页脚版权及徽章由模板直接定义，修改 `brand` 或旧版 `footer` 字段不会自动替换页脚版权。
 
 ## 主题开发与示例站
 
@@ -467,7 +468,7 @@ source/css/      主题样式
 source/js/       交互和搜索缓存模块
 scripts/         Hexo helper、图标和生成器
 handbooks/       导入的 Linux 与技术速查资料
-site/            作者真实博客源文件与站点配置
+site/            Actions 构建时临时检出的私有作者站点（不纳入本仓库）
 lib/             内容排序、关联、树与配置规则
 scaffolds/       排障、手册和复盘模板
 tools/           示例站、测试、写作和迁移工具
