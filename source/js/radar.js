@@ -1559,13 +1559,16 @@
   }
   const viewButtons = [...root.querySelectorAll('[data-view]')];
   const panes = [...root.querySelectorAll('[data-view-pane]')];
+  const viewToolbar = $('[data-view-toolbar]');
   function readRadarView() {
     const requested = new URLSearchParams(location.search).get('view');
     const selected = viewButtons.some(button=>button.dataset.view===requested) ? requested : null;
     active=selected || firstView;
     viewButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===active)));
     panes.forEach(pane=>{pane.hidden=pane.dataset.viewPane!==active;});
-    const currencySlot = $('[data-view-pane=' + active + '] [data-currency-slot]');
+    if (viewToolbar) viewToolbar.hidden=viewToolbar.dataset.viewToolbar!==active;
+    const currencySlot = viewToolbar && !viewToolbar.hidden
+      ? viewToolbar : $('[data-view-pane=' + active + '] [data-currency-slot]');
     if (currencySlot && currencyControls && currencyControls.parentElement !== currencySlot) currencySlot.append(currencyControls);
     render();
   }
