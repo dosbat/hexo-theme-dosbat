@@ -1,28 +1,27 @@
 <%
 const toolGroups = [
-  ['每日必看', [['今日简报','tools/','brief','btc eth sol 行情 公告 新闻 状态',true]]],
-  ['运维与网络', [
-    ['镜像测速','tools/net/','net','http https mirror ubuntu debian alpine docker npm pypi maven 镜像源 响应耗时',true],
-    ['运维计算器','tools/calc/','calc','cron raid cidr 子网 掩码',true],
-    ['端口速查','tools/ports/','ports','port tcp udp redis'],
-    ['版本与生命周期','tools/lifecycle/','lifecycle','eol windows ubuntu linux 补丁']
+  ['运维速查', [
+    ['版本与生命周期','tools/lifecycle/','lifecycle','eol windows ubuntu linux 补丁','查版本支持与安全更新'],
+    ['端口速查','tools/ports/','ports','port tcp udp redis','查服务端口与暴露建议'],
+    ['运维计算器','tools/calc/','calc','cron raid cidr 子网 掩码','计算 Cron、RAID 与子网'],
+    ['镜像连通性','tools/net/','net','http https mirror ubuntu debian alpine docker npm pypi maven 镜像源 响应耗时 测速','查看镜像的 HTTP 探测结果']
   ]],
-  ['AI 与模型', [['AI 与模型','tools/ai/','ai','llm api ollama 模型 github skill clawhub 榜单',true]]],
-  ['选型与比价', [['全球比价','tools/deals/','deals','域名 云额度 chatgpt claude 价格',true]]]
+  ['资讯与选型', [
+    ['今日简报','tools/','brief','btc eth sol 行情 公告 新闻 状态','浏览服务状态与运维快讯'],
+    ['AI 与模型','tools/ai/','ai','llm api ollama 模型 github skill clawhub 榜单','查模型、榜单与 API 价格'],
+    ['全球比价','tools/deals/','deals','域名 云额度 chatgpt claude 价格','比较订阅、续费与硬件']
+  ]]
 ];
 const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
-const allTools = toolGroups.flatMap(([,links])=>links);
-const sections = overview ? toolGroups : [
-  ['常用工具',allTools.filter(link=>link[4])],
-  ['其他工具',allTools.filter(link=>!link[4])]
-];
 %>
 <div class="<%= overview ? 'tool-directory-groups' : 'tool-menu-list' %>" aria-label="工具栏目">
-  <% sections.forEach(([label,links])=>{ %>
+  <% toolGroups.forEach(([label,links])=>{ %>
     <section class="tool-menu-group" aria-label="<%= label %>">
-      <% if(overview){ %><h2 class="tool-menu-heading"><%= label %></h2><% } %>
-      <% links.forEach(([name,path,section,keywords,featured])=>{ %>
-      <a class="nav-link" href="<%= url_for(path) %>" data-tool-terms="<%= keywords %>"<% if(featured){ %> data-tool-featured<% } %><% if(page.radar_section===section){ %> aria-current="page"<% } %>><%= name %></a>
+      <<%= overview ? 'h2' : 'p' %> class="tool-menu-heading"><%= label %></<%= overview ? 'h2' : 'p' %>>
+      <% links.forEach(([name,path,section,keywords,description])=>{ %>
+      <a class="nav-link" href="<%= url_for(path) %>" data-tool-terms="<%= keywords %>"<% if(page.radar_section===section){ %> aria-current="page"<% } %>>
+        <span><%= name %></span><small><%= description %></small>
+      </a>
       <% }); %>
     </section>
   <% }); %>
