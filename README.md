@@ -428,7 +428,7 @@ groups:
         icon: https://hexo.io/icon/favicon-32x32.png
 ```
 
-收藏页启用 JavaScript 后可用空格分隔多个关键词，搜索名称、用途或域名。搜索词保存在链接的 `?q=` 参数中，可分享或一键清除。未配置收藏时页面展示空状态。品牌副标题通过 `brand_tagline` 配置，设置 `false` 可隐藏；`tag_cloud_limit` 可减少标签数量，侧边栏最多展示 10 个，全部标签始终可从 More 进入。
+收藏页启用 JavaScript 后可用空格分隔多个关键词，搜索名称、用途、域名或可选的 `tags` 标签。搜索词保存在链接的 `?q=` 参数中，可分享或一键清除。未配置收藏时页面展示空状态。品牌副标题通过 `brand_tagline` 配置，设置 `false` 可隐藏；`tag_cloud_limit` 可减少标签数量，侧边栏最多展示 10 个，全部标签始终可从 More 进入。
 
 ## 修改 Logo、页脚与技术栈
 

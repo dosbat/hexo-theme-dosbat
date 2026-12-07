@@ -24,6 +24,6 @@ for(const prefix of ['', '-subdir']){
  const related=read(prefix,'posts/tcp/index.html').match(/<aside class="related"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
  assert(related && !related.includes('<p>'));
  const post=read(prefix,'posts/tcp/index.html');assert(post.includes('post-tags'));assert(post.includes('code-copy'));
- assert(read(prefix,'favorites/index.html').includes('<h1>收藏</h1>'));
+ assert(read(prefix,'favorites/index.html').includes('<h1>资源收藏</h1>'));
 }
 console.log('Brand, logs archives, tag directory, manual routes, code windows, title-only related links and literal search excerpts verified.');

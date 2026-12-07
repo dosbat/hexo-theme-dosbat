@@ -652,74 +652,92 @@ groups:
   - name: 资讯与天文气象
     items:
       - name: 雪球
+        tags: [市场资讯]
         url: https://xueqiu.com/
         description: 查看市场行情和投资者讨论
         host: xueqiu.com
       - name: 少数派
+        tags: [技术资讯]
         url: https://sspai.com/
         description: 关注数字工具、个人效率与科技生活
         host: sspai.com
       - name: 律动 BlockBeats
+        tags: [市场资讯]
         url: https://www.theblockbeats.info/
         description: 跟踪区块链行业新闻与项目动态
         host: theblockbeats.info
       - name: 奇客 Solidot
+        tags: [技术资讯]
         url: https://www.solidot.org/
         description: 阅读开源、互联网与科学技术新闻
         host: solidot.org
       - name: SpaceX
+        tags: [航天]
         url: https://www.spacex.com/
         description: 查看 SpaceX 发射任务、直播及资料
         host: spacex.com
       - name: 全球光污染地图
+        tags: [观星]
         url: https://www.lightpollutionmap.info/
         description: 查看各地夜间光污染，辅助选择观星地点
         host: lightpollutionmap.info
       - name: Stellarium Web
+        tags: [观星]
         url: https://stellarium-web.org/
         description: 在浏览器中查找星座、行星和其他天体
         host: stellarium-web.org
       - name: Stellarium
+        tags: [观星]
         url: https://stellarium.org/
         description: 开源桌面星图与天象模拟软件
         host: stellarium.org
       - name: Heavens-Above
+        tags: [观星]
         url: https://heavens-above.com/
         description: 查询国际空间站与人造卫星的可见过境
         host: heavens-above.com
       - name: 天文通
+        tags: [观星]
         url: https://laysky.com/
         description: 查看中文观星预报、云量和天象提醒
         host: laysky.com
       - name: NASA Worldview
+        tags: [卫星影像]
         url: https://worldview.earthdata.nasa.gov/
         description: 浏览 NASA 的地球观测卫星图层
         host: worldview.earthdata.nasa.gov
       - name: Zoom Earth
+        tags: [天气]
         url: https://zoom.earth/
         description: 查看卫星云图、风暴和天气系统
         host: zoom.earth
       - name: earth.nullschool
+        tags: [天气]
         url: https://earth.nullschool.net/
         description: 以动态地图呈现风场、洋流等全球数据
         host: earth.nullschool.net
       - name: Windy
+        tags: [天气]
         url: https://www.windy.com/
         description: 查看风、雨、云等气象预报图层
         host: windy.com
       - name: Ventusky
+        tags: [天气]
         url: https://www.ventusky.com/
         description: 浏览气温、气压、风场和降水预报
         host: ventusky.com
       - name: NASA Eyes
+        tags: [航天]
         url: https://eyes.nasa.gov/
         description: 交互探索行星、地球和太空任务
         host: eyes.nasa.gov
       - name: Clear Outside
+        tags: [观星]
         url: https://clearoutside.com/
         description: 查询观星地点的逐小时云量和天气
         host: clearoutside.com
       - name: SunCalc
+        tags: [观星]
         url: https://www.suncalc.org/
         description: 计算指定地点的日出、日落和太阳方位
         host: suncalc.org
@@ -788,31 +806,37 @@ groups:
         icon: https://img.icons8.com/stickers/50/sms.png
         host: mianfeijiema.com
       - name: BccTo
+        tags: [通信]
         url: https://rootsh.com/
         description: 临时邮箱、10分钟邮箱、十分钟邮箱、临时邮Email
         icon: https://rootsh.com/static/favicon.ico?v=598f17c2c19068c994ff5cd290e34687
         host: rootsh.com
       - name: Moakt Email
+        tags: [通信]
         url: https://www.moakt.com/zh
         description: 临时邮箱
         icon: https://img.icons8.com/color/50/apple-mail.png
         host: moakt.com
       - name: 临时邮箱
         url: https://www.linshiyouxiang.net/
+        tags: [通信]
         description: 临时邮箱
         icon: https://www.linshiyouxiang.net/public/zh-CN/img/favicon.ico?11
         host: linshiyouxiang.net
       - name: 临时邮箱
         url: https://gmail.pm/
+        tags: [通信]
         description: Gmail 临时免费邮箱
         icon: https://gmail.pm/yxlogo.png
         host: gmail.pm
       - name: Mohmal
+        tags: [通信]
         url: https://www.mohmal.com/zh/inbox
         description: Mohmal |一次性臨時電子郵件
         icon: https://img.icons8.com/flat-round/50/secured-letter.png
         host: mohmal.com
       - name: DropMail
+        tags: [通信]
         url: https://dropmail.me/zh/
         description: 临时电子邮件。10 分钟及以上的电子邮件
         icon: https://img.icons8.com/plasticine/50/filled-message.png
