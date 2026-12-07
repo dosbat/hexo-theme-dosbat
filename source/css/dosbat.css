@@ -723,6 +723,7 @@ body[data-search-enabled="false"] [data-search]{display:none!important}.home-fir
 }
 @media(prefers-reduced-motion:reduce){.logs-toggle{transition:none}}
 
+
 /* Compact reading dock. */
 .floating {
   flex-direction: row;
