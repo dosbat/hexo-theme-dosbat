@@ -206,7 +206,8 @@ node tools/new-content.cjs --site /path/to/hexo-site --type postmortem --title "
 
 文章顶部默认将标题、摘要、分类、标签和阅读时间集中在一张横幅卡片中。背景复用主题的线框图标，根据 `domains` 中与文章分类同名的条目选取 `icon`，其余使用通用图案。适配深浅主题，无需外部图片。
 
-全部文章、分类、标签文章列表、归档、收藏、手册和工具栏目共用紧凑的顶部卡片。分类页从 `domains` 读取同名领域的图标和简介。普通页面可在 front matter 设置 `heading_icon` 启用卡片。关于页可选用 `layout: about`，以 `headline`、`intro` 和 `related_links` 配置首屏介绍及导航卡片。每张卡片支持 `title`、`path`、`icon`、`description`，正文继续使用 Markdown，无额外依赖。
+全部文章、分类、标签文章列表、归档、收藏、手册和工具栏目共用紧凑的顶部卡片。分类页从 `domains` 读取同名领域的图标和简介。普通页面也可在 front matter 设置 `heading_icon`，例如使用 `info` 为「关于」页启用卡片。
+matter 设置 `heading_icon` 启用卡片。关于页可选用 `layout: about`，以 `headline`、`intro` 和 `related_links` 配置首屏介绍及导航卡片。每张卡片支持 `title`、`path`、`icon`、`description`，正文继续使用 Markdown，无额外依赖。
 
 页面可在 front matter 中填写 `related_links`，为「浏览本站」卡片指定 `title`、站内 `path`、`icon` 和 `description`。桌面端显示在正文旁，手机端显示在正文下方。
 
