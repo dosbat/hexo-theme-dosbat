@@ -14,7 +14,7 @@
   <section class="library-panel">
     <h2><%- ds_icon('clock') %>最近更新</h2>
     <% recent.slice(0,3).forEach(p=>{ %>
-    <a class="recent-doc" href="<%- url_for(p.path) %>"><b><%= p.title %></b><time datetime="<%= date(p.updated||p.date,'YYYY-MM-DD') %>"><%= isArchive?'更新 ':'' %><%= date(p.updated||p.date,'YYYY-MM-DD') %></time></a>
+    <a class="recent-doc" href="<%- url_for(p.path) %>"><b><%= p.title %></b><time datetime="<%= date(ds_updated(p),'YYYY-MM-DD') %>"><%= isArchive?'更新 ':'' %><%= date(ds_updated(p),'YYYY-MM-DD') %></time></a>
     <% }); %>
   </section>
 </aside>

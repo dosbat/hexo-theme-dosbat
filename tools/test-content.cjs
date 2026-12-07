@@ -16,6 +16,8 @@ assert.equal(description.text('使用`Django`和`Python`。'),'使用Django和Py
 assert.equal(description.html('``a < b`` <img onerror=alert(1)>'),'<code>a &lt; b</code> &lt;img onerror=alert(1)&gt;');
 assert.equal(description.html('普通摘要'),'普通摘要');
 const post=(slug,extra={})=>({slug,path:'posts/'+slug+'/',title:slug,date:new Date('2026-01-01'),updated:new Date('2026-02-01'),tags:[],...extra});
+assert.equal(c.effectiveDate(post('implicit',{raw:'---\ntitle: implicit\ndate: 2026-01-01\n---\n'})).toISOString(),'2026-01-01T00:00:00.000Z');
+assert.equal(c.effectiveDate(post('explicit',{raw:'---\ntitle: explicit\ndate: 2026-01-01\nupdated: 2026-02-01\n---\n'})).toISOString(),'2026-02-01T00:00:00.000Z');
 assert.equal(c.config({recent_posts:0,featured_docs:0,tag_cloud_limit:0}).recent_posts,0);
 assert.equal(c.config({recent_posts:-1}).recent_posts,9);
 assert.equal(c.config({since:2020}).since,'2020-01-01');

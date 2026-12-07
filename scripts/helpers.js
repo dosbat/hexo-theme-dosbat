@@ -8,8 +8,9 @@ hexo.extend.helper.register('ds_config',function(){return data.config(this.theme
 hexo.extend.helper.register('ds_text',value=>data.plain(description.text(value)));
 hexo.extend.helper.register('ds_summary',p=>data.plain(description.text(p.description)||p.excerpt||p.content).slice(0,140));
 hexo.extend.helper.register('ds_minutes',p=>Math.max(1,Math.ceil(data.plain(p.content).length/450)));
+hexo.extend.helper.register('ds_updated',p=>data.effectiveDate(p));
 hexo.extend.helper.register('ds_posts',function(){return this.site.posts.sort('date',-1).toArray();});
-hexo.extend.helper.register('ds_recent',function(){return this.site.posts.toArray().sort((a,b)=>Number(b.updated)-Number(a.updated)||Number(b.date)-Number(a.date)||a.path.localeCompare(b.path));});
+hexo.extend.helper.register('ds_recent',function(){return this.site.posts.toArray().sort((a,b)=>Number(data.effectiveDate(b))-Number(data.effectiveDate(a))||Number(b.date)-Number(a.date)||a.path.localeCompare(b.path));});
 hexo.extend.helper.register('ds_docs',function(){return data.documents(this.site.pages);});
 hexo.extend.helper.register('ds_doc_tree',function(){return data.docTree(this.site.pages);});
 hexo.extend.helper.register('ds_series',function(){return data.seriesPages(this.site.posts,this.site.pages);});

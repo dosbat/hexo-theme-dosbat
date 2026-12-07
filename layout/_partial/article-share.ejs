@@ -10,7 +10,7 @@
     <dl class="article-share-meta">
       <% if(author){ %><div><dt>作者</dt><dd><%= author %></dd></div><% } %>
       <% if(page.date){ %><div><dt>发布于</dt><dd><time datetime="<%= date_xml(page.date) %>"><%= date(page.date,'YYYY-MM-DD') %></time></dd></div><% } %>
-      <% if(page.updated){ %><div><dt>更新于</dt><dd><time datetime="<%= date_xml(page.updated) %>"><%= date(page.updated,'YYYY-MM-DD') %></time></dd></div><% } %>
+      <% if(ds_updated(page)){ %><div><dt>更新于</dt><dd><time datetime="<%= date_xml(ds_updated(page)) %>"><%= date(ds_updated(page),'YYYY-MM-DD') %></time></dd></div><% } %>
       <% if(license){ %><div><dt>许可协议</dt><dd><% if(licenseUrl){ %><a href="<%= licenseUrl %>" rel="license"><%= license %></a><% }else{ %><%= license %><% } %></dd></div><% } %>
     </dl>
     <div class="article-share-actions js-only">

@@ -331,7 +331,7 @@ npm run site:build
 npm run site:serve
 ```
 
-真实博客生成到 `.site-build/public/`，本地预览地址为 `http://localhost:4001/`。`site:build` 会重新创建生成目录，但不会复制或提交私有文章到本仓库。只开发公开主题时使用 `npm run demo:build`、`npm run demo:serve` 和 `npm test`，不需要访问私有仓库。
+真实博客生成到 `.site-build/public/`，本地预览地址默认为 `http://localhost:4000/`；需要更换端口时可执行 `node tools/build-site.cjs --serve --port 4001`。`site:build` 会重新创建生成目录，但不会复制或提交私有文章到本仓库。只开发公开主题时使用 `npm run demo:build`、`npm run demo:serve` 和 `npm test`，不需要访问私有仓库。
 
 仓库的 `.github/workflows/pages.yml` 在推送 `master` 后运行测试、构建真实博客并发布到 GitHub Pages。工作流中的 `BLOG_REPO_TOKEN` 必须是仅限 `dosbat/dosbat-blog`、`Contents: Read-only` 的细粒度令牌。工作流也在每小时第 12、42 分钟运行，因此私有内容更新最迟约 30 分钟会进入下一次部署；需要立即发布时可手动运行 **Deploy blog to GitHub Pages**。
 

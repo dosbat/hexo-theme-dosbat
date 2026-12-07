@@ -1,6 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),Hexo=require('hexo');
 const root=path.resolve(__dirname,'..'),base=path.join(root,'.site-build');
+const portIndex=process.argv.indexOf('--port');
+const requestedPort=portIndex>=0?Number(process.argv[portIndex+1]):4000;
+if(!Number.isInteger(requestedPort)||requestedPort<1||requestedPort>65535)throw Error('Invalid --port value');
 if(path.dirname(base)!==root||path.basename(base)!=='.site-build')throw Error('Unsafe site build path');
 fs.rmSync(base,{recursive:true,force:true});fs.mkdirSync(base,{recursive:true});
 for(const name of ['_config.yml','_config.dosbat.yml','source'])fs.cpSync(path.join(root,'site',name),path.join(base,name),{recursive:true});
@@ -23,4 +26,4 @@ async function buildSearch(){
     await pagefind.close();
   }
 }
-(async()=>{const hexo=new Hexo(base);let errors=0;const log=hexo.log.error.bind(hexo.log);hexo.log.error=(...args)=>{errors++;log(...args);};try{await hexo.init();await hexo.call('generate',{force:true});if(errors)throw Error('Hexo reported '+errors+' errors');await buildSearch();if(process.argv.includes('--serve'))await hexo.call('server',{port:4001,static:true});}finally{if(!process.argv.includes('--serve'))await hexo.exit();}})().catch(error=>{console.error(error);process.exitCode=1;});
+(async()=>{const hexo=new Hexo(base);let errors=0;const log=hexo.log.error.bind(hexo.log);hexo.log.error=(...args)=>{errors++;log(...args);};try{await hexo.init();await hexo.call('generate',{force:true});if(errors)throw Error('Hexo reported '+errors+' errors');await buildSearch();if(process.argv.includes('--serve'))await hexo.call('server',{port:requestedPort,static:true});}finally{if(!process.argv.includes('--serve'))await hexo.exit();}})().catch(error=>{console.error(error);process.exitCode=1;});

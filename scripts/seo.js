@@ -1,6 +1,6 @@
 'use strict';
 
-const { array } = require('../lib/content');
+const { array, effectiveDate } = require('../lib/content');
 
 function pageUrl(context, route) {
   const url = new URL(context.url_for(route), context.config.url);
@@ -52,7 +52,7 @@ hexo.extend.helper.register('ds_seo', function (page) {
       image,
       author: author ? { '@type': 'Person', name: author } : undefined,
       datePublished: page.date ? this.date_xml(page.date) : undefined,
-      dateModified: page.updated ? this.date_xml(page.updated) : undefined,
+      dateModified: effectiveDate(page) ? this.date_xml(effectiveDate(page)) : undefined,
       articleSection: array(page.categories)[0]?.name || page.handbook_title || page.doc_group,
       inLanguage: this.config.language,
       mainEntityOfPage: canonical
