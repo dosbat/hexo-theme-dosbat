@@ -1605,3 +1605,9 @@ main.wrap { position: relative; }
 }
 .hero-briefing svg{width:17px;height:17px;color:var(--accent)}
 .hero-briefing:is(:hover,:focus-visible){border-color:var(--accent);background:var(--soft)}
+
+/* Task groups in the tools menu */
+.tool-menu-options .tool-menu-group+.tool-menu-group{border-top:1px solid var(--line);margin-top:5px;padding-top:5px}
+.tool-menu-options .tool-menu-heading{padding-inline:11px;margin:3px 0;font-size:11px;font-weight:650}
+.tool-menu-options .nav-link{display:grid;gap:1px;align-content:center}
+.tool-menu-options .nav-link small,.tool-directory-groups .nav-link small{display:block;color:var(--muted);font-size:11px;font-weight:400}
