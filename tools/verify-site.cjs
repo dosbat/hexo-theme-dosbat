@@ -244,8 +244,9 @@ for(const route of ['manuals/linux/grep/index.html','manuals/technical/bash/inde
 }
 const about=read('about/index.html');
 assert(about.includes('建站历程')&&about.includes('Pagefind'));
-const aboutGuide=about.match(/<nav class="about-links" aria-label="浏览本站">[\s\S]*?<\/nav>/)?.[0];
-assert(aboutGuide && about.indexOf(aboutGuide)<about.indexOf('<article class="about-content prose">'));
+const aboutGuide=about.match(/<aside class="related related-guide"[^>]*>[\s\S]*?<\/aside>/)?.[0];
+assert(aboutGuide?.includes('浏览本站')&&about.includes('class="toc"'));
+assert(about.includes('工程经验，随时可查')&&about.includes('记录编程、网络、系统运维和弱电工程中的配置、排障与实践。'));
 assert.deepEqual([...aboutGuide.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),
  ['/archives/','/manuals/','/tools/all/','/favorites/']);
 assert(about.includes('href="/tools/ports/">端口速查')&&about.includes('href="/tools/net/">镜像连通性'));
