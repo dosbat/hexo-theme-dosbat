@@ -16,6 +16,7 @@ const shapes={
   "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
   "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 2v6m10-6v6M3 11h18\"/>",
   "tag": "<path d=\"M3 3h8l10 10-8 8L3 11Z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1\"/>",
+  "external-link": '<path d="M13 5h6v6m0-6-8 8m6 0v6H5V7h6"/>',
   "chevron": "<path d=\"m9 5 7 7-7 7\"/>",
   "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>",
   "chevron-up": "<path d=\"m6 15 6-6 6 6\"/>",
