@@ -4,5 +4,9 @@
     <label>传输协议<select id="radar-port-protocol"><option value="">全部协议</option><option>TCP</option><option>UDP</option></select></label>
     <label>公网访问<select id="radar-port-exposure"><option value="">全部</option><option value="restricted">避免或禁止直接暴露</option></select></label>
   </div>
+  <div class="radar-port-examples" aria-label="端口查询示例">
+    <% ['22','53','443','Redis'].forEach(value=>{ %><button class="radar-action" type="button" data-port-example="<%= value %>"><%= value %></button><% }); %>
+    <button class="radar-action" type="button" id="radar-port-clear">清除筛选</button>
+  </div>
   <div class="radar-content" data-output="ports"></div>
 </section>
