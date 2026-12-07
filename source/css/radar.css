@@ -1,4 +1,8 @@
 .radar{padding:24px 0 12px;max-width:1180px;margin:auto}
+.radar[data-radar-key="lifecycle"]>.library-heading{padding-block:7px;margin-bottom:10px}
+.radar[data-radar-key="lifecycle"] .library-heading h1{margin-bottom:2px;line-height:1.2}
+.radar[data-radar-key="lifecycle"] .library-heading-description{max-width:none}
+@media(min-width:850px){.radar[data-radar-key="lifecycle"] .library-heading-description{white-space:nowrap}}
 main:has(>.radar)+footer{margin-top:12px}
 .radar [hidden]{display:none!important}
 .radar-controls{display:flex;gap:2px;padding:3px;margin:0;border:1px solid var(--line);border-radius:9px;background:var(--surface)}

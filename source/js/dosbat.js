@@ -549,6 +549,22 @@
     img.addEventListener('error', fail, { once: true });
     if (img.complete && !img.naturalWidth) fail();
   });
+  const archiveIndex = $('.logs-index');
+  if (archiveIndex) {
+    function openArchiveYear(hash) {
+      const year = /^#logs-\d{4}$/.test(hash) && document.getElementById(hash.slice(1));
+      if (year) year.open = true;
+      return year;
+    }
+    archiveIndex.addEventListener('click',event=>{
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a');
+      if (link) openArchiveYear(link.hash);
+    });
+    addEventListener('hashchange',()=>openArchiveYear(location.hash));
+    const initialYear = openArchiveYear(location.hash);
+    if (initialYear) initialYear.scrollIntoView();
+  }
   const bookmarkQuery = $('#bookmark-query');
   if (bookmarkQuery) {
     const normalize = value => value.normalize('NFKC').toLocaleLowerCase();

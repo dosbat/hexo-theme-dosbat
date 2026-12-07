@@ -244,10 +244,14 @@ for(const route of ['manuals/linux/grep/index.html','manuals/technical/bash/inde
 }
 const about=read('about/index.html');
 assert(about.includes('建站历程')&&about.includes('Pagefind'));
-const aboutGuide=about.match(/<aside class="related related-guide"[^>]*>[\s\S]*?<\/aside>/)?.[0];
-assert(aboutGuide?.includes('浏览本站'));
+const aboutGuide=about.match(/<nav class="about-links" aria-label="浏览本站">[\s\S]*?<\/nav>/)?.[0];
+assert(aboutGuide && about.indexOf(aboutGuide)<about.indexOf('<article class="about-content prose">'));
 assert.deepEqual([...aboutGuide.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),
- ['/articles/','/manuals/','/tools/calc/','/favorites/']);
+ ['/archives/','/manuals/','/tools/all/','/favorites/']);
+assert(about.includes('href="/tools/ports/">端口速查')&&about.includes('href="/tools/net/">镜像连通性'));
+const archive=read('archives/index.html');
+assert(archive.includes('aria-label="年份索引"')&&archive.includes('href="#logs-2023"'));
+assert(archive.includes('class="logs-month"')&&archive.includes('按发布日期倒序')&&/更新 \d{4}-\d{2}-\d{2}/.test(archive));
 const footer=home.split('<footer class="site-footer">')[1].split('</footer>')[0];
 assert(!/atom\.xml|rss\.xml|footer-status|手册条目/.test(footer),'Footer excludes feeds and content counts');
 assert(footer.includes('footer-credit-line')&&footer.includes('footer-stack'));

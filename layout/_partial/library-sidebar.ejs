@@ -1,1 +1,20 @@
-<aside class="library-sidebar" aria-label="索引辅助导航"><section class="library-panel glass js-only"><h2><%- ds_icon('search') %>快速查找</h2><button class="hero-search" data-search><%- ds_icon('search') %>搜索知识库…<kbd>/</kbd></button></section><section class="library-panel"><h2><%- ds_icon('folder') %>领域目录</h2><% ds_domains().forEach(d=>{ %><a class="category-link" href="<%- url_for(d.path) %>"><%- ds_icon(d.icon) %><span><%= d.name %></span><span><%= d.count %></span></a><% }); %></section><section class="library-panel"><h2><%- ds_icon('clock') %>最近更新</h2><% (docs?ds_docs():ds_posts()).slice(0,3).forEach(p=>{ %><a class="recent-doc" href="<%- url_for(p.path) %>"><b><%= p.title %></b><time><%= date(p.updated||p.date,'YYYY-MM-DD') %></time></a><% }); %></section></aside>
+<% const isArchive=typeof archive!=='undefined'&&archive;
+   const recent=docs?ds_docs():isArchive?ds_recent():ds_posts(); %>
+<aside class="library-sidebar" aria-label="索引辅助导航">
+  <section class="library-panel glass js-only">
+    <h2><%- ds_icon('search') %><%= isArchive?'全站搜索':'快速查找' %></h2>
+    <button class="hero-search" data-search><%- ds_icon('search') %>搜索知识库…<kbd>/</kbd></button>
+  </section>
+  <section class="library-panel">
+    <h2><%- ds_icon('folder') %>领域目录</h2>
+    <% ds_domains().forEach(d=>{ %>
+    <a class="category-link" href="<%- url_for(d.path) %>"><%- ds_icon(d.icon) %><span><%= d.name %></span><span><%= d.count %></span></a>
+    <% }); %>
+  </section>
+  <section class="library-panel">
+    <h2><%- ds_icon('clock') %>最近更新</h2>
+    <% recent.slice(0,3).forEach(p=>{ %>
+    <a class="recent-doc" href="<%- url_for(p.path) %>"><b><%= p.title %></b><time datetime="<%= date(p.updated||p.date,'YYYY-MM-DD') %>"><%= isArchive?'更新 ':'' %><%= date(p.updated||p.date,'YYYY-MM-DD') %></time></a>
+    <% }); %>
+  </section>
+</aside>

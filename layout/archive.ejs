@@ -6,29 +6,46 @@ const heading=ds_archive_title(page);
 %>
 <div class="library-layout archive-layout">
   <div class="library-content">
-    <%- partial('_partial/library-heading', {motif:'calendar', title:heading, description:entries.length+' 篇记录，按发布时间倒序排列。'}) %>
+    <%- partial('_partial/library-heading', {motif:'calendar', title:heading, description:entries.length+' 篇文章 · 按发布日期倒序'}) %>
+    <% if(years.size){ %>
+    <nav class="logs-index" aria-label="年份索引">
+      <% years.forEach((posts,year)=>{ %>
+      <a href="#logs-<%= year %>"><b><%= year %></b><span><%= posts.length %> 篇</span></a>
+      <% }); %>
+    </nav>
+    <% } %>
     <section class="logs-archive" aria-label="按年份浏览文章">
-      <% let position=0; years.forEach((posts,year)=>{ %>
+      <% let position=0; years.forEach((posts,year)=>{
+        const months=new Map();
+        posts.forEach(item=>{
+          const month=posts.length>=24 ? date(item.date,'M') : '';
+          if(!months.has(month)) months.set(month,[]);
+          months.get(month).push(item);
+        });
+      %>
       <details class="logs-year" id="logs-<%= year %>"<% if(position++===0){ %> open<% } %>>
         <summary>
           <span class="logs-folder"><%- ds_icon('folder') %></span>
-          <h2 class="logs-path">/logs/<%= year %></h2>
+          <h2><%= year %> 年</h2><span class="logs-path">/logs/<%= year %></span>
           <span class="logs-count"><%= posts.length %> 篇</span>
           <span class="logs-toggle"><%- ds_icon('chevron-down') %></span>
         </summary>
+        <% months.forEach((items,month)=>{ %>
+        <% if(month){ %><h3 class="logs-month"><%= month %> 月</h3><% } %>
         <ul class="logs-entries">
-          <% posts.forEach(item=>{ %>
+          <% items.forEach(item=>{ %>
           <li><a class="logs-entry" href="<%- url_for(item.path) %>">
-            <time class="logs-date" datetime="<%= date(item.date,'YYYY-MM-DD') %>"><%= date(item.date,'MM-DD') %></time>
+            <time class="logs-date" datetime="<%= date(item.date,'YYYY-MM-DD') %>" aria-label="发布于 <%= date(item.date,'YYYY-MM-DD') %>"><%= date(item.date,'MM-DD') %></time>
             <span class="logs-title"><%= item.title %></span>
             <span class="logs-category"><%= item.categories.toArray().map(c=>c.name).join(' / ')||'笔记' %></span>
           </a></li>
           <% }); %>
         </ul>
+        <% }); %>
       </details>
       <% }); if(!entries.length){ %><p class="empty">还没有归档记录，写下第一篇工程笔记。</p><% } %>
     </section>
     <% if(page.total>1){ %><nav class="pager" aria-label="归档分页"><%- paginator({prev_text:'上一页',next_text:'下一页'}) %></nav><% } %>
   </div>
-  <%- partial('_partial/library-sidebar',{docs:false}) %>
+  <%- partial('_partial/library-sidebar',{docs:false, archive:true}) %>
 </div>
