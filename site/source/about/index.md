@@ -1,8 +1,6 @@
 ---
 title: 关于本站
-layout: about
-headline: 工程经验，随时可查
-intro: 记录编程、网络、系统运维和弱电工程中的配置、排障与实践。
+heading_icon: info
 description: Dosbat 是基于 Hexo 与自研 Dosbat 主题构建的工程知识库，收录工程实践、技术手册与排障记录，并提供运维与网络工具。
 date: 2026-12-02 09:00:00
 updated: 2026-12-07
@@ -24,6 +22,10 @@ related_links:
     icon: bookmark
     description: 常用文档、项目与工具
 ---
+## 工程经验，随时可查
+
+记录编程、网络、系统运维和弱电工程中的配置、排障与实践。
+
 ## 内容与写作
 
 这里是 Dosbat 的个人工程知识库。文章尽量写清环境、现象、检查过程和验证结果，方便下次遇到同类问题时复用。归档按发布日期排列，可从年份索引展开对应列表；长列表按月分段。「最近更新」显示更新日期。
@@ -46,6 +48,6 @@ related_links:
 
 ## 反馈与资料许可
 
-欢迎通过 [GitHub Issues](https://github.com/dosbat/hexo-theme-dosbat/issues) 反馈问题，或提交 Pull Request 改进。
+遇到问题或有改进建议，欢迎在 [GitHub Issues](https://github.com/dosbat/hexo-theme-dosbat/issues) 留言，也可以提交 Pull Request。想直接联系作者，可发邮件至 [dosbat666@gmail.com](mailto:dosbat666@gmail.com)。
 
 手册中的部分资料来自 [linux-command](https://github.com/jaywcjlove/linux-command) 与 [Quick Reference](https://github.com/jaywcjlove/reference)，相应许可随项目保留。主题代码的 MIT 许可适用于主题代码；文章、图片与第三方内容遵循各自原有许可。
