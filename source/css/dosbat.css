@@ -987,8 +987,8 @@ body[data-search-enabled="false"] [data-search]{display:none!important}.home-fir
 .bookmark-search-clear{flex:none;border:0;background:transparent;color:var(--text);font:inherit;font-size:12px;min-height:32px;padding:2px 4px;cursor:pointer}
 .bookmark-search-clear:hover{text-decoration:underline}
 .bookmark-search-clear[hidden]{display:none}
-.bookmark-software-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;width:fit-content;color:var(--text);font-size:13px}
-.bookmark-software-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.bookmark-software-link{display:inline-flex;flex:none;align-items:center;gap:7px;min-height:42px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap}
+.bookmark-software-link:is(:hover,:focus-visible){border-color:var(--accent);background:var(--hover)}
 .bookmark-software-link .i{width:14px;height:14px;flex:none;color:var(--accent)}
 .bookmarks-layout{display:grid;grid-template-columns:166px minmax(0,1fr);gap:28px;align-items:start}
 .bookmark-categories{display:grid;gap:3px;position:sticky;top:105px;max-height:calc(100dvh - 130px);overflow-y:auto;scrollbar-width:thin;padding:1px 1px 8px}
@@ -1050,7 +1050,7 @@ html.dark .stack-badge img { background: #e2e8f0; border-radius: 2px; padding: 1
   .bookmarks-heading h1{font-size:20px}
   .bookmarks-tools{flex-wrap:wrap}
   .bookmark-search{flex-basis:100%;max-width:none}
-  .bookmark-software-link{min-height:32px}
+  .bookmark-software-link{min-height:44px}
   .bookmarks-layout{display:block}
   .bookmark-categories{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;max-height:none;padding:6px 1px 7px;margin-bottom:12px;top:64px;z-index:5;background:var(--bg)}
   .bookmark-categories a{flex:none;min-height:36px;padding:5px 10px;border-color:var(--line);background:var(--surface);gap:8px}
