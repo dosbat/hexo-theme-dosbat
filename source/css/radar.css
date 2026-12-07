@@ -348,3 +348,30 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
   .radar-eol-filters input{grid-column:1/-1}
   .radar-eol-panel .radar-table :is(th,td):first-child{padding-inline-start:13px}
 }
+
+/* Tool controls and compact result tables */
+#radar-brief-ops-summary{margin-bottom:12px}
+#radar-market{margin-bottom:14px}
+#radar-market .radar-market-card{padding-block:6px}
+#radar-briefing .radar-feed-grid>.radar-column{grid-column:1/-1}
+.radar-rank-more{padding:4px 0 8px}
+.radar-rank-more summary{width:fit-content;min-height:36px;padding:5px 0;color:var(--accent);cursor:pointer}
+.radar-port-examples,.radar-eol-extra-filters,.radar-result-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:8px 0}
+.radar-port-examples .radar-action,.radar-eol-extra-filters .radar-action,.radar-copy-result{min-height:36px}
+.radar-eol-extra-filters [aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.radar-eol-pill[data-phase=security]{--phase:var(--sub)}
+.radar-copy-feedback,.radar-price-original,.radar-score-context small{color:var(--text);font-size:12px}
+.radar-price-original,.radar-score-context small{display:block}
+.radar-domain-table :is(th,td):is(:nth-child(3),:nth-child(5)){font-weight:650;color:var(--ink)}
+.radar-table-wrap:has(tbody tr:nth-child(12)){max-block-size:68dvh;overscroll-behavior:contain}
+.radar-table th{z-index:1}
+.radar-port-table .radar-row-details[open]{max-inline-size:24rem;white-space:normal}
+@media(max-width:620px){
+  .radar-port-table :is(td,th):nth-child(3){display:none}
+  .radar-port-table :is(td,th){padding-inline:6px}
+  .radar-port-table td:first-child{min-width:0}
+  .radar-port-table :is(td:nth-child(2),td:nth-child(4)){white-space:normal}
+  .radar-port-table .radar-port-chip{white-space:normal}
+}
+.radar-port-mobile-protocol{display:none}
+@media(max-width:620px){.radar-port-mobile-protocol{display:block;color:var(--muted);font-size:11px}}

@@ -1,6 +1,6 @@
 <div class="radar-toolbar">
   <div class="radar-update">
     <time id="radar-updated" aria-live="polite">等待更新</time>
-    <button type="button" class="radar-action" id="radar-refresh">刷新</button>
+    <% if(page.radar_section!=='calc'){ %><button type="button" class="radar-action" id="radar-refresh"><%= page.radar_section==='brief'?'刷新简报快照':'刷新' %></button><% } %>
   </div>
 </div>

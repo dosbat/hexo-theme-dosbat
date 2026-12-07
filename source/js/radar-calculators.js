@@ -58,6 +58,27 @@
     });
     return list;
   }
+  function copyResult(text,label='复制结果') {
+    const control=node('button',label);
+    control.type='button';
+    control.className='radar-action radar-copy-result';
+    const feedback=node('span','');
+    feedback.setAttribute('role','status');
+    feedback.className='radar-copy-feedback';
+    control.addEventListener('click',async()=>{
+      try {
+        await navigator.clipboard.writeText(text());
+        feedback.textContent='已复制';
+      } catch { feedback.textContent='无法访问剪贴板，请选中结果复制。'; }
+    });
+    const actions=node('div','');
+    actions.className='radar-result-actions';
+    actions.append(control,feedback);
+    return actions;
+  }
+  function copyFields(rows) {
+    return copyResult(()=>rows.map(([label,value])=>label+'：'+value).join('\n'));
+  }
   function cron() {
     const output = find('#radar-cron-result');
     const fields = find('#radar-cron-expression').value.trim().split(/\s+/);
@@ -85,6 +106,7 @@
       next.forEach(time=>list.append(node('li',format.format(time))));
       output.replaceChildren(node('p',sentence),node('h3','未来 '+next.length+' 次执行 · '+(zone==='UTC'?'UTC':'北京时间')),list);
       if (!next.length) output.append(node('p','未来 32 年内没有匹配时间，请检查日期和月份组合。'));
+      else output.append(copyResult(()=>[fields.join(' ')+' · '+zone,...next.map(time=>format.format(time))].join('\n')));
     } catch(error) { output.replaceChildren(node('p',error.message)); }
   }
   const raidRules = {
@@ -111,11 +133,12 @@
     }
     const usable = rules.usable(disks)*drive;
     const tb = unit==='GB'?usable/1000:usable;
-    output.replaceChildren(fieldsList([
+    const rows=[
       ['可用容量',fmt.format(usable)+' '+unit+' ≈ '+fmt.format(tb*1e12/2**40)+' TiB'],
       ['容错盘数',rules.failure(disks)],['理想并行读倍率','约 '+rules.read(disks)+'×'],
       ['理想满条带写倍率','约 '+rules.write(disks)+'×'],['写入开销',rules.penalty]
-    ]));
+    ];
+    output.replaceChildren(fieldsList(rows),copyFields(rows));
   }
 
   function ipv4(value) {
@@ -173,7 +196,10 @@
   }
   function showResults(id,calculate) {
     const output = find(id);
-    try { output.replaceChildren(fieldsList(calculate())); }
+    try {
+      const rows=calculate();
+      output.replaceChildren(fieldsList(rows),copyFields(rows));
+    }
     catch (error) { output.replaceChildren(node('p',error.message)); }
   }
   function cidr() {
@@ -282,6 +308,8 @@
       splitList.hidden=true;
     }
   }
+  splitList.append(copyResult(()=>[splitStatus.textContent,...Array.from(find('#radar-subnet-rows').rows,
+    row=>Array.from(row.cells,cell=>cell.textContent).join('\t'))].join('\n'),'复制本页结果'));
   function renderSubnetPage() {
     const rows = find('#radar-subnet-rows');
     const first = page*pageSize;

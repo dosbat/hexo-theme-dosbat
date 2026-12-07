@@ -41,6 +41,12 @@ function parsePrice(html, plan, market) {
     const explicitCode = tail.match(/(?:^|[^A-Za-z])([A-Z]{3})(?=\s*[\d\p{Sc}]|\s*$)/u)?.[1];
     if (explicitCode && explicitCode !== currency) continue;
     if (!/\p{Sc}|TL\b|[円元]|د\.|ر\.|zł|Kč|\b(?:kr|Ft|Rp|RM|lei|грн|руб)\b/iu.test(tail) && !explicitCode) continue;
+    const compact = currency === 'IDR' && tail.match(/(?:Rp\s*|IDR\s*)(\d+(?:,\d+)?)\s*(ribu|juta)\s*$/iu);
+    if (compact) {
+      const amount = Number(compact[1].replace(',','.')) * (compact[2].toLowerCase()==='ribu'?1e3:1e6);
+      if (Number.isFinite(amount) && amount > 0) good.push({price:amount,explicit:monthly.test(text)});
+      continue;
+    }
     const number = tail.match(/\d(?:[\d.,'’\s٫٬]*\d)?(?=\s*[^\d]*$)/u)?.[0];
     if (!number) continue;
     const price = localAmount(number,currency);
@@ -96,14 +102,15 @@ async function main() {
         ({ local, checkedAt } = old);
       }
       const usd = local / fx.rates[currency];
-      items.push({ app, plan, market, currency, local, usd, cny: usd * fx.rates.CNY, checkedAt, url });
+      const review = currency === 'IDR' && local <= 1000 ? '印尼区原币金额缺少有效数量级，待核价' : undefined;
+      items.push({ app, plan, market, currency, local, usd, cny: usd * fx.rates.CNY, checkedAt, url, review });
     }));
   }
   if (!fresh) throw Error('No storefront prices verified; keeping the previous snapshot');
-  const us = new Map(items.filter(item => item.market === 'us').map(item => [item.app, item]));
+  const us = new Map(items.filter(item => item.market === 'us' && !item.review).map(item => [item.app, item]));
   for (const item of items) {
     const base = us.get(item.app);
-    item.delta = base && base.checkedAt === item.checkedAt
+    item.delta = !item.review && base && base.checkedAt === item.checkedAt
       ? Math.round((item.usd / base.usd - 1) * 1000) / 10 : null;
   }
   items.sort((a,b) => a.app.localeCompare(b.app) || a.cny - b.cny || a.market.localeCompare(b.market));

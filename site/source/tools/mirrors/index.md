@@ -1,5 +1,5 @@
 ---
-title: 镜像测速
+title: 镜像连通性
 layout: tools-redirect
 redirect_to: tools/net/
 tools_redirect: true
