@@ -7,8 +7,8 @@ groups:
         icon: https://pritunl.com/favicon.ico
         host: pritunl.com
       - name: Docker
-        url: https://docs.docker.com/reference/cli/docker/#strings-and-integers
-        description: Docker文档
+        url: https://docs.docker.com/
+        description: Docker 官方文档，包含入门、部署与 CLI 参考。
         icon: https://www.docker.com/wp-content/uploads/2024/02/cropped-docker-logo-favicon-32x32.png
         host: docs.docker.com
       - name: Nginx
@@ -21,9 +21,9 @@ groups:
         description: ElasticSearch文档
         icon: https://www.elastic.co/favicon-32x32.png
         host: elastic.co
-      - name: Promethus
-        url: https://www.prometheus.io/docs/introduction/overview/
-        description: Promethus文档
+      - name: Prometheus
+        url: https://prometheus.io/docs/introduction/overview/
+        description: Prometheus 官方文档
         icon: https://www.prometheus.io/assets/favicons/favicon.ico
         host: prometheus.io
       - name: Golang
@@ -31,9 +31,9 @@ groups:
         description: Golang文档
         icon: https://golang.google.cn/images/favicon-gopher.svg
         host: golang.google.cn
-      - name: kubernetes
-        url: https://kubernetes.io/zh-cn/docs/concepts/
-        description: kubernetes文档
+      - name: Kubernetes
+        url: https://kubernetes.io/zh-cn/docs/home/
+        description: Kubernetes 中文文档
         icon: https://kubernetes.io/icons/favicon-32.png
         host: kubernetes.io
       - name: Zabbix
@@ -250,10 +250,10 @@ groups:
         icon: https://img.icons8.com/3d-fluency/94/icons.png
         host: icons8.com
       - name: iconfont
-        url: https://imagestool.com/zh_CN/
+        url: https://www.iconfont.cn/
         description: 阿里巴巴矢量图标库
         icon: https://s21.ax1x.com/2024/10/25/pAwG1dx.jpg
-        host: imagestool.com
+        host: iconfont.cn
       - name: 免扣素材网
         url: https://miankoutupian.com/
         description: 透明背景PNG_完全免费的免扣图片元素下载网站
@@ -507,7 +507,7 @@ groups:
     aliases: [file-transfer]
   - name: 社区与博客
     items:
-      - name: Markerworld
+      - name: MakerWorld
         url: https://makerworld.com/zh
         description: 拓竹科技推出了自己的3D打印模型平台MakerWorld
         icon: https://makerworld.com/favicon_new.png
@@ -537,7 +537,7 @@ groups:
         description: LINUX DO - 新的理想型社区
         icon: https://s21.ax1x.com/2024/10/24/pAwiTJK.jpg
         host: linux.do
-      - name: OSHINA
+      - name: OSCHINA
         url: https://www.oschina.net/
         description: 中文开源技术交流社区
         icon: https://img.icons8.com/external-others-inmotus-design/50/external-C-kid-alphabet-others-inmotus-design-2.png
@@ -558,10 +558,10 @@ groups:
         icon: https://www.52pojie.cn/favicon.ico
         host: 52pojie.cn
       - name: 电鸭社区
-        url: https://www.52pojie.cn/
-        description: 专注远程工作招聘交流-远程工作,从电鸭开始
+        url: https://eleduck.com/
+        description: 远程工作招聘与交流社区
         icon: https://eleduck.com/static/favicon.ico
-        host: 52pojie.cn
+        host: eleduck.com
       - name: Google开发者社区
         url: https://developers.google.com/
         description: 谷歌开发者社区
