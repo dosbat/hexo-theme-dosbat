@@ -16,14 +16,15 @@ const records = [
   ['Redis','8.12','2026-11-22',null,null,false],
   ['PostgreSQL','6.2','1997-10-02',null,null,true],
   ['Elasticsearch','9.5','2026-08-04',null,null,false],
-  ['Valkey','9.2','2026-11-19','2031-11-19',null,false,'2029-11-19']
+  ['Valkey','9.2','2026-11-19','2031-11-19',null,false,'2029-11-19'],
+  ['Windows Server','2016','2016-10-15','2027-01-12','2030-01-12',false,'2022-01-11','2030-01-07']
 ];
 const products = new Map();
-for (const [name,version,released,eol,extendedUntil,ended,activeUntil] of records) {
+for (const [name,version,released,eol,extendedUntil,ended,activeUntil,securityUntil] of records) {
   if (!products.has(name)) products.set(name,{
-    id:name.toLowerCase(), name, url:'https://endoflife.date/'+name.toLowerCase(), checkedAt:at, releases:[]
+    id:name.toLowerCase().replaceAll(' ','-'), name, url:'https://endoflife.date/'+name.toLowerCase().replaceAll(' ','-'), checkedAt:at, releases:[]
   });
-  products.get(name).releases.push({version,released,eol,extendedUntil,ended,activeUntil});
+  products.get(name).releases.push({version,released,eol,extendedUntil,ended,activeUntil,securityUntil});
 }
 
 // Implement the DOM methods used by the radar's EOL view.
@@ -86,13 +87,14 @@ async function render(instant = at) {
     const row = target.querySelector('tbody')?.children.find(({children})=>
       children[0].querySelector('a')?.textContent===name&&children[0].querySelector('small')?.textContent===version);
     assert.ok(row,name+' '+version+' should render');
-    const [, ,phase,regular,extended,finish,action] = row.children;
+    const [, ,phase,next,regular,extended,security,finish,action] = row.children;
     action.querySelector('button').fire('click');
     const dialog = target.querySelector('dialog');
     const [,meter] = dialog.children;
     return {
       active:dialog.querySelectorAll('dd')[2].textContent,regular:regular.textContent,extended:extended.textContent,
       phase:phase.children[0].textContent,end:finish.querySelector('strong').textContent,
+      next:next.querySelector('strong')?.textContent,security:security.textContent,
       status:meter.children[0].textContent,expired:meter.className.split(' ').includes('expired'),
       progress:meter.querySelector('progress')
     };
@@ -165,15 +167,15 @@ test('Ledger combines search, category and status filters and sorts end dates',a
   const [category,phase] = target.querySelectorAll('select');
   const rowCount = ()=>target.querySelector('tbody')?.children.length ?? 0;
   const card = key=>target.querySelectorAll('button').find(button=>button.dataset.phase===key);
-  const dates = ()=>target.querySelector('tbody').children.map(row=>row.children[5].querySelector('strong').textContent);
-  assert.equal(rowCount(),8);
-  assert.equal(card('all').querySelector('strong').textContent,'8');
-  assert.equal(card('extended').querySelector('strong').textContent,'2');
+  const dates = ()=>target.querySelector('tbody').children.map(row=>row.children[7].querySelector('strong').textContent);
+  assert.equal(rowCount(),9);
+  assert.equal(card('all').querySelector('strong').textContent,'9');
+  assert.equal(card('extended').querySelector('strong').textContent,'3');
 
   card('extended').fire('click');
   assert.equal(phase.value,'extended');
   assert.equal(card('extended').attributes.get('aria-pressed'),'true');
-  assert.equal(rowCount(),2);
+  assert.equal(rowCount(),3);
   category.value='数据库';
   category.fire('change');
   assert.equal(rowCount(),1);
@@ -191,7 +193,21 @@ test('Ledger combines search, category and status filters and sorts end dates',a
   search.fire('input');
   const sort=target.querySelectorAll('button').find(button=>button.className==='radar-eol-sort');
   sort.fire('click');
-  assert.deepEqual(dates(),['2029-08-24','2030-07-01']);
+  assert.deepEqual(dates(),['2029-08-24','2030-01-08','2030-07-01']);
   sort.fire('click');
-  assert.deepEqual(dates(),['2030-07-01','2029-08-24']);
+  assert.deepEqual(dates(),['2030-07-01','2030-01-08','2029-08-24']);
+});
+
+test('Windows Server 2016 keeps mainstream, extended support, and ESU distinct',async()=>{
+  const find = await render();
+  const server = find('Windows Server','2016');
+  assert.equal(server.phase,'延长支持');
+  assert.equal(server.regular,'2022-01-11');
+  assert.equal(server.extended,'2027-01-12');
+  assert.equal(server.next,'2027-01-12');
+  assert.equal(server.security,'2030-01-07');
+  const esu = (await render('2027-01-12T16:00:00Z'))('Windows Server','2016');
+  assert.equal(esu.phase,'扩展安全更新（ESU）');
+  assert.equal(esu.next,'2030-01-07');
+  assert.equal((await render('2030-01-07T16:00:00Z'))('Windows Server','2016').phase,'生命周期结束');
 });
