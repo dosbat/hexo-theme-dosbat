@@ -26,7 +26,7 @@ const heading=ds_archive_title(page);
       <details class="logs-year" id="logs-<%= year %>"<% if(position++===0){ %> open<% } %>>
         <summary>
           <span class="logs-folder"><%- ds_icon('folder') %></span>
-          <h2><%= year %> 年</h2><span class="logs-path">/logs/<%= year %></span>
+          <h2 class="logs-path">/logs/<%= year %></h2>
           <span class="logs-count"><%= posts.length %> 篇</span>
           <span class="logs-toggle"><%- ds_icon('chevron-down') %></span>
         </summary>
