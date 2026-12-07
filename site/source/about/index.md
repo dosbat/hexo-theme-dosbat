@@ -81,7 +81,7 @@ related_links:
 
 [今日简报](/tools/) 汇总市场行情、平台状态、GitHub 与 Gitee 项目榜、工程动态和运维公告，由 GitHub Actions 生成静态快照。行情区以币种图标、国旗和市场徽标辅助识别。Gitee 卡片显示快照日期和官方榜单入口。[工具总览](/tools/all/) 支持用 ip、cron、btc 等缩写查找工具。
 
-[Skill 热门榜](/tools/ai/?view=skills) 收录 ClawHub 的总榜、热门榜及趋势榜，展示中文简介及项目标识。[版本与生命周期](/tools/lifecycle/?view=ops) 汇总 CISA KEV，也可在 [EOL 倒计时](/tools/lifecycle/?view=eol) 查询 Redis、MongoDB、PostgreSQL 等常用软件的支持期限，并设有 [停服与协议预警](/tools/lifecycle/?view=notices) 页签。
+[Skill 热门榜](/tools/ai/?view=skills) 收录 ClawHub 的总榜、热门榜及趋势榜，展示中文简介及项目标识。[版本与生命周期](/tools/lifecycle/?view=ops) 汇总 CISA KEV，也可在 [EOL 倒计时](/tools/lifecycle/?view=eol) 查询 Redis、MongoDB、PostgreSQL 等常用软件的常规维护与延长支持期限。倒计时按北京时间计算，截止日当天仍计入支持期。延长支持的适用范围、资格和费用以厂商政策为准。另设有 [停服与协议预警](/tools/lifecycle/?view=notices) 页签。
 
 ## 构建与维护
 
