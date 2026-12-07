@@ -176,15 +176,19 @@
     const statusGrid = $('#radar-status');
     const statusMessage = $('#radar-status-message');
     const core = ['GitHub','Cloudflare','OpenAI','Claude'];
-    statusGrid.replaceChildren(...core.map(name=>services.find(service=>service[0]===name)).map(([name,url,logo]) => {
-      const item = rows.find(row => row.name === name);
-      const level = Object.hasOwn(labels,item?.indicator) ? item.indicator : 'unknown';
-      const node = anchor(url,null,'radar-status-card');
-      node.dataset.level = level;
-      node.append(el('span',null,'radar-dot ' + level),brandLabel(name,logo,name.slice(0,1)),el('small',labels[level]));
-      if (item?.description) node.title = item.description;
+    const priority={critical:0,major:1,minor:2,none:3,unknown:4};
+    const cards=core.map(name=>{
+      const [,url,logo]=services.find(service=>service[0]===name);
+      const item=rows.find(row=>row.name===name);
+      const level=Object.hasOwn(labels,item?.indicator)?item.indicator:'unknown';
+      const node=anchor(url,null,'radar-status-card');
+      node.dataset.level=level;
+      node.append(el('span',null,'radar-dot '+level),brandLabel(name,logo,name.slice(0,1)),el('small',labels[level]));
+      if(item?.description) node.title=item.description;
       return node;
-    }));
+    });
+    cards.sort((a,b)=>priority[a.dataset.level]-priority[b.dataset.level]);
+    statusGrid.replaceChildren(...cards);
     statusGrid.removeAttribute('aria-busy');
     statusMessage.hidden = rows.some(item => item.indicator !== 'unknown');
     statusMessage.textContent = '状态快照暂不可用，可查看各服务的官方状态页。';
@@ -463,25 +467,32 @@
   }
   function prices(target, payload) {
     const app = $('input[name=radar-app]:checked').value;
-    const rows = payload.items.filter(item => item.app === app);
+    const quotes = payload.items.filter(item => item.app === app);
+    const review = quotes.filter(item=>item.review || (item.currency==='IDR'&&item.local<=1000));
+    const rows = quotes.filter(item=>!review.includes(item));
+    const baseline = rows.find(item=>item.market==='us');
     const allMarkets = Object.keys(payload.storefronts || {});
-    const priced = new Set(rows.map(item => item.market));
+    const priced = new Set(quotes.map(item => item.market));
     const unpriced = allMarkets.filter(market => !priced.has(market));
     target.replaceChildren(note('Apple App Store 月付 · 采集 ' + when(payload.at) + ' · 汇率 ' + when(payload.fxAt),
       'https://open.er-api.com/v6/latest/USD','查看汇率'));
     if (allMarkets.length) target.append(note('App Store 覆盖 ' + allMarkets.length + ' 个地区 · ' + rows.length + ' 个地区有报价'));
+    if (review.length) target.append(note('待核价 · '+review.map(item=>regions.of(item.market.toUpperCase())+
+      '（原记录 '+money(item.local,item.currency)+'）').join('、')+'。这些报价暂不参与排名。'));
     if (!rows.length) target.append(el('p','这款订阅暂无可验证的月付价格。','radar-message'));
-    else target.append(pagedTable(['排名','地区','折合 ' + currency,'对比美区'],rows,(item,index) => {
+    else target.append(pagedTable(['排名','地区及原价','折合 ' + currency,'对比美区'],rows,(item,index) => {
       const market = item.market.toUpperCase();
       const region = el('span');
       const link = anchor(item.url,null,'radar-region');
       if (/^[A-Z]{2}$/.test(market)) link.append(regionFlag(market));
       link.append(regions.of(market));
-      region.append(link);
+      region.append(link,el('small',money(item.local,item.currency),'radar-price-original'));
       const detail=el('span','当地原价 '+money(item.local,item.currency)+(item.checkedAt !== payload.at ? ' · 旧记录 '+when(item.checkedAt) : ''));
       region.append(rowDetails('原价与记录',detail));
       const d = item.delta;
-      const label = item.market === 'us' ? '基准' : d == null ? '—' : (d > 0 ? '+' : '') + d + '%';
+      const label = item.market === 'us' ? '基准' : d != null && baseline && baseline.checkedAt===item.checkedAt
+        ? (d > 0 ? '+' : '') + d + '%' : !baseline ? '无可用美区基准'
+        : baseline.checkedAt!==item.checkedAt ? '与美区采集日期不同' : '差价暂无';
       return [index + 1,region,money(currency === 'CNY' ? item.cny : item.usd,currency),
         el('span',label,'radar-delta' + (d < 0 ? ' saving' : d > 0 ? ' higher' : ''))];
     },'订阅比价表',[0,2,3]));
@@ -539,15 +550,19 @@
     kev.append(kevRows.length ? renderKev(kevRows.slice(0,5)) : note('暂无可用的 KEV 快照。'));
     if(kevRows.length>5) kev.append(rowDetails('查看其余 '+(kevRows.length-5)+' 条记录',renderKev(kevRows.slice(5))));
     versions.append(el('h2','常用软件版本与 EOL'),note('软件发布快照 · '+when(payload.at)));
-    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
+    const today=eolCalendar.format(new Date());
+    const todayDate=Date.parse(today);
     const eolRows=(snapshot.eol?.items || []).flatMap(item=>{
-      const release=item.releases.find(row=>row.released<=today && !row.ended);
-      if(!release) return [];
-      const days=(Date.parse(release.eol)-Date.parse(today))/86400000;
-      return [[item.name,release.label || release.version,release.eol
-        ? release.eol+(days>=0&&days<=180?' · 剩余 '+days+' 天':'') : '暂无日期']];
+      const entries=item.releases.filter(row=>row.released<=today)
+        .map(raw=>({raw,support:eolSupport(supportDates(item,raw),todayDate)}));
+      const entry=entries.find(({support})=>support.until!==null&&support.days>=0) ||
+        entries.find(({support})=>support.phase==='unknown');
+      if (!entry) return [];
+      const {raw,support}=entry;
+      return [[item.name,raw.label||raw.version,eolPhases[support.phase],
+        eolDate(support.until)+(support.days>=0&&support.days<=180&&support.until!==null?' · 剩余 '+support.days+' 天':'')]];
     });
-    if(eolRows.length) versions.append(table(['软件','维护中的版本','停止维护'],eolRows,'运维生命周期提醒'));
+    if(eolRows.length) versions.append(table(['软件','收录版本','当前阶段','下一支持节点'],eolRows,'运维生命周期提醒'));
     const kernel=feeds.kernel?.data || [];
     const labels={mainline:'主线',stable:'稳定版',longterm:'LTS'};
     if(kernel.length) versions.append(note(kernel.map(item=>labels[item.kind]+' '+item.version+'（'+when(item.date)+'）').join(' · '),
@@ -718,10 +733,7 @@
       : '暂无近期状态快照';
     const toolbar = el('div',null,'radar-brief-toolbar');
     const title = el('h2','大家都在看');
-    const refresh = el('button','刷新榜单','radar-action radar-brief-refresh');
-    refresh.type = 'button';
-    refresh.addEventListener('click',()=>render(true));
-    toolbar.append(title,refresh);
+    toolbar.append(title);
     const wrapper = el('div',null,'radar-brief-grid');
     function repoStars(total,today) {
       const stats=el('small',null,'radar-hot-meta radar-repo-stars');
@@ -780,10 +792,11 @@
     const recent=lifecycleFeeds.flatMap(([source,key])=>(lifecycle[key] ?? [])
       .filter(item=>Date.parse(item.date)>=cutoff)
       .map(item=>({...item,source})))
-      .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+      .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
     const updates=feedCard('运维快讯',recent);
     updates.append(internal('tools/lifecycle/?view=ops','查看版本与安全快照'));
-    feedGrid.append(updates,official);
+    $('#radar-brief-ops-summary').replaceChildren(updates);
+    feedGrid.append(official);
     target.replaceChildren(toolbar,wrapper,feedGrid);
   }
   const releasePolicies = {
@@ -795,19 +808,24 @@
   };
   const eolCalendar = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'});
   const dayMs = 86400000;
+  function supportDates(product,row) {
+    if (product.id!=='windows-server' || !row.activeUntil || !row.eol || row.activeUntil>=row.eol) return row;
+    return {...row,eol:row.activeUntil,extendedUntil:row.eol,securityUntil:row.securityUntil||row.extendedUntil};
+  }
   function eolSupport(row,today) {
     const regularEnd=Date.parse(row.eol);
-    const extendedEnd=Date.parse(row.extendedUntil);
-    const regularDays=(regularEnd-today)/dayMs;
-    const extendedDays=(extendedEnd-today)/dayMs;
-    const hasExtended=Number.isFinite(extendedEnd) &&
-      (!Number.isFinite(regularEnd) || extendedEnd>regularEnd);
-    if (regularDays>=0) return {phase:'regular',days:regularDays,total:(regularEnd-Date.parse(row.released))/dayMs};
-    if (!Number.isFinite(regularDays) && !row.ended) return {phase:'unknown',days:null,total:null};
-    if (hasExtended && extendedDays>=0) return {phase:'extended',days:extendedDays,total:(extendedEnd-regularEnd)/dayMs};
-    const days=hasExtended ? extendedDays : regularDays;
-    const total=hasExtended ? (extendedEnd-regularEnd)/dayMs : (regularEnd-Date.parse(row.released))/dayMs;
-    return {phase:'ended',days:Number.isFinite(days)?days:null,total};
+    if (!Number.isFinite(regularEnd) && !row.ended) return {phase:'unknown',days:null,total:null,until:null};
+    let start=Date.parse(row.released);
+    let last=null;
+    for (const [phase,value] of [['regular',row.eol],['extended',row.extendedUntil],['security',row.securityUntil]]) {
+      const until=Date.parse(value);
+      if (!Number.isFinite(until) || (last && until<=last.until)) continue;
+      const support={phase,days:(until-today)/dayMs,total:(until-start)/dayMs,until};
+      if (support.days>=0) return support;
+      start=until;
+      last=support;
+    }
+    return {...(last||{days:null,total:null,until:null}),phase:'ended'};
   }
   function eolMeter({phase,days,total}) {
     const meter=el('span',null,'radar-meter'+(phase==='ended'?' expired':days!==null&&days<=90?' urgent':''));
@@ -815,7 +833,7 @@
     if (phase==='unknown') label='常规维护截止日期未公布';
     else if (phase==='ended') label=days===null?'全部支持已结束 · 日期未公布':'全部支持已结束 '+Math.abs(days)+' 天';
     else {
-      const stage=phase==='extended'?'常规维护已结束 · 延长支持':'常规维护';
+      const stage=phase==='extended'?'常规维护已结束 · 延长支持':eolPhases[phase];
       label=stage+(days===0?'今天截止':'剩余 '+days+' 天');
     }
     meter.append(el('span',label));
@@ -823,12 +841,12 @@
       const progress=el('progress');
       progress.max=total;
       progress.value=Math.max(0,Math.min(total,total-days));
-      progress.setAttribute('aria-label',phase==='extended'?'已用延长支持周期':phase==='regular'?'已用常规维护周期':'已用最后支持阶段周期');
+      progress.setAttribute('aria-label',phase==='ended'?'已用最后支持阶段周期':'已用'+(phase==='security'?'扩展安全更新':eolPhases[phase])+'周期');
       meter.append(progress);
     }
     return meter;
   }
-  const eolPhases = {regular:'常规维护',extended:'延长支持',ended:'生命周期结束',unknown:'日期未公布'};
+  const eolPhases = {regular:'常规维护',extended:'延长支持',security:'扩展安全更新（ESU）',ended:'生命周期结束',unknown:'日期未公布'};
   const eolCategories = {
     mysql:'数据库',redis:'数据库',mongodb:'数据库',postgresql:'数据库',mariadb:'数据库',valkey:'数据库',
     nginx:'中间件',rabbitmq:'中间件',python:'运行时',nodejs:'运行时',elasticsearch:'搜索引擎'
@@ -837,9 +855,10 @@
   function eolEntries(payload,today) {
     return payload.items.filter(product=>!product.rolling).flatMap(product=>{
       const category=product.family?'操作系统':eolCategories[product.id]||'其他';
-      return product.releases.filter(row=>!row.released||Date.parse(row.released)<=today).map(row=>{
+      return product.releases.filter(row=>!row.released||Date.parse(row.released)<=today).map(raw=>{
+        const row=supportDates(product,raw);
         const support=eolSupport(row,today);
-        const deadlines=[Date.parse(row.eol),Date.parse(row.extendedUntil)].filter(Number.isFinite);
+        const deadlines=[Date.parse(row.eol),Date.parse(row.extendedUntil),Date.parse(row.securityUntil)].filter(Number.isFinite);
         const end=support.phase!=='unknown'&&deadlines.length?Math.max(...deadlines)+dayMs:null;
         const keywords=[product.name,product.id,row.version,row.label].filter(Boolean).join(' ').toLowerCase();
         return {product,row,category,support,end,keywords};
@@ -866,15 +885,16 @@
     identity.append(mark,name);
     const status=el('span',eolPhases[support.phase],'radar-eol-pill');
     status.dataset.phase=support.phase;
+    const next=el('span',null,'radar-eol-end');
     const finish=el('span',null,'radar-eol-end');
     finish.append(el('strong',eolDate(end)));
     if (support.days!==null&&support.days>=0) {
-      finish.append(el('small',support.days===0?'本阶段今天截止':'本阶段剩余 '+support.days+' 天'));
-    }
+      next.append(el('strong',eolDate(support.until)),el('small',support.days===0?'今天截止':'剩余 '+support.days+' 天'));
+    } else next.textContent=support.phase==='ended'?'已结束':'未公布';
     const details=eolButton('详情','radar-eol-details-button');
     details.setAttribute('aria-label','查看 '+product.name+' '+(row.label||row.version)+' 的详情');
     details.addEventListener('click',()=>showDetails(entry));
-    return [identity,category,status,row.eol||'未公布',row.extendedUntil||'暂无记录',finish,details];
+    return [identity,category,status,next,row.eol||'未公布',row.extendedUntil||'暂无记录',row.securityUntil||'暂无记录',finish,details];
   }
   function eolDetails(dialog,{product,row,category,support,end},payload) {
     const heading=el('h3',product.name+' '+(row.label||row.version));
@@ -886,11 +906,13 @@
     const metadata=el('dl',null,'radar-eol-detail-list');
     for (const [label,value] of [
       ['分类',category],['发布日期',row.released||'未公布'],['积极支持截止',row.activeUntil||'未公布'],
-      ['常规维护截止',row.eol||'未公布'],['延长支持截止',row.extendedUntil||'暂无记录'],['生命周期结束',eolDate(end)]
+      [product.id==='windows-server'?'主流支持截止':'常规维护截止',row.eol||'未公布'],
+      ['延长支持截止',row.extendedUntil||'暂无记录'],['扩展安全更新（ESU）截止',row.securityUntil||'暂无记录'],
+      ['生命周期结束',eolDate(end)]
     ]) metadata.append(el('dt',label),el('dd',value));
     const sources=el('div',null,'radar-context-links');
     sources.append(anchor(product.url,'生命周期数据'));
-    const policy=product.official||releasePolicies[product.id];
+    const policy=row.policy||product.official||releasePolicies[product.id];
     if (policy) sources.append(anchor(policy,'厂商资料'));
     dialog.replaceChildren(header,eolMeter(support),metadata,sources);
     if(product.checkedAt&&product.checkedAt!==payload.at) {
@@ -907,7 +929,7 @@
     stats.setAttribute('role','group');
     stats.setAttribute('aria-label','按支持状态筛选');
     const cards=new Map();
-    const tally={regular:0,extended:0,ended:0,unknown:0};
+    const tally={regular:0,extended:0,security:0,ended:0,unknown:0};
     entries.forEach(({support})=>tally[support.phase]++);
     for (const [phase,title,value,hint,icon] of [
       ['','全部版本',entries.length,tally.unknown?'含 '+tally.unknown+' 个日期未公布的版本':'收录的软件版本','◫'],
@@ -946,8 +968,19 @@
     phaseFilter.value=state.phase;
     const filters=el('div',null,'radar-eol-filters');
     filters.append(search,category,phaseFilter);
+    const extra=el('div',null,'radar-eol-extra-filters');
+    for (const phase of ['unknown','security']) {
+      const button=eolButton(eolPhases[phase]+' · '+count(tally[phase]));
+      button.dataset.phase=phase;
+      button.addEventListener('click',()=>{
+        phaseFilter.value=phaseFilter.value===phase?'':phase;
+        renderTable();
+      });
+      cards.set(phase,button);
+      extra.append(button);
+    }
     const header=el('div',null,'radar-eol-panel-header');
-    header.append(heading,resultCount,filters);
+    header.append(heading,resultCount,filters,extra);
     const result=el('div');
     const dialog=el('dialog',null,'radar-eol-dialog');
     dialog.setAttribute('aria-labelledby','radar-eol-detail-title');
@@ -958,7 +991,7 @@
       sort.focus();
     });
     panel.append(header,result,dialog);
-    target.replaceChildren(stats,panel,note('倒计时按北京时间计算，截止日当天仍计入支持期。生命周期结束日为已记录的最后支持截止日次日。延长支持的适用范围、资格和费用以厂商政策为准。'),links());
+    target.replaceChildren(stats,panel,note('倒计时按北京时间计算，截止日当天仍计入支持期。Windows Server 的常规阶段对应微软主流支持。生命周期结束日为最后已记录阶段截止日的次日。延长支持和 ESU 的范围、资格与费用以厂商政策为准。'),links());
     const renderTable=()=>{
       Object.assign(state,{query:search.value,category:category.value,phase:phaseFilter.value});
       const terms=state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -983,7 +1016,7 @@
       sort.dataset.sort=state.order||'none';
       sort.textContent='生命周期结束'+(state.order==='ascending'?' ↑':state.order==='descending'?' ↓':' ↕');
       result.replaceChildren(rows.length?pagedTable(
-        ['软件 / 版本','分类','支持状态','常规维护截止','延长支持截止',sort,'操作'],
+        ['软件 / 版本','分类','当前阶段','下一支持节点','常规／主流截止','延长支持截止','ESU 截止',sort,'操作'],
         rows,entry=>eolRow(entry,selected=>eolDetails(dialog,selected,payload)),'软件生命周期台账'
       ):el('p',entries.length?'没有符合筛选条件的版本。':'暂时没有生命周期记录。','radar-eol-empty'));
     };
@@ -1044,10 +1077,11 @@
           const name = brandedAnchor(product.official,product.name,product.brand);
           const eol = product.rolling ? '滚动更新' : row.eol
             ? (product.id==='macos' ? '记录至 '+row.eol : row.eol) : row.ended ? '已停止维护' : '未公布';
-          return [name,label,row.released,row.activeUntil||'—',eol,row.extendedUntil||'—',systemDownload(product,row)];
+          return [name,label,row.released,row.activeUntil||'未公布',eol,
+            row.securityUntil || row.extendedUntil || '暂无记录',systemDownload(product,row)];
         });
       });
-      result.replaceChildren(rows.length ? table(['系统／官网','版本','发布日期','结束积极支持','停止维护／更新','结束延长支持','下载'],rows,'系统版本与生命周期') : note('暂无匹配的版本。'));
+      result.replaceChildren(rows.length ? table(['系统／官网','版本','发布日期','结束积极支持','标准支持／更新截止','后续支持／ESU 截止','下载'],rows,'系统版本与生命周期') : note('暂无匹配的版本。'));
     }
     family.addEventListener('change',()=>{
       options(filter,selectProducts().map(item=>item.name),'全部发行版');
@@ -1058,7 +1092,9 @@
     renderTable();
   }
   function localModels(target,payload) {
-    target.replaceChildren(note('热度来自 Ollama。Q4/Q8 显示权重文件大小。显存参考按全量 GPU 加载、短上下文、单会话估算；长上下文与并发会增加占用。','https://ollama.com/search','浏览 Ollama 模型'));
+    const intro=note('热度来自 Ollama。Q4/Q8 显示权重文件大小。显存参考按全量 GPU 加载、短上下文、单会话估算；长上下文与并发会增加占用。','https://ollama.com/search','浏览 Ollama 模型');
+    intro.append(' · ',internal('tools/deals/?view=hardware','查看硬件推理估算'));
+    target.replaceChildren(intro);
     const rows=payload.items.flatMap(model=>model.rows.map(row=>{
       const format=tag=>tag?anchor('https://ollama.com/library/'+model.id+':'+tag.tag,tag.gb+' GB'):'—';
       const estimate=tag=>tag?Math.ceil(tag.gb/1.073741824+1)+'–'+Math.ceil(tag.gb/1.073741824+3)+' GiB':'—';
@@ -1109,28 +1145,56 @@
 
   function mirrors(target,payload) {
     const label={ok:'可达',redirect:'返回重定向',limited:'HTTP 异常',timeout:'探测超时',unreachable:'连接失败'};
-    const intro = note('点「使用方法」查看配置、命令和说明。探测地址用于测 HTTP 响应，浏览器直接打开可能显示 JSON、原始文件或触发下载。');
-    const probe = note((payload.region ? '探测点 Vercel '+payload.region : '探测点为本地开发环境')+
-      '。耗时为 HEAD 请求的响应时间，实际下载速度取决于你的网络。Docker 仓库返回 HTTP 401 时仍可能可达。');
-    const groups = new Map([['cn',{title:'国内镜像',rows:[]}],['global',{title:'海外与官方源',rows:[]}],
-      ['third-party',{title:'第三方代理',rows:[]}]]);
+    const types=el('select');
+    const sort=el('select');
+    const filters=el('div',null,'radar-panel-tools');
+    const typeLabel=el('label','源站类型');
+    const sortLabel=el('label','显示顺序');
+    const previous=target.querySelectorAll('select');
+    options(types,[...new Set(payload.items.map(item=>item.category))],'全部类型');
+    sort.append(new Option('目录顺序','default'),new Option('HEAD 耗时从低到高','latency'));
+    types.value=previous[0]?.value||'';
+    sort.value=previous[1]?.value||'default';
+    typeLabel.append(types);
+    sortLabel.append(sort);
+    filters.append(typeLabel,sortLabel);
+    const result=el('div');
+    const local=el('details',null,'radar-extra-entry');
+    local.append(el('summary','在本机测试下载速度'),
+      note('在 Linux 或 macOS 终端运行命令。比较不同镜像时，请替换为各镜像上同一个文件的 HTTPS 地址。'),
+      el('code',"curl -fLsS -o /dev/null -w '平均下载速度 %{speed_download} B/s\n' https://mirrors.tuna.tsinghua.edu.cn/ubuntu/dists/noble/main/binary-amd64/Packages.xz",'radar-mirror-example'));
+    const meta=[
+      payload.region?'探测节点 Vercel '+payload.region:'探测节点未注明',
+      'HTTP HEAD · 采集于 '+(Number.isFinite(Date.parse(payload.at))?when(payload.at)+' '+hour.format(new Date(payload.at)):'时间未记录')
+    ].join(' · ');
+    target.replaceChildren(note(meta),filters,result,local);
     const legacyDomestic = new Set(['docker.m.daocloud.io','mirrors.tuna.tsinghua.edu.cn','mirrors.aliyun.com',
       'mirrors.ustc.edu.cn','pypi.tuna.tsinghua.edu.cn','registry.npmmirror.com']);
-    for (const item of payload.items) {
-      const host = new URL(item.url).hostname;
-      const scope = item.scope || (host==='ghfast.top' ? 'third-party' : legacyDomestic.has(host) ? 'cn' : 'global');
-      const guide = mirrorGuides[host];
-      (groups.get(scope) || groups.get('global')).rows.push([
-        brandLabel(item.name,guide?.[0],'源'),mirrorUsage(item.url,guide),item.category,
-        label[item.state] || '未知',item.status ?? '—',item.ms == null ? '—' : item.ms+' ms'
-      ]);
-    }
-    target.replaceChildren(intro,probe);
-    for (const {title,rows} of groups.values()) {
-      if (!rows.length) continue;
-      target.append(el('h3',title,'radar-mirror-group-title'),
-        table(['源站','怎么用','类型','状态','HTTP','响应耗时'],rows,title,[4,5]));
-    }
+    const show=()=>{
+      const groups = new Map([['cn',{title:'国内镜像',rows:[]}],['global',{title:'海外与官方源',rows:[]}],
+        ['third-party',{title:'第三方代理',rows:[]}]]);
+      const items=payload.items.filter(item=>!types.value||item.category===types.value);
+      if (sort.value==='latency') items.sort((a,b)=>(a.ms??Infinity)-(b.ms??Infinity));
+      for (const item of items) {
+        const host=new URL(item.url).hostname;
+        const scope=item.scope||(host==='ghfast.top'?'third-party':legacyDomestic.has(host)?'cn':'global');
+        const guide=mirrorGuides[host];
+        (groups.get(scope)||groups.get('global')).rows.push([
+          brandLabel(item.name,guide?.[0],'源'),mirrorUsage(item.url,guide),item.category,
+          label[item.state]||'未知',item.status??'无 HTTP 响应',item.ms==null?'未测得':item.ms+' ms'
+        ]);
+      }
+      result.replaceChildren(note('耗时为探测节点到镜像的 HEAD 响应时间。Docker 仓库返回 HTTP 401 时仍可能可达。'));
+      for (const {title,rows} of groups.values()) {
+        if (!rows.length) continue;
+        result.append(el('h3',title,'radar-mirror-group-title'),
+          table(['源站','怎么用','类型','连通状态','HTTP 状态','HEAD 响应耗时'],rows,title,[4,5]));
+      }
+      if (!items.length) result.append(note('暂无匹配的镜像源。'));
+    };
+    types.addEventListener('change',show);
+    sort.addEventListener('change',show);
+    show();
   }
   function modelLogo(name, org = '') {
     const key = (org + ' ' + name).toLowerCase();
@@ -1156,13 +1220,16 @@
     const release = board.release?.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
     target.append(note(intro + (release ? ' 榜单版本 ' + release + '。' : '') + ' 本站同步于 ' + when(board.at) + '。',
       board.url,'查看官方榜单'));
-    const score = value => value == null ? '—' : value.toFixed(1);
-    const columns = isSwe ? ['排名','模型','解决率','代理框架','提交日期'] : ['排名','模型','综合分','编程分'];
-    const rows = board.items.map((item,index) => [
-      index+1,brandLabel(item.name,modelLogo(item.name,item.org),'AI'),
-      ...(isSwe ? [score(item.score)+'%',item.agent || '—',item.date || '—'] : [score(item.score),score(item.coding)])
-    ]);
-    target.append(table(columns,rows,label,isSwe?[0,2]:[0,2,3]));
+    const score = (value,suffix='') => Number.isFinite(value) ? value.toFixed(1)+suffix : '未公布';
+    const columns = isSwe ? ['排名','模型','解决率与提交环境'] : ['排名','模型','综合分','编程分'];
+    const rows = board.items.map((item,index) => {
+      const marks=el('span',null,'radar-score-context');
+      if (isSwe) marks.append(el('strong',score(item.score,'%')),
+        el('small',label+' · '+(item.agent||'代理框架未公布')+' · '+(item.date||'提交日期未公布')));
+      return [index+1,brandLabel(item.name,modelLogo(item.name,item.org),'AI'),
+        ...(isSwe ? [marks] : [score(item.score),score(item.coding)])];
+    });
+    target.append(table(columns,rows,label,isSwe?[0]:[0,2,3]));
   }
 
   function hardware(target, payload) {
@@ -1179,6 +1246,7 @@
     });
     target.replaceChildren(
       note('下表给出 Q4 模型单路、短上下文且权重全量加载时的粗估（tokens/s）。按理论带宽的 25%–50% ÷ 权重体积估算，假设 7B／32B／70B 权重约 4.7／20／43 GB，另留 2 GB；“—”表示此配置下不估算。核显假设能分配 16 GB，旧显卡需推理引擎和驱动支持。'),
+      internal('tools/ai/?view=local-models','查看 Ollama 模型与显存估算'),
       table(['硬件','显存／内存','带宽','标称功耗','7B Q4','32B Q4','70B Q4'],rows,'本地推理硬件',[1,2,4,5,6])
     );
   }
@@ -1298,14 +1366,20 @@
       target.append(note('没有匹配条目。可调整过滤条件，或输入端口号、范围、服务名。'));
       return;
     }
-    const rows = matches.map(item => [
+    const rows = matches.map(item => {
+      const service=el('span',null,'radar-port-service');
+      service.append(item.url ? anchor(item.url,item.name) : item.name,el('small',item.protocol,'radar-port-mobile-protocol'));
+      return [
       el('code',item.port,'radar-port-number'),
-      item.url ? anchor(item.url,item.name) : item.name,
+      service,
       el('span',item.protocol,'radar-port-chip'),
       el('span',item.exposure,'radar-port-chip'+(isRestricted(item)?' radar-port-restricted':'')),
-      item.hardening
-    ]);
-    target.append(table(['端口','服务','协议','暴露建议','加固建议'],rows,'端口速查',[0]));
+      rowDetails('加固建议',el('span',item.hardening||'暂无加固建议记录'))
+      ];
+    });
+    const portTable=table(['端口','服务','协议','暴露建议','操作'],rows,'端口速查',[0]);
+    portTable.classList.add('radar-port-table');
+    target.append(portTable);
   }
 
   function domainPrices(target,payload) {
@@ -1329,7 +1403,7 @@
       const detail = quote?.note || item.note;
       if (detail) source.append(el('small',detail));
       const offers = quote?.promotions || [];
-      const promotions = offers.length ? el('div',null,'radar-domain-promotions') : '—';
+      const promotions = offers.length ? el('div',null,'radar-domain-promotions') : '暂无促销记录';
       for (const offer of offers) {
         const line = el('div');
         if (offer.label) line.append(el('strong',offer.label + ' '));
@@ -1339,10 +1413,11 @@
       const paymentLabel = '支付宝 ' + item.alipay + ' · 微信 ' + item.wechat;
       const payment = item.paymentUrl ? anchor(item.paymentUrl,paymentLabel) : paymentLabel;
       return [source,termPrice(quote?.register,quote?.registerYears),termPrice(quote?.renew,quote?.renewYears),
-        promotions, quote?.minYears ? quote.minYears + ' 年' : '待核实', payment, quote ? when(quote.at) : '—'];
+        promotions, quote?.minYears ? quote.minYears + ' 年' : '待核实', payment, quote ? when(quote.at) : '待核价'];
     });
     target.replaceChildren(note((hasRate ? '换算为估算值，保留注册商原币报价。汇率日期 ' + when(payload.fx.fxAt) + '。' : '汇率暂不可用，以下显示注册商原币报价。') + ' 多年总价对应标注的完整期限，结算金额以注册商为准。'),
       table(['注册商','普通首注价','标准续费价','促销与条件','最低购买年限','支付方式','核价日期'],rows,'.'+suffix+' 域名比价',[1,2]));
+    target.lastElementChild.classList.add('radar-domain-table');
   }
 
   function projectTable(target,payload,group) {
@@ -1422,16 +1497,17 @@
   const updated = $('#radar-updated');
   const refresher = $('#radar-refresh');
   const hour = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false});
-  refresher.addEventListener('click',() => render(true));
+  refresher?.addEventListener('click',() => render(true));
   function render(force = false) {
     if (['cron','raid','cidr'].includes(active)) {
       updated.removeAttribute('title');
       updated.removeAttribute('datetime');
       updated.textContent='浏览器本地计算';
-      refresher.disabled=true;
+      if (refresher) refresher.hidden=true;
       return;
     }
     const name = key();
+    refresher.hidden=false;
     const target = $('[data-output=' + active + ']');
     if (force) state.delete(name);
     const current = state.get(name);
@@ -1441,8 +1517,8 @@
       const at=current.payload?.at;
       updated.removeAttribute('datetime');
       if (typeof at==='string'&&at.includes('T')&&!Number.isNaN(Date.parse(at))) {
-        updated.dateTime=at; updated.textContent='更新于 '+hour.format(new Date(at)); updated.title=when(at)+'（北京时间）';
-      } else { updated.textContent=at?'核对于 '+when(at):'暂无更新时间'; updated.removeAttribute('title'); }
+        updated.dateTime=at; updated.textContent='采集于 '+when(at)+' '+hour.format(new Date(at)); updated.title='北京时间';
+      } else { updated.textContent=at?'资料核对于 '+when(at):'暂无快照时间'; updated.removeAttribute('title'); }
       try {
         if (current.error) throw current.error;
         renderers[active](target,current.payload);
@@ -1509,6 +1585,15 @@
   ['period','language','provider','sort','benchmark','skill-sort'].forEach(id => $('#radar-' + id)?.addEventListener('change',() => render()));
   $('#radar-domain-suffix')?.addEventListener('change',()=>render());
   $('#radar-port-query')?.addEventListener('input',()=>render());
+  root.querySelectorAll('[data-port-example]').forEach(button=>button.addEventListener('click',()=>{
+    $('#radar-port-query').value=button.dataset.portExample;
+    render();
+  }));
+  $('#radar-port-clear')?.addEventListener('click',()=>{
+    for (const id of ['query','protocol','exposure']) $('#radar-port-'+id).value='';
+    render();
+    $('#radar-port-query').focus();
+  });
   ['protocol','exposure'].forEach(filter=>$('#radar-port-'+filter)?.addEventListener('change',()=>render()));
   root.querySelectorAll('input[name=radar-rank-track], #radar-rank-docker, #radar-rank-license')
     .forEach(input=>input.addEventListener('change',()=>render()));
