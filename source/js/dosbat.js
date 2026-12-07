@@ -551,27 +551,57 @@
   });
   const bookmarkQuery = $('#bookmark-query');
   if (bookmarkQuery) {
-    const bookmarkGroups = all('.bookmark-group');
-    bookmarkQuery.addEventListener('input', () => {
-      const term = bookmarkQuery.value.trim().toLocaleLowerCase();
+    const normalize = value => value.normalize('NFKC').toLocaleLowerCase();
+    const clearBookmarkQuery = $('#bookmark-clear');
+    const categories = all('[data-bookmark-group]');
+    const bookmarkGroups = all('.bookmark-group').map(group => ({
+      group,
+      category:categories.find(link=>link.dataset.bookmarkGroup===group.id),
+      count:group.querySelector('[data-group-count]'),
+      cards:[...group.querySelectorAll('.bookmark-card')].map(card=>[card,normalize(card.dataset.bookmarkText||'')])
+    }));
+    function filterBookmarks() {
+      const terms = normalize(bookmarkQuery.value).trim().split(/\s+/).filter(Boolean);
       let count = 0, groups = 0;
-      bookmarkGroups.forEach(group => {
+      bookmarkGroups.forEach(({group,category,count:groupCount,cards}) => {
         let visible = 0;
-        [...group.querySelectorAll('.bookmark-card')].forEach(card => {
-          card.hidden = !card.dataset.bookmarkText.toLocaleLowerCase().includes(term);
+        for (const [card,keywords] of cards) {
+          card.hidden = !terms.every(term=>keywords.includes(term));
           if (!card.hidden) visible++;
-        });
+        }
         group.hidden = visible === 0;
-        group.querySelector('[data-group-count]').textContent = visible + ' 个站点';
-        const category = document.querySelector('[data-bookmark-group="' + group.id + '"]');
-        category.hidden = !visible;
-        category.querySelector('small').textContent = visible;
+        groupCount.textContent = visible + ' 个站点';
+        if (category) {
+          category.hidden = !visible;
+          category.querySelector('small').textContent = visible;
+        }
         count += visible;
         if (visible) groups++;
       });
       $('#bookmark-result-count').textContent = count + ' 个站点 · ' + groups + ' 个分类';
       $('#bookmark-empty').hidden = count !== 0;
+      clearBookmarkQuery.hidden = bookmarkQuery.value === '';
+    }
+    function updateBookmarkQuery() {
+      const url = new URL(location.href);
+      const query = bookmarkQuery.value.trim();
+      if (query) url.searchParams.set('q',query);
+      else url.searchParams.delete('q');
+      if (url.href!==location.href) history.replaceState(history.state,'',url);
+      filterBookmarks();
+    }
+    function restoreBookmarkQuery() {
+      bookmarkQuery.value = new URLSearchParams(location.search).get('q') || '';
+      filterBookmarks();
+    }
+    bookmarkQuery.addEventListener('input',updateBookmarkQuery);
+    clearBookmarkQuery.addEventListener('click',()=>{
+      bookmarkQuery.value = '';
+      updateBookmarkQuery();
+      bookmarkQuery.focus();
     });
+    addEventListener('popstate',restoreBookmarkQuery);
+    restoreBookmarkQuery();
     const updateCategory = () => all('[data-bookmark-group]').forEach(link => {
       if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
