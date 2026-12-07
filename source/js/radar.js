@@ -197,7 +197,11 @@
     const tbl = el('table',null,'radar-table');
     const head = tbl.createTHead().insertRow();
     columns.forEach((column,index) => {
-      const cell = el('th',column);
+      const cell = el('th',column instanceof Node ? null : column);
+      if (column instanceof Node) {
+        cell.append(column);
+        if (column.dataset.sort) cell.setAttribute('aria-sort',column.dataset.sort);
+      }
       cell.scope = 'col';
       if (numeric.includes(index)) cell.className = 'radar-number';
       head.append(cell);
@@ -824,44 +828,168 @@
     }
     return meter;
   }
-  function eol(target,payload) {
-    const prior = target.querySelector('select')?.value || '';
-    const filter = el('select');
-    filter.setAttribute('aria-label','筛选系统或软件');
-    const tracked = payload.items.filter(item=>!item.rolling);
-    options(filter,tracked.map(item=>item.name),'全部系统与软件');
-    filter.value=prior;
-    const controls=el('label','系统或软件');
-    controls.append(filter);
-    const bar=el('div',null,'radar-panel-tools');
-    bar.append(controls);
-    target.replaceChildren(bar,links(),note('倒计时按北京时间计算，截止日当天仍计入支持期。状态依据快照已记录的支持阶段，延长支持的适用范围、资格和费用以厂商政策为准。'));
-    const result=el('div');
-    target.append(result);
-    const renderTable=()=>{
-      const today=Date.parse(eolCalendar.format(new Date())+'T00:00:00Z');
-      const selected=tracked.filter(p=>!filter.value||p.name===filter.value);
-      const rows=selected.flatMap(product=>{
-        const releases=product.releases.filter(row=>!row.released||Date.parse(row.released)<=today);
-        return (filter.value ? releases : releases.slice(0,3)).map(row=>({product,row,support:eolSupport(row,today)}));
+  const eolPhases = {regular:'常规维护',extended:'延长支持',ended:'生命周期结束',unknown:'日期未公布'};
+  const eolCategories = {
+    mysql:'数据库',redis:'数据库',mongodb:'数据库',postgresql:'数据库',mariadb:'数据库',valkey:'数据库',
+    nginx:'中间件',rabbitmq:'中间件',python:'运行时',nodejs:'运行时',elasticsearch:'搜索引擎'
+  };
+  const eolFilters = new WeakMap();
+  function eolEntries(payload,today) {
+    return payload.items.filter(product=>!product.rolling).flatMap(product=>{
+      const category=product.family?'操作系统':eolCategories[product.id]||'其他';
+      return product.releases.filter(row=>!row.released||Date.parse(row.released)<=today).map(row=>{
+        const support=eolSupport(row,today);
+        const deadlines=[Date.parse(row.eol),Date.parse(row.extendedUntil)].filter(Number.isFinite);
+        const end=support.phase!=='unknown'&&deadlines.length?Math.max(...deadlines)+dayMs:null;
+        const keywords=[product.name,product.id,row.version,row.label].filter(Boolean).join(' ').toLowerCase();
+        return {product,row,category,support,end,keywords};
       });
-      const sortDays=({support})=>support.days??(support.phase==='ended'?-Infinity:Infinity);
-      rows.sort((a,b)=>sortDays(a)-sortDays(b));
-      if(!rows.length){ result.replaceChildren(note('暂时没有生命周期记录。')); return; }
-      result.replaceChildren(table(['系统 / 软件','版本','结束积极支持','常规维护截止','延长支持截止','支持状态'],rows.map(({product,row,support})=>{
-        const who=el('span');
-        who.append(brandedAnchor(product.url,product.name,product.brand || eolBrands[product.id]));
-        const policy=product.official || releasePolicies[product.id];
-        if(policy) {
-          const official=el('small');
-          official.append(anchor(policy,'厂商资料'));
-          who.append(official);
-        }
-        if(product.checkedAt!==payload.at) who.append(el('small','上次有效快照 '+when(product.checkedAt),'radar-date'));
-        return [who,row.label||row.version,row.activeUntil||'—',row.eol||'未公布',row.extendedUntil||'暂无记录',eolMeter(support)];
-      }),'系统与软件生命周期'));
+    });
+  }
+  function eolDate(value) {
+    return value===null?'未公布':new Date(value).toISOString().slice(0,10);
+  }
+  function eolButton(label,cls='radar-action') {
+    const button=el('button',label,cls);
+    button.type='button';
+    return button;
+  }
+  function eolRow(entry,showDetails) {
+    const {product,row,category,support,end}=entry;
+    const identity=el('span',null,'radar-eol-identity');
+    const mark=el('span',null,'radar-eol-mark');
+    const brand=product.brand||eolBrands[product.id];
+    mark.setAttribute('aria-hidden','true');
+    mark.append(brand?brandIcon(brand,true):product.name.slice(0,2));
+    const name=el('span',null,'radar-eol-name');
+    name.append(anchor(product.url,product.name),el('small',row.label||row.version,'radar-date'));
+    identity.append(mark,name);
+    const status=el('span',eolPhases[support.phase],'radar-eol-pill');
+    status.dataset.phase=support.phase;
+    const finish=el('span',null,'radar-eol-end');
+    finish.append(el('strong',eolDate(end)));
+    if (support.days!==null&&support.days>=0) {
+      finish.append(el('small',support.days===0?'本阶段今天截止':'本阶段剩余 '+support.days+' 天'));
+    }
+    const details=eolButton('详情','radar-eol-details-button');
+    details.setAttribute('aria-label','查看 '+product.name+' '+(row.label||row.version)+' 的详情');
+    details.addEventListener('click',()=>showDetails(entry));
+    return [identity,category,status,row.eol||'未公布',row.extendedUntil||'暂无记录',finish,details];
+  }
+  function eolDetails(dialog,{product,row,category,support,end},payload) {
+    const heading=el('h3',product.name+' '+(row.label||row.version));
+    heading.id='radar-eol-detail-title';
+    const close=eolButton('关闭');
+    close.addEventListener('click',()=>dialog.close());
+    const header=el('div',null,'radar-eol-dialog-header');
+    header.append(heading,close);
+    const metadata=el('dl',null,'radar-eol-detail-list');
+    for (const [label,value] of [
+      ['分类',category],['发布日期',row.released||'未公布'],['积极支持截止',row.activeUntil||'未公布'],
+      ['常规维护截止',row.eol||'未公布'],['延长支持截止',row.extendedUntil||'暂无记录'],['生命周期结束',eolDate(end)]
+    ]) metadata.append(el('dt',label),el('dd',value));
+    const sources=el('div',null,'radar-context-links');
+    sources.append(anchor(product.url,'生命周期数据'));
+    const policy=product.official||releasePolicies[product.id];
+    if (policy) sources.append(anchor(policy,'厂商资料'));
+    dialog.replaceChildren(header,eolMeter(support),metadata,sources);
+    if(product.checkedAt&&product.checkedAt!==payload.at) {
+      dialog.append(note('上次有效快照 '+when(product.checkedAt)));
+    }
+    dialog.showModal();
+  }
+  function eol(target,payload) {
+    const state=eolFilters.get(target)||{query:'',category:'',phase:'',order:''};
+    eolFilters.set(target,state);
+    const today=Date.parse(eolCalendar.format(new Date())+'T00:00:00Z');
+    const entries=eolEntries(payload,today);
+    const stats=el('div',null,'radar-eol-stats');
+    stats.setAttribute('role','group');
+    stats.setAttribute('aria-label','按支持状态筛选');
+    const cards=new Map();
+    const tally={regular:0,extended:0,ended:0,unknown:0};
+    entries.forEach(({support})=>tally[support.phase]++);
+    for (const [phase,title,value,hint,icon] of [
+      ['','全部版本',entries.length,tally.unknown?'含 '+tally.unknown+' 个日期未公布的版本':'收录的软件版本','◫'],
+      ['regular',eolPhases.regular,tally.regular,'仍在常规维护期','✓'],
+      ['extended',eolPhases.extended,tally.extended,'已进入延长支持期','◷'],
+      ['ended',eolPhases.ended,tally.ended,'已记录的支持均已结束','!']
+    ]) {
+      const card=eolButton(null,'radar-eol-stat');
+      card.dataset.phase=phase||'all';
+      const mark=el('span',icon,'radar-eol-stat-mark');
+      mark.setAttribute('aria-hidden','true');
+      card.append(el('span',title,'radar-eol-stat-title'),mark,el('strong',count(value)),el('small',hint));
+      card.addEventListener('click',()=>{
+        phaseFilter.value=phase;
+        renderTable();
+      });
+      cards.set(phase,card);
+      stats.append(card);
+    }
+    const panel=el('section',null,'radar-eol-panel');
+    const heading=el('h2','软件台账');
+    const resultCount=el('p',null,'radar-eol-count');
+    resultCount.setAttribute('role','status');
+    const search=el('input');
+    search.type='search';
+    search.placeholder='搜索软件名称或版本';
+    search.setAttribute('aria-label',search.placeholder);
+    search.value=state.query;
+    const category=el('select');
+    category.setAttribute('aria-label','按分类筛选');
+    options(category,[...new Set(entries.map(entry=>entry.category))],'全部分类');
+    category.value=state.category;
+    const phaseFilter=el('select');
+    phaseFilter.setAttribute('aria-label','按支持状态筛选');
+    options(phaseFilter,Object.keys(eolPhases),'全部状态',phase=>eolPhases[phase]);
+    phaseFilter.value=state.phase;
+    const filters=el('div',null,'radar-eol-filters');
+    filters.append(search,category,phaseFilter);
+    const header=el('div',null,'radar-eol-panel-header');
+    header.append(heading,resultCount,filters);
+    const result=el('div');
+    const dialog=el('dialog',null,'radar-eol-dialog');
+    dialog.setAttribute('aria-labelledby','radar-eol-detail-title');
+    const sort=eolButton('生命周期结束','radar-eol-sort');
+    sort.addEventListener('click',()=>{
+      state.order=state.order==='ascending'?'descending':'ascending';
+      renderTable();
+      sort.focus();
+    });
+    panel.append(header,result,dialog);
+    target.replaceChildren(stats,panel,note('倒计时按北京时间计算，截止日当天仍计入支持期。生命周期结束日为已记录的最后支持截止日次日。延长支持的适用范围、资格和费用以厂商政策为准。'),links());
+    const renderTable=()=>{
+      Object.assign(state,{query:search.value,category:category.value,phase:phaseFilter.value});
+      const terms=state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const rows=entries.filter(({category,support,keywords})=>
+        (!state.category||category===state.category)&&(!state.phase||support.phase===state.phase)&&
+        terms.every(term=>keywords.includes(term)));
+      if (state.order) {
+        const direction=state.order==='ascending'?1:-1;
+        rows.sort((a,b)=>{
+          if (a.end===b.end) return 0;
+          if (a.end===null) return 1;
+          if (b.end===null) return -1;
+          return direction*(a.end-b.end);
+        });
+      } else {
+        const order=({support})=>support.days===null?2:support.days<0?1:0;
+        rows.sort((a,b)=>order(a)-order(b)||
+          (a.support.days<0?b.support.days-a.support.days:a.support.days-b.support.days));
+      }
+      for (const [phase,card] of cards) card.setAttribute('aria-pressed',String(state.phase===phase));
+      resultCount.textContent='匹配 '+count(rows.length)+' 个版本，共 '+count(entries.length)+' 个';
+      sort.dataset.sort=state.order||'none';
+      sort.textContent='生命周期结束'+(state.order==='ascending'?' ↑':state.order==='descending'?' ↓':' ↕');
+      result.replaceChildren(rows.length?pagedTable(
+        ['软件 / 版本','分类','支持状态','常规维护截止','延长支持截止',sort,'操作'],
+        rows,entry=>eolRow(entry,selected=>eolDetails(dialog,selected,payload)),'软件生命周期台账'
+      ):el('p',entries.length?'没有符合筛选条件的版本。':'暂时没有生命周期记录。','radar-eol-empty'));
     };
-    filter.addEventListener('change',renderTable);
+    search.addEventListener('input',renderTable);
+    category.addEventListener('change',renderTable);
+    phaseFilter.addEventListener('change',renderTable);
     renderTable();
   }
   // Apple Support links these installers from its macOS download guide.
