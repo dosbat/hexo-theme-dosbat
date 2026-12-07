@@ -560,6 +560,37 @@
       count:group.querySelector('[data-group-count]'),
       cards:[...group.querySelectorAll('.bookmark-card')].map(card=>[card,normalize(card.dataset.bookmarkText||'')])
     }));
+    const categoryNav = $('.bookmark-categories');
+    let activeCategory = null;
+    let categoryFrame = 0;
+    function updateCategory(preferHash = false) {
+      const visible = bookmarkGroups.filter(({group})=>!group.hidden);
+      const target = preferHash ? document.getElementById(location.hash.slice(1)) : null;
+      const linked = target && visible.find(({group})=>group===target||group.contains(target));
+      const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+      const scrollMargin = visible.length ? parseFloat(getComputedStyle(visible[0].group).scrollMarginTop) : 0;
+      const threshold = scrollPadding + scrollMargin + 12;
+      const inView = visible.findLast(({group})=>group.getBoundingClientRect().top<=threshold);
+      const current = (linked||inView||visible[0])?.category || null;
+      if (current===activeCategory) return;
+      activeCategory?.removeAttribute('aria-current');
+      activeCategory = current;
+      if (!current) return;
+      current.setAttribute('aria-current','location');
+      if (categoryNav.scrollWidth>categoryNav.clientWidth) {
+        const item = current.getBoundingClientRect();
+        const nav = categoryNav.getBoundingClientRect();
+        if (item.left<nav.left) categoryNav.scrollLeft += item.left-nav.left;
+        else if (item.right>nav.right) categoryNav.scrollLeft += item.right-nav.right;
+      }
+    }
+    function queueCategoryUpdate() {
+      if (categoryFrame) return;
+      categoryFrame=requestAnimationFrame(()=>{
+        categoryFrame=0;
+        updateCategory();
+      });
+    }
     function filterBookmarks() {
       const terms = normalize(bookmarkQuery.value).trim().split(/\s+/).filter(Boolean);
       let count = 0, groups = 0;
@@ -581,6 +612,7 @@
       $('#bookmark-result-count').textContent = count + ' 个站点 · ' + groups + ' 个分类';
       $('#bookmark-empty').hidden = count !== 0;
       clearBookmarkQuery.hidden = bookmarkQuery.value === '';
+      updateCategory();
     }
     function updateBookmarkQuery() {
       const url = new URL(location.href);
@@ -593,6 +625,7 @@
     function restoreBookmarkQuery() {
       bookmarkQuery.value = new URLSearchParams(location.search).get('q') || '';
       filterBookmarks();
+      updateCategory(true);
     }
     bookmarkQuery.addEventListener('input',updateBookmarkQuery);
     clearBookmarkQuery.addEventListener('click',()=>{
@@ -602,12 +635,9 @@
     });
     addEventListener('popstate',restoreBookmarkQuery);
     restoreBookmarkQuery();
-    const updateCategory = () => all('[data-bookmark-group]').forEach(link => {
-      if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-    addEventListener('hashchange', updateCategory);
-    updateCategory();
+    addEventListener('hashchange',()=>updateCategory(true));
+    addEventListener('scroll',queueCategoryUpdate,{passive:true});
+    addEventListener('resize',queueCategoryUpdate);
   }
 
   const uptime = $('#motd-uptime');
