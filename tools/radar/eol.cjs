@@ -58,6 +58,9 @@ async function main() {
     return {...meta,official:official || result.links?.releasePolicy,source:result.links?.html || url,releases:result.releases.map(row => ({
       version:row.name, label:row.label, released:date(row.releaseDate),
       activeUntil:date(row.eoasFrom), eol:date(row.eolFrom), extendedUntil:date(row.eoesFrom),
+      ...(id==='windows-server' && row.name==='2016' ? {
+        securityUntil:'2030-01-07', policy:'https://learn.microsoft.com/lifecycle/products/windows-server-2016'
+      } : {}),
       ended:row.isEol === true, lts:row.isLts === true,
       latest:row.latest?.link || null
     }))};
