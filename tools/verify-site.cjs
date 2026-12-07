@@ -83,6 +83,17 @@ const bookmarkCount=bookmarks.groups.reduce((count,group)=>count+group.items.len
 assert(favorites.includes(bookmarkCount+' 个站点 · '+bookmarks.groups.length+' 个分类'));
 assert.equal((favorites.match(/class="bookmark-card"/g)||[]).length,bookmarkCount);
 assert.equal((favorites.match(/data-bookmark-group="/g)||[]).length,bookmarks.groups.length);
+const fixedBookmarks = new Map([
+ ['iconfont','https://www.iconfont.cn/'],['电鸭社区','https://eleduck.com/'],
+ ['Docker','https://docs.docker.com/'],['Prometheus','https://prometheus.io/docs/introduction/overview/']
+]);
+for(const [name,url] of fixedBookmarks){
+ const item=bookmarks.groups.flatMap(group=>group.items).find(item=>item.name===name);
+ assert.equal(item?.url,url,name);
+ assert.equal(item.host,new URL(url).hostname.replace(/^www\./,''));
+ assert(favorites.includes('class="bookmark-card" href="'+url+'"'));
+}
+assert(favorites.includes('id="bookmark-clear"'));
 for(const group of bookmarks.groups)for(const alias of group.aliases||[]){
  assert(favorites.includes('class="bookmark-group-alias" id="'+alias+'"'));
  assert(!favorites.includes('data-bookmark-group="'+alias+'"'));
