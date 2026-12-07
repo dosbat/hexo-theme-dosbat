@@ -789,6 +789,41 @@
     mysql:'https://www.mysql.com/support/', nginx:'https://nginx.org/en/download.html',
     python:'https://devguide.python.org/versions/', nodejs:'https://nodejs.org/en/about/previous-releases'
   };
+  const eolCalendar = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'});
+  const dayMs = 86400000;
+  function eolSupport(row,today) {
+    const regularEnd=Date.parse(row.eol);
+    const extendedEnd=Date.parse(row.extendedUntil);
+    const regularDays=(regularEnd-today)/dayMs;
+    const extendedDays=(extendedEnd-today)/dayMs;
+    const hasExtended=Number.isFinite(extendedEnd) &&
+      (!Number.isFinite(regularEnd) || extendedEnd>regularEnd);
+    if (regularDays>=0) return {phase:'regular',days:regularDays,total:(regularEnd-Date.parse(row.released))/dayMs};
+    if (!Number.isFinite(regularDays) && !row.ended) return {phase:'unknown',days:null,total:null};
+    if (hasExtended && extendedDays>=0) return {phase:'extended',days:extendedDays,total:(extendedEnd-regularEnd)/dayMs};
+    const days=hasExtended ? extendedDays : regularDays;
+    const total=hasExtended ? (extendedEnd-regularEnd)/dayMs : (regularEnd-Date.parse(row.released))/dayMs;
+    return {phase:'ended',days:Number.isFinite(days)?days:null,total};
+  }
+  function eolMeter({phase,days,total}) {
+    const meter=el('span',null,'radar-meter'+(phase==='ended'?' expired':days!==null&&days<=90?' urgent':''));
+    let label;
+    if (phase==='unknown') label='常规维护截止日期未公布';
+    else if (phase==='ended') label=days===null?'全部支持已结束 · 日期未公布':'全部支持已结束 '+Math.abs(days)+' 天';
+    else {
+      const stage=phase==='extended'?'常规维护已结束 · 延长支持':'常规维护';
+      label=stage+(days===0?'今天截止':'剩余 '+days+' 天');
+    }
+    meter.append(el('span',label));
+    if (Number.isFinite(total) && total>0 && days!==null) {
+      const progress=el('progress');
+      progress.max=total;
+      progress.value=Math.max(0,Math.min(total,total-days));
+      progress.setAttribute('aria-label',phase==='extended'?'已用延长支持周期':phase==='regular'?'已用常规维护周期':'已用最后支持阶段周期');
+      meter.append(progress);
+    }
+    return meter;
+  }
   function eol(target,payload) {
     const prior = target.querySelector('select')?.value || '';
     const filter = el('select');
@@ -800,22 +835,20 @@
     controls.append(filter);
     const bar=el('div',null,'radar-panel-tools');
     bar.append(controls);
-    target.replaceChildren(bar,links(),note('倒计时以北京时间日历日计算，日期请结合维护计划与厂商公告核对。'));
+    target.replaceChildren(bar,links(),note('倒计时按北京时间计算，截止日当天仍计入支持期。状态依据快照已记录的支持阶段，延长支持的适用范围、资格和费用以厂商政策为准。'));
     const result=el('div');
     target.append(result);
-    const now = new Date();
-    const today = Date.parse(new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(now)+'T00:00:00Z');
     const renderTable=()=>{
+      const today=Date.parse(eolCalendar.format(new Date())+'T00:00:00Z');
       const selected=tracked.filter(p=>!filter.value||p.name===filter.value);
       const rows=selected.flatMap(product=>{
         const releases=product.releases.filter(row=>!row.released||Date.parse(row.released)<=today);
-        return (filter.value ? releases : releases.slice(0,3)).map(row=>{
-          const days=row.eol?(Date.parse(row.eol)-today)/86400000:null;
-          return {product,row,days};
-        });
-      }).sort((a,b)=>(a.days??(a.row.ended?-Infinity:Infinity))-(b.days??(b.row.ended?-Infinity:Infinity)));
+        return (filter.value ? releases : releases.slice(0,3)).map(row=>({product,row,support:eolSupport(row,today)}));
+      });
+      const sortDays=({support})=>support.days??(support.phase==='ended'?-Infinity:Infinity);
+      rows.sort((a,b)=>sortDays(a)-sortDays(b));
       if(!rows.length){ result.replaceChildren(note('暂时没有生命周期记录。')); return; }
-      result.replaceChildren(table(['系统 / 软件','版本','结束积极支持','停止维护（EOL）','结束延长支持'],rows.map(({product,row,days})=>{
+      result.replaceChildren(table(['系统 / 软件','版本','结束积极支持','常规维护截止','延长支持截止','支持状态'],rows.map(({product,row,support})=>{
         const who=el('span');
         who.append(brandedAnchor(product.url,product.name,product.brand || eolBrands[product.id]));
         const policy=product.official || releasePolicies[product.id];
@@ -825,18 +858,7 @@
           who.append(official);
         }
         if(product.checkedAt!==payload.at) who.append(el('small','上次有效快照 '+when(product.checkedAt),'radar-date'));
-        const meter=el('span',null,'radar-meter'+(days!=null&&days<=0?' expired':days!=null&&days<=90?' urgent':''));
-        meter.append(el('span',days==null?(row.ended?'已停止维护 · 日期未公布':'日期未公布'):days<0?'已停止维护 '+Math.abs(days)+' 天':days===0?'今天停止维护':'剩余 '+days+' 天'));
-        if (row.eol) meter.append(el('small',row.eol,'radar-date'));
-        const total=(Date.parse(row.eol)-Date.parse(row.released))/86400000;
-        if(Number.isFinite(total)&&total>0&&days!==null) {
-          const progress=el('progress');
-          progress.max=total;
-          progress.value=Math.max(0,Math.min(total,total-days));
-          progress.setAttribute('aria-label','已用支持周期');
-          meter.append(progress);
-        }
-        return [who,row.label||row.version,row.activeUntil||'—',meter,row.extendedUntil||'—'];
+        return [who,row.label||row.version,row.activeUntil||'—',row.eol||'未公布',row.extendedUntil||'暂无记录',eolMeter(support)];
       }),'系统与软件生命周期'));
     };
     filter.addEventListener('change',renderTable);
