@@ -817,8 +817,8 @@
       if(!rows.length){ result.replaceChildren(note('暂时没有生命周期记录。')); return; }
       result.replaceChildren(table(['系统 / 软件','版本','结束积极支持','停止维护（EOL）','结束延长支持'],rows.map(({product,row,days})=>{
         const who=el('span');
-        who.append(brandedAnchor(product.url,product.name,eolBrands[product.id]));
-        const policy=releasePolicies[product.id];
+        who.append(brandedAnchor(product.url,product.name,product.brand || eolBrands[product.id]));
+        const policy=product.official || releasePolicies[product.id];
         if(policy) {
           const official=el('small');
           official.append(anchor(policy,'厂商资料'));

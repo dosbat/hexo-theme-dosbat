@@ -15,7 +15,14 @@ const products = {
   windows:['Windows','windows11','https://learn.microsoft.com/en-us/windows/release-health/','https://www.microsoft.com/software-download/'],
   'windows-server':['Windows Server','windows11','https://learn.microsoft.com/en-us/windows-server/get-started/windows-server-release-info','https://www.microsoft.com/en-us/evalcenter/'],
   macos:['macOS','apple','https://support.apple.com/en-us/100100','https://support.apple.com/en-us/102662'],
-  mysql:['MySQL'], nginx:['Nginx'], python:['Python'], nodejs:['Node.js']
+  mysql:['MySQL'], nginx:['Nginx'], python:['Python'], nodejs:['Node.js'],
+  redis:['Redis','redis'],
+  mongodb:['MongoDB','mongodb'],
+  postgresql:['PostgreSQL','postgres'],
+  mariadb:['MariaDB'],
+  elasticsearch:['Elasticsearch','elasticsearch'],
+  rabbitmq:['RabbitMQ'],
+  valkey:['Valkey']
 };
 const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 
@@ -48,7 +55,7 @@ async function main() {
     }
     const { result } = await getJson('https://endoflife.date/api/v1/products/' + id + '/');
     if (!result?.releases?.length) throw Error('No release cycles for ' + id);
-    return {...meta,source:result.links?.html || url,releases:result.releases.map(row => ({
+    return {...meta,official:official || result.links?.releasePolicy,source:result.links?.html || url,releases:result.releases.map(row => ({
       version:row.name, label:row.label, released:date(row.releaseDate),
       activeUntil:date(row.eoasFrom), eol:date(row.eolFrom), extendedUntil:date(row.eoesFrom),
       ended:row.isEol === true, lts:row.isLts === true,
