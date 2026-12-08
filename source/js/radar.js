@@ -1358,14 +1358,30 @@
     const label={ok:'可达',redirect:'重定向',limited:'HTTP 异常',timeout:'超时',unreachable:'不可达',pending:'配置模板'};
     const seenKeys = new Set();
     const mergedItems = [];
+    const normCat = raw => {
+      const s = String(raw || '').toLowerCase();
+      if (s.includes('ubuntu')) return 'ubuntu';
+      if (s.includes('debian')) return 'debian';
+      if (s.includes('alpine')) return 'alpine';
+      if (s.includes('docker') || s.includes('容器')) return 'docker';
+      if (s.includes('pypi') || s.includes('python')) return 'pypi';
+      if (s.includes('npm') || s.includes('node')) return 'npm';
+      if (s.includes('maven') || s.includes('java')) return 'maven';
+      if (s.includes('go')) return 'go';
+      if (s.includes('rust') || s.includes('cargo')) return 'rust';
+      if (s.includes('github')) return 'github';
+      return s;
+    };
     const normKey = item => {
       try {
         const u = new URL(item.url);
-        return u.hostname + '|' + String(item.category || '').toLowerCase();
+        return u.hostname.toLowerCase() + '|' + normCat(item.category);
       } catch { return item.url; }
     };
     for (const item of (payload.items || [])) {
-      seenKeys.add(normKey(item));
+      const k = normKey(item);
+      if (seenKeys.has(k)) continue;
+      seenKeys.add(k);
       mergedItems.push(item);
     }
     for (const extra of extraMirrorCatalog) {

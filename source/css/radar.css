@@ -620,11 +620,18 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
 }
 .radar-mirror-cards {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 }
+@media (max-width: 860px) {
+  .radar-mirror-cards { grid-template-columns: minmax(0, 1fr); }
+}
 .radar-mirror-card {
-  padding: 15px 16px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 13px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--bg);
@@ -695,12 +702,12 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
 }
 .radar-mirror-code {
   margin: 0;
-  padding: 13px 15px;
+  padding: 10px 12px;
   border-radius: 9px;
   border: 1px solid #1e293b;
   background: #0a101d;
   color: #34d399;
-  font: 12px/1.65 var(--mono);
+  font: 12px/1.55 var(--mono);
   overflow-x: auto;
   white-space: pre;
 }
