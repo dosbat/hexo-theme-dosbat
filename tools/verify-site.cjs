@@ -20,15 +20,14 @@ const mobileTools=home.split('class="mobile-category mobile-tools"')[1]?.split('
 assert(desktopTools&&mobileTools,'Tools disclosure is rendered on desktop and mobile');
 for (const menu of [desktopTools,mobileTools]) {
  assert(menu.includes('aria-label="工具栏目"')&&!/实时雷达|独立项目|镜像源探测/.test(menu));
- const links=[...menu.matchAll(/<a class="nav-link"[^>]*href="([^"]+)"/g)].map(match=>match[1]);
- assert.deepEqual(links,['/tools/lifecycle/','/tools/ports/','/tools/calc/','/tools/net/','/tools/','/tools/ai/','/tools/deals/']);
- assert(menu.includes('运维速查')&&menu.includes('资讯与选型'));
+ const links=[...menu.matchAll(/<a class="nav-link[^"]*" href="([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(links,['/tools/','/tools/calc/?view=cidr','/tools/calc/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/net/','/tools/lifecycle/']);
  assert(!menu.includes('href="/tools/all/"'));
  assert(!menu.includes('target="_blank"'));
 }
 const radarPages = {
  'tools/index.html':['briefing'],
- 'tools/calc/index.html':['cron','raid','cidr'],
+ 'tools/calc/index.html':['cron','raid','cidr','chmod','transfer'],
  'tools/ports/index.html':['ports'],
  'tools/net/index.html':['mirrors'],
  'tools/lifecycle/index.html':['systems','eol','patches','ops','notices'],
@@ -252,7 +251,7 @@ assert.deepEqual([...aboutGuide.matchAll(/href="([^"]+)"/g)].map(match=>match[1]
 assert(about.includes('href="/tools/ports/">端口速查')&&about.includes('href="/tools/net/">镜像连通性'));
 const archive=read('archives/index.html');
 assert(archive.includes('aria-label="年份索引"')&&archive.includes('href="#logs-2023"'));
-assert(archive.includes('class="logs-month"')&&archive.includes('按发布日期倒序')&&/更新 \d{4}-\d{2}-\d{2}/.test(archive));
+assert(archive.includes('class="logs-month"')&&archive.includes('按发布日期倒序')&&/LATEST:\s*\d{4}\.\d{2}\.\d{2}/.test(archive));
 const footer=home.split('<footer class="site-footer">')[1].split('</footer>')[0];
 assert(!/atom\.xml|rss\.xml|footer-status|手册条目/.test(footer),'Footer excludes feeds and content counts');
 assert(footer.includes('footer-credit-line')&&footer.includes('footer-stack'));

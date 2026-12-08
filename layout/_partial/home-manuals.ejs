@@ -1,6 +1,6 @@
 <% const manuals = ds_handbook_catalog(['docker','linux','kubernetes','python','shell']).slice(0, ds_config().featured_docs); %>
 <% if(manuals.length){ %>
-  <section class="section home-manuals" id="docs">
+  <section class="section home-manuals" id="docs" data-page-toc="常用手册">
     <div class="section-title">
       <h2><%- ds_icon('book') %>常用手册</h2>
       <a class="chip home-manuals-more" href="<%= url_for('manuals/') %>" aria-label="更多手册">更多<%- ds_icon('chevron') %></a>

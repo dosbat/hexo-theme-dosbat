@@ -1,3 +1,6 @@
+<% const entryLogo = ds_handbook_entry_logo(handbook, item); %>
 <a class="handbook-entry" href="<%- url_for('manuals/'+handbook+'/'+item.slug+'/') %>" data-handbook-search="<%= [item.title,item.description,item.group].join(' ').toLowerCase() %>">
-  <b><%= item.title %></b><span><%= item.description %></span><%- ds_icon('chevron') %>
+  <span class="handbook-entry-logo<%= entryLogo.type==='img'?' is-img':' is-icon' %>"<% if(entryLogo.tone){ %> data-tool-tone="<%= entryLogo.tone %>"<% } %> aria-hidden="true"><% if(entryLogo.type==='img'){ %><img src="<%- url_for(entryLogo.src) %>" width="22" height="22" alt="" loading="lazy" decoding="async"><% }else{ %><%- ds_icon(entryLogo.icon) %><% } %></span>
+  <span class="handbook-entry-copy"><b><%= item.title %></b><span><%= item.description %></span></span>
+  <%- ds_icon('chevron') %>
 </a>

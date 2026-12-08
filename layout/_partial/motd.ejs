@@ -1,10 +1,36 @@
-<% const cfg=ds_config(), m=cfg.motd, posts=ds_posts(), latest=posts[0], months=ds_months(); let host=m.host; if(!host){try{host=new URL(config.url).host;}catch(e){host=cfg.brand||'dosbat';}} %>
-<% if(m.enable!==false){ %><div class="terminal motd"><div class="term-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span><%= cfg.brand %> — /etc/motd</span></div><div class="term-body">
+<% const cfg=ds_config(), m=cfg.motd, posts=ds_posts(), latest=posts[0], months=ds_months(), recentLog=posts.slice(0,6), allTags=ds_tags();
+   let host=m.host; if(!host){try{host=new URL(config.url).host;}catch(e){host=cfg.brand||'dosbat';}}
+   const promptUser=(config.author||cfg.brand||'dosbat').toLowerCase().replace(/[^a-z0-9._-]/g,'')||'dosbat';
+   const promptHost=(cfg.brand||'dosbat').toLowerCase().replace(/[^a-z0-9._-]/g,'')||'dosbat';
+   const termMeta=JSON.stringify({
+     posts:posts.length,
+     tags:allTags.length,
+     latest:latest?{title:latest.title,date:date(latest.date,'YYYY-MM-DD'),url:url_for(latest.path)}:null,
+     recent:recentLog.map(p=>({title:p.title,date:date(p.date,'YYYY-MM-DD'),url:url_for(p.path)})),
+     topTags:allTags.slice(0,8).map(t=>({name:t.name,count:t.length,url:url_for(t.path)})),
+     aboutUrl:url_for('about/'),
+     tagsUrl:url_for('tags/')
+   }); %>
+<% if(m.enable!==false){ %><div class="terminal motd" data-motd-shell><div class="term-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="term-title"><%= cfg.brand %> — /etc/motd</span><div class="term-tabs js-only" role="tablist" aria-label="终端视图"><button type="button" role="tab" aria-selected="true" data-motd-tab="status">STATUS</button><button type="button" role="tab" aria-selected="false" data-motd-tab="notes">notes.log</button></div></div><div class="term-body">
+<div class="motd-pane" data-motd-pane="status">
 <div class="motd-welcome"><%= m.welcome %> <span><%= host %></span> !</div>
 <% if(cfg.motd_notice){ %><div class="motd-notice" data-tone="warning"><%= cfg.motd_notice %></div><% } %>
 <div class="motd-command">&gt; <span id="typed-command"><%= m.command %></span></div>
 <% if(m.latest!==false){ if(latest){ %><a class="motd-feature" href="<%- url_for(latest.path) %>"><strong><%= latest.title %></strong><small><% if(m.author!==false){ %>Author: <%= latest.author||config.author||cfg.brand %><% } if(m.category!==false){ %> · Category: <%= latest.categories.toArray().map(c=>c.name).join(' / ')||'笔记' %><% } %></small></a><% }else{ %><p>还没有文章，写下第一条工程笔记。</p><% }} %>
-<dl class="motd-stats"><% m.fields.forEach(field=>{ %><dt><%= field.toUpperCase() %></dt><dd<% if(field==='uptime'){ %> id="motd-uptime" data-since="<%= ds_first_date() %>"<% } %>><% if(field==='posts'){ %><%= String(posts.length).padStart(4,'0') %><% }else if(field==='tags'){ %><%= ds_tags().length %><% }else if(field==='latest'){ %><%= latest?date(latest.date,'YYYY.MM.DD'):'—' %><% }else{ %><%= Math.max(0,Math.floor((Date.now()-new Date(ds_first_date()))/86400000)) %> days<% } %></dd><% }); %></dl>
+<dl class="motd-stats"><% m.fields.forEach(field=>{ %><div class="motd-stat-card"><dt><%= field.toUpperCase() %></dt><dd<% if(field==='uptime'){ %> id="motd-uptime" data-since="<%= ds_first_date() %>"<% } %>><% if(field==='posts'){ %><%= String(posts.length).padStart(4,'0') %><% }else if(field==='tags'){ %><%= allTags.length %><% }else if(field==='latest'){ %><%= latest?date(latest.date,'YYYY.MM.DD'):'—' %><% }else{ %><%= Math.max(0,Math.floor((Date.now()-new Date(ds_first_date()))/86400000)) %>d<% } %></dd></div><% }); %></dl>
 <% if(m.login!==false){ %><div class="motd-login" id="motd-login">静态知识库 · <%= posts.length %> 篇文章<br>from <%= host %></div><% } %>
-<% if(m.tail!==false){ %><div class="motd-tail"><div class="motd-bars" aria-label="每月文章数量"><% months.forEach(([month,n])=>{ %><span style="height:<%= Math.min(25,Math.max(5,n*4)) %>px" title="<%= month %> · <%= n %> 篇"></span><% }); %></div><div>&gt; tail -f notes.log <span class="cursor"></span></div></div><% } %>
+<% if(m.tail!==false){ %><div class="motd-tail"><div class="motd-bars" aria-label="每月文章数量"><% months.forEach(([month,n])=>{ %><span style="height:<%= Math.min(25,Math.max(5,n*4)) %>px" title="<%= month %> · <%= n %> 篇"></span><% }); %></div><div class="motd-tail-line">&gt; tail -f notes.log <span class="cursor"></span></div></div><% } %>
+<div class="motd-cli js-only" data-motd-meta="<%= termMeta %>">
+  <div class="motd-cli-output" id="motd-cli-output" aria-live="polite" hidden></div>
+  <form class="motd-cli-form" id="motd-cli-form" autocomplete="off">
+    <label for="motd-cli-input" class="motd-cli-prompt"><%= promptUser %>@<%= promptHost %>:~$</label>
+    <input id="motd-cli-input" type="text" placeholder="help / status / ls / tags / search <词> / clear" spellcheck="false" autocomplete="off">
+  </form>
+</div>
+</div>
+<div class="motd-pane motd-notes-pane" data-motd-pane="notes" hidden>
+  <div class="motd-command">&gt; tail -n <%= recentLog.length %> notes.log</div>
+  <% if(recentLog.length){ %><ul class="motd-log-list"><% recentLog.forEach(item=>{ const cat=item.categories.toArray().map(c=>c.name).join(' / ')||'笔记'; %><li><a href="<%- url_for(item.path) %>"><time><%= date(item.date,'YYYY-MM-DD') %></time><span class="motd-log-cat">[<%= cat %>]</span><span class="motd-log-title"><%= item.title %></span></a></li><% }); %></ul><% }else{ %><p class="muted">notes.log 暂无记录。</p><% } %>
+  <div class="motd-log-foot"><a href="<%- url_for('archives/') %>">&gt; 查看完整归档 →</a></div>
+</div>
 </div></div><% } %>

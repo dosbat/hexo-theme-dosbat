@@ -6,8 +6,10 @@
     <div class="article-heading-content">
       <div class="bookmarks-title">
         <h1>资源收藏</h1>
+        <span class="bookmark-readonly-badge">站长精选 · 只读维护</span>
         <p id="bookmark-result-count" role="status" aria-live="polite"><%= total %> 个站点 · <%= groups.length %> 个分类</p>
       </div>
+      <p class="bookmarks-subtitle">收录常用运维、开发与工程文档网址，由站点仓库统一维护，访客可直接检索、访问或一键复制链接。</p>
       <div class="bookmarks-tools">
         <div class="bookmark-search js-only" role="search" aria-label="收藏搜索">
           <label for="bookmark-query">查找收藏</label>
@@ -39,21 +41,24 @@
           </div>
           <div class="bookmark-grid">
             <% g.items.forEach(item=>{ const tags=Array.isArray(item.tags)?item.tags:[]; %>
-              <a class="bookmark-card" href="<%= item.url %>" target="_blank" rel="noopener noreferrer"
-                 data-bookmark-text="<%= [item.name,item.description,item.host,...tags].join(' ') %>">
-                <span class="bookmark-logo">
-                  <span class="bookmark-fallback" aria-hidden="true"><%= item.name.slice(0,2) %></span>
-                  <% if(item.icon){ %><img src="<%= item.icon %>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><% } %>
-                </span>
-                <span class="bookmark-info">
-                  <span class="bookmark-card-title"><b><%= item.name %></b><span class="bookmark-arrow"><%- ds_icon('external-link') %></span></span>
-                  <span class="bookmark-description"><%= item.description||item.host %></span>
-                  <span class="bookmark-card-meta">
-                    <span class="bookmark-host mono"><%= item.host %></span>
-                    <% tags.forEach(tag=>{ %><span class="bookmark-tag"><%= tag %></span><% }); %>
+              <div class="bookmark-card-wrap" data-bookmark-wrap>
+                <a class="bookmark-card" href="<%= item.url %>" target="_blank" rel="noopener noreferrer"
+                   data-bookmark-text="<%= [item.name,item.description,item.host,...tags].join(' ') %>">
+                  <span class="bookmark-logo">
+                    <span class="bookmark-fallback" aria-hidden="true"><%= item.name.slice(0,2) %></span>
+                    <% if(item.icon){ %><img src="<%= item.icon %>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><% } %>
                   </span>
-                </span>
-              </a>
+                  <span class="bookmark-info">
+                    <span class="bookmark-card-title"><b><%= item.name %></b><span class="bookmark-arrow"><%- ds_icon('external-link') %></span></span>
+                    <span class="bookmark-description"><%= item.description||item.host %></span>
+                    <span class="bookmark-card-meta">
+                      <span class="bookmark-host mono"><%= item.host %></span>
+                      <% tags.forEach(tag=>{ %><span class="bookmark-tag"><%= tag %></span><% }); %>
+                    </span>
+                  </span>
+                </a>
+                <button type="button" class="bookmark-copy-btn js-only" data-copy-url="<%= item.url %>" aria-label="复制 <%= item.name %> 链接" title="复制链接"><%- ds_icon('copy') %></button>
+              </div>
             <% }); %>
           </div>
         </section>

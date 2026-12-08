@@ -1,1 +1,12 @@
-<a class="article-row" href="<%- url_for(item.path) %>"><h3><%= item.title %></h3><p><%= ds_summary(item) %></p><%- partial('_partial/meta',{item}) %></a>
+<% const rowTags = item.tags && typeof item.tags.toArray === 'function' ? item.tags.toArray().slice(0, 2) : [];
+   const rowCat = item.categories && item.categories.length ? item.categories.toArray().map(c => c.name).join(' / ') : (item.doc_group || (item.doc ? '文档' : '笔记')); %>
+<a class="article-row" href="<%- url_for(item.path) %>">
+  <h3><%= item.title %></h3>
+  <p><%= ds_summary(item) %></p>
+  <div class="row-meta">
+    <span class="row-cat-pill"><%= rowCat %></span>
+    <span class="row-date mono"><time datetime="<%= date_xml(ds_updated(item)) %>"><%= date(ds_updated(item),'YYYY-MM-DD') %></time></span>
+    <span class="row-read"><%= ds_minutes(item) %> 分钟阅读</span>
+    <% if (rowTags.length) { %><span class="row-tags mono"><% rowTags.forEach(t => { %><span>#<%= t.name %></span><% }); %></span><% } %>
+  </div>
+</a>

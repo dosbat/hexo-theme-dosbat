@@ -24,7 +24,7 @@ assert.equal((read('subdir','index.html').match(/href="\/kb\/tools\/"/g)||[]).le
 assert.equal((toolbox.match(/href="\/kb\/tools\/" aria-current="page"/g)||[]).length,2);
 assert.ok(toolbox.includes('rel="canonical" href="https://example.com/kb/tools/"'));
 assert.ok(toolbox.includes('/kb/js/radar-calculators.js'));
-assert.deepEqual([...toolbox.matchAll(/data-view-pane="([^"]+)"/g)].map(match=>match[1]),['cron','raid','cidr','ports']);
+assert.deepEqual([...toolbox.matchAll(/data-view-pane="([^"]+)"/g)].map(match=>match[1]),['cron','raid','cidr','chmod','transfer','ports']);
 assert.ok(fs.existsSync(path.join(root,'.demo-subdir/public/data/radar/ports.json')));
 build(['--profile','disabled']);assert.ok(!fs.existsSync(path.join(root,'.demo-disabled/public/search.json')),'Disabled search emits no index');assert.ok(read('disabled','index.html').includes('data-search-enabled="false"'));assert.ok(!read('disabled','index.html').includes('class="hero '));assert.ok(read('disabled','posts/tcp/index.html').includes('class="toc" hidden'));
 console.log('Build matrix passed: default, 0/1/300 articles, configuration overrides, no-script output, legacy series, hierarchy and subdirectory deployment.');

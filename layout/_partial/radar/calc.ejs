@@ -3,6 +3,8 @@
     <button type="button" class="radar-action" data-view="cron" aria-pressed="true">Cron 解析</button>
     <button type="button" class="radar-action" data-view="raid" aria-pressed="false">RAID 计算</button>
     <button type="button" class="radar-action" data-view="cidr" aria-pressed="false">CIDR 子网计算</button>
+    <button type="button" class="radar-action" data-view="chmod" aria-pressed="false">Chmod 权限</button>
+    <button type="button" class="radar-action" data-view="transfer" aria-pressed="false">传输耗时</button>
     <% if (page.radar_section!=='toolbox') { %><a class="radar-action" href="<%= url_for('tools/ports/') %>">端口速查</a><% } else { %>
     <button type="button" class="radar-action" data-view="ports" aria-pressed="false">端口速查</button><% } %>
   </div>
@@ -101,6 +103,89 @@
           <div id="radar-ip-format-result" aria-live="polite"></div>
         </section>
       </div>
+
+      <section class="radar-extra-entry radar-cidr-tool" aria-labelledby="radar-netdiag-title">
+        <h2 id="radar-netdiag-title">常用网络排障命令</h2>
+        <div class="radar-cmd-grid">
+          <div class="radar-cmd-card">
+            <span class="radar-cmd-label">TCP 端口连通探测</span>
+            <code>nc -zv -w 3 example.com 443</code>
+            <button type="button" class="radar-action radar-cmd-copy" data-copy-cmd="nc -zv -w 3 example.com 443">复制</button>
+          </div>
+          <div class="radar-cmd-card">
+            <span class="radar-cmd-label">HTTP / TLS 各阶段耗时</span>
+            <code>curl -o /dev/null -s -w "dns:%{time_namelookup}s tcp:%{time_connect}s tls:%{time_appconnect}s ttfb:%{time_starttransfer}s total:%{time_total}s\n" https://example.com</code>
+            <button type="button" class="radar-action radar-cmd-copy" data-copy-cmd='curl -o /dev/null -s -w "dns:%{time_namelookup}s tcp:%{time_connect}s tls:%{time_appconnect}s ttfb:%{time_starttransfer}s total:%{time_total}s\n" https://example.com'>复制</button>
+          </div>
+          <div class="radar-cmd-card">
+            <span class="radar-cmd-label">路由丢包与延迟追踪</span>
+            <code>mtr -rwc 20 -n 1.1.1.1</code>
+            <button type="button" class="radar-action radar-cmd-copy" data-copy-cmd="mtr -rwc 20 -n 1.1.1.1">复制</button>
+          </div>
+          <div class="radar-cmd-card">
+            <span class="radar-cmd-label">DNS 权威链追踪</span>
+            <code>dig +trace example.com A</code>
+            <button type="button" class="radar-action radar-cmd-copy" data-copy-cmd="dig +trace example.com A">复制</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+  <section data-view-pane="chmod" aria-label="Chmod 权限换算" hidden>
+    <div class="radar-extra-entry">
+      <form id="radar-chmod-form" class="radar-panel-tools">
+        <label>八进制权限值<input id="radar-chmod-octal" value="755" maxlength="3" pattern="[0-7]{3}" spellcheck="false" autocomplete="off" required></label>
+        <label>目标路径示例<input id="radar-chmod-path" value="deploy.sh" maxlength="80" spellcheck="false" autocomplete="off"></label>
+        <div class="radar-preset-bar" role="group" aria-label="常用权限模板">
+          <button type="button" class="radar-action" data-chmod-preset="644">644 文件</button>
+          <button type="button" class="radar-action" data-chmod-preset="755">755 可执行</button>
+          <button type="button" class="radar-action" data-chmod-preset="600">600 私钥</button>
+          <button type="button" class="radar-action" data-chmod-preset="700">700 私有目录</button>
+          <button type="button" class="radar-action" data-chmod-preset="664">664 同组可写</button>
+        </div>
+      </form>
+      <div class="radar-chmod-matrix" id="radar-chmod-matrix" role="group" aria-label="权限位选择">
+        <fieldset data-chmod-role="owner">
+          <legend>所有者 (Owner)</legend>
+          <label><input type="checkbox" data-chmod-bit="4" checked><span>读取 r (4)</span></label>
+          <label><input type="checkbox" data-chmod-bit="2" checked><span>写入 w (2)</span></label>
+          <label><input type="checkbox" data-chmod-bit="1" checked><span>执行 x (1)</span></label>
+        </fieldset>
+        <fieldset data-chmod-role="group">
+          <legend>用户组 (Group)</legend>
+          <label><input type="checkbox" data-chmod-bit="4" checked><span>读取 r (4)</span></label>
+          <label><input type="checkbox" data-chmod-bit="2"><span>写入 w (2)</span></label>
+          <label><input type="checkbox" data-chmod-bit="1" checked><span>执行 x (1)</span></label>
+        </fieldset>
+        <fieldset data-chmod-role="other">
+          <legend>其他人 (Other)</legend>
+          <label><input type="checkbox" data-chmod-bit="4" checked><span>读取 r (4)</span></label>
+          <label><input type="checkbox" data-chmod-bit="2"><span>写入 w (2)</span></label>
+          <label><input type="checkbox" data-chmod-bit="1" checked><span>执行 x (1)</span></label>
+        </fieldset>
+      </div>
+      <p class="radar-note">在八进制输入框与勾选框之间实时双向换算。生产环境应避免使用 <code>777</code> 等全局可写权限。</p>
+      <div id="radar-chmod-result" aria-live="polite"></div>
+    </div>
+  </section>
+  <section data-view-pane="transfer" aria-label="传输耗时估算" hidden>
+    <div class="radar-extra-entry">
+      <form id="radar-transfer-form" class="radar-panel-tools radar-extra-tools">
+        <label>数据大小<input id="radar-transfer-size" type="number" min="0.01" max="1000000" step="any" value="50" required></label>
+        <label>容量单位<select id="radar-transfer-size-unit"><option>MB</option><option selected>GB</option><option>TB</option></select></label>
+        <label>链路带宽<input id="radar-transfer-bw" type="number" min="0.1" max="1000000" step="any" value="1000" required></label>
+        <label>带宽单位<select id="radar-transfer-bw-unit"><option selected>Mbps</option><option>Gbps</option></select></label>
+        <button type="submit" class="radar-action">计算</button>
+      </form>
+      <div class="radar-preset-bar" role="group" aria-label="常用链路预设">
+        <button type="button" class="radar-action" data-bw-preset="100:Mbps">百兆 100Mbps</button>
+        <button type="button" class="radar-action" data-bw-preset="500:Mbps">500Mbps</button>
+        <button type="button" class="radar-action" data-bw-preset="1:Gbps">千兆 1Gbps</button>
+        <button type="button" class="radar-action" data-bw-preset="2.5:Gbps">2.5Gbps</button>
+        <button type="button" class="radar-action" data-bw-preset="10:Gbps">万兆 10Gbps</button>
+      </div>
+      <p class="radar-note">容量按二进制换算（1 GB = 1024 MB），带宽按十进制位速率换算（1 Gbps = 1000 Mbps）。实际估算按 85% 有效吞吐计入协议头、TCP 拥塞与磁盘开销。</p>
+      <div id="radar-transfer-result" aria-live="polite"></div>
     </div>
   </section>
   <% if(page.radar_section==='toolbox'){ %><%- partial('_partial/radar/ports') %><% } %>

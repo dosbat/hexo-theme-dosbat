@@ -299,12 +299,13 @@
     if (!event.target.closest('#menu-toggle, #mobile-menu')) { menu.hidden = true; $('#menu-toggle').setAttribute('aria-expanded', 'false'); }
   });
   const topButton = $('#top-button');
+  const floatingDock = $('.floating');
   function progress() {
     const max = document.documentElement.scrollHeight - innerHeight;
     const percent = max > 0 ? Math.max(0, Math.min(100, Math.round(scrollY / max * 100))) : 0;
     topButton.style.setProperty('--reading-progress', 100 - percent);
     topButton.setAttribute('aria-label', '返回顶部 · 已读 ' + percent + '%');
-    $('.floating').classList.toggle('is-visible', scrollY > 120);
+    floatingDock.classList.toggle('is-visible', innerWidth > 760 || scrollY > 120);
   }
   addEventListener('scroll', progress, { passive: true });
   addEventListener('resize', progress);
@@ -312,7 +313,6 @@
   progress();
   $('#top-button').addEventListener('click', () => scrollTo({ top: 0, behavior }));
   $('#bottom-button').addEventListener('click', () => {
-    $('.floating-settings').open = false;
     scrollTo({ top: document.documentElement.scrollHeight, behavior });
   });
 
@@ -326,20 +326,44 @@
 
   const toc = $('.toc:not([hidden])');
   const sourceList = toc?.querySelector('ol');
-  $('#toc-button').hidden = !sourceList;
-  if (sourceList) {
-    const mobileToc = $('#toc-links');
-    const mobileList = sourceList.cloneNode(true);
-    mobileList.classList.remove('toc');
-    mobileToc.classList.add('toc-links-mobile');
-    mobileToc.append(mobileList);
+  const tocButton = $('#toc-button');
+  const tocPopover = $('#toc-popover');
+  const tocLinksBox = $('#toc-links');
+  const pageSections = !sourceList ? all('[data-page-toc][id]') : [];
+  const hasToc = Boolean(sourceList || pageSections.length);
+  tocButton.hidden = !hasToc;
+  const setTocOpen = open => {
+    if (!tocPopover) return;
+    tocPopover.hidden = !open;
+    tocButton.setAttribute('aria-expanded', String(open));
+  };
+  if (hasToc && tocLinksBox) {
+    let mobileList;
+    let desktopLinks = [];
+    if (sourceList) {
+      mobileList = sourceList.cloneNode(true);
+      mobileList.classList.remove('toc');
+      desktopLinks = [...sourceList.querySelectorAll('a[href^="#"]')];
+    } else {
+      mobileList = document.createElement('ol');
+      for (const sec of pageSections) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = '#' + sec.id;
+        a.textContent = sec.dataset.pageToc;
+        li.append(a);
+        mobileList.append(li);
+      }
+    }
+    tocLinksBox.classList.add('toc-links-mobile');
+    tocLinksBox.replaceChildren(mobileList);
     const linkId = link => {
       try { return decodeURIComponent(link.hash.slice(1)); }
       catch { return link.hash.slice(1); }
     };
-    const desktopLinks = [...sourceList.querySelectorAll('a[href^="#"]')];
-    const links = [...desktopLinks, ...mobileList.querySelectorAll('a[href^="#"]')];
-    const headings = desktopLinks.map(link => document.getElementById(linkId(link))).filter(Boolean);
+    const popLinks = [...mobileList.querySelectorAll('a[href^="#"]')];
+    const links = [...desktopLinks, ...popLinks];
+    const headings = (desktopLinks.length ? desktopLinks : popLinks).map(link => document.getElementById(linkId(link))).filter(Boolean);
     const sectionOffset = () => ($('header.top')?.getBoundingClientRect().height || 80) + 28;
     const atBottom = () => document.documentElement.scrollHeight - scrollY - innerHeight < 4;
     const updateToc = () => {
@@ -383,14 +407,26 @@
       }
     }, { passive: true });
     addEventListener('hashchange', () => requestAnimationFrame(updateToc));
-    $('#toc-button').addEventListener('click', () => {
-      $('.floating-settings').open = false;
-      $('#toc-dialog').showModal();
+    tocButton.addEventListener('click', event => {
+      event.stopPropagation();
+      setTocOpen(tocPopover.hidden);
     });
-    mobileToc.addEventListener('click', event => { if (event.target.closest('a')) $('#toc-dialog').close(); });
+    tocLinksBox.addEventListener('click', event => {
+      if (event.target.closest('a')) setTocOpen(false);
+    });
+    document.addEventListener('click', event => {
+      if (!tocPopover.hidden && !tocPopover.contains(event.target) && !tocButton.contains(event.target)) {
+        setTocOpen(false);
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !tocPopover.hidden) {
+        setTocOpen(false);
+        tocButton.focus();
+      }
+    });
   }
-  $('#toc-close').addEventListener('click', () => $('#toc-dialog').close());
-  $('#toc-dialog').addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
+  $('#toc-close')?.addEventListener('click', () => setTocOpen(false));
   const share = $('#share-link');
   if (share) share.addEventListener('click', () => copy(location.href));
   const shareCard = $('#article-share');
@@ -613,8 +649,11 @@
       bookmarkGroups.forEach(({group,category,count:groupCount,cards}) => {
         let visible = 0;
         for (const [card,keywords] of cards) {
-          card.hidden = !terms.every(term=>keywords.includes(term));
-          if (!card.hidden) visible++;
+          const hide = !terms.every(term=>keywords.includes(term));
+          card.hidden = hide;
+          const wrap = card.closest('[data-bookmark-wrap]');
+          if (wrap) wrap.hidden = hide;
+          if (!hide) visible++;
         }
         group.hidden = visible === 0;
         groupCount.textContent = visible + ' 个站点';
@@ -654,6 +693,15 @@
     addEventListener('hashchange',()=>updateCategory(true));
     addEventListener('scroll',queueCategoryUpdate,{passive:true});
     addEventListener('resize',queueCategoryUpdate);
+    document.addEventListener('click', async event => {
+      const btn = event.target.closest('[data-copy-url]');
+      if (!btn) return;
+      event.preventDefault();
+      if (await copy(btn.dataset.copyUrl)) {
+        btn.setAttribute('data-copied', 'true');
+        setTimeout(() => btn.removeAttribute('data-copied'), 1400);
+      }
+    });
   }
 
   const uptime = $('#motd-uptime');
@@ -675,6 +723,96 @@
     let at = 0;
     const tick = () => { command.textContent = text.slice(0, ++at); if (at < text.length) setTimeout(tick, 85); };
     setTimeout(tick, 200);
+  }
+
+  /* Interactive MOTD tabs & mini CLI */
+  const motdShell = $('[data-motd-shell]');
+  if (motdShell) {
+    const tabs = [...motdShell.querySelectorAll('[data-motd-tab]')];
+    const panes = [...motdShell.querySelectorAll('[data-motd-pane]')];
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      const target = tab.dataset.motdTab;
+      tabs.forEach(item => item.setAttribute('aria-selected', String(item === tab)));
+      panes.forEach(pane => { pane.hidden = pane.dataset.motdPane !== target; });
+    }));
+    const cliForm = $('#motd-cli-form');
+    const cliInput = $('#motd-cli-input');
+    const cliOutput = $('#motd-cli-output');
+    const cliWrap = motdShell.querySelector('[data-motd-meta]');
+    if (cliForm && cliInput && cliOutput && cliWrap) {
+      let meta = {};
+      try { meta = JSON.parse(cliWrap.dataset.motdMeta || '{}'); } catch { meta = {}; }
+      const printLines = lines => {
+        cliOutput.replaceChildren();
+        for (const entry of lines) {
+          const line = document.createElement('div');
+          if (typeof entry === 'string') line.textContent = entry;
+          else if (entry.href) {
+            const link = document.createElement('a');
+            link.href = entry.href;
+            link.textContent = entry.text;
+            line.append(link);
+          }
+          cliOutput.append(line);
+        }
+        cliOutput.hidden = !lines.length;
+      };
+      cliForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const raw = cliInput.value.trim();
+        cliInput.value = '';
+        if (!raw) return;
+        const [cmd, ...rest] = raw.split(/\s+/);
+        const arg = rest.join(' ').trim();
+        const low = cmd.toLowerCase();
+        if (low === 'clear') { printLines([]); return; }
+        if (low === 'help') {
+          printLines([
+            '可用命令: help | status | ls | tags | about | search <关键词> | clear'
+          ]);
+          return;
+        }
+        if (low === 'status') {
+          printLines([
+            'POSTS: ' + (meta.posts ?? 0) + '  |  TAGS: ' + (meta.tags ?? 0) + '  |  UPTIME: ' + ($('#motd-uptime')?.textContent || '—'),
+            meta.latest ? 'LATEST: [' + meta.latest.date + '] ' + meta.latest.title : 'LATEST: 暂无文章'
+          ]);
+          return;
+        }
+        if (low === 'ls') {
+          const items = (meta.recent || []).slice(0, 5).map(item => ({ text: item.date + '  ' + item.title, href: item.url }));
+          printLines(items.length ? items : ['(empty)']);
+          return;
+        }
+        if (low === 'tags') {
+          const items = (meta.topTags || []).map(item => '#' + item.name + '(' + item.count + ')').join('  ');
+          printLines([items || '(none)', { text: '→ 查看全部标签', href: meta.tagsUrl || '/tags/' }]);
+          return;
+        }
+        if (low === 'about') {
+          printLines([{ text: '→ 打开「关于本站」', href: meta.aboutUrl || '/about/' }]);
+          return;
+        }
+        if (low === 'search') {
+          if (searchEnabled) openSearch(arg);
+          else printLines(['当前站点未启用搜索。']);
+          return;
+        }
+        printLines(['bash: ' + cmd + ': command not found (输入 help 查看可用命令)']);
+      });
+    }
+  }
+
+  /* Expandable home tag cloud */
+  const cloudExpand = $('#cloud-expand');
+  if (cloudExpand) {
+    const extraTags = all('#home-cloud-tags [data-extra-tag]');
+    cloudExpand.addEventListener('click', () => {
+      const expanded = cloudExpand.getAttribute('aria-expanded') === 'true';
+      extraTags.forEach(tag => { tag.hidden = expanded; });
+      cloudExpand.setAttribute('aria-expanded', String(!expanded));
+      cloudExpand.textContent = expanded ? '展开更多标签 (+' + extraTags.length + ')' : '收起标签';
+    });
   }
 })();
 

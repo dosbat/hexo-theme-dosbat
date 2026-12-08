@@ -1,6 +1,9 @@
-<% const allTags=ds_tags(), limit=Math.min(10,ds_config().tag_cloud_limit), tags=allTags.slice(0,limit); if(tags.length){ %>
-<section class="tag-cloud-section compact-cloud" aria-labelledby="tag-cloud-title">
-  <div class="section-title"><h2 id="tag-cloud-title"><%- ds_icon('tag') %>标签云</h2><span class="small muted">热门 <%= tags.length %></span></div>
-  <div class="cloud-tags"><% tags.forEach(t=>{ %><a class="cloud-tag" data-tone="<%= ds_tag_tone(t.name) %>" href="<%- url_for(t.path) %>"><span class="cloud-hash">#</span><%= t.name %><sup><%= t.length %></sup></a><% }); %></div>
-  <div class="cloud-more"><span><%= allTags.length %> 个标签</span><a href="<%- url_for('tags/') %>" aria-label="More，查看全部标签">More <%- ds_icon('chevron') %></a></div>
+<% const allTags=ds_tags(), limit=Math.min(10,ds_config().tag_cloud_limit), tags=allTags.slice(0,limit), extra=limit>0?allTags.slice(limit,Math.min(24,allTags.length)):[]; if(tags.length){ %>
+<section class="tag-cloud-section compact-cloud" id="home-tags" data-page-toc="标签云" aria-labelledby="tag-cloud-title">
+  <div class="section-title"><h2 id="tag-cloud-title"><%- ds_icon('tag') %>标签云</h2><span class="small muted">热门 <%= tags.length %> · 共 <%= allTags.length %> 个</span></div>
+  <div class="cloud-tags" id="home-cloud-tags"><% tags.forEach(t=>{ %><a class="cloud-tag" data-tone="<%= ds_tag_tone(t.name) %>" href="<%- url_for(t.path) %>"><span class="cloud-hash">#</span><%= t.name %><sup><%= t.length %></sup></a><% }); %><% extra.forEach(t=>{ %><a class="cloud-tag" data-extra-tag hidden data-tone="<%= ds_tag_tone(t.name) %>" href="<%- url_for(t.path) %>"><span class="cloud-hash">#</span><%= t.name %><sup><%= t.length %></sup></a><% }); %></div>
+  <div class="cloud-more">
+    <% if(extra.length){ %><button type="button" class="cloud-expand-btn js-only" id="cloud-expand" aria-expanded="false">展开更多标签 (+<%= extra.length %>)</button><% }else{ %><span><%= allTags.length %> 个标签</span><% } %>
+    <a href="<%- url_for('tags/') %>" aria-label="More，查看全部标签">More <%- ds_icon('chevron') %></a>
+  </div>
 </section><% } %>

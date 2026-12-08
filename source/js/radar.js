@@ -733,7 +733,19 @@
       : '暂无近期状态快照';
     const toolbar = el('div',null,'radar-brief-toolbar');
     const title = el('h2','大家都在看');
-    toolbar.append(title);
+    const briefActions = el('div',null,'radar-brief-actions');
+    const readKey = 'dosbat-brief-read';
+    let readSet = new Set();
+    try { readSet = new Set(JSON.parse(localStorage.getItem(readKey) || '[]')); } catch {}
+    const saveRead = () => {
+      try { localStorage.setItem(readKey, JSON.stringify([...readSet].slice(-200))); } catch {}
+    };
+    const clearReadBtn = el('button','重置已读','radar-action radar-brief-btn');
+    clearReadBtn.type = 'button';
+    const copyMdBtn = el('button','复制 Markdown 简报','radar-action radar-brief-btn');
+    copyMdBtn.type = 'button';
+    briefActions.append(copyMdBtn, clearReadBtn);
+    toolbar.append(title, briefActions);
     const wrapper = el('div',null,'radar-brief-grid');
     function repoStars(total,today) {
       const stats=el('small',null,'radar-hot-meta radar-repo-stars');
@@ -768,10 +780,17 @@
         for(const [index,item] of items.slice(0,10).entries()){
           const [name,url,meta]=describe(item);
           const li=el('li');
+          if (url && readSet.has(url)) li.classList.add('is-read');
           const marker=el('span',null,'radar-hot-dot');
           marker.setAttribute('aria-hidden','true');
           const link=anchor(url,name,'radar-hot-title');
           link.title=name;
+          if (url) link.addEventListener('click', () => {
+            readSet.add(url);
+            li.classList.add('is-read');
+            clearReadBtn.hidden = false;
+            saveRead();
+          });
           li.append(marker,link);
           if (meta) li.append(meta instanceof Node ? meta : el('small',meta,'radar-hot-meta'));
           if (index<3) li.append(el('span',repo?'热':'TOP '+(index+1),'radar-hot-badge'));
@@ -782,6 +801,32 @@
       }
       wrapper.append(section);
     }
+    clearReadBtn.hidden = !wrapper.querySelector('li.is-read');
+    clearReadBtn.addEventListener('click', () => {
+      readSet.clear();
+      saveRead();
+      wrapper.querySelectorAll('li.is-read').forEach(node => node.classList.remove('is-read'));
+      clearReadBtn.hidden = true;
+    });
+    copyMdBtn.addEventListener('click', async () => {
+      const lines = ['# DOS/BAT 今日简报 · ' + eolCalendar.format(new Date()), ''];
+      for (const [heading, , items, describe] of sections) {
+        if (!items?.length) continue;
+        lines.push('## ' + heading);
+        for (const item of items.slice(0, 5)) {
+          const [name, url] = describe(item);
+          lines.push('- [' + String(name).replace(/[\[\]]/g, '') + '](' + url + ')');
+        }
+        lines.push('');
+      }
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        copyMdBtn.textContent = '已复制 Markdown ✓';
+        setTimeout(() => { copyMdBtn.textContent = '复制 Markdown 简报'; }, 1600);
+      } catch {
+        copyMdBtn.textContent = '无法访问剪贴板';
+      }
+    });
     const feedGrid=el('div',null,'radar-feed-grid');
     const official=feedCard('官方工程动态',payload.engineering?.items,null,payload.engineering?.sources);
     if (payload.engineering?.missing?.length) {
@@ -1143,57 +1188,316 @@
     return details;
   }
 
+  const extraMirrorCatalog = [
+    { name: '毫秒镜像 (docker.1ms.run)', url: 'https://docker.1ms.run', category: 'Docker', scope: 'cn', brand: 'docker',
+      tip: '国内常用 Docker Hub 镜像加速，写入 /etc/docker/daemon.json 后重载服务生效。',
+      docs: 'https://1ms.run/',
+      snippet: '{\n  "registry-mirrors": [\n    "https://docker.1ms.run",\n    "https://docker.xuanyuan.me"\n  ]\n}' },
+    { name: '轩辕镜像 (docker.xuanyuan.me)', url: 'https://docker.xuanyuan.me', category: 'Docker', scope: 'cn', brand: 'docker',
+      tip: '支持配置 daemon.json 或通过前缀直接拉取公共镜像。',
+      docs: 'https://xuanyuan.cloud/',
+      snippet: 'docker pull docker.xuanyuan.me/library/nginx:alpine' },
+    { name: 'DaoCloud 公开镜像', url: 'https://docker.m.daocloud.io/v2/', category: 'Docker', scope: 'cn', brand: 'daocloud',
+      tip: '用镜像前缀临时拉取，无需修改 Docker 全局配置。',
+      docs: 'https://github.com/DaoCloud/public-image-mirror',
+      snippet: 'docker pull m.daocloud.io/docker.io/library/nginx:alpine' },
+    { name: 'Docker Hub 官方', url: 'https://registry-1.docker.io/v2/', category: 'Docker', scope: 'global', brand: 'docker',
+      tip: 'Docker 官方仓库。探测返回 HTTP 401 表示服务可达并发出认证挑战。',
+      docs: 'https://docs.docker.com/reference/cli/docker/image/pull/',
+      snippet: 'docker pull docker.io/library/hello-world:latest' },
+    { name: 'GitHub Container Registry (GHCR)', url: 'https://ghcr.io', category: 'Docker', scope: 'global', brand: 'github',
+      tip: '拉取 GitHub 托管的公开容器镜像。',
+      docs: 'https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry',
+      snippet: 'docker pull ghcr.io/OWNER/IMAGE:latest' },
+    { name: 'Kubernetes 官方镜像仓库', url: 'https://registry.k8s.io', category: 'Docker', scope: 'global', brand: null,
+      tip: 'Kubernetes 官方镜像仓库，国内集群可使用阿里云镜像前缀同步。',
+      docs: 'https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-init/',
+      snippet: 'kubeadm config images list --image-repository registry.aliyuncs.com/google_containers' },
+    { name: '清华 TUNA Ubuntu', url: 'https://mirrors.tuna.tsinghua.edu.cn/ubuntu/', category: 'Ubuntu APT', scope: 'cn', brand: 'tuna',
+      tip: 'Ubuntu 24.04 使用 DEB822 格式（/etc/apt/sources.list.d/ubuntu.sources）。',
+      docs: 'https://mirrors.tuna.tsinghua.edu.cn/help/ubuntu/',
+      snippet: 'sudo sed -i "s@archive.ubuntu.com@mirrors.tuna.tsinghua.edu.cn@g" /etc/apt/sources.list.d/ubuntu.sources\nsudo apt update' },
+    { name: '阿里云 Ubuntu', url: 'https://mirrors.aliyun.com/ubuntu/', category: 'Ubuntu APT', scope: 'cn', brand: 'alibabacloud',
+      tip: '阿里云公网及内网 ECS 均可高速访问 Ubuntu 软件仓库。',
+      docs: 'https://developer.aliyun.com/mirror/ubuntu',
+      snippet: 'sudo sed -i "s@archive.ubuntu.com@mirrors.aliyun.com@g" /etc/apt/sources.list.d/ubuntu.sources\nsudo apt update' },
+    { name: '中科大 USTC Ubuntu', url: 'https://mirrors.ustc.edu.cn/ubuntu/', category: 'Ubuntu APT', scope: 'cn', brand: 'ustc',
+      tip: '教育网与公网双线稳定，按系统发行版代号配置。',
+      docs: 'https://mirrors.ustc.edu.cn/help/ubuntu.html',
+      snippet: 'sudo sed -i "s@archive.ubuntu.com@mirrors.ustc.edu.cn@g" /etc/apt/sources.list.d/ubuntu.sources\nsudo apt update' },
+    { name: '腾讯云 Ubuntu', url: 'https://mirrors.cloud.tencent.com/ubuntu/', category: 'Ubuntu APT', scope: 'cn', brand: 'tencentcloud',
+      tip: '腾讯云公网镜像源，CVM 内网可替换为 mirrors.tencentyun.com。',
+      docs: 'https://mirrors.cloud.tencent.com/',
+      snippet: 'sudo sed -i "s@archive.ubuntu.com@mirrors.cloud.tencent.com@g" /etc/apt/sources.list.d/ubuntu.sources\nsudo apt update' },
+    { name: '华为云 Ubuntu', url: 'https://mirrors.huaweicloud.com/ubuntu/', category: 'Ubuntu APT', scope: 'cn', brand: 'huaweicloud',
+      tip: 'ARM64 架构请核对是否需要切换为 ubuntu-ports。',
+      docs: 'https://mirrors.huaweicloud.com/',
+      snippet: 'sudo sed -i "s@archive.ubuntu.com@mirrors.huaweicloud.com@g" /etc/apt/sources.list.d/ubuntu.sources\nsudo apt update' },
+    { name: '北外 BFSU Ubuntu', url: 'https://mirrors.bfsu.edu.cn/ubuntu/', category: 'Ubuntu APT', scope: 'cn', brand: null,
+      tip: '北京外国语大学开源软件镜像站，同步频率高。',
+      docs: 'https://mirrors.bfsu.edu.cn/help/ubuntu/',
+      snippet: 'sudo sed -i "s@archive.ubuntu.com@mirrors.bfsu.edu.cn@g" /etc/apt/sources.list.d/ubuntu.sources\nsudo apt update' },
+    { name: '南京大学 Ubuntu', url: 'https://mirrors.nju.edu.cn/ubuntu/', category: 'Ubuntu APT', scope: 'cn', brand: null,
+      tip: '南京大学开源镜像站，支持 IPv4 / IPv6。',
+      docs: 'https://mirrors.nju.edu.cn/',
+      snippet: 'sudo sed -i "s@archive.ubuntu.com@mirrors.nju.edu.cn@g" /etc/apt/sources.list.d/ubuntu.sources\nsudo apt update' },
+    { name: '清华 TUNA Debian', url: 'https://mirrors.tuna.tsinghua.edu.cn/debian/', category: 'Debian', scope: 'cn', brand: 'tuna',
+      tip: 'Debian 12 (bookworm) 常用镜像配置，安全更新建议保留官方或同步镜像。',
+      docs: 'https://mirrors.tuna.tsinghua.edu.cn/help/debian/',
+      snippet: 'deb https://mirrors.tuna.tsinghua.edu.cn/debian/ bookworm main contrib non-free non-free-firmware\ndeb https://mirrors.tuna.tsinghua.edu.cn/debian-security bookworm-security main contrib non-free non-free-firmware' },
+    { name: 'Debian 官方 CDN', url: 'https://deb.debian.org/debian/', category: 'Debian', scope: 'global', brand: 'debian',
+      tip: 'Debian 官方 Fastly/Cloudflare CDN 自动就近路由。',
+      docs: 'https://www.debian.org/mirror/list.html',
+      snippet: 'deb https://deb.debian.org/debian bookworm main contrib non-free-firmware' },
+    { name: '阿里云 Alpine APK', url: 'https://mirrors.aliyun.com/alpine/', category: 'Alpine', scope: 'cn', brand: 'alibabacloud',
+      tip: '容器构建 Dockerfile 中最常用的 Alpine 国内加速换源命令。',
+      docs: 'https://developer.aliyun.com/mirror/alpine',
+      snippet: 'sed -i "s/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g" /etc/apk/repositories\napk update' },
+    { name: '中科大 USTC Alpine', url: 'https://mirrors.ustc.edu.cn/alpine/', category: 'Alpine', scope: 'cn', brand: 'ustc',
+      tip: '轻量容器及嵌入式设备常用的 Alpine 镜像源。',
+      docs: 'https://mirrors.ustc.edu.cn/help/alpine.html',
+      snippet: 'sed -i "s/dl-cdn.alpinelinux.org/mirrors.ustc.edu.cn/g" /etc/apk/repositories\napk update' },
+    { name: '清华 TUNA PyPI', url: 'https://pypi.tuna.tsinghua.edu.cn/simple/', category: 'PyPI', scope: 'cn', brand: 'tuna',
+      tip: 'Python pip 国内最常用镜像源，支持永久写入 pip 配置。',
+      docs: 'https://mirrors.tuna.tsinghua.edu.cn/help/pypi/',
+      snippet: 'pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple\n# uv 用户：export UV_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple' },
+    { name: '阿里云 PyPI', url: 'https://mirrors.aliyun.com/pypi/simple/', category: 'PyPI', scope: 'cn', brand: 'alibabacloud',
+      tip: '阿里云 PyPI 镜像，CDN 覆盖广、带宽充足。',
+      docs: 'https://developer.aliyun.com/mirror/pypi',
+      snippet: 'pip config set global.index-url https://mirrors.aliyun.com/pypi/simple/' },
+    { name: '腾讯云 PyPI', url: 'https://mirrors.cloud.tencent.com/pypi/simple/', category: 'PyPI', scope: 'cn', brand: 'tencentcloud',
+      tip: '腾讯云开源软件镜像站 PyPI 源。',
+      docs: 'https://mirrors.cloud.tencent.com/',
+      snippet: 'pip config set global.index-url https://mirrors.cloud.tencent.com/pypi/simple/' },
+    { name: '华为云 PyPI', url: 'https://repo.huaweicloud.com/repository/pypi/simple/', category: 'PyPI', scope: 'cn', brand: 'huaweicloud',
+      tip: '华为云开源镜像站 PyPI 源。',
+      docs: 'https://www.huaweicloud.com/special/pypi-jingxiang.html',
+      snippet: 'pip config set global.index-url https://repo.huaweicloud.com/repository/pypi/simple' },
+    { name: 'PyPI 官方源', url: 'https://pypi.org/simple/', category: 'PyPI', scope: 'global', brand: 'pypi',
+      tip: 'Python 官方包索引，发布新包零延迟。',
+      docs: 'https://pip.pypa.io/en/stable/cli/pip_install/',
+      snippet: 'python -m pip install --index-url https://pypi.org/simple requests' },
+    { name: 'npmmirror 淘宝源', url: 'https://registry.npmmirror.com/', category: 'npm', scope: 'cn', brand: 'npmmirror',
+      tip: '原淘宝 npm 镜像新域名，同步延迟通常在分钟级。',
+      docs: 'https://npmmirror.com/',
+      snippet: 'npm config set registry https://registry.npmmirror.com\n# pnpm：pnpm config set registry https://registry.npmmirror.com' },
+    { name: '腾讯云 npm', url: 'https://mirrors.cloud.tencent.com/npm/', category: 'npm', scope: 'cn', brand: 'tencentcloud',
+      tip: '腾讯云提供的国内 npm 镜像源。',
+      docs: 'https://mirrors.cloud.tencent.com/',
+      snippet: 'npm config set registry https://mirrors.cloud.tencent.com/npm/' },
+    { name: 'npm 官方源', url: 'https://registry.npmjs.org/', category: 'npm', scope: 'global', brand: 'npm',
+      tip: 'npm 官方仓库，发布包时请切回官方源。',
+      docs: 'https://docs.npmjs.com/cli/npm-view/',
+      snippet: 'npm config set registry https://registry.npmjs.org' },
+    { name: '七牛云 GoProxy (goproxy.cn)', url: 'https://goproxy.cn', category: 'Go Proxy', scope: 'cn', brand: null,
+      tip: '国内最稳定的 Go 模块代理，支持 Go 1.13+。',
+      docs: 'https://goproxy.cn/',
+      snippet: 'go env -w GO111MODULE=on\ngo env -w GOPROXY=https://goproxy.cn,direct' },
+    { name: '阿里云 GoProxy', url: 'https://mirrors.aliyun.com/goproxy/', category: 'Go Proxy', scope: 'cn', brand: 'alibabacloud',
+      tip: '阿里云提供的 Go 模块代理服务。',
+      docs: 'https://developer.aliyun.com/mirror/goproxy',
+      snippet: 'go env -w GOPROXY=https://mirrors.aliyun.com/goproxy/,direct' },
+    { name: 'Go 官方 Proxy', url: 'https://proxy.golang.org', category: 'Go Proxy', scope: 'global', brand: null,
+      tip: 'Go 官方模块代理，海外构建环境默认可用。',
+      docs: 'https://proxy.golang.org/',
+      snippet: 'go env -w GOPROXY=https://proxy.golang.org,direct' },
+    { name: '阿里云 Maven', url: 'https://maven.aliyun.com/repository/public', category: 'Maven', scope: 'cn', brand: 'alibabacloud',
+      tip: 'Java / Spring 项目国内最常用 Maven Central 聚合镜像。',
+      docs: 'https://developer.aliyun.com/mvn/guide',
+      snippet: '<mirror>\n  <id>aliyunmaven</id>\n  <mirrorOf>*</mirrorOf>\n  <name>阿里云公共仓库</name>\n  <url>https://maven.aliyun.com/repository/public</url>\n</mirror>' },
+    { name: '华为云 Maven', url: 'https://repo.huaweicloud.com/repository/maven/', category: 'Maven', scope: 'cn', brand: 'huaweicloud',
+      tip: '华为云公共 Maven 仓库镜像。',
+      docs: 'https://mirrors.huaweicloud.com/',
+      snippet: '<mirror>\n  <id>huaweicloud</id>\n  <mirrorOf>*</mirrorOf>\n  <url>https://repo.huaweicloud.com/repository/maven/</url>\n</mirror>' },
+    { name: '字节跳动 Rust / Cargo (rsproxy.cn)', url: 'https://rsproxy.cn', category: 'Rust / Cargo', scope: 'cn', brand: null,
+      tip: '支持 crates.io 稀疏索引与 rustup 工具链国内加速。',
+      docs: 'https://rsproxy.cn/',
+      snippet: '# ~/.cargo/config.toml\n[source.crates-io]\nreplace-with = "rsproxy-sparse"\n[source.rsproxy-sparse]\nregistry = "sparse+https://rsproxy.cn/index/"' },
+    { name: 'GitHub Raw 官方', url: 'https://raw.githubusercontent.com', category: 'GitHub', scope: 'global', brand: 'github',
+      tip: 'GitHub 原始文件直链地址。',
+      docs: 'https://docs.github.com/en/repositories/working-with-files/using-files/viewing-a-file',
+      snippet: 'curl -fLsS https://raw.githubusercontent.com/OWNER/REPO/main/README.md' },
+    { name: 'ghfast.top 公开文件代理', url: 'https://ghfast.top/', category: 'GitHub', scope: 'third-party', brand: null,
+      tip: '第三方代理仅用于下载公开仓库 Releases 或脚本，切勿传输私有 Token。',
+      docs: 'https://ghfast.top/',
+      snippet: 'git clone https://ghfast.top/https://github.com/OWNER/REPO.git' }
+  ];
+
+  function mirrorConfigSnippet(item, host, guide) {
+    if (item.snippet) return item.snippet;
+    const cat = String(item.category || '').toLowerCase();
+    if (host === 'docker.m.daocloud.io') {
+      return '{\n  "registry-mirrors": [\n    "https://docker.m.daocloud.io"\n  ]\n}\n# 临时拉取示例：docker pull m.daocloud.io/docker.io/library/nginx:alpine';
+    }
+    if (host === 'registry-1.docker.io') {
+      return 'docker pull docker.io/library/hello-world:latest';
+    }
+    if (cat.includes('pypi') || host.includes('pypi')) {
+      const idx = host === 'repo.huaweicloud.com'
+        ? 'https://repo.huaweicloud.com/repository/pypi/simple'
+        : 'https://' + host + '/simple';
+      return 'pip config set global.index-url ' + idx + '\n# 临时使用：pip install -i ' + idx + ' requests';
+    }
+    if (cat.includes('npm') || host.includes('npm')) {
+      return 'npm config set registry https://' + host + '\n# 验证配置：npm config get registry';
+    }
+    if (cat.includes('ubuntu') || /ubuntu/.test(guide?.[2] || '')) {
+      return '# /etc/apt/sources.list.d/ubuntu.sources (Ubuntu 24.04)\nURIs: https://' + host + '/ubuntu/';
+    }
+    if (host === 'deb.debian.org') {
+      return '# /etc/apt/sources.list\ndeb https://deb.debian.org/debian bookworm main contrib non-free-firmware';
+    }
+    if (cat.includes('maven') || host.includes('maven')) {
+      const repoUrl = guide?.[2] || ('https://' + host + '/');
+      return '<mirror>\n  <id>' + host.split('.')[0] + '</id>\n  <mirrorOf>central</mirrorOf>\n  <url>' + repoUrl + '</url>\n</mirror>';
+    }
+    return guide?.[2] || item.url;
+  }
+
   function mirrors(target,payload) {
-    const label={ok:'可达',redirect:'返回重定向',limited:'HTTP 异常',timeout:'探测超时',unreachable:'连接失败'};
-    const types=el('select');
-    const sort=el('select');
-    const filters=el('div',null,'radar-panel-tools');
-    const typeLabel=el('label','源站类型');
-    const sortLabel=el('label','显示顺序');
-    const previous=target.querySelectorAll('select');
-    options(types,[...new Set(payload.items.map(item=>item.category))],'全部类型');
-    sort.append(new Option('目录顺序','default'),new Option('HEAD 耗时从低到高','latency'));
-    types.value=previous[0]?.value||'';
-    sort.value=previous[1]?.value||'default';
-    typeLabel.append(types);
-    sortLabel.append(sort);
-    filters.append(typeLabel,sortLabel);
-    const result=el('div');
-    const local=el('details',null,'radar-extra-entry');
-    local.append(el('summary','在本机测试下载速度'),
+    const label={ok:'可达',redirect:'重定向',limited:'HTTP 异常',timeout:'超时',unreachable:'不可达',pending:'配置模板'};
+    const seenKeys = new Set();
+    const mergedItems = [];
+    const normKey = item => {
+      try {
+        const u = new URL(item.url);
+        return u.hostname + '|' + String(item.category || '').toLowerCase();
+      } catch { return item.url; }
+    };
+    for (const item of (payload.items || [])) {
+      seenKeys.add(normKey(item));
+      mergedItems.push(item);
+    }
+    for (const extra of extraMirrorCatalog) {
+      const k = normKey(extra);
+      if (seenKeys.has(k)) continue;
+      seenKeys.add(k);
+      mergedItems.push({ ...extra, state: 'pending', status: null, ms: null });
+    }
+    const categories=[...new Set(mergedItems.map(item=>item.category))];
+    let selectedCat = target.dataset.selectedCat || '';
+    if (selectedCat && !categories.includes(selectedCat)) selectedCat = '';
+    let sortMode = target.dataset.sortMode || 'default';
+
+    const header = el('div', null, 'radar-mirror-head');
+    const titleBox = el('div');
+    titleBox.append(
+      el('h2', '镜像源连通性探测与换源配置'),
+      el('p', [
+        payload.region ? 'Vercel ' + payload.region + ' 节点实时 HTTP HEAD 探测' : '实时 HTTP HEAD 探测与常用国内换源配置',
+        Number.isFinite(Date.parse(payload.at)) ? '采集于 ' + when(payload.at) + ' ' + hour.format(new Date(payload.at)) : '',
+        '共收录 ' + mergedItems.length + ' 个镜像源'
+      ].filter(Boolean).join(' · '), 'radar-note')
+    );
+    const actions = el('div', null, 'radar-mirror-actions');
+    const sort = el('select', null, 'radar-mirror-sort');
+    sort.setAttribute('aria-label', '排序方式');
+    sort.append(new Option('默认分组顺序', 'default'), new Option('延迟从低到高', 'latency'));
+    sort.value = sortMode;
+    const runBtn = el('button', '▶ 重新探测', 'radar-mirror-run');
+    runBtn.type = 'button';
+    runBtn.addEventListener('click', () => render(true));
+    actions.append(sort, runBtn);
+    header.append(titleBox, actions);
+
+    const pills = el('div', null, 'radar-mirror-pills');
+    pills.setAttribute('role', 'group');
+    pills.setAttribute('aria-label', '按镜像类型筛选');
+    const pillButtons = [];
+    for (const cat of ['', ...categories]) {
+      const btn = el('button', cat || '全部 (' + mergedItems.length + ')', 'radar-mirror-pill');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(cat === selectedCat));
+      btn.addEventListener('click', () => {
+        selectedCat = cat;
+        target.dataset.selectedCat = cat;
+        pillButtons.forEach(([b, v]) => b.setAttribute('aria-pressed', String(v === selectedCat)));
+        show();
+      });
+      pillButtons.push([btn, cat]);
+      pills.append(btn);
+    }
+
+    const result = el('div');
+    const local = el('details', null, 'radar-extra-entry');
+    local.append(el('summary', '在本机测试下载速度'),
       note('在 Linux 或 macOS 终端运行命令。比较不同镜像时，请替换为各镜像上同一个文件的 HTTPS 地址。'),
-      el('code',"curl -fLsS -o /dev/null -w '平均下载速度 %{speed_download} B/s\n' https://mirrors.tuna.tsinghua.edu.cn/ubuntu/dists/noble/main/binary-amd64/Packages.xz",'radar-mirror-example'));
-    const meta=[
-      payload.region?'探测节点 Vercel '+payload.region:'探测节点未注明',
-      'HTTP HEAD · 采集于 '+(Number.isFinite(Date.parse(payload.at))?when(payload.at)+' '+hour.format(new Date(payload.at)):'时间未记录')
-    ].join(' · ');
-    target.replaceChildren(note(meta),filters,result,local);
+      el('code', "curl -fLsS -o /dev/null -w '平均下载速度 %{speed_download} B/s\\n' https://mirrors.tuna.tsinghua.edu.cn/ubuntu/dists/noble/main/binary-amd64/Packages.xz", 'radar-mirror-example'));
+
+    target.replaceChildren(header, pills, result, local);
     const legacyDomestic = new Set(['docker.m.daocloud.io','mirrors.tuna.tsinghua.edu.cn','mirrors.aliyun.com',
-      'mirrors.ustc.edu.cn','pypi.tuna.tsinghua.edu.cn','registry.npmmirror.com']);
-    const show=()=>{
-      const groups = new Map([['cn',{title:'国内镜像',rows:[]}],['global',{title:'海外与官方源',rows:[]}],
-        ['third-party',{title:'第三方代理',rows:[]}]]);
-      const items=payload.items.filter(item=>!types.value||item.category===types.value);
-      if (sort.value==='latency') items.sort((a,b)=>(a.ms??Infinity)-(b.ms??Infinity));
+      'mirrors.ustc.edu.cn','pypi.tuna.tsinghua.edu.cn','registry.npmmirror.com','docker.1ms.run','docker.xuanyuan.me',
+      'goproxy.cn','rsproxy.cn','mirrors.cloud.tencent.com','mirrors.huaweicloud.com','mirrors.bfsu.edu.cn','mirrors.nju.edu.cn','maven.aliyun.com','repo.huaweicloud.com']);
+
+    const show = () => {
+      const groups = new Map([
+        ['cn', { title: '国内镜像', scopeLabel: '中国大陆', items: [] }],
+        ['global', { title: '海外与官方源', scopeLabel: '官方 / 海外', items: [] }],
+        ['third-party', { title: '第三方代理', scopeLabel: '第三方代理', items: [] }]
+      ]);
+      const items = mergedItems.filter(item => !selectedCat || item.category === selectedCat);
+      if (sortMode === 'latency') items.sort((a, b) => (a.ms ?? Infinity) - (b.ms ?? Infinity));
       for (const item of items) {
-        const host=new URL(item.url).hostname;
-        const scope=item.scope||(host==='ghfast.top'?'third-party':legacyDomestic.has(host)?'cn':'global');
-        const guide=mirrorGuides[host];
-        (groups.get(scope)||groups.get('global')).rows.push([
-          brandLabel(item.name,guide?.[0],'源'),mirrorUsage(item.url,guide),item.category,
-          label[item.state]||'未知',item.status??'无 HTTP 响应',item.ms==null?'未测得':item.ms+' ms'
-        ]);
+        const host = new URL(item.url).hostname;
+        const scope = item.scope || (host === 'ghfast.top' ? 'third-party' : legacyDomestic.has(host) ? 'cn' : 'global');
+        (groups.get(scope) || groups.get('global')).items.push({ item, host, guide: mirrorGuides[host] });
       }
-      result.replaceChildren(note('耗时为探测节点到镜像的 HEAD 响应时间。Docker 仓库返回 HTTP 401 时仍可能可达。'));
-      for (const {title,rows} of groups.values()) {
-        if (!rows.length) continue;
-        result.append(el('h3',title,'radar-mirror-group-title'),
-          table(['源站','怎么用','类型','连通状态','HTTP 状态','HEAD 响应耗时'],rows,title,[4,5]));
+      result.replaceChildren();
+      for (const { title, scopeLabel, items: groupItems } of groups.values()) {
+        if (!groupItems.length) continue;
+        result.append(el('h3', title + ' (' + groupItems.length + ')', 'radar-mirror-group-title'));
+        const list = el('div', null, 'radar-mirror-cards');
+        for (const { item, host, guide } of groupItems) {
+          const card = el('article', null, 'radar-mirror-card');
+          const top = el('div', null, 'radar-mirror-card-top');
+          const left = el('div', null, 'radar-mirror-card-id');
+          left.append(
+            el('span', item.category, 'radar-mirror-cat'),
+            brandLabel(item.name, item.brand ?? guide?.[0], '源'),
+            el('span', '(' + scopeLabel + ')', 'radar-mirror-scope')
+          );
+          const right = el('div', null, 'radar-mirror-card-meta');
+          const msTone = item.state === 'pending'
+            ? 'neutral'
+            : item.state === 'timeout' || item.state === 'unreachable' || item.ms == null
+              ? 'bad' : item.ms <= 260 ? 'fast' : 'mid';
+          const latencyText = item.ms == null ? (label[item.state] || '配置模板') : item.ms + ' ms';
+          right.append(el('span', latencyText, 'radar-mirror-latency is-' + msTone));
+          if (item.status != null) right.append(el('span', 'HTTP ' + item.status, 'radar-mirror-http'));
+          const snippet = mirrorConfigSnippet(item, host, guide);
+          const copyBtn = el('button', '复制换源配置', 'radar-action radar-mirror-copy');
+          copyBtn.type = 'button';
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(snippet);
+              copyBtn.textContent = '已复制 ✓';
+              setTimeout(() => { copyBtn.textContent = '复制换源配置'; }, 1400);
+            } catch { copyBtn.textContent = '请手动复制'; }
+          });
+          right.append(copyBtn);
+          top.append(left, right);
+          const pre = el('pre', null, 'radar-mirror-code');
+          pre.append(el('code', snippet));
+          card.append(top, pre);
+          const tip = item.tip || guide?.[1];
+          const docUrl = item.docs || guide?.[3];
+          if (tip || docUrl) {
+            const foot = el('div', null, 'radar-mirror-card-foot');
+            if (tip) foot.append(el('span', tip));
+            if (docUrl) foot.append(anchor(docUrl, '官方配置说明 →', 'radar-mirror-doc-link'));
+            card.append(foot);
+          }
+          list.append(card);
+        }
+        result.append(list);
       }
       if (!items.length) result.append(note('暂无匹配的镜像源。'));
     };
-    types.addEventListener('change',show);
-    sort.addEventListener('change',show);
+    sort.addEventListener('change', () => {
+      sortMode = sort.value;
+      target.dataset.sortMode = sortMode;
+      show();
+    });
     show();
   }
   function modelLogo(name, org = '') {
@@ -1369,12 +1673,25 @@
     const rows = matches.map(item => {
       const service=el('span',null,'radar-port-service');
       service.append(item.url ? anchor(item.url,item.name) : item.name,el('small',item.protocol,'radar-port-mobile-protocol'));
+      const actions=el('div',null,'radar-port-actions');
+      const ssCmd='ss -tulnp | grep :' + item.port;
+      const ssBtn=el('button','复制 ss','radar-action radar-ss-btn');
+      ssBtn.type='button';
+      ssBtn.title=ssCmd;
+      ssBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(ssCmd);
+          ssBtn.textContent='已复制';
+          setTimeout(() => { ssBtn.textContent='复制 ss'; }, 1400);
+        } catch { ssBtn.textContent='复制失败'; }
+      });
+      actions.append(ssBtn, rowDetails('加固建议',el('span',item.hardening||'暂无加固建议记录')));
       return [
       el('code',item.port,'radar-port-number'),
       service,
       el('span',item.protocol,'radar-port-chip'),
       el('span',item.exposure,'radar-port-chip'+(isRestricted(item)?' radar-port-restricted':'')),
-      rowDetails('加固建议',el('span',item.hardening||'暂无加固建议记录'))
+      actions
       ];
     });
     const portTable=table(['端口','服务','协议','暴露建议','操作'],rows,'端口速查',[0]);
@@ -1499,7 +1816,7 @@
   const hour = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false});
   refresher?.addEventListener('click',() => render(true));
   function render(force = false) {
-    if (['cron','raid','cidr'].includes(active)) {
+    if (['cron','raid','cidr','chmod','transfer'].includes(active)) {
       updated.removeAttribute('title');
       updated.removeAttribute('datetime');
       updated.textContent='浏览器本地计算';
@@ -1520,7 +1837,13 @@
         updated.dateTime=at; updated.textContent='采集于 '+when(at)+' '+hour.format(new Date(at)); updated.title='北京时间';
       } else { updated.textContent=at?'资料核对于 '+when(at):'暂无快照时间'; updated.removeAttribute('title'); }
       try {
-        if (current.error) throw current.error;
+        if (current.error) {
+          if (active === 'mirrors') {
+            mirrors(target, { items: [], region: '离线配置模式（等待实时探测接口）', at: '' });
+            return;
+          }
+          throw current.error;
+        }
         renderers[active](target,current.payload);
       } catch { message(target,'这个板块暂不可用。',() => render(true)); }
       return;
@@ -1570,6 +1893,14 @@
     const currencySlot = viewToolbar && !viewToolbar.hidden
       ? viewToolbar : $('[data-view-pane=' + active + '] [data-currency-slot]');
     if (currencySlot && currencyControls && currencyControls.parentElement !== currencySlot) currencySlot.append(currencyControls);
+    const strip = root.querySelector('.radar-tool-strip');
+    if (strip && section === 'calc') {
+      const stripActive = active === 'cidr' ? 'cidr' : 'calc';
+      strip.querySelectorAll('[data-strip-key]').forEach(link => {
+        if (link.dataset.stripKey === stripActive) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    }
     render();
   }
   viewButtons.forEach(button=>button.addEventListener('click',()=>{

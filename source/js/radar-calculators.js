@@ -132,9 +132,13 @@
       return;
     }
     const usable = rules.usable(disks)*drive;
+    const rawTotal = disks*drive;
+    const efficiency = Math.round((usable/rawTotal)*1000)/10;
     const tb = unit==='GB'?usable/1000:usable;
     const rows=[
       ['可用容量',fmt.format(usable)+' '+unit+' ≈ '+fmt.format(tb*1e12/2**40)+' TiB'],
+      ['原始总容量',fmt.format(rawTotal)+' '+unit],
+      ['空间利用率',fmt.format(efficiency)+'%'],
       ['容错盘数',rules.failure(disks)],['理想并行读倍率','约 '+rules.read(disks)+'×'],
       ['理想满条带写倍率','约 '+rules.write(disks)+'×'],['写入开销',rules.penalty]
     ];
@@ -364,4 +368,146 @@
   find('#radar-raid-form').addEventListener('input',raid);
   cron();
   raid();
+
+  /* Quick network troubleshooting command copy */
+  root.querySelectorAll('[data-copy-cmd]').forEach(button => {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyCmd);
+        const orig = button.textContent;
+        button.textContent = '已复制';
+        setTimeout(() => { button.textContent = orig; }, 1400);
+      } catch { button.textContent = '请手动复制'; }
+    });
+  });
+
+  /* Chmod permission calculator */
+  const chmodOctal = find('#radar-chmod-octal');
+  const chmodPath = find('#radar-chmod-path');
+  const chmodMatrix = find('#radar-chmod-matrix');
+  const chmodOutput = find('#radar-chmod-result');
+  if (chmodOctal && chmodMatrix && chmodOutput) {
+    const roles = ['owner', 'group', 'other'];
+    const bitsToSym = digit => ((digit & 4) ? 'r' : '-') + ((digit & 2) ? 'w' : '-') + ((digit & 1) ? 'x' : '-');
+    const syncMatrixFromDigits = digits => {
+      roles.forEach((role, idx) => {
+        const val = digits[idx];
+        chmodMatrix.querySelectorAll(`[data-chmod-role="${role}"] input[data-chmod-bit]`).forEach(box => {
+          box.checked = Boolean(val & Number(box.dataset.chmodBit));
+        });
+      });
+    };
+    const readDigitsFromMatrix = () => roles.map(role => {
+      let sum = 0;
+      chmodMatrix.querySelectorAll(`[data-chmod-role="${role}"] input[data-chmod-bit]`).forEach(box => {
+        if (box.checked) sum += Number(box.dataset.chmodBit);
+      });
+      return sum;
+    });
+    const chmodAdvice = code => {
+      if (code === '777' || code.endsWith('7') || code.endsWith('6') || code.endsWith('2') || code.endsWith('3')) {
+        return '注意：其他人（Other）包含写权限，生产环境存在篡改风险，建议收紧为 755 或 644。';
+      }
+      if (code === '600' || code === '400') return '适合 SSH 私钥、数据库凭证与敏感配置文件，仅所有者可访问。';
+      if (code === '700') return '适合私有脚本或配置目录（如 ~/.ssh）。';
+      if (code === '755') return '适合可执行脚本、程序与常规 Web 目录。';
+      if (code === '644') return '适合常规配置文件、源码与静态资源。';
+      return '请结合最小权限原则确认用户组与其他人的访问范围。';
+    };
+    const renderChmod = (source = 'octal') => {
+      let digits;
+      if (source === 'matrix') {
+        digits = readDigitsFromMatrix();
+        chmodOctal.value = digits.join('');
+      } else {
+        const raw = chmodOctal.value.trim();
+        if (!/^[0-7]{3}$/.test(raw)) {
+          chmodOutput.replaceChildren(node('p', '请输入 3 位八进制权限值（000–777），例如 755 或 644。'));
+          return;
+        }
+        digits = [...raw].map(Number);
+        syncMatrixFromDigits(digits);
+      }
+      const code = digits.join('');
+      const sym = digits.map(bitsToSym).join('');
+      const target = (chmodPath?.value || '').trim() || '<path>';
+      const cmd = 'chmod ' + code + ' ' + target;
+      const rows = [
+        ['八进制表示', code],
+        ['文件符号表示', '-' + sym],
+        ['目录符号表示', 'd' + sym],
+        ['执行命令', cmd],
+        ['安全建议', chmodAdvice(code)]
+      ];
+      chmodOutput.replaceChildren(fieldsList(rows), copyResult(() => cmd, '复制 chmod 命令'));
+    };
+    find('#radar-chmod-form').addEventListener('submit', event => { event.preventDefault(); renderChmod('octal'); });
+    chmodOctal.addEventListener('input', () => renderChmod('octal'));
+    chmodPath?.addEventListener('input', () => renderChmod('octal'));
+    chmodMatrix.addEventListener('change', () => renderChmod('matrix'));
+    root.querySelectorAll('[data-chmod-preset]').forEach(btn => btn.addEventListener('click', () => {
+      chmodOctal.value = btn.dataset.chmodPreset;
+      renderChmod('octal');
+    }));
+    renderChmod('octal');
+  }
+
+  /* Transfer time estimator */
+  const transferForm = find('#radar-transfer-form');
+  const transferOutput = find('#radar-transfer-result');
+  if (transferForm && transferOutput) {
+    const formatDuration = seconds => {
+      if (!Number.isFinite(seconds) || seconds < 0) return '—';
+      if (seconds < 1) return (seconds * 1000).toFixed(0) + ' 毫秒';
+      const total = Math.round(seconds);
+      const d = Math.floor(total / 86400);
+      const h = Math.floor((total % 86400) / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      const parts = [];
+      if (d) parts.push(d + ' 天');
+      if (h) parts.push(h + ' 小时');
+      if (m) parts.push(m + ' 分');
+      if (s || !parts.length) parts.push(s + ' 秒');
+      return parts.join(' ');
+    };
+    const renderTransfer = () => {
+      const size = find('#radar-transfer-size').valueAsNumber;
+      const sizeUnit = find('#radar-transfer-size-unit').value;
+      const bw = find('#radar-transfer-bw').valueAsNumber;
+      const bwUnit = find('#radar-transfer-bw-unit').value;
+      if (!(size > 0 && size <= 1000000)) {
+        transferOutput.replaceChildren(node('p', '数据大小须大于零且不超过 1,000,000 ' + sizeUnit + '。'));
+        return;
+      }
+      if (!(bw > 0 && bw <= 1000000)) {
+        transferOutput.replaceChildren(node('p', '链路带宽须大于零且不超过 1,000,000 ' + bwUnit + '。'));
+        return;
+      }
+      const bytes = size * ({ MB: 1024 ** 2, GB: 1024 ** 3, TB: 1024 ** 4 }[sizeUnit]);
+      const bps = bw * (bwUnit === 'Gbps' ? 1e9 : 1e6);
+      const idealBytesPerSec = bps / 8;
+      const realBytesPerSec = idealBytesPerSec * 0.85;
+      const idealSec = bytes / idealBytesPerSec;
+      const realSec = bytes / realBytesPerSec;
+      const rows = [
+        ['数据总量', fmt.format(size) + ' ' + sizeUnit],
+        ['链路带宽', fmt.format(bw) + ' ' + bwUnit],
+        ['理论峰值速率', fmt.format(idealBytesPerSec / (1024 ** 2)) + ' MiB/s（' + fmt.format(idealBytesPerSec / 1e6) + ' MB/s）'],
+        ['理论最快耗时', formatDuration(idealSec)],
+        ['实际估算速率 (85%)', fmt.format(realBytesPerSec / (1024 ** 2)) + ' MiB/s'],
+        ['实际预计耗时 (85%)', formatDuration(realSec)]
+      ];
+      transferOutput.replaceChildren(fieldsList(rows), copyFields(rows));
+    };
+    transferForm.addEventListener('submit', event => { event.preventDefault(); renderTransfer(); });
+    transferForm.addEventListener('input', renderTransfer);
+    root.querySelectorAll('[data-bw-preset]').forEach(btn => btn.addEventListener('click', () => {
+      const [val, unit] = btn.dataset.bwPreset.split(':');
+      find('#radar-transfer-bw').value = val;
+      find('#radar-transfer-bw-unit').value = unit;
+      renderTransfer();
+    }));
+    renderTransfer();
+  }
 })();

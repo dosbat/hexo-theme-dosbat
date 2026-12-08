@@ -6,10 +6,17 @@ if(theme.toolbox?.enable===true && !navItems.some(item=>item.path==='tools/')){
   navItems.splice(manuals===-1?navItems.length:manuals+1,0,{name:'工具',path:'tools/'});
 }
 const navCurrent=item=>item.dropdown==='radar'? currentPath.startsWith('tools/'):item.path==='/'?!currentPath:item.path==='manuals/'?/^(manuals|docs)\//.test(currentPath):currentPath.startsWith(item.path);
+const manualMenuItems=[
+  ['Docker 手册','manuals/docker/','容器引擎','box','blue'],
+  ['Linux 手册','manuals/linux/','系统基础','terminal','blue'],
+  ['Kubernetes 手册','manuals/kubernetes/','云原生编排','hexagon','blue'],
+  ['Python 手册','manuals/python/','脚本与工程','file-code','blue'],
+  ['Shell 手册','manuals/shell/','自动化脚本','scroll','blue']
+];
 %>
 <header class="top glass">
   <div class="wrap bar">
-    <a class="brand flex" href="<%- url_for('/') %>" aria-label="<%= theme.brand || 'dosbat' %> 首页"><span class="brand-mark" aria-hidden="true"><img src="<%- url_for('images/dosbat-mark.svg') %>" width="44" height="44" alt=""></span><span class="brand-type"><span class="brand-name"><%= theme.brand || 'dosbat' %></span><% if(theme.brand_tagline!==false){ %><span class="brand-tagline"><%= theme.brand_tagline || '工程师知识库' %></span><% } %></span></a>
+    <a class="brand flex" href="<%- url_for('/') %>" aria-label="<%= theme.brand || 'dosbat' %> 首页"><span class="brand-mark" aria-hidden="true"><img src="<%- url_for('images/dosbat-mark.svg') %>" width="44" height="44" alt=""></span><span class="brand-type"><span class="brand-name-row"><span class="brand-name"><%= theme.brand || 'dosbat' %></span><span class="brand-ver">v2.0</span></span><% if(theme.brand_tagline!==false){ %><span class="brand-tagline"><%= theme.brand_tagline || '工程师知识库' %></span><% } %></span></a>
     <nav class="nav" aria-label="主导航">
       <% navItems.forEach((item,i)=>{ %>
         <% if(item.path==='tools/'&&item.dropdown==='radar'){ %>
@@ -17,8 +24,26 @@ const navCurrent=item=>item.dropdown==='radar'? currentPath.startsWith('tools/')
             <summary class="flex"><%= item.name %> <%- ds_icon('chevron-down') %></summary>
             <div class="drop glass tool-menu-options"><%- partial('_partial/tool-links') %></div>
           </details>
+        <% } else if(item.path==='manuals/'){ %>
+          <details id="manuals-menu"<% if(navCurrent(item)){ %> data-current="true"<% } %>>
+            <summary class="flex"><%= item.name %> <%- ds_icon('chevron-down') %></summary>
+            <div class="drop glass manual-menu-options">
+              <div class="manual-menu-list" aria-label="手册栏目">
+                <% manualMenuItems.forEach(([mName,mPath,mDesc,mIcon,mTone])=>{ const isCurr=currentPath===mPath; %>
+                  <a class="nav-link tool-mega-item manual-menu-item" href="<%- url_for(mPath) %>"<% if(isCurr){ %> aria-current="page"<% } %>>
+                    <span class="tool-mega-icon" data-tool-tone="<%= mTone %>"><%- ds_icon(mIcon) %></span>
+                    <span class="tool-mega-copy"><strong><%= mName %></strong><small><%= mDesc %></small></span>
+                  </a>
+                <% }); %>
+              </div>
+              <div class="manual-menu-foot">
+                <a href="<%- url_for('manuals/technical/') %>">技术速查</a>
+                <a href="<%- url_for('manuals/') %>">全部手册 →</a>
+              </div>
+            </div>
+          </details>
         <% } else { %>
-          <a href="<%- url_for(item.path) %>"<% if(navCurrent(item)){ %> aria-current="page"<% } %>><%= item.name %></a>
+          <a href="<%- url_for(item.path) %>"<% if(navCurrent(item)){ %> aria-current="page"<% } %>><span><%= item.name %></span></a>
         <% } %>
         <% if(i===0){ %>
           <details id="category-menu"<% if(page.category){ %> data-current="true"<% } %>><summary class="flex">分类 <%- ds_icon('chevron-down') %></summary>
@@ -40,7 +65,21 @@ const navCurrent=item=>item.dropdown==='radar'? currentPath.startsWith('tools/')
       <% if(item.path==='tools/'&&item.dropdown==='radar'){ %>
         <details class="mobile-category mobile-tools"<% if(navCurrent(item)){ %> data-current="true"<% } %>>
           <summary class="result"><%= item.name %> <%- ds_icon('chevron-down') %></summary>
-          <div class="tool-menu-options"><%- partial('_partial/tool-links') %></div>
+          <nav class="tool-menu-options"><%- partial('_partial/tool-links') %></nav>
+        </details>
+      <% } else if(item.path==='manuals/'){ %>
+        <details class="mobile-category mobile-manuals"<% if(navCurrent(item)){ %> data-current="true"<% } %>>
+          <summary class="result"><%= item.name %> <%- ds_icon('chevron-down') %></summary>
+          <nav class="tool-menu-options">
+            <% manualMenuItems.forEach(([mName,mPath,mDesc,mIcon,mTone])=>{ %>
+              <a class="nav-link tool-mega-item" href="<%- url_for(mPath) %>"<% if(currentPath===mPath){ %> aria-current="page"<% } %>>
+                <span class="tool-mega-icon" data-tool-tone="<%= mTone %>"><%- ds_icon(mIcon) %></span>
+                <span class="tool-mega-copy"><strong><%= mName %></strong><small><%= mDesc %></small></span>
+              </a>
+            <% }); %>
+            <a class="nav-link tool-mega-item" href="<%- url_for('manuals/technical/') %>"><span class="tool-mega-icon" data-tool-tone="blue"><%- ds_icon('tag') %></span><span class="tool-mega-copy"><strong>技术速查</strong><small>常用开发与运维备忘</small></span></a>
+            <a class="nav-link tool-mega-item" href="<%- url_for('manuals/') %>"><span class="tool-mega-icon" data-tool-tone="blue"><%- ds_icon('book') %></span><span class="tool-mega-copy"><strong>全部手册</strong><small>查看所有文档索引</small></span></a>
+          </nav>
         </details>
       <% } else { %>
         <a class="result" href="<%- url_for(item.path) %>"<% if(navCurrent(item)){ %> aria-current="page"<% } %>><%= item.name %></a>

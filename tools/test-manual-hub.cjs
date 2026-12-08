@@ -8,8 +8,9 @@ for(const profile of ['','-subdir','-empty']){
  assert.equal([...hub.matchAll(/class="domain manual-portal"[\s\S]*?<\/a>/g)].filter(match=>
   [...match[0].matchAll(/<small>/g)].length===1).length,6,'Manual cards display descriptions without item counts');
  const rootPath=profile==='-subdir'?'/kb/':'/';
+ const hubMain=hub.split('<main')[1] || hub;
  for(const kind of ['linux','technical','docker','kubernetes','python','shell']){
-  assert.equal(hub.split('href="'+rootPath+'manuals/'+kind+'/"').length-1,1,kind+' has exactly one entry on the manual hub');
+  assert.equal(hubMain.split('href="'+rootPath+'manuals/'+kind+'/"').length-1,1,kind+' has exactly one entry on the manual hub');
  }
  const redirectTarget=rootPath+(profile==='-empty'?'manuals/':'docs/linux.html');
  assert(redirect.includes('http-equiv="refresh"'));assert(redirect.includes('0; url='+redirectTarget));assert(redirect.includes('rel="canonical"'));

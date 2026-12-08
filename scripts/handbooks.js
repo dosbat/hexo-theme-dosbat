@@ -1,5 +1,67 @@
 'use strict';
-const path=require('node:path');
+const fs=require('node:fs'),path=require('node:path');
+
+let cachedManualSvgs;
+function manualSvgSet() {
+  if (cachedManualSvgs) return cachedManualSvgs;
+  const dir = path.join(hexo.theme_dir, 'source', 'manual-assets');
+  try {
+    cachedManualSvgs = new Set(fs.readdirSync(dir).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4)));
+  } catch {
+    cachedManualSvgs = new Set();
+  }
+  return cachedManualSvgs;
+}
+
+const entryLogoAliases = {
+  'gemma4': 'data/radar/brands/googlegemini.svg',
+  'pip': 'data/radar/brands/pypi.svg',
+  'package.json': 'manual-assets/npm.svg',
+  'dotnet-cli': 'manual-assets/csharp.svg',
+  'htmx': 'manual-assets/html.svg',
+  'html-char': 'manual-assets/html.svg',
+  'feds': 'manual-assets/javascript.svg',
+  'vimium': 'manual-assets/vim.svg'
+};
+
+const entryFallbackIcons = {
+  'ai-tools': ['sparkles', 'purple'],
+  'cisco-devices': ['network', 'cyan'],
+  'huawei-devices': ['network', 'cyan'],
+  'ports': ['plug', 'rose'],
+  'http-status-code': ['globe', 'blue'],
+  'apt': ['box', 'amber'],
+  'yum': ['box', 'amber'],
+  'pacman': ['box', 'amber'],
+  'sdkman': ['box', 'amber'],
+  '7zip': ['archive', 'amber'],
+  'zip': ['archive', 'amber'],
+  'iso-3166-1': ['globe', 'teal'],
+  'iso-639-1': ['globe', 'teal'],
+  'mime': ['file-code', 'indigo'],
+  'ascii-code': ['code', 'blue'],
+  'symbol-code': ['code', 'blue'],
+  'aspect-ratio': ['layers', 'indigo'],
+  'resolutions': ['layers', 'indigo']
+};
+
+hexo.extend.helper.register('ds_handbook_entry_logo', function(handbook, item) {
+  if (handbook === 'linux') return { type: 'icon', icon: 'terminal', tone: 'emerald' };
+  const slug = String(item?.slug || '');
+  if (manualSvgSet().has(slug)) return { type: 'img', src: 'manual-assets/' + slug + '.svg' };
+  if (Object.hasOwn(entryLogoAliases, slug)) return { type: 'img', src: entryLogoAliases[slug] };
+  if (Object.hasOwn(entryFallbackIcons, slug)) {
+    const [icon, tone] = entryFallbackIcons[slug];
+    return { type: 'icon', icon, tone };
+  }
+  const group = String(item?.group || '');
+  if (/AI/i.test(group)) return { type: 'icon', icon: 'sparkles', tone: 'purple' };
+  if (/网络/.test(group)) return { type: 'icon', icon: 'network', tone: 'cyan' };
+  if (/命令行|Linux|Shell/i.test(group)) return { type: 'icon', icon: 'terminal', tone: 'emerald' };
+  if (/包管理/.test(group)) return { type: 'icon', icon: 'box', tone: 'amber' };
+  if (/键盘|快捷键/.test(group)) return { type: 'icon', icon: 'layers', tone: 'indigo' };
+  return { type: 'icon', icon: 'file-code', tone: 'blue' };
+});
 
 const linuxTopics = [
   ['文件与目录', 'folder', ['ls', 'cp', 'mv', 'mkdir', 'stat']],

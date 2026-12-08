@@ -3,49 +3,72 @@ const entries=(page.posts?page.posts.toArray():ds_posts()).sort((a,b)=>Number(b.
 const years=new Map();
 entries.forEach(item=>{const year=date(item.date,'YYYY');if(!years.has(year))years.set(year,[]);years.get(year).push(item);});
 const heading=ds_archive_title(page);
+const allTags=ds_tags();
+const firstDate=ds_first_date();
+const uptimeDays=Math.max(0,Math.floor((Date.now()-new Date(firstDate))/86400000));
+const latestEntry=entries[0];
 %>
-<div class="library-layout archive-layout">
-  <div class="library-content">
-    <%- partial('_partial/library-heading', {motif:'calendar', title:heading, description:entries.length+' 篇文章 · 按发布日期倒序'}) %>
-    <% if(years.size){ %>
-    <nav class="logs-index" aria-label="年份索引">
-      <% years.forEach((posts,year)=>{ %>
-      <a href="#logs-<%= year %>"><b><%= year %></b><span><%= posts.length %> 篇</span></a>
-      <% }); %>
-    </nav>
-    <% } %>
-    <section class="logs-archive" aria-label="按年份浏览文章">
-      <% let position=0; years.forEach((posts,year)=>{
-        const months=new Map();
-        posts.forEach(item=>{
-          const month=posts.length>=24 ? date(item.date,'M') : '';
-          if(!months.has(month)) months.set(month,[]);
-          months.get(month).push(item);
-        });
-      %>
-      <details class="logs-year" id="logs-<%= year %>"<% if(position++===0){ %> open<% } %>>
-        <summary>
-          <span class="logs-folder"><%- ds_icon('folder') %></span>
-          <h2 class="logs-path">/logs/<%= year %></h2>
-          <span class="logs-count"><%= posts.length %> 篇</span>
-          <span class="logs-toggle"><%- ds_icon('chevron-down') %></span>
-        </summary>
+<div class="archive-timeline-page">
+  <header class="article-heading library-heading" data-motif="calendar">
+    <div class="article-heading-content archive-hero-bar">
+      <div class="archive-hero-copy">
+        <h1><%= heading %></h1>
+        <p class="archive-hero-sub">静态知识库累计 <%= entries.length %> 篇文章 · <%= allTags.length %> 个标签 · 运行 <%= uptimeDays %> 天 · 按发布日期倒序</p>
+      </div>
+      <% if(latestEntry){ %><span class="archive-latest-pill mono">LATEST: <%= date(latestEntry.date,'YYYY.MM.DD') %></span><% } %>
+    </div>
+  </header>
+
+  <% if(years.size){ %>
+  <nav class="logs-index archive-year-index" aria-label="年份索引">
+    <% years.forEach((posts,year)=>{ %>
+    <a href="#logs-<%= year %>"><b><%= year %></b><span><%= posts.length %> 篇</span></a>
+    <% }); %>
+  </nav>
+  <% } %>
+
+  <section class="logs-archive archive-timeline" aria-label="按年份浏览文章">
+    <% let position=0; years.forEach((posts,year)=>{
+      const months=new Map();
+      posts.forEach(item=>{
+        const month=date(item.date,'M');
+        if(!months.has(month)) months.set(month,[]);
+        months.get(month).push(item);
+      });
+    %>
+    <details class="logs-year archive-year-group" id="logs-<%= year %>"<% if(position++ < 2){ %> open<% } %>>
+      <summary class="archive-year-summary">
+        <span class="logs-path mono">/logs/<%= year %></span>
+        <span class="logs-count"><%= posts.length %> 篇</span>
+        <span class="logs-toggle"><%- ds_icon('chevron-down') %></span>
+      </summary>
+      <div class="archive-year-body">
         <% months.forEach((items,month)=>{ %>
-        <% if(month){ %><h3 class="logs-month"><%= month %> 月</h3><% } %>
-        <ul class="logs-entries">
-          <% items.forEach(item=>{ %>
-          <li><a class="logs-entry" href="<%- url_for(item.path) %>">
-            <time class="logs-date" datetime="<%= date(item.date,'YYYY-MM-DD') %>" aria-label="发布于 <%= date(item.date,'YYYY-MM-DD') %>"><%= date(item.date,'MM-DD') %></time>
-            <span class="logs-title"><%= item.title %></span>
-            <span class="logs-category"><%= item.categories.toArray().map(c=>c.name).join(' / ')||'笔记' %></span>
-          </a></li>
-          <% }); %>
-        </ul>
+        <div class="archive-month-block">
+          <h2 class="logs-month">
+            <span class="archive-month-dot" aria-hidden="true"></span>
+            <span class="mono"><%= year %> 年 <%= String(month).padStart(2,'0') %> 月</span>
+          </h2>
+          <ul class="logs-entries archive-cards">
+            <% items.forEach(item=>{ const cat=item.categories.toArray().map(c=>c.name).join(' / ')||'笔记'; %>
+            <li>
+              <a class="logs-entry archive-card" href="<%- url_for(item.path) %>">
+                <time class="logs-date mono" datetime="<%= date(item.date,'YYYY-MM-DD') %>" aria-label="发布于 <%= date(item.date,'YYYY-MM-DD') %>"><%= date(item.date,'YYYY-MM-DD') %></time>
+                <span class="logs-title"><%= item.title %></span>
+                <span class="archive-card-right">
+                  <span class="logs-category archive-cat-badge"><%= cat %></span>
+                  <span class="archive-read-time"><%= ds_minutes(item) %> 分钟阅读</span>
+                </span>
+              </a>
+            </li>
+            <% }); %>
+          </ul>
+        </div>
         <% }); %>
-      </details>
-      <% }); if(!entries.length){ %><p class="empty">还没有归档记录，写下第一篇工程笔记。</p><% } %>
-    </section>
-    <% if(page.total>1){ %><nav class="pager" aria-label="归档分页"><%- paginator({prev_text:'上一页',next_text:'下一页'}) %></nav><% } %>
-  </div>
-  <%- partial('_partial/library-sidebar',{docs:false, archive:true}) %>
+      </div>
+    </details>
+    <% }); if(!entries.length){ %><p class="empty">还没有归档记录，写下第一篇工程笔记。</p><% } %>
+  </section>
+
+  <% if(page.total>1){ %><nav class="pager" aria-label="归档分页"><%- paginator({prev_text:'上一页',next_text:'下一页'}) %></nav><% } %>
 </div>
