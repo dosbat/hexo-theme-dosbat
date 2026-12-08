@@ -45,7 +45,7 @@ Skill 排行通过 ClawHub 的公开 `/api/v1/skills` 采集每榜前 20 条。�
 
 Cron 与 RAID 在浏览器直接计算。Cron 支持常用模板、时区选择和未来 5 或 10 次执行预览。
 
-GitHub AI 榜的排序、赛道和属性筛选可组合使用。日、周、月的实际增星取自 GitHub Trending。赛道或属性筛选使用 GitHub Search，页面会显示对应的建库时间窗口和排序口径。关键词与语言筛选作用于当前榜单。
+GitHub AI 榜支持按榜单周期（日/周/月飙升、近期新星、总 Star、近期最活跃、最多 Fork）、关键词和编程语言筛选。实时接口暂不可达或本地离线预览时，自动回退展示同域 `data/radar/briefing.json` 中最近一次采集的 GitHub 热门趋势快照。
 
 榜单简介的人工译文位于 `source/data/radar/rank-zh.json`，按仓库名和原文匹配。没有现成译文时，支持 Translator API 的浏览器可在本地翻译英文简介，其他浏览器展示原文。
 

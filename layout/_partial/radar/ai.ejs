@@ -14,23 +14,6 @@
       <label>关键词<input id="radar-rank-query" type="search" placeholder="筛选当前榜单的项目名称或简介"></label>
       <label>语言<select id="radar-language"><option value="">全部语言</option></select></label>
     </div>
-    <details class="radar-rank-more"><summary>更多筛选</summary>
-    <fieldset class="radar-apps radar-track">
-      <legend class="radar-sr">AI 细分赛道</legend>
-      <label><input type="radio" name="radar-rank-track" value="all" checked><span>全部赛道</span></label>
-      <label><input type="radio" name="radar-rank-track" value="agent"><span>Agent &amp; MCP</span></label>
-      <label><input type="radio" name="radar-rank-track" value="rag"><span>RAG &amp; 知识库</span></label>
-      <label><input type="radio" name="radar-rank-track" value="media"><span>多模态 / 音视频</span></label>
-      <label><input type="radio" name="radar-rank-track" value="local"><span>本地推理 / 部署</span></label>
-      <label><input type="radio" name="radar-rank-track" value="coding"><span>AI 编程助手</span></label>
-      <label><input type="radio" name="radar-rank-track" value="chinese"><span>中文精选 / 教程</span></label>
-    </fieldset>
-    <fieldset class="radar-rank-attributes">
-      <legend class="radar-sr">项目属性</legend>
-      <label title="限 GitHub 标记 docker 或 self-hosted 的项目"><input type="checkbox" id="radar-rank-docker">支持 Docker / 自托管</label>
-      <label><input type="checkbox" id="radar-rank-license">仅看 MIT / Apache-2.0</label>
-    </fieldset>
-    </details>
     <div id="radar-rank-translation" class="radar-rank-translation" hidden>
       <button id="radar-rank-translate" type="button" class="radar-action">启用中文翻译</button>
       <span id="radar-rank-translation-status" role="status"></span>

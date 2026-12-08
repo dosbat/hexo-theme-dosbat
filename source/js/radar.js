@@ -399,11 +399,16 @@
     const searchLabel = current==='forks' ? '按 Fork 数排序' : current==='active'
       ? '超过 1,000 Star 且近 7 天有推送，按候选项目的最近推送排序'
       : payload.days ? '近 '+payload.days+' 天新建项目，按总 Star 排序' : '按总 Star 排序';
-    const trending = payload.source.startsWith('trending');
-    const method = trending ? 'GitHub Trending'+(payload.source==='trending-partial'?' · 部分结果':'') : 'GitHub Search · '+searchLabel;
-    const source = trending ? 'https://github.com/trending?since='+current
+    const isSnapshot = payload.source === 'snapshot';
+    const trending = typeof payload.source === 'string' && payload.source.startsWith('trending');
+    const method = isSnapshot
+      ? '同域每日快照（实时接口暂不可达，当前展示最近一次采集的 GitHub 热门趋势）'
+      : trending
+        ? 'GitHub Trending'+(payload.source==='trending-partial'?' · 部分结果':'')
+        : 'GitHub Search · '+searchLabel;
+    const source = isSnapshot || trending ? 'https://github.com/trending?since='+(isSnapshot ? 'daily' : current)
       : 'https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories';
-    target.replaceChildren(note('数据来源 · '+method+(payload.partial?'（部分搜索结果）':''),source,trending?'查看 GitHub Trending':'GitHub 检索说明'));
+    target.replaceChildren(note('数据来源 · '+method+(payload.partial?'（部分搜索结果）':''),source,(isSnapshot || trending)?'查看 GitHub Trending':'GitHub 检索说明'));
     if (!rows.length) { target.append(el('p','没有符合当前条件的项目。','radar-message')); return; }
     const grid = el('div',null,'radar-grid');
     rows.forEach(item => {
@@ -1818,10 +1823,10 @@
   function key() {
     if (active!=='rank') return active;
     const query = new URLSearchParams({period:$('#radar-period').value});
-    const track = $('input[name=radar-rank-track]:checked').value;
-    if (track!=='all') query.set('track',track);
-    if ($('#radar-rank-docker').checked) query.set('docker','1');
-    if ($('#radar-rank-license').checked) query.set('license','permissive');
+    const track = $('input[name=radar-rank-track]:checked')?.value;
+    if (track && track!=='all') query.set('track',track);
+    if ($('#radar-rank-docker')?.checked) query.set('docker','1');
+    if ($('#radar-rank-license')?.checked) query.set('license','permissive');
     return 'rank:'+query;
   }
   const endpoint = name => name.startsWith('rank:') ? api + 'ai-rank?' + name.slice(5)
@@ -1866,8 +1871,20 @@
     }
     if (!pending.has(name)) {
       const feed = name.startsWith('rank:')
-        ? Promise.all([json(endpoint(name)),rankTranslationSnapshot ||= json(new URL('rank-zh.json',data)).catch(()=>({}))])
-            .then(([result,translations])=>({...result,translations}))
+        ? Promise.all([
+            json(endpoint(name)).catch(() =>
+              json(new URL('briefing.json',data)).then(brief => {
+                const raw = brief?.feeds?.briefing?.data?.github;
+                if (!Array.isArray(raw) || !raw.length) throw Error('Missing GitHub snapshot');
+                const period = new URLSearchParams(name.slice(5)).get('period') || 'daily';
+                const items = period === 'total'
+                  ? [...raw].sort((a,b) => (b.stars || 0) - (a.stars || 0))
+                  : raw;
+                return { at: brief.feeds.briefing.at || brief.at || '', period, source: 'snapshot', items };
+              })
+            ),
+            rankTranslationSnapshot ||= json(new URL('rank-zh.json',data)).catch(()=>({}))
+          ]).then(([result,translations])=>({...result,translations}))
         : name === 'prices'
         ? Promise.all([json(endpoint(name)),json(new URL('storefronts.json',data)).catch(() => ({}))])
             .then(([prices,storefronts]) => ({ ...prices, storefronts }))
