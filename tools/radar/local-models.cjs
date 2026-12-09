@@ -1,7 +1,12 @@
 const { request, previous, save, run } = require('./shared.cjs');
 
 const models = [
-  ['deepseek-r1','DeepSeek R1',['7b','8b','14b','32b','70b']], ['qwen3','Qwen 3',['4b','8b','14b','32b']],
+  ['qwen4','Qwen 4',['35b']],
+  ['qwen3.8','Qwen 3.8',['27b']],
+  ['gemma4','Gemma 4',['e2b','e4b','12b','26b','31b']],
+  ['qwen3-coder','Qwen 3 Coder',['30b']],
+  ['deepseek-r1','DeepSeek R1',['7b','8b','14b','32b','70b']],
+  ['qwen3','Qwen 3',['4b','8b','14b','32b']],
   ['llama3.1','Llama 3.1',['8b','70b']]
 ];
 function parseTags(html, id, variants) {
@@ -9,7 +14,7 @@ function parseTags(html, id, variants) {
   for(const match of html.matchAll(/href="\/library\/([^":]+):([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
     if(match[1]!==id) continue;
     const tag=match[2];
-    const found=tag.match(/(?:^|-)(\d+(?:\.\d+)?b)(?:-|$)/i);
+    const found=tag.match(/(?:^|-)(e?\d+(?:\.\d+)?b)(?:-|$)/i);
     const size=match[3].replace(/<[^>]+>/g,' ').match(/(\d+(?:\.\d+)?)\s*(GB|MB)\b/i);
     const quant=tag.match(/(?:^|-)q([48])(?:_|-|$)/i);
     if(!found||!variants.includes(found[1].toLowerCase())||!size||!quant) continue;

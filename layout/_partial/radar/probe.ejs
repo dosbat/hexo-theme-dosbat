@@ -1,0 +1,184 @@
+<section class="radar-panel" aria-label="站长网络探测">
+  <div class="radar-subnav" role="group" aria-label="站长网络探测子工具">
+    <button type="button" class="radar-action" data-view="whois" aria-pressed="true">Whois 查询</button>
+    <button type="button" class="radar-action" data-view="whois-batch" aria-pressed="false">Whois 批量</button>
+    <button type="button" class="radar-action" data-view="ip" aria-pressed="false">IP 查询</button>
+    <button type="button" class="radar-action" data-view="ip-batch" aria-pressed="false">IP 批量</button>
+    <button type="button" class="radar-action" data-view="http" aria-pressed="false">HTTP 状态</button>
+    <button type="button" class="radar-action" data-view="http-batch" aria-pressed="false">HTTP 批量</button>
+    <button type="button" class="radar-action" data-view="dns" aria-pressed="false">DNS 查询</button>
+    <button type="button" class="radar-action" data-view="ping" aria-pressed="false">Ping 多地检测</button>
+    <button type="button" class="radar-action" data-view="traceroute" aria-pressed="false">路由追踪</button>
+    <button type="button" class="radar-action" data-view="speedtest" aria-pressed="false">网站测速</button>
+    <button type="button" class="radar-action" data-view="cdn" aria-pressed="false">CDN 查询</button>
+    <button type="button" class="radar-action" data-view="ssl" aria-pressed="false">SSL 证书</button>
+    <button type="button" class="radar-action" data-view="subdomain" aria-pressed="false">子域名查询</button>
+    <button type="button" class="radar-action" data-view="source" aria-pressed="false">网页源代码</button>
+  </div>
+
+  <section data-view-pane="whois" aria-label="Whois 域名查询">
+    <form class="wb-form" data-wb="whois">
+      <input type="text" name="target" placeholder="输入域名，例如 dosbat.com、github.com" value="dosbat.com" required>
+      <button type="submit" class="radar-action is-primary">RDAP 查询</button>
+    </form>
+    <p class="radar-note">使用官方公共 RDAP 协议（rdap.org）直接查询域名注册商、状态、DNS 与到期时间。</p>
+    <div class="wb-out" data-wb-out="whois"></div>
+  </section>
+
+  <section data-view-pane="whois-batch" aria-label="Whois 实时批量查询" hidden>
+    <form class="wb-form wb-form-col" data-wb="whois-batch">
+      <textarea name="targets" rows="4" placeholder="每行一个域名，最多建议 20 个">dosbat.com
+github.com
+cloudflare.com</textarea>
+      <div class="wb-actions">
+        <button type="submit" class="radar-action is-primary">开始批量查询</button>
+        <button type="button" class="radar-action" data-wb-csv="whois-batch" hidden>导出 CSV</button>
+      </div>
+    </form>
+    <div class="wb-out" data-wb-out="whois-batch"></div>
+  </section>
+
+  <section data-view-pane="ip" aria-label="IP 归属地查询" hidden>
+    <form class="wb-form" data-wb="ip">
+      <input type="text" name="target" placeholder="留空查本机出口 IP，或输入 IPv4/IPv6（如 1.1.1.1）">
+      <button type="submit" class="radar-action is-primary">查询 IP</button>
+    </form>
+    <p class="radar-note">查询 IP 地理位置、ASN、运营商与网络组织信息（基于 ipwho.is / api.ip.sb 公共接口）。</p>
+    <div class="wb-out" data-wb-out="ip"></div>
+  </section>
+
+  <section data-view-pane="ip-batch" aria-label="IP 实时批量查询" hidden>
+    <form class="wb-form wb-form-col" data-wb="ip-batch">
+      <textarea name="targets" rows="4" placeholder="每行一个 IPv4 或 IPv6 地址">1.1.1.1
+8.8.8.8
+223.5.5.5</textarea>
+      <div class="wb-actions">
+        <button type="submit" class="radar-action is-primary">批量查询 IP</button>
+        <button type="button" class="radar-action" data-wb-csv="ip-batch" hidden>导出 CSV</button>
+      </div>
+    </form>
+    <div class="wb-out" data-wb-out="ip-batch"></div>
+  </section>
+
+  <section data-view-pane="http" aria-label="HTTP 状态查询" hidden>
+    <form class="wb-form" data-wb="http">
+      <input type="text" name="target" placeholder="输入 URL 或域名，例如 https://dosbat.com/" value="https://dosbat.com/" required>
+      <select name="location" aria-label="探测节点">
+        <option value="US+DE+SG+JP">全球 4 节点（美/德/新/日）</option>
+        <option value="HK+SG+JP+US">亚太与北美</option>
+        <option value="DE+GB+FR+NL">欧洲节点</option>
+      </select>
+      <button type="submit" class="radar-action is-primary">发起 HTTP 探测</button>
+    </form>
+    <p class="radar-note">通过 Globalping 全球探针实时检测目标状态码、TLS、耗时与响应头。</p>
+    <div class="wb-out" data-wb-out="http"></div>
+  </section>
+
+  <section data-view-pane="http-batch" aria-label="HTTP 状态批量查询" hidden>
+    <form class="wb-form wb-form-col" data-wb="http-batch">
+      <textarea name="targets" rows="4" placeholder="每行一个 URL">https://dosbat.com/
+https://github.com/
+https://cloudflare.com/</textarea>
+      <div class="wb-actions">
+        <button type="submit" class="radar-action is-primary">批量检测状态</button>
+        <button type="button" class="radar-action" data-wb-csv="http-batch" hidden>导出 CSV</button>
+      </div>
+    </form>
+    <div class="wb-out" data-wb-out="http-batch"></div>
+  </section>
+
+  <section data-view-pane="dns" aria-label="DNS 实时查询" hidden>
+    <form class="wb-form" data-wb="dns">
+      <input type="text" name="target" placeholder="输入域名，例如 dosbat.com" value="dosbat.com" required>
+      <select name="type" aria-label="记录类型">
+        <option value="A">A</option>
+        <option value="AAAA">AAAA</option>
+        <option value="CNAME">CNAME</option>
+        <option value="MX">MX</option>
+        <option value="TXT">TXT</option>
+        <option value="NS">NS</option>
+        <option value="SOA">SOA</option>
+        <option value="CAA">CAA</option>
+      </select>
+      <button type="submit" class="radar-action is-primary">DoH 解析</button>
+    </form>
+    <p class="radar-note">通过 Cloudflare DNS-over-HTTPS（1.1.1.1）实时查询权威解析记录与 TTL。</p>
+    <div class="wb-out" data-wb-out="dns"></div>
+  </section>
+
+  <section data-view-pane="ping" aria-label="Ping 多地检测" hidden>
+    <form class="wb-form" data-wb="ping">
+      <input type="text" name="target" placeholder="输入域名或 IP，例如 dosbat.com" value="dosbat.com" required>
+      <select name="location" aria-label="探测区域">
+        <option value="US+DE+SG+JP+HK+GB">全球 6 区域</option>
+        <option value="HK+SG+JP+TW">亚太节点</option>
+        <option value="US+CA+DE+GB">欧美节点</option>
+      </select>
+      <button type="submit" class="radar-action is-primary">多地 Ping</button>
+    </form>
+    <p class="radar-note">基于 Globalping 分布式探针检测多地区 RTT 最小/平均/最大延迟与丢包率。</p>
+    <div class="wb-out" data-wb-out="ping"></div>
+  </section>
+
+  <section data-view-pane="traceroute" aria-label="路由追踪" hidden>
+    <form class="wb-form" data-wb="traceroute">
+      <input type="text" name="target" placeholder="输入域名或 IP，例如 dosbat.com" value="dosbat.com" required>
+      <select name="location" aria-label="出发节点">
+        <option value="SG">新加坡 (SG)</option>
+        <option value="JP">日本 (JP)</option>
+        <option value="US">美国 (US)</option>
+        <option value="DE">德国 (DE)</option>
+      </select>
+      <button type="submit" class="radar-action is-primary">追踪路由</button>
+    </form>
+    <p class="radar-note">逐跳追踪目标网络路径与每跳响应耗时。</p>
+    <div class="wb-out" data-wb-out="traceroute"></div>
+  </section>
+
+  <section data-view-pane="speedtest" aria-label="网站速度测试" hidden>
+    <form class="wb-form" data-wb="speedtest">
+      <input type="text" name="target" placeholder="输入完整 URL，例如 https://dosbat.com/" value="https://dosbat.com/" required>
+      <button type="submit" class="radar-action is-primary">多地测速</button>
+    </form>
+    <p class="radar-note">分解全球多地探针的 DNS、TCP、TLS、首字节（TTFB）与下载耗时。</p>
+    <div class="wb-out" data-wb-out="speedtest"></div>
+  </section>
+
+  <section data-view-pane="cdn" aria-label="CDN 厂商检测" hidden>
+    <form class="wb-form" data-wb="cdn">
+      <input type="text" name="target" placeholder="输入域名，例如 dosbat.com、cloudflare.com" value="dosbat.com" required>
+      <button type="submit" class="radar-action is-primary">检测 CDN</button>
+    </form>
+    <p class="radar-note">综合 Cloudflare DoH（CNAME / A 记录）与 Globalping 全球多地探测响应头指纹，自动识别 25+ 主流国内外 CDN 与边缘平台。</p>
+    <div class="wb-out" data-wb-out="cdn"></div>
+  </section>
+
+  <section data-view-pane="ssl" aria-label="SSL 证书查询" hidden>
+    <form class="wb-form" data-wb="ssl">
+      <input type="text" name="target" placeholder="输入域名，例如 dosbat.com、github.com" value="dosbat.com" required>
+      <button type="submit" class="radar-action is-primary">查询 SSL 证书</button>
+    </form>
+    <p class="radar-note">实时抓取目标 HTTPS 证书链（协议版本、加密套件、签发机构、SAN 域名、剩余有效天数）及 CertSpotter 证书透明度签发记录。</p>
+    <div class="wb-out" data-wb-out="ssl"></div>
+  </section>
+
+  <section data-view-pane="subdomain" aria-label="子域名查询" hidden>
+    <form class="wb-form" data-wb="subdomain">
+      <input type="text" name="target" placeholder="输入主域名，例如 dosbat.com" value="dosbat.com" required>
+      <button type="submit" class="radar-action is-primary">枚举子域名</button>
+      <button type="button" class="radar-action" data-wb-csv="subdomain" hidden>导出 CSV</button>
+    </form>
+    <p class="radar-note">并发聚合 CertSpotter 证书透明度（CT）日志与 HackerTarget 公开 DNS 记录，发现已签发或已解析的子域名。</p>
+    <div class="wb-out" data-wb-out="subdomain"></div>
+  </section>
+
+  <section data-view-pane="source" aria-label="查看网页源代码" hidden>
+    <form class="wb-form" data-wb="source">
+      <input type="url" name="target" placeholder="输入完整 URL，例如 https://dosbat.com/" value="https://dosbat.com/" required>
+      <button type="submit" class="radar-action is-primary">抓取源码</button>
+      <button type="button" class="radar-action" data-wb-copy="source" hidden>复制源码</button>
+    </form>
+    <p class="radar-note">优先通过 Globalping HTTP GET 节点获取目标页面原始 HTML 源码并支持一键复制。</p>
+    <div class="wb-out" data-wb-out="source"></div>
+  </section>
+</section>

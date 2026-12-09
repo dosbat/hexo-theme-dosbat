@@ -1,17 +1,21 @@
-<section class="wrap tool-overview">
-  <%- partial('_partial/library-heading',{motif:'layers',title:page.title,description:'按场景查找本站工具。'}) %>
-  <label for="tool-overview-query">搜索工具</label>
-  <input id="tool-overview-query" type="search" placeholder="试试 ip、cron、btc 或域名" autocomplete="off">
+<link rel="stylesheet" href="<%= url_for('css/radar.css') %>?v=tools-v2">
+<section class="wrap tool-overview" data-pagefind-ignore>
+  <%- partial('_partial/library-heading',{motif:'layers',title:page.title || 'DOS/BAT 工程师工具平台',description:'9 大运维与站长开发模块 · 30+ 免费免登录工具大一统聚合，支持本地收藏持久化。'}) %>
+  <%- partial('_partial/tool-strip', { activeStripKey: 'overview' }) %>
+  <div class="tool-overview-search">
+    <label for="tool-overview-query">搜索工具</label>
+    <input id="tool-overview-query" type="search" placeholder="快速过滤全部 30+ 工具（如 ssl、cdn、子域名、密码、违禁词、whois、cron）..." autocomplete="off">
+    <p role="status" id="tool-overview-result"></p>
+  </div>
   <%- partial('_partial/tool-links', {toolDirectory:true}) %>
-  <p role="status" id="tool-overview-result"></p>
-  <details>
+  <details class="tool-overview-guide">
     <summary>按任务查找工具</summary>
     <ul>
       <li>配置网络与服务器：用 CIDR 划分子网，用 Cron 预览执行时间，用 RAID 估算容量与容错盘数，再查端口对应的默认服务。</li>
-      <li>排查下载或安装慢：打开镜像连通性，核对探测点、HTTP 状态与响应耗时。每个镜像源还附有使用方法。</li>
-      <li>排维护窗口：到系统版本与生命周期核对操作系统版本、支持期限与微软补丁日。近期安全公告汇总在今日简报。</li>
-      <li>挑选模型或服务：先比较模型能力、上下文和 API 价格，再按地区、续费期限和支付方式查订阅或域名报价。</li>
+      <li>域名与网络排障：进入站长网络探测，直接完成 RDAP Whois、IP 归属地、Cloudflare DoH DNS、全球多节点 Ping、路由追踪与 HTTP 状态检测。</li>
+      <li>编码与日常开发：进入编码与开发工作台，本地完成 Base64/URL/Unicode/Hex 转换、JSON/CSS/HTML 压缩美化、Unix 时间戳、AES-GCM 加解密与 robots.txt 生成。</li>
+      <li>挑选模型或服务：先比较最新模型能力榜（SWE-bench / Terminal-Bench 4.0 / Vals Index / LiveBench）和 API 价格，再查全球订阅或域名报价。</li>
     </ul>
   </details>
 </section>
-<script src="<%= url_for('js/tool-overview.js') %>" defer></script>
+<script src="<%= url_for('js/tool-overview.js') %>?v=tools-v2" defer></script>

@@ -1,0 +1,24 @@
+<%
+const currentSection = typeof activeStripKey !== 'undefined' ? activeStripKey : (page.radar_section || 'brief');
+const toolStripItems = [
+  ['总览','tools/all/','overview','grid','blue',''],
+  ['今日简报','tools/','brief','file','blue',''],
+  ['运维计算器','tools/calc/','calc','calc','emerald',''],
+  ['站长网络探测','tools/probe/','probe','radar','violet','NEW'],
+  ['编码与开发','tools/dev/','dev','code','orange','NEW'],
+  ['AI 与模型','tools/ai/','ai','sparkles','purple',''],
+  ['全球比价','tools/deals/','deals','globe','amber',''],
+  ['端口速查','tools/ports/','ports','plug','rose',''],
+  ['镜像连通性','tools/net/','net','gauge','indigo',''],
+  ['版本与生命周期','tools/lifecycle/','lifecycle','calendar-clock','teal','']
+];
+%>
+<nav class="radar-tool-strip" aria-label="切换工具模块">
+  <% toolStripItems.forEach(([tName, tPath, tKey, tIcon, tTone, tBadge]) => {
+       const isActive = tKey === currentSection; %>
+    <a class="radar-tool-pill" data-strip-key="<%= tKey %>" href="<%= url_for(tPath) %>"<% if (isActive) { %> aria-current="page"<% } %>>
+      <span class="tool-mega-icon" data-tool-tone="<%= tTone %>"><%- ds_icon(tIcon) %></span>
+      <span><%= tName %></span><% if (tBadge) { %><span class="tool-pill-badge"><%= tBadge %></span><% } %>
+    </a>
+  <% }); %>
+</nav>

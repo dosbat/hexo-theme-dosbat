@@ -1,61 +1,71 @@
 {
-  "at": "2026-12-04",
+  "at": "2026-12-09",
   "items": [
     {
       "name": "Cursor",
       "form": "IDE",
-      "free": "Hobby 的 Agent 和补全用量有限；方案以账号为准",
-      "price": "旧版 Pro $20/月；新方案看当前定价",
-      "models": "Cursor 自有模型；Claude、GPT、Gemini 等视方案",
-      "completion": "Tab 支持多行修改和光标预测",
-      "url": "https://prod.cursor.com/help/account-and-billing/pricing"
+      "free": "Free 档提供基础模型有限补全与 Agent 额度",
+      "price": "Plus $8/月；Premium $30/月；Super $100/月；Ultra $200/月",
+      "models": "Cursor 自有模型；Claude、GPT、Gemini 等按档位开放",
+      "completion": "Tab 多行预测、内联编辑与后台 Agent",
+      "url": "https://cursor.com/pricing"
     },
     {
       "name": "Claude Code",
-      "form": "CLI／IDE 扩展",
-      "free": "官方个人定价页把 Claude Code 列在 Pro",
-      "price": "Claude Pro $20/月（按月付）",
-      "models": "Claude Sonnet、Opus 等，取决于计划",
-      "completion": "终端对话、跨文件编辑和执行测试",
+      "form": "CLI／IDE 扩展／桌面",
+      "free": "Free 档不含；需订阅 Claude 套餐或接入 API 按量计费",
+      "price": "Claude Pro $20/月；Max $100/月；Ultra $200/月",
+      "models": "Claude Sonnet / Opus / Fable 系列，按计划分配额度",
+      "completion": "终端自主 Agent、跨文件重构、测试执行与 PR 工作流",
       "url": "https://claude.com/pricing",
       "brand": "claude"
     },
     {
+      "name": "GitHub Copilot",
+      "form": "IDE 扩展／CLI／网页",
+      "free": "Free 档含基础补全与月度限量对话额度",
+      "price": "Pro $10/月；Pro+ $39/月；Max $100/月",
+      "models": "多模型切换（GPT、Claude、Gemini 等），高级请求扣 AI Credits",
+      "completion": "行内代码补全、Next Edit 预测与 Coding Agent",
+      "url": "https://github.com/features/copilot/plans",
+      "brand": "github"
+    },
+    {
       "name": "Windsurf（Devin Desktop）",
       "form": "IDE",
-      "free": "基础 Agent 额度；订阅页列出无限 Tab 补全",
-      "price": "Pro $20/月",
-      "models": "免费层模型有限，Pro 扩大模型选择",
-      "completion": "Tab 补全、内联编辑、Cascade 工作流",
+      "free": "基础每日／每周额度 + 无限 Tab 补全",
+      "price": "Pro $20/月；Max $200/月；Teams $40/人/月",
+      "models": "SWE 系列自有模型与主流闭源旗舰，按日／周配额计费",
+      "completion": "无限 Tab 补全、内联编辑与 Cascade 多步 Agent",
       "url": "https://devin.ai/pricing"
+    },
+    {
+      "name": "Codex",
+      "form": "CLI／IDE 扩展／桌面",
+      "free": "ChatGPT Free 仅提供受限体验；也可通过 OpenAI API 按量使用",
+      "price": "ChatGPT Plus $20/月；Pro 档位享更高并发与额度",
+      "models": "OpenAI GPT / Codex 旗舰编程模型，随套餐更新",
+      "completion": "异步云端任务、终端自主改码与代码审查",
+      "url": "https://openai.com/codex/",
+      "brand": "openai"
     },
     {
       "name": "TRAE",
       "form": "IDE",
-      "free": "Auto 模式，Agent 和补全用量有限",
-      "price": "Pro $20/月",
-      "models": "免费 Auto；Pro 提供手选模型",
-      "completion": "编辑器内补全；Pro 定价页列为无限",
+      "free": "提供免费 Auto 模式及基础补全／对话额度",
+      "price": "Pro $20/月（具体优惠以官网结算页为准）",
+      "models": "免费 Auto 调度；Pro 支持自选主流编程模型",
+      "completion": "编辑器内联补全、Builder 工程生成与多文件编辑",
       "url": "https://www.trae.ai/pricing"
     },
     {
       "name": "Cline",
       "form": "IDE 扩展／CLI",
-      "free": "开源扩展免费；推理费用或免费额度由模型渠道决定",
-      "price": "扩展 $0；模型按使用量计费",
-      "models": "支持 OpenAI、Anthropic、Google 等自带 API Key",
-      "completion": "对话式 Agent，预览编辑和命令执行",
+      "free": "开源免费扩展；模型推理费用取决于所配 API 或本地模型",
+      "price": "扩展 $0；自带 API Key 或 Ollama 本地运行",
+      "models": "兼容 Anthropic、OpenAI、Google、DeepSeek、OpenRouter 与 Ollama",
+      "completion": "透明审批式 Agent、文件 Diff 预览、终端命令与浏览器验证",
       "url": "https://cline.bot/pricing"
-    },
-    {
-      "name": "Codex",
-      "form": "CLI／IDE 扩展／桌面",
-      "free": "ChatGPT Free 的 Codex 可用性及上限随计划变化",
-      "price": "ChatGPT Plus $20/月",
-      "models": "可用 Codex/GPT 模型取决于所用计划与客户端",
-      "completion": "以任务式修改、审查和终端交互为主",
-      "url": "https://openai.com/codex/",
-      "brand": "openai"
     }
   ]
 }

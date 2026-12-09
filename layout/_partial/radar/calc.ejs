@@ -5,8 +5,7 @@
     <button type="button" class="radar-action" data-view="cidr" aria-pressed="false">CIDR 子网计算</button>
     <button type="button" class="radar-action" data-view="chmod" aria-pressed="false">Chmod 权限</button>
     <button type="button" class="radar-action" data-view="transfer" aria-pressed="false">传输耗时</button>
-    <% if (page.radar_section!=='toolbox') { %><a class="radar-action" href="<%= url_for('tools/ports/') %>">端口速查</a><% } else { %>
-    <button type="button" class="radar-action" data-view="ports" aria-pressed="false">端口速查</button><% } %>
+    <% if (page.radar_section==='toolbox') { %><button type="button" class="radar-action" data-view="ports" aria-pressed="false">端口速查</button><% } %>
   </div>
   <section data-view-pane="cron" aria-label="Cron 解析">
     <form id="radar-cron-form" class="radar-panel-tools radar-extra-tools">

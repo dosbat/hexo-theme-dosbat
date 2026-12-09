@@ -841,11 +841,27 @@
 (() => {
   const nav = document.querySelector('.handbook-categories');
   if (!nav) return;
+  const disclosures = [...document.querySelectorAll('.handbook-disclosure')];
+  const toggleAll = document.querySelector('#handbook-toggle-all');
+  function syncToggleAll() {
+    if (!toggleAll || !disclosures.length) return;
+    const allOpen = disclosures.every(d => d.open);
+    toggleAll.dataset.expanded = String(allOpen);
+    toggleAll.textContent = allOpen ? '收起全部' : '展开全部';
+  }
+  toggleAll?.addEventListener('click', () => {
+    const next = toggleAll.dataset.expanded !== 'true';
+    disclosures.forEach(d => { d.open = next; });
+    syncToggleAll();
+  });
+  disclosures.forEach(d => d.addEventListener('toggle', syncToggleAll));
+  syncToggleAll();
   function reveal(hash) {
-    const group = document.getElementById(hash.slice(1));
+    const group = hash ? document.getElementById(hash.slice(1)) : null;
     const details = group?.querySelector('.handbook-disclosure');
     if (!details) return;
     details.open = true;
+    syncToggleAll();
     nav.querySelectorAll('a').forEach(link => {
       if (link.hash === hash) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');

@@ -16,7 +16,7 @@ const manualMenuItems=[
 %>
 <header class="top glass">
   <div class="wrap bar">
-    <a class="brand flex" href="<%- url_for('/') %>" aria-label="<%= theme.brand || 'dosbat' %> 首页"><span class="brand-mark" aria-hidden="true"><img src="<%- url_for('images/dosbat-mark.svg') %>" width="44" height="44" alt=""></span><span class="brand-type"><span class="brand-name-row"><span class="brand-name"><%= theme.brand || 'dosbat' %></span><span class="brand-ver">v2.0</span></span><% if(theme.brand_tagline!==false){ %><span class="brand-tagline"><%= theme.brand_tagline || '工程师知识库' %></span><% } %></span></a>
+    <a class="brand flex" href="<%- url_for('/') %>" aria-label="<%= theme.brand || 'dosbat' %> 首页"><span class="brand-mark" aria-hidden="true"><img src="<%- url_for('images/dosbat-mark.svg') %>" width="44" height="44" alt=""></span><span class="brand-type"><span class="brand-name-row"><span class="brand-name"><%= theme.brand || 'dosbat' %></span></span><% if(theme.brand_tagline!==false){ %><span class="brand-tagline"><%= theme.brand_tagline || '工程师知识库' %></span><% } %></span></a>
     <nav class="nav" aria-label="主导航">
       <% navItems.forEach((item,i)=>{ %>
         <% if(item.path==='tools/'&&item.dropdown==='radar'){ %>

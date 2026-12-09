@@ -1,0 +1,223 @@
+<section class="radar-panel" aria-label="编码与开发">
+  <div class="radar-subnav" role="group" aria-label="编码与开发子工具">
+    <button type="button" class="radar-action" data-view="encode" aria-pressed="true">编码转换</button>
+    <button type="button" class="radar-action" data-view="minify" aria-pressed="false">压缩格式化</button>
+    <button type="button" class="radar-action" data-view="timestamp" aria-pressed="false">Unix 时间戳</button>
+    <button type="button" class="radar-action" data-view="crypto" aria-pressed="false">对称加密与哈希</button>
+    <button type="button" class="radar-action" data-view="password" aria-pressed="false">随机密码生成</button>
+    <button type="button" class="radar-action" data-view="sensitive" aria-pressed="false">违禁词查询</button>
+    <button type="button" class="radar-action" data-view="jwt" aria-pressed="false">JWT 解析</button>
+    <button type="button" class="radar-action" data-view="robots" aria-pressed="false">robots.txt 生成</button>
+  </div>
+
+  <section data-view-pane="encode" aria-label="编码转换">
+    <div class="wb-dev-card">
+      <div class="wb-actions">
+        <select id="dev-encode-mode" aria-label="编码方式">
+          <option value="base64">Base64（UTF-8）</option>
+          <option value="url">URL 编码（encodeURIComponent）</option>
+          <option value="unicode">Unicode（\uXXXX）</option>
+          <option value="html">HTML 实体</option>
+          <option value="hex">Hex 十六进制</option>
+        </select>
+        <button type="button" class="radar-action is-primary" id="dev-encode-run">编码 →</button>
+        <button type="button" class="radar-action" id="dev-decode-run">← 解码</button>
+        <button type="button" class="radar-action" id="dev-encode-swap">交换内容</button>
+        <button type="button" class="radar-action" id="dev-encode-copy">复制结果</button>
+      </div>
+      <div class="wb-split">
+        <label>原文 / 输入<textarea id="dev-encode-in" rows="7" placeholder="输入待编码或解码的文本">Hello DOS/BAT 工程师知识库</textarea></label>
+        <label>转换结果<textarea id="dev-encode-out" rows="7" placeholder="转换结果将显示在这里"></textarea></label>
+      </div>
+      <p class="radar-note" id="dev-encode-status">全部转换在本地浏览器完成，不上传任何数据。</p>
+    </div>
+  </section>
+
+  <section data-view-pane="minify" aria-label="压缩格式化" hidden>
+    <div class="wb-dev-card">
+      <div class="wb-actions">
+        <select id="dev-fmt-lang" aria-label="代码格式">
+          <option value="json">JSON</option>
+          <option value="css">CSS</option>
+          <option value="html">HTML</option>
+          <option value="js">JavaScript</option>
+        </select>
+        <button type="button" class="radar-action is-primary" id="dev-fmt-pretty">格式化美化</button>
+        <button type="button" class="radar-action" id="dev-fmt-minify">压缩单行</button>
+        <button type="button" class="radar-action" id="dev-fmt-copy">复制输出</button>
+      </div>
+      <div class="wb-split">
+        <label>输入代码<textarea id="dev-fmt-in" rows="9" placeholder="粘贴 JSON / CSS / HTML / JS">{"site":"dosbat.com","modules":10,"tools":24,"local":true}</textarea></label>
+        <label>处理结果<textarea id="dev-fmt-out" rows="9" placeholder="格式化或压缩结果"></textarea></label>
+      </div>
+      <p class="radar-note" id="dev-fmt-status">支持 JSON 语法校验、CSS/HTML/JS 快速美化与压缩。</p>
+    </div>
+  </section>
+
+  <section data-view-pane="timestamp" aria-label="Unix 时间戳" hidden>
+    <div class="wb-dev-card">
+      <div class="wb-clock-bar">
+        <div>
+          <small>当前 Unix 秒级时间戳</small>
+          <strong class="mono" id="dev-ts-now">—</strong>
+        </div>
+        <div>
+          <small>当前北京时间 (UTC+8)</small>
+          <strong class="mono" id="dev-ts-bj">—</strong>
+        </div>
+        <div class="wb-actions">
+          <button type="button" class="radar-action" id="dev-ts-pause">暂停</button>
+          <button type="button" class="radar-action" id="dev-ts-copy-now">复制当前时间戳</button>
+        </div>
+      </div>
+      <div class="wb-split">
+        <div class="wb-box">
+          <h3>时间戳 → 日期时间</h3>
+          <div class="wb-form">
+            <input type="text" id="dev-ts-input" placeholder="输入 10 位秒或 13 位毫秒时间戳">
+            <button type="button" class="radar-action is-primary" id="dev-ts-to-date">转换</button>
+          </div>
+          <div id="dev-ts-date-out" class="wb-kv"></div>
+        </div>
+        <div class="wb-box">
+          <h3>日期时间 → 时间戳</h3>
+          <div class="wb-form">
+            <input type="text" id="dev-date-input" placeholder="如 2026-12-09 12:00:00">
+            <button type="button" class="radar-action is-primary" id="dev-date-to-ts">转换</button>
+          </div>
+          <div id="dev-date-ts-out" class="wb-kv"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view-pane="crypto" aria-label="对称加密与哈希" hidden>
+    <div class="wb-dev-card">
+      <div class="wb-actions">
+        <select id="dev-crypto-alg" aria-label="算法">
+          <option value="aes-gcm">AES-256-GCM（PBKDF2 派生密钥）</option>
+          <option value="sha-256">SHA-256 摘要</option>
+          <option value="sha-512">SHA-512 摘要</option>
+          <option value="hmac-sha256">HMAC-SHA256 签名</option>
+        </select>
+        <input type="password" id="dev-crypto-key" placeholder="密钥 / Passphrase（AES 与 HMAC 需要）" autocomplete="off">
+        <button type="button" class="radar-action is-primary" id="dev-crypto-enc">加密 / 计算</button>
+        <button type="button" class="radar-action" id="dev-crypto-dec">解密</button>
+        <button type="button" class="radar-action" id="dev-crypto-copy">复制结果</button>
+      </div>
+      <div class="wb-split">
+        <label>明文 / 密文（Base64）<textarea id="dev-crypto-in" rows="6" placeholder="输入明文进行加密，或输入 Base64 密文进行解密"></textarea></label>
+        <label>输出结果<textarea id="dev-crypto-out" rows="6" placeholder="输出结果"></textarea></label>
+      </div>
+      <p class="radar-note" id="dev-crypto-status">基于浏览器原生 Web Crypto API 本地运算，密钥与文本不离开本机。</p>
+    </div>
+  </section>
+
+  <section data-view-pane="password" aria-label="随机密码生成器" hidden>
+    <div class="wb-dev-card">
+      <div class="wb-box">
+        <div class="wb-form">
+          <label>密码长度 <strong id="dev-pwd-len-val">16</strong><input type="range" id="dev-pwd-len" min="8" max="64" value="16"></label>
+          <label>生成数量<input type="number" id="dev-pwd-count" min="1" max="20" value="5"></label>
+        </div>
+        <div class="wb-checks">
+          <label><input type="checkbox" id="dev-pwd-upper" checked> 大写字母 (A-Z)</label>
+          <label><input type="checkbox" id="dev-pwd-lower" checked> 小写字母 (a-z)</label>
+          <label><input type="checkbox" id="dev-pwd-num" checked> 数字 (0-9)</label>
+          <label><input type="checkbox" id="dev-pwd-sym" checked> 特殊符号 (!@#$%^&amp;*)</label>
+          <label><input type="checkbox" id="dev-pwd-ambig" checked> 排除易混淆字符 (0O1lI)</label>
+        </div>
+        <div class="wb-actions">
+          <button type="button" class="radar-action is-primary" id="dev-pwd-gen">重新生成强密码</button>
+          <button type="button" class="radar-action" id="dev-pwd-copy-all">复制全部</button>
+          <span class="wb-strength" id="dev-pwd-strength" role="status"></span>
+        </div>
+        <div id="dev-pwd-list" class="wb-pwd-list"></div>
+      </div>
+      <p class="radar-note">使用浏览器加密级随机数生成器（<code>crypto.getRandomValues</code>）本地生成，不经过任何服务器。</p>
+    </div>
+  </section>
+
+  <section data-view-pane="sensitive" aria-label="违禁词查询" hidden>
+    <div class="wb-dev-card">
+      <div class="wb-split">
+        <div class="wb-box">
+          <h3>待检测文案</h3>
+          <textarea id="dev-sens-in" rows="8" placeholder="粘贴公众号、商品详情、广告或页面文案...">这款云服务器全网第一、国家级顶级架构，100%永久稳定零故障，限时秒杀错过再无，买一送一稳赚不赔！</textarea>
+          <label>补充自定义词库（逗号或换行分隔，可选）<input type="text" id="dev-sens-custom" placeholder="例如：内部价, 包过, 独家秘方"></label>
+          <div class="wb-actions">
+            <button type="button" class="radar-action is-primary" id="dev-sens-run">开始违禁词检测</button>
+            <button type="button" class="radar-action" id="dev-sens-clear">清空</button>
+          </div>
+        </div>
+        <div class="wb-box">
+          <h3>风险高亮与命中清单</h3>
+          <p class="radar-note" id="dev-sens-summary">点击“开始违禁词检测”查看结果。</p>
+          <div id="dev-sens-preview" class="wb-sens-preview"></div>
+          <div id="dev-sens-list" class="wb-sens-tags"></div>
+        </div>
+      </div>
+      <p class="radar-note">内置广告法极限词、虚假权威背书、医疗功效宣称、金融收益承诺与诱导营销词库，纯本地离线检测，仅供参考，正式发布请结合目标平台最新规则。</p>
+    </div>
+  </section>
+
+  <section data-view-pane="jwt" aria-label="JWT 令牌解析" hidden>
+    <div class="wb-dev-card">
+      <div class="wb-box">
+        <label>粘贴 JWT Token（三段式 Header.Payload.Signature）
+          <textarea id="dev-jwt-in" rows="4" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+        </label>
+        <div class="wb-actions">
+          <button type="button" class="radar-action is-primary" id="dev-jwt-run">解析 JWT</button>
+          <button type="button" class="radar-action" id="dev-jwt-sample">填入示例</button>
+        </div>
+        <p class="radar-note" id="dev-jwt-status">本地 Base64URL 解码，令牌不会上传至任何服务器。</p>
+      </div>
+      <div class="wb-split">
+        <div class="wb-box">
+          <h3>Header</h3>
+          <pre class="wb-code"><code id="dev-jwt-header">—</code></pre>
+        </div>
+        <div class="wb-box">
+          <h3>Payload &amp; 时效信息</h3>
+          <div id="dev-jwt-meta"></div>
+          <pre class="wb-code"><code id="dev-jwt-payload">—</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view-pane="robots" aria-label="robots.txt 生成器" hidden>
+    <div class="wb-dev-card">
+      <div class="wb-robots-grid">
+        <div class="wb-box">
+          <h3>常见爬虫策略</h3>
+          <div class="wb-checks" id="dev-robots-bots">
+            <label><input type="checkbox" value="*" checked> 全部爬虫 (*)</label>
+            <label><input type="checkbox" value="Googlebot"> Googlebot</label>
+            <label><input type="checkbox" value="Baiduspider"> Baiduspider</label>
+            <label><input type="checkbox" value="Bingbot"> Bingbot</label>
+            <label><input type="checkbox" value="GPTBot"> 禁止 GPTBot 抓取</label>
+            <label><input type="checkbox" value="ClaudeBot"> 禁止 ClaudeBot 抓取</label>
+            <label><input type="checkbox" value="Bytespider"> 禁止 Bytespider 抓取</label>
+          </div>
+          <label>禁止抓取路径（每行一条 Disallow）<textarea id="dev-robots-disallow" rows="4">/admin/
+/private/
+/api/</textarea></label>
+          <label>允许抓取路径（每行一条 Allow，可选）<textarea id="dev-robots-allow" rows="2">/</textarea></label>
+          <label>Sitemap 地址<input type="url" id="dev-robots-sitemap" value="https://dosbat.com/sitemap.xml"></label>
+        </div>
+        <div class="wb-box">
+          <div class="wb-head-row">
+            <h3>生成的 robots.txt</h3>
+            <div class="wb-actions">
+              <button type="button" class="radar-action is-primary" id="dev-robots-copy">复制</button>
+              <button type="button" class="radar-action" id="dev-robots-download">下载文件</button>
+            </div>
+          </div>
+          <textarea id="dev-robots-out" rows="14" readonly class="mono"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>

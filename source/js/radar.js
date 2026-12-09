@@ -82,7 +82,7 @@
       null,'https://ghfast.top/']
   };
   const eolBrands = {ubuntu:'ubuntu',debian:'debian','rocky-linux':'rockylinux','windows-server':'windows11',mysql:'mysql',nginx:'nginx',python:'python',nodejs:'nodejs'};
-  const localBrands = {'deepseek-r1':'deepseek',qwen3:'qwen','llama3.1':'meta'};
+  const localBrands = {'qwen4':'qwen','qwen3.8':'qwen','gemma4':'google','qwen3-coder':'qwen','deepseek-r1':'deepseek',qwen3:'qwen','llama3.1':'meta'};
   const cloudBrands = {'Cloudflare Workers':'cloudflare','Vercel Hobby':'vercel','GitHub Pages':'github','Oracle Cloud':'oracle','阿里云国际站':'alibabacloud','腾讯云国际站':'tencentcloud'};
   const firstView = root.dataset.firstView;
   let active = firstView;
@@ -1526,35 +1526,72 @@
     return [
       [/claude|anthropic/,'claude'], [/gemini|gemma|google/,'google'], [/gpt|openai/,'openai'],
       [/deepseek/,'deepseek'], [/qwen|alibaba/,'qwen'], [/minimax/,'minimax'],
-      [/glm|zhipu|z\.ai/,'zai'], [/kimi|moonshot/,'moonshot'], [/llama|meta/,'meta'], [/grok|xai/,'xai']
+      [/glm|zhipu|z\.ai|zai/,'zai'], [/kimi|moonshot/,'moonshot'], [/llama|muse|meta/,'meta'], [/grok|xai/,'xai']
     ].find(([pattern]) => pattern.test(key))?.[1];
   }
 
   function benchmarks(target, payload) {
-    const isSwe = $('#radar-benchmark').value === 'swe';
-    const board = isSwe ? payload.swe : payload.live;
+    const kind = $('#radar-benchmark').value;
+    const meta = {
+      swe: {
+        label: 'SWE-bench Verified',
+        fallbackUrl: 'https://www.vals.ai/benchmarks/swebench',
+        intro: '按解决率排序，统一在隔离容器与标准代理环境下评测真实 GitHub Issue 修复能力。',
+        mode: 'agent'
+      },
+      terminal: {
+        label: 'Terminal-Bench 4.0',
+        fallbackUrl: 'https://www.vals.ai/benchmarks/terminal-bench-4',
+        intro: '评测模型在真实命令行与运维环境中的端到端任务解决能力，反映前沿 Agent 编程水平。',
+        mode: 'agent'
+      },
+      vals: {
+        label: 'Vals Index',
+        fallbackUrl: 'https://www.vals.ai/benchmarks/vals_index',
+        intro: '综合多项行业与工程评测的跨领域总分榜单，同时附单题参考调用成本。',
+        mode: 'vals'
+      },
+      swelive: {
+        label: 'SWE-bench-Live',
+        fallbackUrl: 'https://swe-bench-live.github.io/',
+        intro: '持续纳入最新开源仓库真实 Issue 的防污染动态编程榜（Lite 集合）。',
+        mode: 'agent'
+      },
+      live: {
+        label: 'LiveBench 2.0',
+        fallbackUrl: 'https://livebench.ai/',
+        intro: '按官方权重计算各任务套件的综合分，表中另列编程单项。',
+        mode: 'live'
+      }
+    }[kind] || { label: '模型能力榜', fallbackUrl: 'https://www.vals.ai/benchmarks/swebench', intro: '', mode: 'agent' };
+    const board = payload[kind];
     target.replaceChildren();
-    if (!board) {
-      target.append(note('该榜单暂无快照。',isSwe?'https://www.swebench.com/#verified':'https://livebench.ai/','查看官方榜单'));
+    if (!board || !Array.isArray(board.items) || !board.items.length) {
+      target.append(note('该榜单暂无快照。', meta.fallbackUrl, '查看官方榜单'));
       return;
     }
-    const label = isSwe ? 'SWE-bench Verified' : 'LiveBench 2.0';
-    const intro = isSwe
-      ? '按解决率排序，每个有公开名称的模型保留得分最高的提交。结果受代理框架影响。'
-      : '按官方权重计算各任务套件的综合分，表中另列编程单项。';
     const release = board.release?.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
-    target.append(note(intro + (release ? ' 榜单版本 ' + release + '。' : '') + ' 本站同步于 ' + when(board.at) + '。',
-      board.url,'查看官方榜单'));
+    target.append(note(meta.intro + (release ? ' 榜单截至 ' + release + '。' : '') + ' 本站同步于 ' + when(board.at) + '。',
+      board.url || meta.fallbackUrl, '查看官方榜单'));
     const score = (value,suffix='') => Number.isFinite(value) ? value.toFixed(1)+suffix : '未公布';
-    const columns = isSwe ? ['排名','模型','解决率与提交环境'] : ['排名','模型','综合分','编程分'];
+    const columns = meta.mode === 'agent'
+      ? ['排名','模型','解决率与评测环境']
+      : meta.mode === 'vals'
+        ? ['排名','模型','综合得分','单题参考成本']
+        : ['排名','模型','综合分','编程分'];
     const rows = board.items.map((item,index) => {
-      const marks=el('span',null,'radar-score-context');
-      if (isSwe) marks.append(el('strong',score(item.score,'%')),
-        el('small',label+' · '+(item.agent||'代理框架未公布')+' · '+(item.date||'提交日期未公布')));
-      return [index+1,brandLabel(item.name,modelLogo(item.name,item.org),'AI'),
-        ...(isSwe ? [marks] : [score(item.score),score(item.coding)])];
+      if (meta.mode === 'agent') {
+        const marks = el('span',null,'radar-score-context');
+        const parts = [meta.label, item.agent || '标准代理', item.detail, item.cost ? '成本 ' + item.cost : '', item.date || release].filter(Boolean);
+        marks.append(el('strong',score(item.score,'%')), el('small',parts.join(' · ')));
+        return [index+1,brandLabel(item.name,modelLogo(item.name,item.org),'AI'),marks];
+      }
+      if (meta.mode === 'vals') {
+        return [index+1,brandLabel(item.name,modelLogo(item.name,item.org),'AI'),score(item.score,'%'),item.cost || '—'];
+      }
+      return [index+1,brandLabel(item.name,modelLogo(item.name,item.org),'AI'),score(item.score),score(item.coding)];
     });
-    target.append(table(columns,rows,label,isSwe?[0]:[0,2,3]));
+    target.append(table(columns,rows,meta.label,meta.mode==='agent'?[0]:[0,2,3]));
   }
 
   function hardware(target, payload) {
@@ -1844,6 +1881,13 @@
       if (refresher) refresher.hidden=true;
       return;
     }
+    if (section === 'probe' || section === 'dev') {
+      updated.removeAttribute('title');
+      updated.removeAttribute('datetime');
+      updated.textContent=section === 'dev' ? '浏览器本地运算' : '纯前端实时探测';
+      if (refresher) refresher.hidden=true;
+      return;
+    }
     const name = key();
     refresher.hidden=false;
     const target = $('[data-output=' + active + ']');
@@ -1926,14 +1970,6 @@
     const currencySlot = viewToolbar && !viewToolbar.hidden
       ? viewToolbar : $('[data-view-pane=' + active + '] [data-currency-slot]');
     if (currencySlot && currencyControls && currencyControls.parentElement !== currencySlot) currencySlot.append(currencyControls);
-    const strip = root.querySelector('.radar-tool-strip');
-    if (strip && section === 'calc') {
-      const stripActive = active === 'cidr' ? 'cidr' : 'calc';
-      strip.querySelectorAll('[data-strip-key]').forEach(link => {
-        if (link.dataset.stripKey === stripActive) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-      });
-    }
     render();
   }
   viewButtons.forEach(button=>button.addEventListener('click',()=>{

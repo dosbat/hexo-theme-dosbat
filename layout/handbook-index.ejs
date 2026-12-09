@@ -13,7 +13,10 @@
         placeholder="<%= page.linux_overview?'命令或用途，如 ssh、磁盘':'搜索技术或用途，例如 Git、容器、快捷键' %>">
     </label>
     <% if(page.linux_overview){ %><button class="linux-query-submit" type="submit">查找</button></div><% } %>
-  <span id="handbook-count" role="status" aria-live="polite"><%= items.length %> <%= page.linux_overview?'条命令':'个条目' %></span>
+  <div class="handbook-search-meta">
+    <span id="handbook-count" role="status" aria-live="polite"><%= items.length %> <%= page.linux_overview?'条命令':'个条目' %></span>
+    <% if(!page.linux_overview){ %><button type="button" class="handbook-toggle-all" id="handbook-toggle-all" data-expanded="false">展开全部</button><% } %>
+  </div>
 </form>
 <% if(page.linux_overview){ %>
   <%- partial('_partial/linux-overview', {overview: page.linux_overview}) %>
@@ -26,22 +29,25 @@
 <% } else { %>
   <div class="handbook-browser">
     <nav class="handbook-categories" aria-label="手册分类">
+      <div class="handbook-categories-title"><%- ds_icon('layers') %><span>技术分类</span><small><%= groups.size %></small></div>
       <% let navIndex=0; for(const [group,list] of groups){ %>
-        <a href="#group-<%= navIndex++ %>"><span><%= group %></span><small><%= list.length %></small></a>
-      <% } %>
+        <a href="#group-<%= navIndex %>"<% if(navIndex===0){ %> aria-current="location"<% } %>><span><%= group %></span><small><%= list.length %></small></a>
+      <% navIndex++; } %>
     </nav>
     <div class="handbook-groups">
       <% let groupIndex=0; for(const [group,list] of groups){ %>
-        <section class="handbook-group" id="group-<%= groupIndex++ %>">
-          <h2><%= group %><small><%= list.length %></small></h2>
-          <details class="handbook-disclosure">
-            <summary>展开条目 <span><%= list.length %></span></summary>
+        <section class="handbook-group" id="group-<%= groupIndex %>">
+          <details class="handbook-disclosure"<% if(groupIndex<2){ %> open<% } %>>
+            <summary class="handbook-group-head">
+              <h2><%- ds_icon('folder') %><span><%= group %></span><small><%= list.length %></small></h2>
+              <span class="handbook-fold-indicator" aria-hidden="true"><span class="fold-open">收起</span><span class="fold-closed">展开</span><%- ds_icon('chevron-down') %></span>
+            </summary>
             <div class="handbook-entries">
               <% list.forEach(item=>{ %><%- partial('_partial/handbook-entry', {item, handbook: page.handbook}) %><% }); %>
             </div>
           </details>
         </section>
-      <% } %>
+      <% groupIndex++; } %>
     </div>
   </div>
 <% } %>
