@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "data-structures",
+    "title": "核心数据结构、底层编码与内存选型",
+    "description": "深入解析 String、Hash、List、Set、ZSet、Bitmap、HyperLogLog、GEO、Stream 的底层编码转换阈值、时间复杂度与 Hash 分桶内存压缩实战。",
+    "source": "https://redis.io/docs/latest/develop/data-types/"
+  },
+  {
+    "slug": "persistence",
+    "title": "持久化与主从备份恢复：RDB、AOF 与混合持久化",
+    "description": "掌握 RDB Fork 与 COW 写时复制内存评估、AOF 刷盘与重写机制、混合持久化配置、从库冷备异地归档方案及损坏文件修复流程。",
+    "source": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"
+  },
+  {
+    "slug": "memory-eviction",
+    "title": "过期策略、内存淘汰与 BigKey / HotKey 治理",
+    "description": "详解惰性删除与定期采样淘汰、8 种 maxmemory-policy 选型、内存碎片整理，以及生产环境 BigKey 无阻塞清理与 HotKey 打散架构。",
+    "source": "https://redis.io/docs/latest/develop/reference/eviction/"
+  },
+  {
+    "slug": "cache-protection",
+    "title": "缓存雪崩、穿透、击穿与双写一致性",
+    "description": "结合防护全景图系统拆解缓存雪崩、穿透、击穿的成因与多级防御体系，以及 Cache-Aside、延迟双删与 Binlog 异步淘汰的一致性实践。",
+    "source": "https://redis.io/docs/latest/develop/use/patterns/"
+  },
+  {
+    "slug": "replication",
+    "title": "主从复制原理、全量/增量同步与多节点读写分离",
+    "description": "剖析 REPLICAOF 建连与 PSYNC 协议、无盘复制、环形缓冲区部分重同步、输出缓冲区防断连风暴参数与树状级联读写分离配置。",
+    "source": "https://redis.io/docs/latest/operate/oss_and_stack/management/replication/"
+  },
+  {
+    "slug": "sentinel",
+    "title": "哨兵模式（Redis Sentinel）高可用与防脑裂实战",
+    "description": "从零构建奇数节点 Sentinel 高可用集群，深入 SDOWN/ODOWN 判定、Raft Leader 选举、四步选主规则与防脑裂双参数配置。",
+    "source": "https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/"
+  },
+  {
+    "slug": "cluster",
+    "title": "Redis Cluster 多节点分片集群架构与扩缩容",
+    "description": "解析 16384 Hash Slot 设计、3 主 3 从部署、Gossip 与 MOVED/ASK 重定向、HashTag 跨槽约束、在线扩容迁移及全槽位覆盖避坑。",
+    "source": "https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/"
+  },
+  {
+    "slug": "slowlog-latency",
+    "title": "慢查询日志（SLOWLOG）与延迟尖刺诊断",
+    "description": "精通 SLOWLOG 配置与字段误区、高危慢命令黑名单替换、延迟诊断三板斧，以及 Fork、THP、Swap 与 AOF fsync 毛刺定位。",
+    "source": "https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/"
+  },
+  {
+    "slug": "monitoring",
+    "title": "核心监控指标、INFO 解读与 Prometheus 告警基线",
+    "description": "全面拆解 INFO 各模块关键指标、命中率与复制延迟计算、redis_exporter 采集配置及面向 SRE 的分层 Prometheus 告警阈值基线。",
+    "source": "https://redis.io/docs/latest/operate/oss_and_stack/management/monitoring/"
+  },
+  {
+    "slug": "distributed-lock",
+    "title": "分布式锁、限流与 Stream 消息队列实战",
+    "description": "覆盖 SET NX PX + Lua 原子解锁、Watchdog 续期、Redlock 争议取舍、Lua 滑动窗口与令牌桶限流及 Stream 消费者组死信处理。",
+    "source": "https://redis.io/docs/latest/develop/use/patterns/distributed-locks/"
+  },
+  {
+    "slug": "transactions-lua",
+    "title": "Pipeline、事务与 Lua 脚本原子化",
+    "description": "合理使用 Pipeline 压缩 RTT、厘清 MULTI/EXEC/WATCH 乐观锁与非回滚语义，以及 EVALSHA 脚本缓存与单线程防卡死治理。",
+    "source": "https://redis.io/docs/latest/develop/programmability/eval-intro/"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "线上高频故障应急排障手册",
+    "description": "面向生产值班的 Redis 故障 SOP：OOM 止血、CPU 100% 定位、连接数打满治理、主从全量同步风暴恢复与脑裂后数据对账。",
+    "source": "https://redis.io/docs/latest/operate/oss_and_stack/management/troubleshooting/"
+  },
+  {
+    "slug": "production-tuning",
+    "title": "生产部署规范与 Linux 内核参数调优",
+    "description": "提供生产 redis.conf 基线模板，详解 overcommit_memory、somaxconn 对齐、永久禁用 THP 与 Swap、NUMA 绑核及 io-threads 开启边界与副作用。",
+    "source": "https://redis.io/docs/latest/operate/oss_and_stack/management/admin/"
+  },
+  {
+    "slug": "security-acl",
+    "title": "Redis 6/7 ACL 细粒度权限、高危命令禁用与 TLS 加固",
+    "description": "系统实践 ACL 最小权限与键前缀隔离、aclfile 持久化与无停机密码轮换、高危命令禁用、网络隔离及 mTLS 加密配置与性能评估。",
+    "source": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/"
+  },
+  {
+    "slug": "business-patterns",
+    "title": "高并发业务架构实战：秒杀扣减、热榜与布隆去重",
+    "description": "涵盖 Lua 原子秒杀防超卖与 MQ 异步落库、ZSet 53 位复合 Score 同分排序、HyperLogLog 亿级 UV、Bitmap 签到留存与幂等 Token 状态机。",
+    "source": "https://redis.io/docs/latest/develop/use/"
+  },
+  {
+    "slug": "client-multisite",
+    "title": "客户端连接池治理与跨机房/在线迁移方案",
+    "description": "深入 go-redis 与 Lettuce/Jedis 连接池参数、慢命令引发连接池雪崩防线、L1+L2 多级缓存防热 Key、跨机房复制带宽核算及 RedisShake 零停机迁移。",
+    "source": "https://redis.io/docs/latest/develop/clients/"
+  }
+]

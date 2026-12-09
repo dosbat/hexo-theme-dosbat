@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-labelledby="t-m2 d-m2">
+  <title id="t-m2">MySQL MGR 多节点高可用与自动切主架构</title>
+  <desc id="d-m2">展示基于 XCom/Paxos 多数派共识的 MySQL Group Replication 三节点集群，以及 MySQL Router 自动读写路由与故障切主流程。</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <marker id="m2-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="m2-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="420" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#0f172a">MySQL MGR（InnoDB Cluster）多节点强一致高可用架构</text>
+  <text x="32" y="60" class="sans" font-size="12.5" fill="#475569">基于 XCom / Paxos 协议实现多数派（N/2 + 1）事务认证提交，单节点宕机秒级自动选主且零数据丢失</text>
+
+  <!-- Client + MySQL Router -->
+  <rect x="32" y="82" width="210" height="66" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="137" y="108" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">业务应用服务</text>
+  <text x="137" y="130" text-anchor="middle" class="mono" font-size="11" fill="#475569">连接 6446(RW) / 6447(RO)</text>
+
+  <line x1="242" y1="115" x2="296" y2="115" stroke="#2563eb" stroke-width="2.2" marker-end="url(#m2-b)"/>
+
+  <rect x="302" y="82" width="320" height="66" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="462" y="106" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#1e40af">MySQL Router / ProxySQL（无状态代理层）</text>
+  <text x="462" y="128" text-anchor="middle" class="sans" font-size="11.5" fill="#1d4ed8">自动感知 MGR 拓扑变更：写流量直连 Primary，读流量轮询 Secondary</text>
+
+  <!-- Anti-split-brain note -->
+  <rect x="646" y="82" width="242" height="66" rx="10" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="660" y="105" class="sans" font-size="12.5" font-weight="700" fill="#92400e">奇数节点防脑裂规则</text>
+  <text x="660" y="124" class="sans" font-size="11" fill="#b45309">3 节点容忍 1 宕机 · 5 节点容忍 2 宕机</text>
+  <text x="660" y="140" class="sans" font-size="10.5" fill="#92400e">少数派网络分区自动进入只读拒绝写入</text>
+
+  <!-- MGR Group Box -->
+  <rect x="32" y="176" width="856" height="218" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="6 4" stroke-width="1.5"/>
+  <rect x="48" y="164" width="268" height="24" rx="12" fill="#0f172a"/>
+  <text x="182" y="180" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#34d399">MySQL Group Replication (单主模式)</text>
+
+  <!-- Routing arrows from Router to Nodes -->
+  <line x1="370" y1="148" x2="178" y2="206" stroke="#2563eb" stroke-width="2.2" marker-end="url(#m2-b)"/>
+  <line x1="462" y1="148" x2="462" y2="206" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#m2-g)"/>
+  <line x1="554" y1="148" x2="742" y2="206" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#m2-g)"/>
+
+  <!-- Node 1: Primary -->
+  <rect x="52" y="210" width="252" height="128" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="68" y="234" class="sans" font-size="13.5" font-weight="700" fill="#1e40af">Node 1 · Primary（主节点）</text>
+  <rect x="242" y="219" width="50" height="20" rx="10" fill="#2563eb"/>
+  <text x="267" y="233" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">RW</text>
+  <text x="68" y="258" class="sans" font-size="11.5" fill="#1e3a8a">· 接收全部写事务，提交前广播 WriteSet</text>
+  <text x="68" y="278" class="sans" font-size="11.5" fill="#1e3a8a">· 获多数派 Paxos 认证通过后本地提交</text>
+  <text x="68" y="298" class="mono" font-size="10.5" fill="#3b82f6">member_weight = 70（高优先级）</text>
+  <text x="68" y="320" class="sans" font-size="11" fill="#475569">故障时心跳超时，组内自动触发新主选举</text>
+
+  <!-- Node 2: Secondary -->
+  <rect x="334" y="210" width="252" height="128" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="350" y="234" class="sans" font-size="13.5" font-weight="700" fill="#065f46">Node 2 · Secondary（候选主）</text>
+  <rect x="524" y="219" width="50" height="20" rx="10" fill="#059669"/>
+  <text x="549" y="233" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">RO</text>
+  <text x="350" y="258" class="sans" font-size="11.5" fill="#064e3b">· 参与 Paxos 投票认证并写入 Relay Log</text>
+  <text x="350" y="278" class="sans" font-size="11.5" fill="#064e3b">· 承接只读流量，支持流控限速防积压</text>
+  <text x="350" y="298" class="mono" font-size="10.5" fill="#047857">member_weight = 60 · super_read_only</text>
+  <text x="350" y="320" class="sans" font-size="11" fill="#047857">Node 1 故障后优先晋升为新 Primary</text>
+
+  <!-- Node 3: Secondary -->
+  <rect x="616" y="210" width="252" height="128" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="632" y="234" class="sans" font-size="13.5" font-weight="700" fill="#065f46">Node 3 · Secondary（备节点）</text>
+  <rect x="806" y="219" width="50" height="20" rx="10" fill="#059669"/>
+  <text x="831" y="233" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">RO</text>
+  <text x="632" y="258" class="sans" font-size="11.5" fill="#064e3b">· 跨机架 / 跨可用区部署，构成 3 票法定数</text>
+  <text x="632" y="278" class="sans" font-size="11.5" fill="#064e3b">· 支持离线备份与只读分流</text>
+  <text x="632" y="298" class="mono" font-size="10.5" fill="#047857">member_weight = 50 · super_read_only</text>
+  <text x="632" y="320" class="sans" font-size="11" fill="#047857">保证任一 AZ 故障仍满足 2/3 多数派可用</text>
+
+  <!-- Paxos Bus -->
+  <rect x="52" y="352" width="816" height="30" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="460" y="371" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#334155">◄═════ XCom / Paxos 组通信层（全互联心跳 · 事务冲突认证 · GTID 同步 · 自动选主）═════►</text>
+</svg>

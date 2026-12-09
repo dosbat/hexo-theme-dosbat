@@ -14,7 +14,7 @@
 - 紧凑标签云默认展示最多 10 个主要标签，More 进入全部标签页面；文章标题下展示标签。
 - 代码块使用带语言名、行号和复制按钮的终端窗格；归档提供年份索引与可折叠列表，长年份按月分段。
 - 收藏夹支持分组、筛选、站点图标与轻微悬停反馈；相关文章只展示标题。
-- 手册提供 Linux 命令、技术速查、Docker 与 Kubernetes，内置 575 个 Linux 命令与 210 份技术速查正文。
+- 手册提供 Linux 命令、技术速查、Docker、Kubernetes、Python、Shell、Go、Rust、MySQL、Redis 与 MongoDB 共 11 个资料库，内置 575 个 Linux 命令、210 份技术速查与 136 篇章节手册（含 15 张并发、持久化、多节点与缓存防护 SVG 架构图）。
 
 ## 安装与创建站点
 
@@ -403,7 +403,15 @@ Kubernetes手册位于 `/manuals/kubernetes/`，共 14 章。从本地集群练�
 
 Python 手册位于 `/manuals/python/`，覆盖语法、测试、HTTP、SQLite、并发，以及配置、时区、断点调试和校验清单。Shell 手册位于 `/manuals/shell/`，覆盖参数、管道、Cron、后台任务、POSIX 兼容，以及运行环境诊断、备份恢复和脚本自测。两本手册各 16 章，默认生成，共用章节导航和搜索索引，无需额外配置。正文和章节顺序分别维护在 `handbooks/python/` 和 `handbooks/shell/`。
 
-顶部导航通过“手册”进入 `/manuals/`。页面提供全站搜索和六个资料库入口。相关清单与指南链接到原文章。Linux 命令和技术速查也可通过各自索引页的搜索框查找。
+Go 手册位于 `/manuals/go/`（14 章，含 GMP 调度与优雅停机 SVG 图），覆盖 Go Modules、切片与接口陷阱、Goroutine/Channel/Context 并发、标准库 `net/http`、gRPC/Protobuf、OpenTelemetry/Prometheus 可观测性、`database/sql` 连接池、内存逃逸与 `GOMEMLIMIT` GC 调优及容器化部署排障；Rust 手册位于 `/manuals/rust/`（14 章，含所有权内存模型与 Tokio 异步架构 SVG 图），覆盖所有权与生命周期、Trait 与错误链、智能指针、Tokio 异步并发、宏与 Type-State 设计模式、SQLx 异步数据库、`tracing` 可观测性、musl 静态打包优化及 `unsafe`/FFI 边界。
+
+数据库运维手册同样默认生成，无需额外配置，且配套内置多节点、持久化与缓存防护 SVG 架构图（维护在 `source/manual-assets/diagrams/`，共 15 张）：
+
+- **MySQL 手册**（`/manuals/mysql/`，16 章）：覆盖 InnoDB 与 2PC 日志、B+Tree 索引与 MVCC/死锁、慢查询与 `EXPLAIN` 调优、核心监控指标与告警阈值、GTID 半同步主从复制与 MGR 多节点高可用架构、XtraBackup 热备与 Binlog PITR 恢复、抗雪崩与缓存协同、分区表/分库分表、`sysbench` 压测容量规划与跨机房升级割接。
+- **Redis 手册**（`/manuals/redis/`，16 章）：覆盖数据结构编码、RDB COW/AOF 混合持久化与备份、内存淘汰与 BigKey/HotKey 治理、缓存雪崩/穿透/击穿纵深防御、主从复制、Sentinel 哨兵防脑裂与 16384 槽位 Cluster 分片架构、SLOWLOG 延迟诊断、监控告警、Linux 内核调优、ACL 安全、高并发秒杀/热榜实战及跨机房在线迁移。
+- **MongoDB 手册**（`/manuals/mongodb/`，16 章）：覆盖 WiredTiger 脏页水位线与监控、ESR 复合索引、聚合管道、Profiler 与 `explain` 慢查询剖析、多节点副本集选举与分片集群架构、Hidden 节点备份与 Oplog PITR 恢复、雪崩防护、生产 Schema 分桶/子集建模、Change Streams 实时同步、Linux 内核容量规划与零停机滚动升级。
+
+顶部导航通过“手册”下拉面板或总览页进入 `/manuals/`。页面提供全站搜索和十一个资料库入口。相关清单与指南链接到原文章。Linux 命令和技术速查也可通过各自索引页的搜索框查找。
 
 各手册索引页的标题卡片从手册目录复用本地图标，并采用各自的主题色。
 

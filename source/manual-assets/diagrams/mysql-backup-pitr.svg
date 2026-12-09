@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" width="920" height="390" role="img" aria-labelledby="t-m4 d-m4">
+  <title id="t-m4">MySQL XtraBackup 热备与 Binlog PITR 时间点恢复链路</title>
+  <desc id="d-m4">展示从全量物理备份、增量物理备份到结合 Binlog 精准回放至误删操作前一秒的 PITR 时间点恢复时间轴。</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <marker id="m4-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+    <marker id="m4-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="390" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#0f172a">MySQL 物理热备（XtraBackup）+ Binlog PITR 精准时间点恢复</text>
+  <text x="32" y="60" class="sans" font-size="12.5" fill="#475569">全量基线 + 每日增量 + 连续 Binlog 归档：遇到误 DROP / 无 WHERE DELETE 时可恢复至事故前一秒</text>
+
+  <!-- Timeline Axis -->
+  <line x1="56" y1="154" x2="864" y2="154" stroke="#94a3b8" stroke-width="3"/>
+
+  <!-- Node 1: Full Backup -->
+  <circle cx="110" cy="154" r="10" fill="#2563eb"/>
+  <rect x="36" y="84" width="150" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="111" y="106" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#1e40af">周日 02:00 全量热备</text>
+  <text x="111" y="125" text-anchor="middle" class="mono" font-size="10.5" fill="#1d4ed8">XtraBackup Full</text>
+
+  <!-- Node 2: Inc Backup -->
+  <circle cx="330" cy="154" r="10" fill="#059669"/>
+  <rect x="252" y="84" width="156" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="330" y="106" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#065f46">周二 02:00 增量热备</text>
+  <text x="330" y="125" text-anchor="middle" class="mono" font-size="10.5" fill="#047857">Incremental LSN</text>
+
+  <!-- Binlog Replay Range -->
+  <line x1="340" y1="154" x2="626" y2="154" stroke="#059669" stroke-width="5"/>
+  <rect x="424" y="116" width="170" height="26" rx="6" fill="#d1fae5" stroke="#34d399"/>
+  <text x="509" y="133" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#065f46">Binlog 精确回放区间</text>
+
+  <!-- Node 3: Disaster Point -->
+  <circle cx="640" cy="154" r="11" fill="#dc2626"/>
+  <rect x="562" y="84" width="156" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="640" y="106" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#b91c1c">14:32:08 误操作发生</text>
+  <text x="640" y="125" text-anchor="middle" class="mono" font-size="10.5" fill="#dc2626">DROP / 误 DELETE</text>
+
+  <!-- Node 4: Post-disaster normal writes -->
+  <circle cx="818" cy="154" r="9" fill="#f59e0b"/>
+  <rect x="740" y="84" width="146" height="52" rx="8" fill="#fffbeb" stroke="#f59e0b"/>
+  <text x="813" y="106" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#92400e">14:32:09+ 新写入</text>
+  <text x="813" y="125" text-anchor="middle" class="sans" font-size="10.5" fill="#b45309">跳过故障 GTID 再追平</text>
+
+  <!-- Recovery 4-step pipeline below -->
+  <rect x="32" y="196" width="856" height="168" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="222" class="sans" font-size="14" font-weight="700" fill="#0f172a">标准 PITR 应急恢复四步闭环（在临时恢复实例操作，严禁直接覆盖原库）</text>
+
+  <rect x="48" y="238" width="188" height="108" rx="9" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="62" y="260" class="mono" font-size="12" font-weight="700" fill="#1e40af">Step 1 · Prepare</text>
+  <text x="62" y="280" class="sans" font-size="11" fill="#334155">全量 --apply-log-only</text>
+  <text x="62" y="298" class="sans" font-size="11" fill="#334155">依次合并每日增量备份</text>
+  <text x="62" y="316" class="sans" font-size="11" fill="#334155">读取 xtrabackup_binlog_info</text>
+  <text x="62" y="334" class="mono" font-size="10" fill="#1d4ed8">拿到起始位点 / GTID</text>
+
+  <line x1="236" y1="292" x2="256" y2="292" stroke="#059669" stroke-width="2" marker-end="url(#m4-g)"/>
+
+  <rect x="260" y="238" width="188" height="108" rx="9" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="274" y="260" class="mono" font-size="12" font-weight="700" fill="#065f46">Step 2 · Copy Back</text>
+  <text x="274" y="280" class="sans" font-size="11" fill="#334155">拉起隔离临时 MySQL 实例</text>
+  <text x="274" y="298" class="sans" font-size="11" fill="#334155">恢复物理基线文件并授权</text>
+  <text x="274" y="316" class="sans" font-size="11" fill="#334155">chown -R mysql:mysql</text>
+  <text x="274" y="334" class="mono" font-size="10" fill="#047857">状态回到周二 02:00</text>
+
+  <line x1="448" y1="292" x2="468" y2="292" stroke="#059669" stroke-width="2" marker-end="url(#m4-g)"/>
+
+  <rect x="472" y="238" width="192" height="108" rx="9" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="486" y="260" class="mono" font-size="12" font-weight="700" fill="#92400e">Step 3 · Binlog 回放</text>
+  <text x="486" y="280" class="sans" font-size="11" fill="#334155">定位误操作前精确 Pos/GTID</text>
+  <text x="486" y="298" class="mono" font-size="10" fill="#b45309">mysqlbinlog --stop-position</text>
+  <text x="486" y="316" class="sans" font-size="11" fill="#334155">或 --exclude-gtids 跳过事故</text>
+  <text x="486" y="334" class="mono" font-size="10" fill="#b45309">数据精准定格 14:32:07</text>
+
+  <line x1="664" y1="292" x2="684" y2="292" stroke="#059669" stroke-width="2" marker-end="url(#m4-g)"/>
+
+  <rect x="688" y="238" width="184" height="108" rx="9" fill="#f0fdf4" stroke="#34d399"/>
+  <text x="702" y="260" class="mono" font-size="12" font-weight="700" fill="#065f46">Step 4 · 核对与回灌</text>
+  <text x="702" y="280" class="sans" font-size="11" fill="#334155">业务抽查行数与核心记录</text>
+  <text x="702" y="298" class="sans" font-size="11" fill="#334155">单表导出回灌生产库</text>
+  <text x="702" y="316" class="sans" font-size="11" fill="#334155">或提升临时库为新主</text>
+  <text x="702" y="334" class="mono" font-size="10" fill="#059669">RPO ≈ 0 · 定期演练必备</text>
+</svg>

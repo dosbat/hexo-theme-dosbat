@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-labelledby="t-m3 d-m3">
+  <title id="t-m3">InnoDB 缓冲池与 Redo / Undo / Binlog 两阶段提交流程</title>
+  <desc id="d-m3">展示 MySQL UPDATE 语句执行时内存 Buffer Pool 更新、Undo Log 记录旧版本、Redo Log Prepare、Binlog 落盘以及 Redo Log Commit 两阶段提交（2PC）的 crash-safe 完整路径。</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <marker id="m3-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="m3-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+    <marker id="m3-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#d97706"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="420" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#0f172a">InnoDB 更新执行链路与 Redo / Binlog 两阶段提交（2PC）</text>
+  <text x="32" y="60" class="sans" font-size="12.5" fill="#475569">WAL（先写日志再刷脏页）保障高性能；两阶段提交确保崩溃恢复后主库数据与 Binlog 主从完全一致</text>
+
+  <!-- Step 1 & 2: Memory -->
+  <rect x="32" y="82" width="420" height="148" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <rect x="32" y="82" width="420" height="34" rx="12" fill="#eff6ff"/>
+  <rect x="32" y="104" width="420" height="12" fill="#eff6ff"/>
+  <text x="48" y="104" class="sans" font-size="13.5" font-weight="700" fill="#1e40af">内存区域（Memory · InnoDB Buffer Pool）</text>
+  <rect x="48" y="128" width="184" height="84" rx="8" fill="#f8fafc" stroke="#93c5fd"/>
+  <text x="60" y="149" class="mono" font-size="11.5" font-weight="700" fill="#1d4ed8">① 读取并修改数据页</text>
+  <text x="60" y="168" class="sans" font-size="11" fill="#334155">命中 Buffer Pool 直接更新</text>
+  <text x="60" y="186" class="sans" font-size="11" fill="#334155">未命中则从磁盘加载数据页</text>
+  <text x="60" y="203" class="mono" font-size="10" fill="#2563eb">产生脏页 · 后台异步刷盘</text>
+  <rect x="248" y="128" width="188" height="84" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="260" y="149" class="mono" font-size="11.5" font-weight="700" fill="#92400e">② 写入 Undo Log</text>
+  <text x="260" y="168" class="sans" font-size="11" fill="#78350f">记录修改前旧值与回滚指针</text>
+  <text x="260" y="186" class="sans" font-size="11" fill="#78350f">支撑事务回滚与 MVCC 快照读</text>
+  <text x="260" y="203" class="mono" font-size="10" fill="#b45309">长事务会阻碍 Purge 回收</text>
+
+  <!-- Step 3/4/5: 2PC Box -->
+  <rect x="476" y="82" width="412" height="148" rx="12" fill="#ffffff" stroke="#34d399" stroke-width="1.6"/>
+  <rect x="476" y="82" width="412" height="34" rx="12" fill="#ecfdf5"/>
+  <rect x="476" y="104" width="412" height="12" fill="#ecfdf5"/>
+  <text x="492" y="104" class="sans" font-size="13.5" font-weight="700" fill="#065f46">持久化关键路径：两阶段提交（2PC · 顺序写磁盘）</text>
+
+  <rect x="492" y="128" width="114" height="84" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="549" y="149" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#065f46">③ Redo Log</text>
+  <text x="549" y="168" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#059669">PREPARE</text>
+  <text x="549" y="188" text-anchor="middle" class="sans" font-size="10" fill="#047857">引擎层 fsync</text>
+  <text x="549" y="203" text-anchor="middle" class="mono" font-size="9.5" fill="#047857">带 XID 标记</text>
+
+  <line x1="606" y1="170" x2="626" y2="170" stroke="#059669" stroke-width="2" marker-end="url(#m3-g)"/>
+
+  <rect x="630" y="128" width="114" height="84" rx="8" fill="#fffbeb" stroke="#f59e0b"/>
+  <text x="687" y="149" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#92400e">④ Binlog</text>
+  <text x="687" y="168" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#d97706">FSYNC 落盘</text>
+  <text x="687" y="188" text-anchor="middle" class="sans" font-size="10" fill="#b45309">Server 层归档</text>
+  <text x="687" y="203" text-anchor="middle" class="mono" font-size="9.5" fill="#b45309">主从同步依据</text>
+
+  <line x1="744" y1="170" x2="764" y2="170" stroke="#059669" stroke-width="2" marker-end="url(#m3-g)"/>
+
+  <rect x="768" y="128" width="106" height="84" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="821" y="149" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#065f46">⑤ Redo Log</text>
+  <text x="821" y="168" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#059669">COMMIT</text>
+  <text x="821" y="188" text-anchor="middle" class="sans" font-size="10" fill="#047857">标记事务完成</text>
+  <text x="821" y="203" text-anchor="middle" class="sans" font-size="9.5" fill="#047857">返回客户端 OK</text>
+
+  <line x1="452" y1="170" x2="472" y2="170" stroke="#2563eb" stroke-width="2.2" marker-end="url(#m3-b)"/>
+
+  <!-- Bottom: Crash Recovery & Double-1 Matrix -->
+  <rect x="32" y="250" width="856" height="144" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="276" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">崩溃恢复判定规则（Crash Recovery）与双一参数</text>
+  <rect x="48" y="290" width="264" height="86" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="60" y="311" class="sans" font-size="12" font-weight="700" fill="#b91c1c">时刻 A 崩溃（③后、④前）</text>
+  <text x="60" y="331" class="sans" font-size="11" fill="#7f1d1d">Redo 为 Prepare，Binlog 无此 XID</text>
+  <text x="60" y="350" class="sans" font-size="11" font-weight="700" fill="#dc2626">→ 重启自动回滚（主从均无该事务）</text>
+  <text x="60" y="368" class="sans" font-size="10.5" fill="#991b1b">保证数据完全一致</text>
+
+  <rect x="328" y="290" width="264" height="86" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="340" y="311" class="sans" font-size="12" font-weight="700" fill="#065f46">时刻 B 崩溃（④后、⑤前）</text>
+  <text x="340" y="331" class="sans" font-size="11" fill="#064e3b">Redo 为 Prepare，Binlog 含完整 XID</text>
+  <text x="340" y="350" class="sans" font-size="11" font-weight="700" fill="#059669">→ 重启自动补提交（主从均有该事务）</text>
+  <text x="340" y="368" class="sans" font-size="10.5" fill="#047857">杜绝主库丢数据而从库多数据</text>
+
+  <rect x="608" y="290" width="264" height="86" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="620" y="311" class="sans" font-size="12" font-weight="700" fill="#1e40af">生产推荐“双一”配置</text>
+  <text x="620" y="331" class="mono" font-size="10.5" font-weight="700" fill="#1d4ed8">innodb_flush_log_at_trx_commit=1</text>
+  <text x="620" y="349" class="mono" font-size="10.5" font-weight="700" fill="#1d4ed8">sync_binlog=1</text>
+  <text x="620" y="368" class="sans" font-size="10.5" fill="#3b82f6">金融/订单核心库强一致零丢失基线</text>
+</svg>

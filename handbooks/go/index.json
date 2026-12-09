@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "setup",
+    "title": "环境安装、Go Modules 与工程目录规范",
+    "description": "配置 go env 与 GOPROXY，掌握 go.mod、go work 多模块工作区、标准工程目录与静态交叉编译。",
+    "source": "https://go.dev/doc/modules/layout"
+  },
+  {
+    "slug": "syntax",
+    "title": "基础语法、切片、Map 与指针陷阱",
+    "description": "深入理解值传递与指针传递、Slice 底层三元组与扩容共享底层数组陷阱、Map 非并发安全与零值可用设计。",
+    "source": "https://go.dev/doc/effective_go"
+  },
+  {
+    "slug": "interfaces",
+    "title": "结构体组合、接口与泛型实战",
+    "description": "用结构体嵌入与小接口替代继承，规避 interface 含类型 nil 经典陷阱，落地 Go 1.18+ 泛型约束实战。",
+    "source": "https://go.dev/doc/tutorial/generics"
+  },
+  {
+    "slug": "errors",
+    "title": "错误处理、defer、panic 与结构化日志",
+    "description": "使用 fmt.Errorf(\"%w\") 与 errors.Is/As 维护错误链，掌握 defer 执行时机、panic 恢复边界与 log/slog 生产配置。",
+    "source": "https://pkg.go.dev/errors"
+  },
+  {
+    "slug": "concurrency",
+    "title": "Goroutine、Channel、Select 与 Context",
+    "description": "理解 GMP 调度与 Channel 关闭原则，防范 Goroutine 泄漏，结合 select 与 context 实现固定规模 Worker Pool。",
+    "source": "https://pkg.go.dev/context"
+  },
+  {
+    "slug": "sync",
+    "title": "并发安全、sync 原语与竞态检测",
+    "description": "正确选型 Mutex、RWMutex、WaitGroup、Once、sync.Map、sync.Pool、atomic 与 errgroup，用 -race 消除数据竞争。",
+    "source": "https://pkg.go.dev/sync"
+  },
+  {
+    "slug": "http-service",
+    "title": "标准库 net/http、中间件与优雅停机",
+    "description": "掌握 Go 1.22+ 路由增强、http.Server 必配超时、可复用 http.Client 连接池、洋葱中间件链与 signal 优雅停机。",
+    "source": "https://pkg.go.dev/net/http"
+  },
+  {
+    "slug": "data-access",
+    "title": "database/sql 连接池、事务与常见坑",
+    "description": "调优连接池四参数、使用占位符防 SQL 注入、严格检查 rows.Err() 并落地 defer Rollback 安全事务模板。",
+    "source": "https://pkg.go.dev/database/sql"
+  },
+  {
+    "slug": "testing",
+    "title": "单元测试、表驱动测试、基准测试与 Fuzzing",
+    "description": "编写表驱动测试与子测试、httptest 接口验证、Benchmark 内存分析、覆盖率报告及 Go 1.18+ Fuzz 模糊测试。",
+    "source": "https://pkg.go.dev/testing"
+  },
+  {
+    "slug": "profiling",
+    "title": "性能分析 pprof、Trace 与 GC 线上排障",
+    "description": "安全暴露 net/http/pprof、抓取 CPU/Heap/Goroutine/Mutex 采样、解读逃逸分析并配置 GOGC 与 GOMEMLIMIT。",
+    "source": "https://go.dev/doc/gc-guide"
+  },
+  {
+    "slug": "grpc-protobuf",
+    "title": "gRPC、Protobuf 与微服务拦截器",
+    "description": "规范 .proto 契约与 protoc 生成，实战 Unary/Server Streaming、Deadline 与 Metadata 透传、链式拦截器、健康检查与 keepalive 参数调优。",
+    "source": "https://grpc.io/docs/languages/go/"
+  },
+  {
+    "slug": "observability",
+    "title": "OpenTelemetry 链路追踪、Prometheus 指标与健康探针",
+    "description": "落地 Prometheus RED 黄金指标与低基数标签原则，集成 OpenTelemetry traceparent 透传、slog 自动关联 trace_id 及 K8s /healthz 与 /readyz 探针分离。",
+    "source": "https://pkg.go.dev/go.opentelemetry.io/otel"
+  },
+  {
+    "slug": "memory-gc",
+    "title": "内存模型、逃逸分析与 GC 深度调优",
+    "description": "剖析栈分配与堆逃逸六大场景、结构体字节对齐优化、sync.Pool 安全复用缓冲、三色标记写屏障与 GOGC/GOMEMLIMIT 容器防 OOM 调优。",
+    "source": "https://go.dev/doc/gc-guide"
+  },
+  {
+    "slug": "deployment",
+    "title": "容器化打包、多阶段 Distroless 与生产排障 SOP",
+    "description": "编写 BuildKit 多阶段 Distroless Dockerfile，解决静态编译 CA 证书与时区、PID 1 优雅停机，并沉淀 Goroutine 泄漏/CPU/死锁/OOM 排障 SOP 与 dlv 边界。",
+    "source": "https://go.dev/doc/diagnostics"
+  }
+]

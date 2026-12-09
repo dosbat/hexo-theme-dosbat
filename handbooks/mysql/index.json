@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "architecture",
+    "title": "InnoDB 架构、内存结构与三大日志",
+    "description": "拆解 MySQL Server 层与 InnoDB 存储引擎分工、Buffer Pool LRU 与刷脏机制、Change Buffer、Redo/Undo/Binlog 三大日志及两阶段提交 2PC 原理。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/innodb-architecture.html"
+  },
+  {
+    "slug": "indexes",
+    "title": "B+Tree 索引原理、最左前缀与覆盖索引",
+    "description": "深入聚簇索引与二级索引结构、回表与覆盖索引、索引下推 ICP、联合索引列排序法则、十大索引失效经典场景与前缀索引区分度计算。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/optimization-indexes.html"
+  },
+  {
+    "slug": "transactions",
+    "title": "事务隔离级别、MVCC 与锁机制详解",
+    "description": "详解 ACID、四种隔离级别与并发异常、MVCC 隐藏列与 Read View 快照读、RR 级别行锁/间隙锁/临键锁范围及死锁日志分析与规避。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/innodb-locking-transaction-model.html"
+  },
+  {
+    "slug": "slow-query",
+    "title": "慢查询治理与 EXPLAIN 深度调优",
+    "description": "覆盖线上慢日志动态开启、mysqldumpslow 与 pt-query-digest 统计分析、EXPLAIN 与 EXPLAIN ANALYZE 逐列解读、深分页延迟关联与大表 JOIN 优化。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/slow-query-log.html"
+  },
+  {
+    "slug": "monitoring",
+    "title": "核心监控指标、巡检脚本与告警阈值",
+    "description": "梳理 SHOW GLOBAL STATUS 与 performance_schema 核心指标、QPS/TPS 与 Buffer Pool 命中率计算、mysqld_exporter 采集配置与生产分级告警阈值表。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/performance-schema.html"
+  },
+  {
+    "slug": "replication",
+    "title": "主从复制原理、GTID 与多节点读写分离",
+    "description": "解析 Binlog Dump/IO/SQL 线程链路、异步与增强半同步复制、GTID 全局事务配置、WRITESET 多线程并行复制 MTS、主从延迟排查与读写分离强一致方案。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/replication.html"
+  },
+  {
+    "slug": "ha-cluster",
+    "title": "多节点高可用架构：MGR、Orchestrator 与 ProxySQL",
+    "description": "对比 MHA/Orchestrator/MGR 高可用方案、详解 MGR 基于 XCom/Paxos 的单主与多主部署、奇数节点防脑裂、流控调优及 MySQL Router/ProxySQL 路由切换。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/group-replication.html"
+  },
+  {
+    "slug": "backup-recovery",
+    "title": "逻辑/物理主从备份与 PITR 时间点恢复",
+    "description": "制定从库专用备份隔离策略，涵盖 mysqldump、mydumper 逻辑备份与 Percona XtraBackup 全量/增量物理热备，以及结合 mysqlbinlog 的 PITR 误删恢复演练。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/backup-and-recovery.html"
+  },
+  {
+    "slug": "schema-ddl",
+    "title": "规范建表、大表 Online DDL 与归档分表",
+    "description": "落地生产建表规范、MySQL 8.0 INSTANT/INPLACE/COPY 算法差异与 MDL 锁雪崩风险、gh-ost 与 pt-online-schema-change 无锁变更实战及冷热数据归档。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/innodb-online-ddl-operations.html"
+  },
+  {
+    "slug": "parameters",
+    "title": "生产环境 my.cnf 核心参数调优清单",
+    "description": "提供 16C/64G 生产级 my.cnf 完整配置模板，逐项拆解双一落盘安全、Buffer Pool、I/O 容量、连接并发、Binlog 过期与临时表内存参数。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/server-system-variables.html"
+  },
+  {
+    "slug": "security",
+    "title": "账户权限最小化、TLS 加密与安全基线",
+    "description": "贯彻 caching_sha2_password 认证、业务/只读/复制/备份分权最小化 GRANT、强制 TLS 加密传输、日志权限加固与 sql_safe_updates 防误操作基线。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/security-guidelines.html"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "线上高频故障应急排障手册",
+    "description": "覆盖 CPU 100% 慢 SQL 止血、Too many connections 管理通道接入、MDL 锁阻塞定位、长事务 Undo 膨胀、主从 1062/1032 修复及 Binlog 写满磁盘应急处置。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/problems.html"
+  },
+  {
+    "slug": "cache-avalanche",
+    "title": "抗雪崩治理：连接池隔离、超时熔断与缓存协同",
+    "description": "剖析缓存雪崩/击穿直打 MySQL 的连锁崩塌路径，落地 max_execution_time 查询级熔断、业务与报表连接池物理隔离、读写分离降级及 Canal 订阅 Binlog 实现 MySQL 到 Redis/ES 最终一致。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/optimizer-hints.html"
+  },
+  {
+    "slug": "partition-sharding",
+    "title": "大表治理：分区表、水平分库分表与归档实战",
+    "description": "量化推导单表 2000 万行与 B+Tree 3 层高度拐点，涵盖按月 RANGE 分区表与 DROP PARTITION 毫秒清理、ShardingSphere/Vitess 水平分片路由、雪花/号段分布式主键及 pt-archiver 冷热归档。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/partitioning.html"
+  },
+  {
+    "slug": "benchmark-capacity",
+    "title": "sysbench 基准压测、内核调优与容量规划",
+    "description": "提供 sysbench oltp_read_write 标准化梯度压测脚本与 TPS/P95 拐点定位方法，固化 NVMe RAID10、XFS noatime、禁用 THP/NUMA 偏斜与 sysctl 内核基线，并给出内存与磁盘精确容量核算模型。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/optimization.html"
+  },
+  {
+    "slug": "upgrade-migration",
+    "title": "版本升级、跨机房迁移与双写割接演练",
+    "description": "覆盖 MySQL 5.7 到 8.0 升级前 mysqlsh 兼容性扫描、GTID 级联从库分钟级蓝绿切换、pt-table-checksum/pt-table-sync 一致性校验修复、四阶段双写割接流程及回滚 Checklist。",
+    "source": "https://dev.mysql.com/doc/refman/8.0/en/upgrading.html"
+  }
+]

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-labelledby="t-r3 d-r3">
+  <title id="t-r3">Redis Cluster 多节点 16384 槽位分片拓扑</title>
+  <desc id="d-r3">展示 Redis Cluster 最小 3 主 3 从 6 节点分片架构，通过 CRC16(key) % 16384 将槽位均匀分配至三个分片，节点间通过 Gossip 通信并支持主从自动故障转移。</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <marker id="r3-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="r3-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="430" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#0f172a">Redis Cluster 多节点分片集群（3 主 3 从 · 16384 Hash Slots）</text>
+  <text x="32" y="60" class="sans" font-size="12.5" fill="#475569">客户端按 CRC16(key) % 16384 直连目标分片；支持 {HashTag} 同槽聚合、在线 Reshard 迁移与单主宕机自动选主</text>
+
+  <!-- Smart Client -->
+  <rect x="240" y="80" width="440" height="58" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="460" y="103" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1e40af">Smart Client（本地缓存 16384 槽位路由表）</text>
+  <text x="460" y="124" text-anchor="middle" class="mono" font-size="11" fill="#1d4ed8">slot = CRC16("{user:42}:profile") % 16384 · 遇迁移自动处理 MOVED / ASK</text>
+
+  <!-- Routing arrows -->
+  <line x1="330" y1="138" x2="168" y2="174" stroke="#2563eb" stroke-width="2" marker-end="url(#r3-b)"/>
+  <line x1="460" y1="138" x2="460" y2="174" stroke="#2563eb" stroke-width="2" marker-end="url(#r3-b)"/>
+  <line x1="590" y1="138" x2="752" y2="174" stroke="#2563eb" stroke-width="2" marker-end="url(#r3-b)"/>
+
+  <!-- Shard 1 -->
+  <rect x="32" y="178" width="272" height="190" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="46" y="190" width="244" height="72" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="60" y="212" class="sans" font-size="13" font-weight="700" fill="#b91c1c">Master A · 分片 1</text>
+  <text x="60" y="232" class="mono" font-size="11.5" font-weight="700" fill="#dc2626">Slots: 0 — 5460</text>
+  <text x="60" y="250" class="sans" font-size="10.5" fill="#7f1d1d">负责 1/3 槽位读写 · Gossip 端口 16379</text>
+  <line x1="168" y1="262" x2="168" y2="290" stroke="#059669" stroke-width="2" marker-end="url(#r3-g)"/>
+  <text x="176" y="280" class="mono" font-size="9.5" fill="#047857">异步复制</text>
+  <rect x="46" y="294" width="244" height="60" rx="9" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="60" y="316" class="sans" font-size="12.5" font-weight="700" fill="#065f46">Replica A1（跨主机/跨 AZ）</text>
+  <text x="60" y="336" class="sans" font-size="10.5" fill="#047857">Master A 宕机后获多数主投票晋升</text>
+
+  <!-- Shard 2 -->
+  <rect x="324" y="178" width="272" height="190" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="338" y="190" width="244" height="72" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="352" y="212" class="sans" font-size="13" font-weight="700" fill="#b91c1c">Master B · 分片 2</text>
+  <text x="352" y="232" class="mono" font-size="11.5" font-weight="700" fill="#dc2626">Slots: 5461 — 10922</text>
+  <text x="352" y="250" class="sans" font-size="10.5" fill="#7f1d1d">负责 1/3 槽位读写 · 支持在线槽迁移</text>
+  <line x1="460" y1="262" x2="460" y2="290" stroke="#059669" stroke-width="2" marker-end="url(#r3-g)"/>
+  <text x="468" y="280" class="mono" font-size="9.5" fill="#047857">异步复制</text>
+  <rect x="338" y="294" width="244" height="60" rx="9" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="352" y="316" class="sans" font-size="12.5" font-weight="700" fill="#065f46">Replica B1（跨主机/跨 AZ）</text>
+  <text x="352" y="336" class="sans" font-size="10.5" fill="#047857">支持 READONLY 模式分担热点读</text>
+
+  <!-- Shard 3 -->
+  <rect x="616" y="178" width="272" height="190" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="630" y="190" width="244" height="72" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="644" y="212" class="sans" font-size="13" font-weight="700" fill="#b91c1c">Master C · 分片 3</text>
+  <text x="644" y="232" class="mono" font-size="11.5" font-weight="700" fill="#dc2626">Slots: 10923 — 16383</text>
+  <text x="644" y="250" class="sans" font-size="10.5" fill="#7f1d1d">负责 1/3 槽位读写 · 水平扩展线性加容量</text>
+  <line x1="752" y1="262" x2="752" y2="290" stroke="#059669" stroke-width="2" marker-end="url(#r3-g)"/>
+  <text x="760" y="280" class="mono" font-size="9.5" fill="#047857">异步复制</text>
+  <rect x="630" y="294" width="244" height="60" rx="9" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="644" y="316" class="sans" font-size="12.5" font-weight="700" fill="#065f46">Replica C1（跨主机/跨 AZ）</text>
+  <text x="644" y="336" class="sans" font-size="10.5" fill="#047857">主从交叉部署在不同物理宿主机</text>
+
+  <!-- Gossip Bus -->
+  <rect x="32" y="382" width="856" height="32" rx="8" fill="#0f172a"/>
+  <text x="460" y="402" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#34d399">◄══ Gossip 集群总线（Cluster Bus +10000 端口 · PING/PONG 心跳 · FAIL 故障广播 · 槽位元数据同步）══►</text>
+</svg>

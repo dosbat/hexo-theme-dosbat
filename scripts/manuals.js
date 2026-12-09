@@ -21,13 +21,33 @@ const handbookCatalog = {
     title: 'Shell 手册', logo: 'bash.svg', tone: 'success', path: 'manuals/shell/',
     description: 'Bash 引号、管道、日志处理与定时任务。'
   },
+  go: {
+    title: 'Go 手册', logo: 'golang.svg', tone: 'info', path: 'manuals/go/',
+    description: 'Go Modules、Goroutine 并发、HTTP 服务与 pprof 排障。'
+  },
+  rust: {
+    title: 'Rust 手册', logo: 'rust.svg', tone: 'warning', path: 'manuals/rust/',
+    description: '所有权与借用、Trait、错误处理、Tokio 异步与性能剖析。'
+  },
+  mysql: {
+    title: 'MySQL 手册', logo: 'mysql.svg', tone: 'info', path: 'manuals/mysql/',
+    description: '索引与锁、慢查询调优、监控告警、主从 MGR 高可用与备份。'
+  },
+  redis: {
+    title: 'Redis 手册', logo: 'redis.svg', tone: 'danger', path: 'manuals/redis/',
+    description: '持久化备份、缓存雪崩防护、哨兵模式、Cluster 集群与慢查监控。'
+  },
+  mongodb: {
+    title: 'MongoDB 手册', logo: 'mongodb.svg', tone: 'success', path: 'manuals/mongodb/',
+    description: 'WiredTiger 监控、慢查询剖析、副本集、分片集群与 Oplog 恢复。'
+  },
   technical: {
     title: '技术速查', logo: 'quickreference.svg', tone: 'secondary', path: 'manuals/technical/',
     description: '开发工具、常见配置与快捷键。', size: require('../handbooks/technical.json').length + ' 份速查'
   }
 };
 
-hexo.extend.helper.register('ds_handbook_catalog', (keys = ['linux','technical','docker','kubernetes','python','shell']) =>
+hexo.extend.helper.register('ds_handbook_catalog', (keys = ['linux','technical','docker','kubernetes','python','shell','go','rust','mysql','redis','mongodb']) =>
   keys.map(key => handbookCatalog[key]));
 
 hexo.extend.generator.register('dosbat-manuals',function(locals){

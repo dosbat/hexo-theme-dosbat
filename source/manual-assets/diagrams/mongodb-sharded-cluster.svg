@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-labelledby="t-mg2 d-mg2">
+  <title id="t-mg2">MongoDB 分片集群（Sharded Cluster）多节点水平扩展架构</title>
+  <desc id="d-mg2">展示 MongoDB 分片集群的三层完整拓扑：无状态 mongos 路由层、CSRS 配置服务器副本集元数据层、以及多个由独立副本集构成的 Shard 数据分片层。</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <marker id="mg2-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="mg2-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+    <marker id="mg2-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#d97706"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="440" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#0f172a">MongoDB 分片集群（Sharded Cluster）多节点水平扩展架构</text>
+  <text x="32" y="60" class="sans" font-size="12.5" fill="#475569">无状态 mongos 路由 + CSRS 元数据副本集 + 多组 Shard 数据副本集；每个 Shard 自身独立高可用</text>
+
+  <!-- Row 1: Client -> mongos + CSRS -->
+  <rect x="32" y="80" width="154" height="84" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="109" y="114" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">业务应用集群</text>
+  <text x="109" y="136" text-anchor="middle" class="sans" font-size="11" fill="#64748b">携带 Shard Key 查询</text>
+
+  <line x1="186" y1="122" x2="216" y2="122" stroke="#2563eb" stroke-width="2.2" marker-end="url(#mg2-b)"/>
+
+  <!-- mongos Routers -->
+  <rect x="220" y="80" width="322" height="84" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="381" y="103" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1e40af">mongos 路由层（多实例无状态水平扩展）</text>
+  <rect x="236" y="114" width="136" height="36" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="304" y="136" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#1d4ed8">mongos #1</text>
+  <rect x="390" y="114" width="136" height="36" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="458" y="136" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#1d4ed8">mongos #2</text>
+
+  <!-- Sync arrow mongos <-> CSRS -->
+  <line x1="542" y1="122" x2="582" y2="122" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#mg2-a)"/>
+  <text x="562" y="112" text-anchor="middle" class="sans" font-size="9.5" font-weight="700" fill="#b45309">路由表</text>
+
+  <!-- CSRS Config Server Replica Set -->
+  <rect x="586" y="80" width="302" height="84" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="737" y="102" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#92400e">Config Server 副本集（CSRS · 3 节点）</text>
+  <rect x="602" y="112" width="84" height="38" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="644" y="135" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#92400e">Cfg P</text>
+  <rect x="695" y="112" width="84" height="38" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="737" y="135" text-anchor="middle" class="mono" font-size="10.5" fill="#b45309">Cfg S1</text>
+  <rect x="788" y="112" width="84" height="38" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="830" y="135" text-anchor="middle" class="mono" font-size="10.5" fill="#b45309">Cfg S2</text>
+
+  <!-- Routing Arrows mongos -> Shards -->
+  <line x1="304" y1="164" x2="168" y2="210" stroke="#059669" stroke-width="2.2" marker-end="url(#mg2-g)"/>
+  <line x1="381" y1="164" x2="460" y2="210" stroke="#059669" stroke-width="2.2" marker-end="url(#mg2-g)"/>
+  <line x1="458" y1="164" x2="752" y2="210" stroke="#059669" stroke-width="2.2" marker-end="url(#mg2-g)"/>
+  <rect x="330" y="176" width="260" height="22" rx="6" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="460" y="191" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#047857">精准路由（带片键） · 避免全分片 Scatter-Gather</text>
+
+  <!-- Shard 1 -->
+  <rect x="32" y="214" width="272" height="162" rx="12" fill="#ffffff" stroke="#34d399" stroke-width="1.6"/>
+  <rect x="32" y="214" width="272" height="34" rx="12" fill="#ecfdf5"/>
+  <rect x="32" y="236" width="272" height="12" fill="#ecfdf5"/>
+  <text x="48" y="236" class="sans" font-size="13.5" font-weight="700" fill="#065f46">Shard 1（3 节点副本集）</text>
+  <rect x="46" y="258" width="76" height="44" rx="7" fill="#059669"/>
+  <text x="84" y="278" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#ffffff">Primary</text>
+  <text x="84" y="293" text-anchor="middle" class="sans" font-size="9.5" fill="#d1fae5">RW</text>
+  <rect x="130" y="258" width="76" height="44" rx="7" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="168" y="284" text-anchor="middle" class="mono" font-size="10.5" fill="#065f46">Sec 1</text>
+  <rect x="214" y="258" width="76" height="44" rx="7" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="252" y="284" text-anchor="middle" class="mono" font-size="10.5" fill="#065f46">Sec 2</text>
+  <text x="48" y="324" class="mono" font-size="11" font-weight="700" fill="#047857">Chunks: [MinKey, 1000)</text>
+  <text x="48" y="344" class="sans" font-size="11" fill="#475569">独立 WiredTiger 存储与 Oplog 复制</text>
+  <text x="48" y="362" class="sans" font-size="10.5" fill="#64748b">单分片故障不影响其他分片读写</text>
+
+  <!-- Shard 2 -->
+  <rect x="324" y="214" width="272" height="162" rx="12" fill="#ffffff" stroke="#34d399" stroke-width="1.6"/>
+  <rect x="324" y="214" width="272" height="34" rx="12" fill="#ecfdf5"/>
+  <rect x="324" y="236" width="272" height="12" fill="#ecfdf5"/>
+  <text x="340" y="236" class="sans" font-size="13.5" font-weight="700" fill="#065f46">Shard 2（3 节点副本集）</text>
+  <rect x="338" y="258" width="76" height="44" rx="7" fill="#059669"/>
+  <text x="376" y="278" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#ffffff">Primary</text>
+  <text x="376" y="293" text-anchor="middle" class="sans" font-size="9.5" fill="#d1fae5">RW</text>
+  <rect x="422" y="258" width="76" height="44" rx="7" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="460" y="284" text-anchor="middle" class="mono" font-size="10.5" fill="#065f46">Sec 1</text>
+  <rect x="506" y="258" width="76" height="44" rx="7" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="544" y="284" text-anchor="middle" class="mono" font-size="10.5" fill="#065f46">Sec 2</text>
+  <text x="340" y="324" class="mono" font-size="11" font-weight="700" fill="#047857">Chunks: [1000, 2000)</text>
+  <text x="340" y="344" class="sans" font-size="11" fill="#475569">支持范围分片（Range）或哈希分片</text>
+  <text x="340" y="362" class="sans" font-size="10.5" fill="#64748b">默认 Chunk 128MB，满则自动分裂</text>
+
+  <!-- Shard 3 -->
+  <rect x="616" y="214" width="272" height="162" rx="12" fill="#ffffff" stroke="#34d399" stroke-width="1.6"/>
+  <rect x="616" y="214" width="272" height="34" rx="12" fill="#ecfdf5"/>
+  <rect x="616" y="236" width="272" height="12" fill="#ecfdf5"/>
+  <text x="632" y="236" class="sans" font-size="13.5" font-weight="700" fill="#065f46">Shard 3（3 节点副本集）</text>
+  <rect x="630" y="258" width="76" height="44" rx="7" fill="#059669"/>
+  <text x="668" y="278" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#ffffff">Primary</text>
+  <text x="668" y="293" text-anchor="middle" class="sans" font-size="9.5" fill="#d1fae5">RW</text>
+  <rect x="714" y="258" width="76" height="44" rx="7" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="752" y="284" text-anchor="middle" class="mono" font-size="10.5" fill="#065f46">Sec 1</text>
+  <rect x="798" y="258" width="76" height="44" rx="7" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="836" y="284" text-anchor="middle" class="mono" font-size="10.5" fill="#065f46">Sec 2</text>
+  <text x="632" y="324" class="mono" font-size="11" font-weight="700" fill="#047857">Chunks: [2000, MaxKey)</text>
+  <text x="632" y="344" class="sans" font-size="11" fill="#475569">按需在线扩容新 Shard 分担容量与 IOPS</text>
+  <text x="632" y="362" class="sans" font-size="10.5" fill="#64748b">配合 PBM 实现全分片一致性快照备份</text>
+
+  <!-- Balancer Bar -->
+  <rect x="32" y="390" width="856" height="32" rx="8" fill="#0f172a"/>
+  <text x="460" y="410" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#fbbf24">◄══ Balancer 自动均衡器（由 CSRS 协调 Chunk 跨分片迁移 · 生产建议配置低峰 activeWindow 窗口）══►</text>
+</svg>

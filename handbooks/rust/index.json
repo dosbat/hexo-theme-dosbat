@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "setup",
+    "title": "Rustup 工具链、Cargo 与工作空间",
+    "description": "管理 rustup 工具链与交叉编译目标，规划 Cargo 工作空间、镜像源与发布级静态检查流程。",
+    "source": "https://doc.rust-lang.org/cargo/reference/workspaces.html"
+  },
+  {
+    "slug": "ownership",
+    "title": "所有权、借用与生命周期核心模型",
+    "description": "理解栈堆布局、Move/Copy/Clone、可变与不可变借用互斥规则、切片以及显式生命周期标注。",
+    "source": "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html"
+  },
+  {
+    "slug": "types",
+    "title": "结构体、枚举、模式匹配与 Trait",
+    "description": "使用 struct 与 enum 建模领域状态机，掌握 match 穷尽匹配、Trait 约束以及静态与动态分发取舍。",
+    "source": "https://doc.rust-lang.org/book/ch10-02-traits.html"
+  },
+  {
+    "slug": "errors",
+    "title": "Option、Result 与生产级错误处理",
+    "description": "利用 ? 运算符与 From 转换传播错误，结合 thiserror 与 anyhow 构建可诊断的生产级错误链路。",
+    "source": "https://doc.rust-lang.org/book/ch09-00-error-handling.html"
+  },
+  {
+    "slug": "collections",
+    "title": "集合、迭代器与零成本抽象",
+    "description": "掌握 Vec 容量预分配、UTF-8 字符串切片边界、HashMap entry API 与零分配迭代器链式处理。",
+    "source": "https://doc.rust-lang.org/book/ch08-00-common-collections.html"
+  },
+  {
+    "slug": "smart-pointers",
+    "title": "智能指针与内部可变性",
+    "description": "辨析 Box、Rc、Arc、RefCell、Mutex 与 Weak 的适用边界，防止死锁、循环引用并理解 Send/Sync。",
+    "source": "https://doc.rust-lang.org/book/ch15-00-smart-pointers.html"
+  },
+  {
+    "slug": "concurrency",
+    "title": "多线程并发与 Tokio 异步编程",
+    "description": "掌握 std::thread::scope 结构化并发与 Tokio 异步运行时、超时取消、spawn_blocking 与有界通道背压。",
+    "source": "https://doc.rust-lang.org/book/ch16-00-concurrency.html"
+  },
+  {
+    "slug": "io-network",
+    "title": "文件 I/O、Serde 序列化与 HTTP / CLI 实战",
+    "description": "结合 BufReader/BufWriter、serde、clap、reqwest 与 axum 编写带超时与优雅停机的生产服务。",
+    "source": "https://doc.rust-lang.org/std/io/index.html"
+  },
+  {
+    "slug": "testing",
+    "title": "测试体系、文档测试与 Release 优化",
+    "description": "落地单元测试、集成测试、Doc-test 与 Criterion 基准测试，并通过 LTO 与符号剥离优化发布产物。",
+    "source": "https://doc.rust-lang.org/book/ch11-00-testing.html"
+  },
+  {
+    "slug": "unsafe-ffi",
+    "title": "unsafe 边界、FFI 与生产排障",
+    "description": "约束 unsafe 最小安全抽象与 C FFI 内存布局，使用 Miri、perf 火焰图与 tracing 定位生产问题。",
+    "source": "https://doc.rust-lang.org/nomicon/index.html"
+  },
+  {
+    "slug": "macros-patterns",
+    "title": "声明宏、派生宏与常用工程设计模式",
+    "description": "掌握 macro_rules! 重复语法、Builder 配置构建、Type-State 编译期状态机、Newtype 与 Deref 边界。",
+    "source": "https://doc.rust-lang.org/reference/macros.html"
+  },
+  {
+    "slug": "database-sqlx",
+    "title": "异步数据库访问（SQLx）、连接池与事务实战",
+    "description": "配置 SQLx 连接池与编译期离线校验，掌握参数绑定、RAII 事务回滚、QueryBuilder 批量写入与防 N+1 查询。",
+    "source": "https://docs.rs/sqlx/latest/sqlx/"
+  },
+  {
+    "slug": "observability",
+    "title": "tracing 结构化诊断、Metrics 与优雅停机",
+    "description": "落地 tracing Span 与 JSON 日志、request_id 链路注入、Prometheus 指标暴露以及 Kubernetes SIGTERM 优雅排空。",
+    "source": "https://docs.rs/tracing/latest/tracing/"
+  },
+  {
+    "slug": "deployment",
+    "title": "交叉编译、musl 静态二进制与生产部署排障",
+    "description": "使用 musl 与 cargo-chef 构建极简静态镜像，替换 jemalloc/mimalloc 分配器，分析体积热点与线上 Panic/CPU/内存排障。",
+    "source": "https://doc.rust-lang.org/cargo/reference/profiles.html"
+  }
+]

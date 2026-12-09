@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 410" width="920" height="410" role="img" aria-labelledby="t-r4 d-r4">
+  <title id="t-r4">Redis RDB Fork 写时复制（COW）与 AOF 混合持久化原理</title>
+  <desc id="d-r4">展示 Redis BGSAVE 与 BGREWRITEAOF 通过 fork 共享物理内存页、父进程写入触发 COW 写时复制、以及 Redis 4.0+/7.0+ RDB-AOF 混合持久化的完整机制。</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <marker id="r4-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    <marker id="r4-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+    <marker id="r4-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="410" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#0f172a">Redis 持久化底层原理：Fork COW 写时复制 + RDB/AOF 混合模式</text>
+  <text x="32" y="60" class="sans" font-size="12.5" fill="#475569">生产推荐关闭透明大页（THP）、预留至少 30%–50% 空闲内存并在从库承接重持久化任务</text>
+
+  <!-- Left: Fork + COW -->
+  <rect x="32" y="82" width="440" height="296" rx="12" fill="#ffffff" stroke="#fecaca" stroke-width="1.5"/>
+  <rect x="32" y="82" width="440" height="36" rx="12" fill="#fef2f2"/>
+  <rect x="32" y="106" width="440" height="12" fill="#fef2f2"/>
+  <text x="48" y="105" class="sans" font-size="13.5" font-weight="700" fill="#b91c1c">1. BGSAVE / AOF 重写时的 Fork 与 COW 写时复制</text>
+
+  <rect x="48" y="132" width="176" height="62" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="136" y="154" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#1e40af">主进程（处理读写）</text>
+  <text x="136" y="174" text-anchor="middle" class="sans" font-size="10.5" fill="#1d4ed8">仅复制页表短暂阻塞</text>
+
+  <line x1="224" y1="163" x2="264" y2="163" stroke="#dc2626" stroke-width="2" marker-end="url(#r4-r)"/>
+  <text x="244" y="153" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#dc2626">fork()</text>
+
+  <rect x="268" y="132" width="188" height="62" rx="8" fill="#ecfdf5" stroke="#059669"/>
+  <text x="362" y="154" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#065f46">子进程（顺序写盘）</text>
+  <text x="362" y="174" text-anchor="middle" class="sans" font-size="10.5" fill="#047857">读取快照时刻共享物理页</text>
+
+  <!-- Memory Pages -->
+  <rect x="48" y="212" width="408" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="60" y="232" class="sans" font-size="11.5" font-weight="700" fill="#334155">物理内存页（4KB / 页；若开启 THP 则放大至 2MB 引发延迟飙升！）</text>
+  <rect x="60" y="244" width="84" height="38" rx="6" fill="#d1fae5" stroke="#34d399"/>
+  <text x="102" y="267" text-anchor="middle" class="mono" font-size="10.5" fill="#065f46">Page A 共享</text>
+  <rect x="154" y="244" width="84" height="38" rx="6" fill="#d1fae5" stroke="#34d399"/>
+  <text x="196" y="267" text-anchor="middle" class="mono" font-size="10.5" fill="#065f46">Page B 共享</text>
+  <rect x="248" y="244" width="194" height="38" rx="6" fill="#fee2e2" stroke="#f87171"/>
+  <text x="345" y="260" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#b91c1c">Page C 发生写入 → 复制副本</text>
+  <text x="345" y="275" text-anchor="middle" class="sans" font-size="9.5" fill="#991b1b">写密集时内存峰值可能翻倍（需防 OOM）</text>
+
+  <rect x="48" y="308" width="408" height="56" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="60" y="328" class="sans" font-size="11.5" font-weight="700" fill="#92400e">控制 Fork 延迟核心要点</text>
+  <text x="60" y="348" class="sans" font-size="11" fill="#78350f">· 单实例内存 ≤ 10GB · 关闭 THP · 监控 latest_fork_usec（&lt;100ms）</text>
+
+  <!-- Right: Hybrid Persistence -->
+  <rect x="496" y="82" width="392" height="296" rx="12" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.6"/>
+  <rect x="496" y="82" width="392" height="36" rx="12" fill="#ecfdf5"/>
+  <rect x="496" y="106" width="392" height="12" fill="#ecfdf5"/>
+  <text x="512" y="105" class="sans" font-size="13.5" font-weight="700" fill="#065f46">2. 生产首选：RDB + AOF 混合持久化</text>
+
+  <!-- File structure visualization -->
+  <text x="512" y="142" class="mono" font-size="11.5" font-weight="700" fill="#0f172a">aof-use-rdb-preamble yes（重写后 AOF 文件结构）</text>
+  <rect x="512" y="154" width="218" height="58" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="621" y="178" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#1e40af">前半段：二进制 RDB 快照</text>
+  <text x="621" y="198" text-anchor="middle" class="sans" font-size="10.5" fill="#1d4ed8">体积极小 · 重启秒级加载</text>
+
+  <rect x="734" y="154" width="138" height="58" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <text x="803" y="178" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#065f46">后半段：增量 AOF</text>
+  <text x="803" y="198" text-anchor="middle" class="sans" font-size="10.5" fill="#047857">最多丢 1 秒数据</text>
+
+  <!-- Strategy Table -->
+  <rect x="512" y="228" width="360" height="136" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="526" y="250" class="sans" font-size="12" font-weight="700" fill="#0f172a">三种持久化模式生产对比</text>
+  <text x="526" y="274" class="sans" font-size="11.5" fill="#334155">· <tspan class="mono" font-weight="700" fill="#1d4ed8">纯 RDB</tspan>：恢复快、体积小，但宕机丢数分钟数据</text>
+  <text x="526" y="297" class="sans" font-size="11.5" fill="#334155">· <tspan class="mono" font-weight="700" fill="#b45309">纯 AOF</tspan>：everysec 最多丢 1s，但文件大、重放慢</text>
+  <text x="526" y="320" class="sans" font-size="11.5" fill="#065f46">· <tspan class="mono" font-weight="700" fill="#059669">混合模式</tspan>：兼具 RDB 秒级加载与 AOF 秒级 RPO</text>
+  <text x="526" y="346" class="mono" font-size="10.5" fill="#475569">Redis 7+ Multi-Part AOF：base + incr + manifest</text>
+</svg>

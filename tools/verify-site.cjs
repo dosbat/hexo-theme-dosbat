@@ -5,7 +5,10 @@ assert.equal(read('CNAME').trim(),'dosbat.com');
 assert(read('index.html').includes('brand-mark'));
 assert(read('404.html').includes('页面可能已移动'));
 assert(read('404.html').includes('noindex, follow'));
-const items=JSON.parse(read('search.json'));assert.equal(items.filter(item=>item.type==='文章').length,120);
+const postsDir=path.resolve(__dirname,'../site/source/_posts');
+const expectedArticles=fs.readdirSync(postsDir).filter(name=>name.endsWith('.md')).length;
+assert(expectedArticles>=120,'Author site has at least 120 articles');
+const items=JSON.parse(read('search.json'));assert.equal(items.filter(item=>item.type==='文章').length,expectedArticles);
 const categories=['编程开发','网络技术','系统运维','弱电工程','其他分类'];
 const articles=items.filter(item=>item.type==='文章');
 assert(articles.every(article=>categories.includes(article.category)),'Each article belongs to one of the five categories');
@@ -168,7 +171,7 @@ const homeManuals=home.match(/<section class="section home-manuals"[\s\S]*?<\/se
 assert(homeManuals?.includes('常用手册')&&homeManuals.includes('href="/manuals/" aria-label="更多手册"'));
 assert.deepEqual([...homeManuals.matchAll(/class="doc" href="\/manuals\/(\w+)\//g)].map(match=>match[1]),['docker','linux','kubernetes','python','shell']);
 assert.equal((homeManuals.match(/class="tile-icon handbook-logo"/g)||[]).length,5);
-assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,6);
+assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,11);
 assert(!homeManuals.includes('class="doc-foot"'),'Homepage handbook cards omit the footer');
 assert(!read('manuals/index.html').includes('长期维护的文档'));
 assert(read('manuals/index.html').includes('来自全部文章'));
@@ -205,7 +208,7 @@ for(const doc of kubernetesDocs){
 }
 assert(read('manuals/kubernetes/deployment/index.html').includes('<pre>'));
 let languageChapters=0;
-for (const kind of ['python','shell']) {
+for (const kind of ['python','shell','go','rust','mysql','redis','mongodb']) {
  const base='manuals/'+kind+'/';
  const chapters=require('../handbooks/'+kind+'/index.json');
  languageChapters+=chapters.length;
@@ -219,6 +222,15 @@ for (const kind of ['python','shell']) {
   assert(html.includes('<pre>'));
   assert(html.includes('href="'+chapter.source+'"'));
  }
+}
+for (const svg of [
+ 'go-gmp-scheduler.svg','go-http-graceful-shutdown.svg',
+ 'rust-ownership-borrow.svg','rust-tokio-runtime.svg',
+ 'mysql-replication.svg','mysql-ha-mgr.svg','mysql-innodb-2pc.svg','mysql-backup-pitr.svg',
+ 'redis-cache-protection.svg','redis-replication-sentinel.svg','redis-cluster-topology.svg','redis-persistence-cow.svg',
+ 'mongodb-replica-set.svg','mongodb-sharded-cluster.svg','mongodb-wiredtiger-flow.svg'
+]) {
+ assert(read('manual-assets/diagrams/'+svg).includes('<svg'),svg+' is generated');
 }
 assert.equal(indexedPages,items.length+575+210+dockerDocs.length+kubernetesDocs.length+languageChapters,'Pagefind includes article and handbook bodies only');
 for (const [route,tokens] of [
@@ -265,5 +277,5 @@ const linuxIndex = read('manuals/linux/index.html');
 assert(!linuxIndex.includes('handbook-categories'));
 assert.equal((linuxIndex.match(/data-handbook-search=/g) || []).length, 575);
 assert(read('manuals/technical/index.html').includes('handbook-disclosure'));
-console.log('Sitemap verified: '+sitemapUrls.length+' production URLs, all 120 articles and robots discovery.');
-console.log('Author site: 120 articles, '+bookmarkCount+' bookmarks, '+(indexedPages-items.length)+' indexed handbook pages and custom domain verified.');
+console.log('Sitemap verified: '+sitemapUrls.length+' production URLs, all '+expectedArticles+' articles and robots discovery.');
+console.log('Author site: '+expectedArticles+' articles, '+bookmarkCount+' bookmarks, '+(indexedPages-items.length)+' indexed handbook pages and custom domain verified.');

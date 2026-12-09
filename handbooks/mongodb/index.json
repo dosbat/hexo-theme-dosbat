@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "architecture",
+    "title": "文档模型、WiredTiger 存储引擎与内存管理",
+    "description": "BSON 文档建模权衡、WiredTiger 缓存分配公式、Checkpoint 与 Journal WAL 崩溃恢复及块压缩调优。",
+    "source": "https://www.mongodb.com/docs/manual/core/wiredtiger/"
+  },
+  {
+    "slug": "indexes",
+    "title": "索引类型、ESR 原则与查询优化",
+    "description": "单键/复合/多键/TTL/部分索引选型，复合索引 ESR 黄金排序法则、覆盖查询与冗余索引治理。",
+    "source": "https://www.mongodb.com/docs/manual/indexes/"
+  },
+  {
+    "slug": "aggregation",
+    "title": "聚合管道（Aggregation Pipeline）与性能优化",
+    "description": "常用管道阶段生产实践、管道前置裁剪与索引下推优化、100MB 内存上限治理与 explain 分析。",
+    "source": "https://www.mongodb.com/docs/manual/core/aggregation-pipeline-optimization/"
+  },
+  {
+    "slug": "slow-query",
+    "title": "慢查询分析、Database Profiler 与 explain() 深度解读",
+    "description": "Profiler 级别切换、JSON 慢日志 jq 聚合排障、executionStats 核心指标评估与 killOp 紧急止血。",
+    "source": "https://www.mongodb.com/docs/manual/tutorial/manage-the-database-profiler/"
+  },
+  {
+    "slug": "monitoring",
+    "title": "核心监控指标与可观测性体系",
+    "description": "mongostat/mongotop 与 serverStatus 深度解析、WiredTiger 脏页率与 Tickets 监控、Prometheus 告警阈值基线。",
+    "source": "https://www.mongodb.com/docs/manual/administration/monitoring/"
+  },
+  {
+    "slug": "replica-set",
+    "title": "副本集（Replica Set）多节点高可用与选举机制",
+    "description": "PSS 与 PSA 架构对比、Oplog 幂等复制、心跳与选主机制、隐藏/延迟节点定制及读写关注防回滚。",
+    "source": "https://www.mongodb.com/docs/manual/replication/"
+  },
+  {
+    "slug": "sharding",
+    "title": "分片集群（Sharded Cluster）多节点水平扩展架构",
+    "description": "mongos/CSRS/Shard 拓扑拆解、Shard Key 选型标准、范围与哈希分片对比、Balancer 窗口与 Jumbo Chunk 治理。",
+    "source": "https://www.mongodb.com/docs/manual/sharding/"
+  },
+  {
+    "slug": "backup-recovery",
+    "title": "主从备份、快照与 Oplog 时间点恢复（PITR）",
+    "description": "Hidden 节点零影响备份、mongodump --oplog、LVM/云盘块级快照及基于 Oplog 的秒级 PITR 实战恢复。",
+    "source": "https://www.mongodb.com/docs/manual/core/backups/"
+  },
+  {
+    "slug": "resilience",
+    "title": "高并发雪崩防护、连接池治理与缓存协同",
+    "description": "三大雪崩诱因剖析、maxTimeMS 熔断、连接池参数治理、隐藏节点读写隔离及 Redis + Change Streams 协同。",
+    "source": "https://www.mongodb.com/docs/manual/reference/connection-string/"
+  },
+  {
+    "slug": "transactions",
+    "title": "多文档 ACID 事务与性能边界",
+    "description": "副本集与分片集群跨文档事务机制、withTransaction 自动重试、60 秒超时与 Oplog 约束及建模避坑。",
+    "source": "https://www.mongodb.com/docs/manual/core/transactions/"
+  },
+  {
+    "slug": "security",
+    "title": "认证授权、Keyfile 节点互信与传输加固",
+    "description": "SCRAM-SHA-256 认证、RBAC 最小权限角色、副本集 keyFile 与 x.509 互信、TLS 加密与网络隔离。",
+    "source": "https://www.mongodb.com/docs/manual/security/"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "线上高频故障应急排障手册",
+    "description": "WiredTiger 脏页打满、从节点 RECOVERING 无法追平、主节点频繁 StepDown、连接池耗尽与磁盘空间回收排障。",
+    "source": "https://www.mongodb.com/docs/manual/administration/analyzing-mongodb-performance/"
+  },
+  {
+    "slug": "schema-patterns",
+    "title": "生产级 Schema 建模模式与经典反模式避坑",
+    "description": "Bucket 分桶、Computed 预计算、Subset 子集与 Extended Reference 扩展引用实战，及无界数组与集合爆炸四大反模式治理。",
+    "source": "https://www.mongodb.com/docs/manual/data-modeling/"
+  },
+  {
+    "slug": "change-streams",
+    "title": "Change Streams 实时变更流与缓存 / ES 同步",
+    "description": "基于 Oplog 的 watch() 监听管道过滤、fullDocument 与 6.0+ 前后镜像、resumeToken 断点续传，及 Redis 缓存淘汰与 ES 增量同步实战。",
+    "source": "https://www.mongodb.com/docs/manual/changeStreams/"
+  },
+  {
+    "slug": "os-capacity",
+    "title": "Linux 内核调优、Working Set 容量规划与压测",
+    "description": "XFS 与 noatime、禁用 THP/Swap、NUMA 交错与 blockdev 预读调优、ulimit 加固、Working Set 内存/IOPS 公式与 fio/YCSB 压测验收。",
+    "source": "https://www.mongodb.com/docs/manual/administration/production-notes/"
+  },
+  {
+    "slug": "migration-upgrade",
+    "title": "零停机滚动升级、跨集群迁移与割接校验",
+    "description": "副本集与分片集群大版本零停机滚动升级 SOP、setFeatureCompatibilityVersion 时机、mongosync 实时增量割接及一致性校验与反向回退。",
+    "source": "https://www.mongodb.com/docs/manual/release-notes/7.0-upgrade-replica-set/"
+  }
+]

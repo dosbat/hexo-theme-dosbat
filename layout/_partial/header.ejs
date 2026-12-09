@@ -8,10 +8,15 @@ if(theme.toolbox?.enable===true && !navItems.some(item=>item.path==='tools/')){
 const navCurrent=item=>item.dropdown==='radar'? currentPath.startsWith('tools/'):item.path==='/'?!currentPath:item.path==='manuals/'?/^(manuals|docs)\//.test(currentPath):currentPath.startsWith(item.path);
 const manualMenuItems=[
   ['Docker 手册','manuals/docker/','容器引擎','box','blue'],
-  ['Linux 手册','manuals/linux/','系统基础','terminal','blue'],
-  ['Kubernetes 手册','manuals/kubernetes/','云原生编排','hexagon','blue'],
+  ['Linux 手册','manuals/linux/','系统基础','terminal','emerald'],
+  ['Kubernetes 手册','manuals/kubernetes/','云原生编排','hexagon','indigo'],
   ['Python 手册','manuals/python/','脚本与工程','file-code','blue'],
-  ['Shell 手册','manuals/shell/','自动化脚本','scroll','blue']
+  ['Shell 手册','manuals/shell/','自动化脚本','scroll','teal'],
+  ['Go 手册','manuals/go/','并发与后端服务','code','cyan'],
+  ['Rust 手册','manuals/rust/','系统与内存安全','wrench','orange'],
+  ['MySQL 手册','manuals/mysql/','慢查询、主从与备份','database','blue'],
+  ['Redis 手册','manuals/redis/','雪崩防护、哨兵与集群','bolt','rose'],
+  ['MongoDB 手册','manuals/mongodb/','监控、副本集与分片','layers','emerald']
 ];
 %>
 <header class="top glass">

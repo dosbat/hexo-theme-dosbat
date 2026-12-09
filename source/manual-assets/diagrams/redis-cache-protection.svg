@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-labelledby="t-r1 d-r1">
+  <title id="t-r1">Redis 缓存雪崩、穿透与击穿防护全景图</title>
+  <desc id="d-r1">展示高并发请求经过限流熔断、本地二级缓存、布隆过滤器、Redis 分布式锁与逻辑过期防护后，保护底层 MySQL 数据库免受雪崩、穿透和击穿冲击的完整链路。</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <marker id="r1-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+    <marker id="r1-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="430" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#0f172a">Redis 缓存三大高危场景（雪崩 / 穿透 / 击穿）纵深防御链路</text>
+  <text x="32" y="60" class="sans" font-size="12.5" fill="#475569">通过“入口拦截 → 多级缓存 → 单飞回源 → 限流兜底”四道防线，将异常流量隔绝在数据库之外</text>
+
+  <!-- Top Flow Chain -->
+  <rect x="32" y="84" width="124" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="94" y="112" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0f172a">高并发请求</text>
+  <text x="94" y="132" text-anchor="middle" class="sans" font-size="11" fill="#64748b">正常 / 热点 / 恶意</text>
+
+  <line x1="156" y1="118" x2="180" y2="118" stroke="#475569" stroke-width="2" marker-end="url(#r1-s)"/>
+
+  <rect x="184" y="84" width="154" height="68" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="261" y="108" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#92400e">1. 入口校验 + 限流</text>
+  <text x="261" y="126" text-anchor="middle" class="sans" font-size="10.5" fill="#b45309">非法 ID 拦截 · 布隆过滤器</text>
+  <text x="261" y="142" text-anchor="middle" class="mono" font-size="10" fill="#d97706">挡住缓存穿透</text>
+
+  <line x1="338" y1="118" x2="362" y2="118" stroke="#475569" stroke-width="2" marker-end="url(#r1-s)"/>
+
+  <rect x="366" y="84" width="158" height="68" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="445" y="108" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#065f46">2. L1 本地 + L2 Redis</text>
+  <text x="445" y="126" text-anchor="middle" class="sans" font-size="10.5" fill="#047857">Caffeine + 随机 TTL</text>
+  <text x="445" y="142" text-anchor="middle" class="mono" font-size="10" fill="#059669">防大量 Key 同时失效</text>
+
+  <line x1="524" y1="118" x2="548" y2="118" stroke="#475569" stroke-width="2" marker-end="url(#r1-s)"/>
+
+  <rect x="552" y="84" width="166" height="68" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="635" y="108" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#1e40af">3. 互斥锁 / 逻辑过期</text>
+  <text x="635" y="126" text-anchor="middle" class="sans" font-size="10.5" fill="#1d4ed8">仅放行 1 个线程重建缓存</text>
+  <text x="635" y="142" text-anchor="middle" class="mono" font-size="10" fill="#2563eb">挡住热点击穿</text>
+
+  <line x1="718" y1="118" x2="742" y2="118" stroke="#059669" stroke-width="2" marker-end="url(#r1-g)"/>
+
+  <rect x="746" y="84" width="142" height="68" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="817" y="110" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0f172a">底层数据库</text>
+  <text x="817" y="130" text-anchor="middle" class="sans" font-size="11" fill="#059669">低水位平稳回源</text>
+
+  <!-- Three Detailed Cards -->
+  <!-- Card 1: Avalanche -->
+  <rect x="32" y="180" width="272" height="218" rx="12" fill="#ffffff" stroke="#fecaca" stroke-width="1.5"/>
+  <rect x="32" y="180" width="272" height="38" rx="12" fill="#fef2f2"/>
+  <rect x="32" y="206" width="272" height="12" fill="#fef2f2"/>
+  <text x="48" y="204" class="sans" font-size="14" font-weight="700" fill="#b91c1c">缓存雪崩（Avalanche）</text>
+  <text x="48" y="236" class="sans" font-size="11.5" font-weight="700" fill="#334155">成因：大量 Key 同时过期 / Redis 宕机</text>
+  <line x1="48" y1="248" x2="288" y2="248" stroke="#f1f5f9"/>
+  <text x="48" y="269" class="sans" font-size="11.5" fill="#475569">1. TTL 叠加随机抖动：</text>
+  <text x="62" y="287" class="mono" font-size="10.5" fill="#059669">baseTTL + rand(60, 600)s</text>
+  <text x="48" y="309" class="sans" font-size="11.5" fill="#475569">2. 多级缓存（本地 + Redis 高可用）</text>
+  <text x="48" y="330" class="sans" font-size="11.5" fill="#475569">3. 哨兵 / Cluster 防止单点宕机</text>
+  <text x="48" y="351" class="sans" font-size="11.5" fill="#475569">4. 熔断限流降级，保住 DB 不被压垮</text>
+  <rect x="48" y="364" width="240" height="22" rx="6" fill="#fef2f2"/>
+  <text x="168" y="379" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#dc2626">危害面：全局性、雪崩级 DB 宕机</text>
+
+  <!-- Card 2: Penetration -->
+  <rect x="324" y="180" width="272" height="218" rx="12" fill="#ffffff" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="324" y="180" width="272" height="38" rx="12" fill="#fffbeb"/>
+  <rect x="324" y="206" width="272" height="12" fill="#fffbeb"/>
+  <text x="340" y="204" class="sans" font-size="14" font-weight="700" fill="#92400e">缓存穿透（Penetration）</text>
+  <text x="340" y="236" class="sans" font-size="11.5" font-weight="700" fill="#334155">成因：查询 DB 根本不存在的 Key</text>
+  <line x1="340" y1="248" x2="580" y2="248" stroke="#f1f5f9"/>
+  <text x="340" y="269" class="sans" font-size="11.5" fill="#475569">1. 网关/业务层合法性校验（如 ID≤0）</text>
+  <text x="340" y="290" class="sans" font-size="11.5" fill="#475569">2. 缓存空对象 + 较短 TTL：</text>
+  <text x="354" y="308" class="mono" font-size="10.5" fill="#b45309">SET key "__NULL__" EX 60</text>
+  <text x="340" y="330" class="sans" font-size="11.5" fill="#475569">3. 布隆过滤器（Bloom Filter）前置拦截</text>
+  <text x="340" y="351" class="sans" font-size="11.5" fill="#475569">4. 针对恶意随机 Key 启用 IP 限流</text>
+  <rect x="340" y="364" width="240" height="22" rx="6" fill="#fffbeb"/>
+  <text x="460" y="379" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#b45309">核心原则：不存在的数据不打穿到库</text>
+
+  <!-- Card 3: Breakdown -->
+  <rect x="616" y="180" width="272" height="218" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <rect x="616" y="180" width="272" height="38" rx="12" fill="#eff6ff"/>
+  <rect x="616" y="206" width="272" height="12" fill="#eff6ff"/>
+  <text x="632" y="204" class="sans" font-size="14" font-weight="700" fill="#1e40af">缓存击穿（Breakdown）</text>
+  <text x="632" y="236" class="sans" font-size="11.5" font-weight="700" fill="#334155">成因：单个超高并发热点 Key 突然过期</text>
+  <line x1="632" y1="248" x2="872" y2="248" stroke="#f1f5f9"/>
+  <text x="632" y="269" class="sans" font-size="11.5" fill="#475569">1. 互斥分布式锁（Mutex + 双重检查）</text>
+  <text x="646" y="287" class="mono" font-size="10.5" fill="#1d4ed8">SET lock:id uuid NX PX 5000</text>
+  <text x="632" y="309" class="sans" font-size="11.5" fill="#475569">2. 逻辑过期：物理不删，后台异步续期</text>
+  <text x="632" y="330" class="sans" font-size="11.5" fill="#475569">3. 极热商品/配置直接常驻本地 L1 缓存</text>
+  <text x="632" y="351" class="sans" font-size="11.5" fill="#475569">4. 活动前主动预热，避免冷启动击穿</text>
+  <rect x="632" y="364" width="240" height="22" rx="6" fill="#eff6ff"/>
+  <text x="752" y="379" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#1d4ed8">强一致用互斥锁 · 高吞吐用逻辑过期</text>
+</svg>

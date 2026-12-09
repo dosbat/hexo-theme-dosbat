@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-labelledby="t-r2 d-r2">
+  <title id="t-r2">Redis 主从复制与哨兵（Sentinel）多节点高可用架构</title>
+  <desc id="d-r2">展示 3 个独立 Sentinel 哨兵节点通过心跳监控 Redis 主从节点，达成 ODOWN 法定票数后通过 Raft 选举 Leader 执行自动故障转移并通知客户端的完整流程。</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <marker id="r2-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    <marker id="r2-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+    <marker id="r2-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="440" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#0f172a">Redis 主从复制 + Sentinel 哨兵多节点高可用架构</text>
+  <text x="32" y="60" class="sans" font-size="12.5" fill="#475569">3 哨兵独立部署形成多数派投票（quorum = 2），主库宕机时自动将最优从库晋升为新 Master 并推送客户端</text>
+
+  <!-- Sentinel Cluster Row -->
+  <rect x="32" y="82" width="584" height="104" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="48" y="104" class="sans" font-size="13" font-weight="700" fill="#92400e">Sentinel 哨兵集群（奇数 3/5 节点 · 独立物理机/AZ）</text>
+
+  <rect x="48" y="116" width="170" height="56" rx="8" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="133" y="137" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#92400e">Sentinel 1 (Leader)</text>
+  <text x="133" y="156" text-anchor="middle" class="sans" font-size="10.5" fill="#b45309">Raft 选举执行 Failover</text>
+
+  <rect x="239" y="116" width="170" height="56" rx="8" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="324" y="137" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#92400e">Sentinel 2</text>
+  <text x="324" y="156" text-anchor="middle" class="sans" font-size="10.5" fill="#b45309">SDOWN → 投票确认 ODOWN</text>
+
+  <rect x="430" y="116" width="170" height="56" rx="8" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="515" y="137" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#92400e">Sentinel 3</text>
+  <text x="515" y="156" text-anchor="middle" class="sans" font-size="10.5" fill="#b45309">心跳监控 + 发布/订阅发现</text>
+
+  <!-- Client Box -->
+  <rect x="646" y="82" width="242" height="104" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="767" y="108" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1e40af">业务客户端（Lettuce / Go-Redis）</text>
+  <text x="662" y="132" class="sans" font-size="11.5" fill="#1e3a8a">1. 启动时问 Sentinel 获取当前 Master</text>
+  <text x="662" y="152" class="sans" font-size="11.5" fill="#1e3a8a">2. 订阅 +switch-master 事件</text>
+  <text x="662" y="172" class="sans" font-size="11.5" fill="#1d4ed8">3. 切主后自动重连新 Master</text>
+
+  <line x1="646" y1="134" x2="620" y2="134" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#r2-b)"/>
+
+  <!-- Heartbeat / Monitoring arrows down -->
+  <line x1="175" y1="186" x2="175" y2="232" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#r2-r)"/>
+  <line x1="460" y1="186" x2="460" y2="232" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#r2-g)"/>
+  <line x1="767" y1="186" x2="767" y2="232" stroke="#2563eb" stroke-width="2" marker-end="url(#r2-b)"/>
+  <text x="184" y="214" class="sans" font-size="10.5" font-weight="700" fill="#dc2626">PING 心跳监测</text>
+  <text x="468" y="214" class="sans" font-size="10.5" font-weight="700" fill="#059669">故障转移指令 REPLICAOF NO ONE</text>
+
+  <!-- Redis Master & Replicas Row -->
+  <rect x="32" y="236" width="268" height="172" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+  <rect x="32" y="236" width="268" height="36" rx="12" fill="#fef2f2"/>
+  <rect x="32" y="260" width="268" height="12" fill="#fef2f2"/>
+  <text x="48" y="259" class="sans" font-size="13.5" font-weight="700" fill="#b91c1c">Redis Master（主节点 · RW）</text>
+  <text x="48" y="294" class="sans" font-size="11.5" fill="#334155">· 承接所有写命令，维护复制偏移 offset</text>
+  <text x="48" y="314" class="sans" font-size="11.5" fill="#334155">· 环形缓冲区 repl_backlog_size（≥128MB）</text>
+  <rect x="48" y="328" width="236" height="66" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="60" y="348" class="sans" font-size="11.5" font-weight="700" fill="#991b1b">防脑裂核心双参数</text>
+  <text x="60" y="367" class="mono" font-size="10.5" fill="#b91c1c">min-replicas-to-write 1</text>
+  <text x="60" y="384" class="mono" font-size="10.5" fill="#b91c1c">min-replicas-max-lag 10</text>
+
+  <!-- PSYNC arrows -->
+  <line x1="300" y1="316" x2="342" y2="316" stroke="#059669" stroke-width="2.2" marker-end="url(#r2-g)"/>
+  <text x="321" y="306" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#047857">PSYNC</text>
+
+  <rect x="346" y="236" width="256" height="172" rx="12" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
+  <rect x="346" y="236" width="256" height="36" rx="12" fill="#ecfdf5"/>
+  <rect x="346" y="260" width="256" height="12" fill="#ecfdf5"/>
+  <text x="362" y="259" class="sans" font-size="13.5" font-weight="700" fill="#065f46">Redis Replica 1（候选主）</text>
+  <text x="362" y="294" class="sans" font-size="11.5" fill="#334155">· 首次全量 RDB，断线增量回放</text>
+  <text x="362" y="314" class="sans" font-size="11.5" fill="#334155">· replica-read-only yes 承接只读</text>
+  <rect x="362" y="328" width="224" height="66" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="374" y="347" class="sans" font-size="11.5" font-weight="700" fill="#065f46">新主选拔优先级顺序</text>
+  <text x="374" y="366" class="sans" font-size="10.5" fill="#047857">1. 在线健康  2. replica-priority 最小</text>
+  <text x="374" y="384" class="sans" font-size="10.5" fill="#047857">3. 复制 offset 最大  4. runid 最小</text>
+
+  <line x1="602" y1="316" x2="640" y2="316" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#r2-g)"/>
+
+  <rect x="644" y="236" width="244" height="172" rx="12" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <rect x="644" y="236" width="244" height="36" rx="12" fill="#ecfdf5"/>
+  <rect x="644" y="260" width="244" height="12" fill="#ecfdf5"/>
+  <text x="660" y="259" class="sans" font-size="13.5" font-weight="700" fill="#065f46">Redis Replica 2（持久化备）</text>
+  <text x="660" y="294" class="sans" font-size="11.5" fill="#334155">· 可开启 RDB + AOF 混合持久化</text>
+  <text x="660" y="314" class="sans" font-size="11.5" fill="#334155">· 承担定时冷备归档，隔离 Fork 抖动</text>
+  <rect x="660" y="328" width="212" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="672" y="348" class="sans" font-size="11.5" font-weight="700" fill="#334155">跨机房/跨 AZ 容灾</text>
+  <text x="672" y="367" class="mono" font-size="10.5" fill="#475569">aof-use-rdb-preamble yes</text>
+  <text x="672" y="384" class="sans" font-size="10.5" fill="#64748b">切主后自动指向新 Master 同步</text>
+</svg>

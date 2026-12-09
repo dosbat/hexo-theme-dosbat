@@ -40,6 +40,51 @@ const manuals = [
     docsUrl: 'https://www.gnu.org/software/bash/manual/',
     sourceName: 'GNU Bash 官方手册',
     entries: require('../handbooks/shell/index.json')
+  },
+  {
+    id: 'go',
+    title: 'Go 手册',
+    summary: '从 Go Modules、并发原语到标准库服务与 pprof 线上排障。',
+    intro: '系统梳理切片/接口陷阱、Goroutine 与 Context 并发治理、net/http 优雅停机、database/sql 连接池以及 pprof/GC 调优。',
+    docsUrl: 'https://go.dev/doc/',
+    sourceName: 'Go 官方文档',
+    entries: require('../handbooks/go/index.json')
+  },
+  {
+    id: 'rust',
+    title: 'Rust 手册',
+    summary: '所有权、生命周期、异步并发与生产级安全抽象实战。',
+    intro: '深入理解借用检查、Trait 与错误链、智能指针、Tokio 异步服务、Serde/CLI 实战、Release 体积优化及 unsafe/FFI 边界。',
+    docsUrl: 'https://doc.rust-lang.org/',
+    sourceName: 'Rust 官方文档',
+    entries: require('../handbooks/rust/index.json')
+  },
+  {
+    id: 'mysql',
+    title: 'MySQL 手册',
+    summary: 'InnoDB 索引与锁、慢查询调优、监控告警、主从高可用与 PITR 备份。',
+    intro: '面向生产 DBA 与运维场景，覆盖执行计划 EXPLAIN、核心监控阈值、GTID 半同步与 MGR 多节点架构图、XtraBackup 热备与高频排障。',
+    docsUrl: 'https://dev.mysql.com/doc/refman/8.0/en/',
+    sourceName: 'MySQL 8.0 官方文档',
+    entries: require('../handbooks/mysql/index.json')
+  },
+  {
+    id: 'redis',
+    title: 'Redis 手册',
+    summary: '持久化备份、缓存雪崩防护、哨兵模式、Cluster 分片、慢查询与监控。',
+    intro: '涵盖数据结构内存编码、RDB/AOF 混合持久化、雪崩/穿透/击穿纵深防御、主从与 Sentinel 防脑裂、16384 槽位集群架构图与 SLOWLOG 诊断。',
+    docsUrl: 'https://redis.io/docs/latest/',
+    sourceName: 'Redis 官方文档',
+    entries: require('../handbooks/redis/index.json')
+  },
+  {
+    id: 'mongodb',
+    title: 'MongoDB 手册',
+    summary: 'WiredTiger 监控、ESR 索引、慢查询剖析、副本集、分片集群与 Oplog 备份。',
+    intro: '深入 WiredTiger 脏页与 Tickets 监控、Profiler 与 explain 慢查治理、多节点副本集选举与分片集群架构图、Oplog PITR 恢复及雪崩防护。',
+    docsUrl: 'https://www.mongodb.com/docs/manual/',
+    sourceName: 'MongoDB 官方文档',
+    entries: require('../handbooks/mongodb/index.json')
   }
 ];
 
@@ -57,9 +102,10 @@ hexo.extend.generator.register('dosbat-chapter-manuals', async function (locals)
 
     for (const [index, entry] of entries.entries()) {
       const sourcePath = 'handbooks/' + manual.id + '/' + entry.slug + '.md';
-      const content = entry.content === undefined
+      const rawContent = entry.content === undefined
         ? (await hexo.post.render(path.join(hexo.theme_dir, sourcePath), { disableNunjucks: true })).content
-        : entry.content.replace(/(href|src)="\/(manuals|manual-assets)\//g, (_, attr, section) => attr + '="' + root + section + '/');
+        : entry.content;
+      const content = rawContent.replace(/(href|src)="\/(manuals|manual-assets)\//g, (_, attr, section) => attr + '="' + root + section + '/');
       routes.push({
         path: manual.path + entry.slug + '/index.html',
         layout: 'chapter-reading',
