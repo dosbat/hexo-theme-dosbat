@@ -13,6 +13,10 @@
     <button type="button" class="radar-action" data-view="cdn" aria-pressed="false">CDN 查询</button>
     <button type="button" class="radar-action" data-view="ssl" aria-pressed="false">SSL 证书</button>
     <button type="button" class="radar-action" data-view="subdomain" aria-pressed="false">子域名查询</button>
+    <button type="button" class="radar-action" data-view="bgp" aria-pressed="false">BGP / ASN</button>
+    <button type="button" class="radar-action" data-view="mailsec" aria-pressed="false">邮件安全 DNS</button>
+    <button type="button" class="radar-action" data-view="rdns" aria-pressed="false">PTR 反查</button>
+    <button type="button" class="radar-action" data-view="mac" aria-pressed="false">MAC 厂商与格式</button>
     <button type="button" class="radar-action" data-view="source" aria-pressed="false">网页源代码</button>
   </div>
 
@@ -172,13 +176,54 @@ https://cloudflare.com/</textarea>
     <div class="wb-out" data-wb-out="subdomain"></div>
   </section>
 
+  <section data-view-pane="bgp" aria-label="BGP 与 ASN 路由查询" hidden>
+    <form class="wb-form" data-wb="bgp">
+      <input type="text" name="target" placeholder="输入 ASN（如 AS13335、AS4134）或 IP / 前缀（如 1.1.1.1）" value="1.1.1.1" required>
+      <button type="submit" class="radar-action is-primary">RIPEstat 查询</button>
+    </form>
+    <p class="radar-note">调用 RIPEstat 公共数据 API 查询自治系统（ASN）持有者、BGP 宣告前缀、路由可见性与 WHOIS 网段归属。</p>
+    <div class="wb-out" data-wb-out="bgp"></div>
+  </section>
+
+  <section data-view-pane="mailsec" aria-label="邮件安全 DNS 体检" hidden>
+    <form class="wb-form" data-wb="mailsec">
+      <input type="text" name="target" placeholder="输入邮箱域名，例如 dosbat.com、qq.com、github.com" value="github.com" required>
+      <button type="submit" class="radar-action is-primary">开始体检</button>
+    </form>
+    <p class="radar-note">通过 Cloudflare DoH 一次体检域名的 MX、SPF、DMARC、CAA 与 NS 记录，快速排查企业发信拒收与防伪造策略。</p>
+    <div class="wb-out" data-wb-out="mailsec"></div>
+  </section>
+
+  <section data-view-pane="rdns" aria-label="PTR 反向解析" hidden>
+    <form class="wb-form" data-wb="rdns">
+      <input type="text" name="target" placeholder="输入 IPv4 或 IPv6 地址，例如 1.1.1.1、8.8.8.8" value="1.1.1.1" required>
+      <button type="submit" class="radar-action is-primary">反查 PTR</button>
+    </form>
+    <p class="radar-note">自动构造 <code>in-addr.arpa</code> / <code>ip6.arpa</code> 反向域并通过 Cloudflare DoH 与 RIPEstat 交叉验证 PTR 主机名和 BGP 归属。</p>
+    <div class="wb-out" data-wb-out="rdns"></div>
+  </section>
+
+  <section data-view-pane="mac" aria-label="MAC 地址厂商与格式转换" hidden>
+    <form class="wb-form" data-wb="mac">
+      <input type="text" name="target" placeholder="输入任意格式 MAC，如 00:1E:10:AB:CD:EF、001e-10ab-cdef、001e.10ab.cdef" value="00:1E:10:AB:CD:EF" required>
+      <button type="submit" class="radar-action is-primary">解析 MAC</button>
+    </form>
+    <p class="radar-note">支持 Linux、Windows、Cisco（xxxx.xxxx.xxxx）与华为/H3C（xxxx-xxxx-xxxx）格式互转、主流网络设备 OUI 厂商识别与 IPv6 EUI-64 链路本地地址推导。</p>
+    <div class="wb-out" data-wb-out="mac"></div>
+  </section>
+
   <section data-view-pane="source" aria-label="查看网页源代码" hidden>
     <form class="wb-form" data-wb="source">
-      <input type="url" name="target" placeholder="输入完整 URL，例如 https://dosbat.com/" value="https://dosbat.com/" required>
-      <button type="submit" class="radar-action is-primary">抓取源码</button>
-      <button type="button" class="radar-action" data-wb-copy="source" hidden>复制源码</button>
+      <input type="text" name="target" placeholder="输入 URL，例如 https://dosbat.com/" value="https://dosbat.com/" required>
+      <select name="mode" aria-label="抓取模式">
+        <option value="html">原始 HTML 源码（自动跟随重定向）</option>
+        <option value="markdown">完整正文 Markdown（Jina Reader API）</option>
+      </select>
+      <button type="submit" class="radar-action is-primary">抓取页面</button>
+      <button type="button" class="radar-action" data-wb-copy="source" hidden>复制内容</button>
+      <button type="button" class="radar-action" data-wb-dl="source" hidden>下载文件</button>
     </form>
-    <p class="radar-note">优先通过 Globalping HTTP GET 节点获取目标页面原始 HTML 源码并支持一键复制。</p>
+    <p class="radar-note">HTML 模式通过 Globalping 探测节点直取原始源码并自动跟随 301/302 重定向；若目标页面超过 10KB 或需查看完整正文，可切换为 Jina Reader 免费 API 模式。</p>
     <div class="wb-out" data-wb-out="source"></div>
   </section>
 </section>

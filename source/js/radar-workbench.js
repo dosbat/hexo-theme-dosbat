@@ -7,6 +7,7 @@
 
   const csvStore = new Map();
   const copyStore = new Map();
+  const dlStore = new Map();
 
   function el(tag, text, cls) {
     const node = document.createElement(tag);
@@ -170,8 +171,66 @@
     { vendor: 'Sucuri', cname: /sucuri/i, header: (h) => Boolean(h['x-sucuri-id'] || /sucuri/i.test(h.server || '')) }
   ];
 
+  const ouiVendors = {
+    '001E10': 'Huawei Technologies', '00259E': 'Huawei Technologies', '00464B': 'Huawei Technologies', '00E0FC': 'Huawei Technologies',
+    '04B0E7': 'Huawei Technologies', '286ED4': 'Huawei Technologies', '4846FB': 'Huawei Technologies', '70723C': 'Huawei Technologies',
+    '80FB06': 'Huawei Technologies', 'AC853D': 'Huawei Technologies', 'D46AA8': 'Huawei Technologies', 'F4E3FB': 'Huawei Technologies',
+    '00000C': 'Cisco Systems', '000142': 'Cisco Systems', '000C29': 'VMware', '001B0D': 'Cisco Systems',
+    '001C0E': 'Cisco Systems', '002304': 'Cisco Systems', '005056': 'VMware', '000569': 'VMware',
+    '00155D': 'Microsoft Hyper-V', '525400': 'QEMU / KVM (VirtIO)', '00163E': 'Xen Virtual Machine', '0242AC': 'Docker Container',
+    '000FE2': 'H3C / New H3C Technologies', '002389': 'H3C / New H3C Technologies', '3891D5': 'H3C / New H3C Technologies', '74258A': 'H3C / New H3C Technologies',
+    'B44326': 'H3C / New H3C Technologies', 'E005C5': 'H3C / New H3C Technologies', '00D0F8': 'Ruijie Networks (锐捷)', '58696C': 'Ruijie Networks (锐捷)',
+    '800588': 'Ruijie Networks (锐捷)', '000585': 'Juniper Networks', '0010DB': 'Juniper Networks', '2C2172': 'Juniper Networks',
+    '001C73': 'Arista Networks', '28993A': 'Arista Networks', '444CA8': 'Arista Networks', '000C42': 'MikroTik',
+    '488F5A': 'MikroTik', '64D154': 'MikroTik', 'D4CA6D': 'MikroTik', '00156D': 'Ubiquiti Networks',
+    '18E829': 'Ubiquiti Networks', '245A4C': 'Ubiquiti Networks', '788A20': 'Ubiquiti Networks', 'F09FC2': 'Ubiquiti Networks',
+    '00090F': 'Fortinet', '085B0E': 'Fortinet', '704CA5': 'Fortinet', '001B17': 'Palo Alto Networks',
+    'B40C25': 'Palo Alto Networks', '0019C6': 'ZTE Corporation', '002293': 'ZTE Corporation', '14CF92': 'TP-Link',
+    '50C7BF': 'TP-Link', 'B09575': 'TP-Link', 'D807B6': 'TP-Link', '001422': 'Dell Technologies',
+    '180373': 'Dell Technologies', 'B8AC6F': 'Dell Technologies', '0017A4': 'Hewlett Packard Enterprise (HPE)', '3C5282': 'HPE / Aruba',
+    '9C8E99': 'Hewlett Packard Enterprise (HPE)', '002590': 'Supermicro', 'AC1F6B': 'Supermicro', '3CECEF': 'Supermicro',
+    '001B21': 'Intel Corporate', '3C970E': 'Lenovo', '6805CA': 'Intel Corporate', 'A0369F': 'Intel Corporate',
+    '0002C9': 'Mellanox / NVIDIA', '248A07': 'Mellanox / NVIDIA', 'B8CEF6': 'Mellanox / NVIDIA', '00E04C': 'Realtek Semiconductor',
+    '001018': 'Broadcom', 'B827EB': 'Raspberry Pi Foundation', 'DC A632': 'Raspberry Pi Foundation', 'DCA632': 'Raspberry Pi Foundation',
+    'E45F01': 'Raspberry Pi Foundation', '240AC4': 'Espressif (ESP32/ESP8266)', '30AEA4': 'Espressif (ESP32/ESP8266)',
+    '4419B6': 'Hikvision (海康威视)', '54C415': 'Hikvision (海康威视)', 'BCAD28': 'Hikvision (海康威视)', 'C056E3': 'Hikvision (海康威视)',
+    '3CEF8C': 'Dahua Technology (大华)', '9002A9': 'Dahua Technology (大华)', '00408C': 'Axis Communications',
+    '001CB3': 'Apple Inc.', '3C15C2': 'Apple Inc.', 'A45E60': 'Apple Inc.', 'F01898': 'Apple Inc.'
+  };
+
+  function reverseIpPtr(ip) {
+    const trimmed = String(ip || '').trim();
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(trimmed)) {
+      return trimmed.split('.').reverse().join('.') + '.in-addr.arpa';
+    }
+    if (trimmed.includes(':')) {
+      const [head, tail] = trimmed.split('::');
+      const left = head ? head.split(':') : [];
+      const right = tail ? tail.split(':') : [];
+      const missing = Math.max(0, 8 - left.length - right.length);
+      const groups = [...left, ...Array(missing).fill('0'), ...right].map(g => g.padStart(4, '0'));
+      if (groups.length === 8) {
+        return groups.join('').split('').reverse().join('.') + '.ip6.arpa';
+      }
+    }
+    return '';
+  }
+
+  function buildGpRequest(u, method) {
+    const req = { path: u.pathname || '/', method };
+    const q = u.search.replace(/^\?/, '');
+    if (q) req.query = q;
+    return req;
+  }
+
   // ==================== PROBE WORKBENCH ====================
   if (section === 'probe') {
+    root.querySelectorAll('[data-wb-dl]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = dlStore.get(btn.dataset.wbDl);
+        if (item) downloadText(item.filename, item.content, item.mime);
+      });
+    });
     root.querySelectorAll('[data-wb-csv]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.wbCsv;
@@ -195,8 +254,10 @@
         const submit = form.querySelector('button[type="submit"]');
         const csvBtn = root.querySelector('[data-wb-csv="' + type + '"]');
         const copyBtn = root.querySelector('[data-wb-copy="' + type + '"]');
+        const dlBtn = root.querySelector('[data-wb-dl="' + type + '"]');
         if (csvBtn) csvBtn.hidden = true;
         if (copyBtn) copyBtn.hidden = true;
+        if (dlBtn) dlBtn.hidden = true;
         if (submit) submit.disabled = true;
         out.replaceChildren(el('p', '正在实时探测，请稍候…', 'radar-message'));
 
@@ -260,7 +321,7 @@
             const m = await runGlobalping('http', u.hostname, countries, {
               protocol: u.protocol === 'http:' ? 'HTTP' : 'HTTPS',
               port: u.port ? Number(u.port) : (u.protocol === 'http:' ? 80 : 443),
-              request: { path: u.pathname || '/', query: u.search.replace(/^\?/, ''), method: 'HEAD' }
+              request: buildGpRequest(u, 'HEAD')
             });
             const rows = (m.results || []).map(r => {
               const p = r.probe || {};
@@ -476,19 +537,180 @@
                 renderTable(headers, rows)
               );
             }
+          } else if (type === 'bgp') {
+            const raw = form.target.value.trim();
+            const isAsn = /^(?:AS)?\d+$/i.test(raw);
+            if (isAsn) {
+              const asn = raw.toUpperCase().startsWith('AS') ? raw.toUpperCase() : 'AS' + raw;
+              const [ov, wh] = await Promise.all([
+                fetchJson('https://stat.ripe.net/data/as-overview/data.json?resource=' + encodeURIComponent(asn)),
+                fetchJson('https://stat.ripe.net/data/whois/data.json?resource=' + encodeURIComponent(asn)).catch(() => null)
+              ]);
+              const d = ov.data || {};
+              const rec = Object.fromEntries((wh?.data?.records?.[0] || []).map(r => [r.key, r.value]));
+              out.replaceChildren(renderKv([
+                ['查询 ASN', asn],
+                ['持有组织 (Holder)', d.holder || rec['as-name'] || '—'],
+                ['全局路由公告', d.announced ? '已公告 (Announced)' : '未公告'],
+                ['注册管理区 (RIR)', d.block?.name || d.block?.resource || '—'],
+                ['组织描述', rec.descr || rec['org-name'] || '—'],
+                ['国家 / 地区', rec.country || '—']
+              ]));
+            } else {
+              const [ni, po, wh] = await Promise.all([
+                fetchJson('https://stat.ripe.net/data/network-info/data.json?resource=' + encodeURIComponent(raw)).catch(() => null),
+                fetchJson('https://stat.ripe.net/data/prefix-overview/data.json?resource=' + encodeURIComponent(raw)),
+                fetchJson('https://stat.ripe.net/data/whois/data.json?resource=' + encodeURIComponent(raw)).catch(() => null)
+              ]);
+              const pd = po.data || {};
+              const asns = (pd.asns || []).map(a => 'AS' + a.asn + (a.holder ? ' (' + a.holder + ')' : ''));
+              const rec = Object.fromEntries((wh?.data?.records?.[0] || []).map(r => [r.key, r.value]));
+              out.replaceChildren(renderKv([
+                ['查询目标', raw],
+                ['BGP 路由前缀', pd.resource || ni?.data?.prefix || '—'],
+                ['宣告状态', pd.announced ? '全局路由表已公告' : '未公告'],
+                ['起源 ASN', asns.length ? asns.join('；') : (ni?.data?.asns?.map(a => 'AS' + a).join(', ') || '—')],
+                ['网段名称 (netname)', rec.netname || rec.NetName || '—'],
+                ['地址段 (inetnum)', rec.inetnum || rec.NetRange || '—'],
+                ['国家 / 地区', rec.country || rec.Country || '—'],
+                ['描述', rec.descr || rec.OrgName || '—']
+              ]));
+            }
+          } else if (type === 'mailsec') {
+            const host = cleanHost(form.target.value).toLowerCase();
+            const [mx, txt, dmarc, caa, ns] = await Promise.all([
+              queryDoh(host, 'MX').catch(() => ({})),
+              queryDoh(host, 'TXT').catch(() => ({})),
+              queryDoh('_dmarc.' + host, 'TXT').catch(() => ({})),
+              queryDoh(host, 'CAA').catch(() => ({})),
+              queryDoh(host, 'NS').catch(() => ({}))
+            ]);
+            const mxList = (mx.Answer || []).map(a => a.data);
+            const spfRec = (txt.Answer || []).map(a => a.data.replace(/^"|"$/g, '').replace(/"\s*"/g, '')).find(s => /^v=spf1\b/i.test(s)) || '';
+            const dmarcRec = (dmarc.Answer || []).map(a => a.data.replace(/^"|"$/g, '').replace(/"\s*"/g, '')).find(s => /^v=DMARC1\b/i.test(s)) || '';
+            const caaList = (caa.Answer || []).map(a => a.data);
+            const nsList = (ns.Answer || []).map(a => a.data.replace(/\.$/, ''));
+            let score = 0;
+            const tips = [];
+            if (mxList.length) score += 20; else tips.push('未配置 MX 记录（若不收发邮件可忽略）');
+            if (/-all\b/.test(spfRec)) score += 30;
+            else if (/~all\b/.test(spfRec)) { score += 22; tips.push('SPF 使用软拒绝 ~all，严格场景建议升级为 -all'); }
+            else if (spfRec) { score += 10; tips.push('SPF 策略偏宽松，建议核对末位 all 策略'); }
+            else tips.push('缺失 SPF 记录，发信易被判垃圾邮件或被伪造');
+            if (/p=reject/i.test(dmarcRec)) score += 35;
+            else if (/p=quarantine/i.test(dmarcRec)) { score += 26; tips.push('DMARC 为隔离策略 p=quarantine，成熟后可升级为 p=reject'); }
+            else if (dmarcRec) { score += 14; tips.push('DMARC 当前仅监控 p=none，尚未拦截伪造发信'); }
+            else tips.push('缺失 _dmarc 记录，建议添加 DMARC 防域名钓鱼');
+            if (caaList.length) score += 15; else tips.push('未配置 CAA 记录，建议限制允许签发证书的 CA');
+            const grade = score >= 90 ? 'A+ (优秀)' : score >= 75 ? 'A (良好)' : score >= 55 ? 'B (中等)' : score >= 35 ? 'C (待加固)' : 'D (风险较高)';
+            out.replaceChildren(renderKv([
+              ['检测域名', host],
+              ['安全评级', grade + ' · ' + score + ' / 100'],
+              ['MX 邮件服务器', mxList.length ? mxList.join(' | ') : '未配置'],
+              ['SPF 记录', spfRec || '未配置'],
+              ['DMARC 记录', dmarcRec || '未配置'],
+              ['CAA 证书授权', caaList.length ? caaList.join(' | ') : '未配置'],
+              ['NS 权威服务器', nsList.length ? nsList.join(', ') : '—'],
+              ['加固建议', tips.length ? tips.join('；') : '各项邮件与域名安全记录均已规范配置！']
+            ]));
+          } else if (type === 'rdns') {
+            const ip = form.target.value.trim();
+            const ptrName = reverseIpPtr(ip);
+            if (!ptrName) throw Error('请输入合法的 IPv4 或 IPv6 地址');
+            const [ptrRes, niRes, geoRes] = await Promise.allSettled([
+              queryDoh(ptrName, 'PTR'),
+              fetchJson('https://stat.ripe.net/data/network-info/data.json?resource=' + encodeURIComponent(ip)),
+              queryIp(ip)
+            ]);
+            const ptrs = ptrRes.status === 'fulfilled' ? (ptrRes.value.Answer || []).map(a => a.data.replace(/\.$/, '')) : [];
+            const ni = niRes.status === 'fulfilled' ? niRes.value.data : null;
+            const geo = geoRes.status === 'fulfilled' ? geoRes.value : null;
+            out.replaceChildren(renderKv([
+              ['目标 IP', ip],
+              ['反向查询域名', ptrName],
+              ['PTR 主机名', ptrs.length ? ptrs.join(', ') : '无 PTR 反向解析记录'],
+              ['BGP 路由前缀', ni?.prefix || '—'],
+              ['所属 ASN', ni?.asns?.length ? ni.asns.map(a => 'AS' + a).join(', ') : (geo?.asn || '—')],
+              ['运营商 / 位置', geo ? [geo.isp, geo.location].filter(Boolean).join(' · ') : '—']
+            ]));
+          } else if (type === 'mac') {
+            const clean = form.target.value.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+            if (clean.length !== 12) throw Error('请输入合法的 48 位（12 个十六进制字符）MAC 地址');
+            const octets = clean.match(/.{2}/g);
+            const firstByte = parseInt(octets[0], 16);
+            const isMulticast = Boolean(firstByte & 1);
+            const isLocal = Boolean(firstByte & 2);
+            const oui = clean.slice(0, 6);
+            const vendor = ouiVendors[oui] || (isLocal ? '本地管理 / 随机隐私 MAC (LAA)' : '未命中内置主流网工 OUI 库（可查 IEEE OUI 官方表）');
+            const euiFirst = (firstByte ^ 2).toString(16).padStart(2, '0').toLowerCase();
+            const eui64 = ('fe80::' + euiFirst + octets[1].toLowerCase() + ':' + octets[2].toLowerCase() + 'ff:fe' + octets[3].toLowerCase() + ':' + octets[4].toLowerCase() + octets[5].toLowerCase()).replace(/:0+([0-9a-f])/g, ':$1');
+            out.replaceChildren(renderKv([
+              ['厂商识别 (OUI ' + octets.slice(0, 3).join(':') + ')', vendor],
+              ['地址类型', (isMulticast ? '组播 / 广播 (Multicast)' : '单播 (Unicast)') + ' · ' + (isLocal ? '本地管理 / 随机 MAC (LAA)' : '全球唯一出厂烧录 (UAA)')],
+              ['标准冒号格式 (Linux/macOS)', octets.join(':')],
+              ['中横线格式 (Windows)', octets.join('-')],
+              ['思科格式 (Cisco)', clean.toLowerCase().match(/.{4}/g).join('.')],
+              ['华为 / H3C 格式', clean.toLowerCase().match(/.{4}/g).join('-')],
+              ['纯十六进制', clean],
+              ['IPv6 EUI-64 链路本地地址', eui64]
+            ]));
           } else if (type === 'source') {
-            const u = new URL(cleanUrl(form.target.value));
-            const m = await runGlobalping('http', u.hostname, ['SG'], {
-              protocol: u.protocol === 'http:' ? 'HTTP' : 'HTTPS',
-              request: { path: u.pathname || '/', query: u.search.replace(/^\?/, ''), method: 'GET' }
-            });
-            const body = m.results?.[0]?.result?.rawBody || m.results?.[0]?.result?.rawOutput || '';
-            if (!body) throw Error('未能获取到页面源码');
-            copyStore.set('source', body);
-            if (copyBtn) copyBtn.hidden = false;
-            const pre = el('pre', null, 'wb-code wb-code-tall');
-            pre.append(el('code', body.slice(0, 60000) + (body.length > 60000 ? '\n\n/* 源码超过 60KB，已截断预览，点击“复制源码”可获取完整内容 */' : '')));
-            out.replaceChildren(el('p', '已获取 ' + body.length.toLocaleString('zh-CN') + ' 字符。', 'radar-note'), pre);
+            const targetUrl = cleanUrl(form.target.value);
+            const mode = form.mode?.value || 'html';
+            if (mode === 'markdown') {
+              const res = await fetch('https://r.jina.ai/' + targetUrl, { signal: AbortSignal.timeout(20000) });
+              if (!res.ok) throw Error('Jina Reader 返回 HTTP ' + res.status);
+              const md = await res.text();
+              copyStore.set('source', md);
+              dlStore.set('source', { filename: cleanHost(targetUrl) + '.md', content: md, mime: 'text/markdown;charset=utf-8' });
+              if (copyBtn) copyBtn.hidden = false;
+              if (dlBtn) dlBtn.hidden = false;
+              const pre = el('pre', null, 'wb-code wb-code-tall');
+              pre.append(el('code', md.slice(0, 80000) + (md.length > 80000 ? '\n\n/* 内容超过 80KB，已截断预览，点击“复制内容”或“下载文件”获取完整内容 */' : '')));
+              out.replaceChildren(el('p', '已提取完整页面正文（Markdown），共 ' + md.length.toLocaleString('zh-CN') + ' 字符。', 'radar-note'), pre);
+            } else {
+              let currentUrl = new URL(targetUrl);
+              let finalRes = null;
+              const hops = [];
+              for (let hop = 0; hop < 3; hop++) {
+                const m = await runGlobalping('http', currentUrl.hostname, ['SG'], {
+                  protocol: currentUrl.protocol === 'http:' ? 'HTTP' : 'HTTPS',
+                  port: currentUrl.port ? Number(currentUrl.port) : (currentUrl.protocol === 'http:' ? 80 : 443),
+                  request: buildGpRequest(currentUrl, 'GET')
+                });
+                finalRes = m.results?.[0]?.result;
+                if (!finalRes) throw Error('探针未返回响应');
+                hops.push(currentUrl.href + ' (HTTP ' + (finalRes.statusCode ?? finalRes.status) + ')');
+                const loc = finalRes.headers?.location;
+                if (finalRes.statusCode >= 300 && finalRes.statusCode < 400 && loc) {
+                  currentUrl = new URL(Array.isArray(loc) ? loc[0] : loc, currentUrl);
+                  continue;
+                }
+                break;
+              }
+              const body = finalRes.rawBody || finalRes.rawOutput || '';
+              if (!body) throw Error('目标未返回文本源码（HTTP ' + (finalRes.statusCode ?? '未知') + '）');
+              const title = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, ' ').trim() || '—';
+              const desc = body.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)["']/i)?.[1]
+                || body.match(/<meta[^>]+content=["']([^"']+)["'][^>]*name=["']description["']/i)?.[1] || '—';
+              copyStore.set('source', body);
+              dlStore.set('source', { filename: currentUrl.hostname + '.html', content: body, mime: 'text/html;charset=utf-8' });
+              if (copyBtn) copyBtn.hidden = false;
+              if (dlBtn) dlBtn.hidden = false;
+              const pre = el('pre', null, 'wb-code wb-code-tall');
+              pre.append(el('code', body));
+              out.replaceChildren(
+                renderKv([
+                  ['最终地址', currentUrl.href],
+                  ['HTTP 状态', 'HTTP ' + (finalRes.statusCode ?? '—') + (finalRes.truncated ? '（Globalping 节点单次上限 10KB，查看全页请切“完整正文 Markdown”模式）' : '')],
+                  ['重定向链', hops.join(' → ')],
+                  ['页面标题', title],
+                  ['Meta 描述', desc],
+                  ['Content-Type / Server', [finalRes.headers?.['content-type'], finalRes.headers?.server].filter(Boolean).join(' · ') || '—']
+                ]),
+                pre
+              );
+            }
           }
         } catch (err) {
           out.replaceChildren(el('p', '执行失败：' + (err?.message || '网络或目标不可达'), 'radar-message'));
@@ -859,6 +1081,244 @@
       jwtIn.value = encUrl({ alg: 'HS256', typ: 'JWT' }) + '.' + encUrl({ sub: 'dosbat-admin', role: 'ops', iat: nowSec, exp: nowSec + 3600 }) + '.demo_signature';
       runJwtDecode();
     });
+
+    // FX Real-Time Exchange Rate (open.er-api.com)
+    let fxRates = null;
+    let fxUpdated = '';
+    const fxAmount = document.querySelector('#dev-fx-amount');
+    const fxFrom = document.querySelector('#dev-fx-from');
+    const fxTo = document.querySelector('#dev-fx-to');
+    const fxResult = document.querySelector('#dev-fx-result');
+    const fxTable = document.querySelector('#dev-fx-table');
+    async function loadFx() {
+      if (!fxResult) return;
+      try {
+        if (!fxRates) {
+          const d = await fetchJson('https://open.er-api.com/v6/latest/USD');
+          fxRates = d.rates;
+          fxUpdated = (d.time_last_update_utc || '').slice(0, 22);
+        }
+        const amt = Number(fxAmount.value || 0);
+        const f = fxFrom.value, t = fxTo.value;
+        const unitRate = fxRates[t] / fxRates[f];
+        const converted = amt * unitRate;
+        fxResult.textContent = amt.toLocaleString('zh-CN') + ' ' + f + ' = ' + converted.toLocaleString('zh-CN', { maximumFractionDigits: 4 }) + ' ' + t + '（1 ' + f + ' ≈ ' + unitRate.toFixed(4) + ' ' + t + '）';
+        const major = ['CNY', 'USD', 'EUR', 'JPY', 'HKD', 'GBP', 'SGD', 'KRW', 'TWD', 'AUD'];
+        fxTable.replaceChildren(
+          el('p', '汇率基准时间：' + (fxUpdated || '最新') + '（实时参考价）', 'radar-note'),
+          renderTable(['目标币种', '1 ' + f + ' 折合', amt + ' ' + f + ' 折合'], major.filter(c => c !== f).map(c => {
+            const r = fxRates[c] / fxRates[f];
+            return [c, r.toFixed(4), (amt * r).toLocaleString('zh-CN', { maximumFractionDigits: 2 })];
+          }))
+        );
+      } catch (e) {
+        fxResult.textContent = '实时汇率暂不可用：' + e.message;
+      }
+    }
+    document.querySelector('#dev-fx-run')?.addEventListener('click', loadFx);
+    [fxAmount, fxFrom, fxTo].forEach(n => n?.addEventListener('change', loadFx));
+    document.querySelector('#dev-fx-swap')?.addEventListener('click', () => {
+      const tmp = fxFrom.value; fxFrom.value = fxTo.value; fxTo.value = tmp; loadFx();
+    });
+    loadFx();
+
+    // Multi-Language Translation (MyMemory Free API)
+    const trFrom = document.querySelector('#dev-tr-from');
+    const trTo = document.querySelector('#dev-tr-to');
+    const trIn = document.querySelector('#dev-tr-in');
+    const trOut = document.querySelector('#dev-tr-out');
+    const trStatus = document.querySelector('#dev-tr-status');
+    document.querySelector('#dev-tr-swap')?.addEventListener('click', () => {
+      const f = trFrom.value, t = trTo.value;
+      if ([...trFrom.options].some(o => o.value === t) && [...trTo.options].some(o => o.value === f)) {
+        trFrom.value = t; trTo.value = f;
+        const txt = trIn.value; trIn.value = trOut.value; trOut.value = txt;
+      }
+    });
+    document.querySelector('#dev-tr-run')?.addEventListener('click', async () => {
+      const text = (trIn?.value || '').trim();
+      if (!text) return;
+      trStatus.textContent = '正在调用 MyMemory 翻译 API…';
+      try {
+        const chunks = text.match(/[\s\S]{1,450}/g) || [text];
+        const outParts = [];
+        for (const chunk of chunks.slice(0, 4)) {
+          const d = await fetchJson('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(chunk) + '&langpair=' + encodeURIComponent(trFrom.value + '|' + trTo.value));
+          outParts.push(d.responseData?.translatedText || '');
+        }
+        trOut.value = outParts.join('\n');
+        trStatus.textContent = '翻译完成（' + trFrom.value + ' → ' + trTo.value + '）。';
+      } catch (e) {
+        trStatus.textContent = '翻译失败：' + e.message;
+      }
+    });
+    document.querySelector('#dev-tr-copy')?.addEventListener('click', e => copyText(trOut.value, e.currentTarget));
+
+    // Chinese Holidays & Workday Calculator (Timor + Nager.Date Free APIs)
+    const holYear = document.querySelector('#dev-hol-year');
+    const holStatus = document.querySelector('#dev-hol-status');
+    const holList = document.querySelector('#dev-hol-list');
+    const holStart = document.querySelector('#dev-hol-start');
+    const holEnd = document.querySelector('#dev-hol-end');
+    const holCalcOut = document.querySelector('#dev-hol-calc-out');
+    const holCache = new Map();
+    async function fetchYearHolidays(year) {
+      if (holCache.has(year)) return holCache.get(year);
+      let map = new Map();
+      let source = '';
+      try {
+        const d = await fetchJson('https://timor.tech/api/holiday/year/' + encodeURIComponent(year));
+        if (d.code === 0 && d.holiday) {
+          for (const item of Object.values(d.holiday)) {
+            map.set(item.date, { date: item.date, name: item.name, holiday: Boolean(item.holiday) });
+          }
+          source = 'Timor 节假日 API（含调休补班）';
+        }
+      } catch {}
+      if (!map.size) {
+        const arr = await fetchJson('https://date.nager.at/api/v3/PublicHolidays/' + encodeURIComponent(year) + '/CN');
+        for (const item of arr) {
+          map.set(item.date, { date: item.date, name: item.localName || item.name, holiday: true });
+        }
+        source = 'Nager.Date 公共节假日 API';
+      }
+      const entry = { map, source };
+      holCache.set(year, entry);
+      return entry;
+    }
+    async function renderHolidays() {
+      if (!holYear || !holList) return;
+      const year = holYear.value;
+      holStatus.textContent = '正在读取 ' + year + ' 年节假日安排…';
+      try {
+        const { map, source } = await fetchYearHolidays(year);
+        const rows = [...map.values()].sort((a, b) => a.date.localeCompare(b.date))
+          .map(item => [item.date, item.name, item.holiday ? '法定休假' : '调休补班']);
+        holStatus.textContent = year + ' 年共 ' + rows.length + ' 条节假/调休记录 · 来源：' + source;
+        holList.replaceChildren(renderTable(['日期', '节日名称', '类型'], rows));
+      } catch (e) {
+        holStatus.textContent = '读取失败：' + e.message;
+      }
+    }
+    async function calcWorkdays() {
+      if (!holStart || !holEnd || !holCalcOut) return;
+      const s = Date.parse(holStart.value + 'T00:00:00Z');
+      const e = Date.parse(holEnd.value + 'T00:00:00Z');
+      if (!Number.isFinite(s) || !Number.isFinite(e) || e < s) {
+        holCalcOut.replaceChildren(el('p', '请选择合法的起止日期（结束日期需不早于开始日期）。', 'radar-message'));
+        return;
+      }
+      const y1 = new Date(s).getUTCFullYear(), y2 = new Date(e).getUTCFullYear();
+      const merged = new Map();
+      for (let y = y1; y <= Math.min(y2, y1 + 3); y++) {
+        try {
+          const { map } = await fetchYearHolidays(String(y));
+          for (const [k, v] of map) merged.set(k, v);
+        } catch {}
+      }
+      let total = 0, workdays = 0, weekends = 0, holidays = 0, makeups = 0;
+      for (let t = s; t <= e; t += 86400000) {
+        total++;
+        const dt = new Date(t);
+        const iso = dt.toISOString().slice(0, 10);
+        const dow = dt.getUTCDay();
+        const rec = merged.get(iso);
+        if (rec) {
+          if (rec.holiday) holidays++;
+          else { workdays++; makeups++; }
+        } else if (dow === 0 || dow === 6) {
+          weekends++;
+        } else {
+          workdays++;
+        }
+      }
+      holCalcOut.replaceChildren(renderKv([
+        ['统计区间', holStart.value + ' 至 ' + holEnd.value],
+        ['自然日总计', total + ' 天'],
+        ['实际工作日', workdays + ' 天（含调休补班 ' + makeups + ' 天）'],
+        ['休息日总计', (weekends + holidays) + ' 天（常规周末 ' + weekends + ' 天 + 法定节假日 ' + holidays + ' 天）']
+      ]));
+    }
+    document.querySelector('#dev-hol-load')?.addEventListener('click', renderHolidays);
+    holYear?.addEventListener('change', renderHolidays);
+    document.querySelector('#dev-hol-calc')?.addEventListener('click', calcWorkdays);
+    renderHolidays();
+    calcWorkdays();
+
+    // ShortURL (is.gd) & QR Code (QRServer)
+    const shortForm = document.querySelector('#dev-short-form');
+    const shortIn = document.querySelector('#dev-short-in');
+    const shortOut = document.querySelector('#dev-short-out');
+    shortForm?.addEventListener('submit', async event => {
+      event.preventDefault();
+      shortOut.replaceChildren(el('p', '正在生成短链接…', 'radar-message'));
+      try {
+        const d = await fetchJson('https://is.gd/create.php?format=json&url=' + encodeURIComponent(shortIn.value.trim()));
+        if (!d.shorturl) throw Error(d.errormessage || '生成失败');
+        const row = el('div', null, 'wb-pwd-row');
+        const link = el('a', d.shorturl, 'mono');
+        link.href = d.shorturl; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        const btn = el('button', '复制短链', 'radar-action');
+        btn.type = 'button';
+        btn.addEventListener('click', () => copyText(d.shorturl, btn));
+        row.append(link, btn);
+        shortOut.replaceChildren(row);
+      } catch (e) {
+        shortOut.replaceChildren(el('p', '短链生成失败：' + e.message, 'radar-message'));
+      }
+    });
+    const qrIn = document.querySelector('#dev-qr-in');
+    const qrOut = document.querySelector('#dev-qr-out');
+    function renderQr() {
+      if (!qrIn || !qrOut) return;
+      const val = qrIn.value.trim();
+      if (!val) { qrOut.replaceChildren(); return; }
+      const src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=' + encodeURIComponent(val);
+      const img = el('img');
+      img.src = src; img.alt = '二维码'; img.width = 220; img.height = 220;
+      const dl = el('a', '下载 PNG 二维码', 'radar-action');
+      dl.href = src; dl.target = '_blank'; dl.rel = 'noopener noreferrer';
+      qrOut.replaceChildren(img, dl);
+    }
+    document.querySelector('#dev-qr-run')?.addEventListener('click', renderQr);
+    renderQr();
+
+    // Text / Config Line Diff
+    const diffA = document.querySelector('#dev-diff-a');
+    const diffB = document.querySelector('#dev-diff-b');
+    const diffOut = document.querySelector('#dev-diff-out');
+    const diffStat = document.querySelector('#dev-diff-stat');
+    function runDiff() {
+      if (!diffA || !diffB || !diffOut) return;
+      const a = diffA.value.split(/\r?\n/), b = diffB.value.split(/\r?\n/);
+      const m = a.length, n = b.length;
+      if (m * n > 250000) {
+        diffStat.textContent = '文本行数过大（建议单侧不超过 500 行）。';
+        return;
+      }
+      const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      const lines = [];
+      let i = 0, j = 0, added = 0, removed = 0;
+      while (i < m && j < n) {
+        if (a[i] === b[j]) { lines.push(['same', '  ' + a[i]]); i++; j++; }
+        else if (dp[i + 1][j] >= dp[i][j + 1]) { lines.push(['del', '- ' + a[i]]); removed++; i++; }
+        else { lines.push(['add', '+ ' + b[j]]); added++; j++; }
+      }
+      while (i < m) { lines.push(['del', '- ' + a[i++]]); removed++; }
+      while (j < n) { lines.push(['add', '+ ' + b[j++]]); added++; }
+      diffStat.textContent = '新增 +' + added + ' 行 · 删除 -' + removed + ' 行';
+      diffOut.replaceChildren(...lines.map(([kind, text]) => el('div', text, 'wb-diff-line is-' + kind)));
+    }
+    document.querySelector('#dev-diff-run')?.addEventListener('click', runDiff);
+    document.querySelector('#dev-diff-swap')?.addEventListener('click', () => {
+      const tmp = diffA.value; diffA.value = diffB.value; diffB.value = tmp; runDiff();
+    });
+    runDiff();
 
     // robots.txt generator
     const rOut = document.querySelector('#dev-robots-out');

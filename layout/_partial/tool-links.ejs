@@ -2,8 +2,8 @@
 const megaTools = [
   ['今日简报','tools/','brief','btc eth sol 行情 公告 新闻 状态 简报','服务状态、热榜与工程动态速递','file','blue',''],
   ['运维计算器','tools/calc/','calc','cron raid cidr chmod 传输 耗时 子网 掩码 网络排障','Cron / RAID / CIDR 子网 / Chmod / 传输耗时','calc','emerald',''],
-  ['站长网络探测','tools/probe/','probe','whois ip dns ping traceroute 路由 http 测速 网页源码 cdn ssl 证书 子域名 站长','Whois / IP / DNS / Ping / CDN / SSL / 子域名','radar','violet','NEW'],
-  ['编码与开发','tools/dev/','dev','base64 url unicode html hex json 格式化 压缩 时间戳 aes 加密 随机密码 违禁词 jwt robots.txt','编解码 / 格式化 / 时间戳 / 密码 / 违禁词 / JWT','code','orange','NEW'],
+  ['站长网络探测','tools/probe/','probe','whois ip dns ping traceroute 路由 http 测速 网页源码 cdn ssl 证书 子域名 bgp asn 邮件 spf dmarc ptr mac 网工','Whois / IP / DNS / Ping / CDN / SSL / BGP / MAC','radar','violet','NEW'],
+  ['编码与开发','tools/dev/','dev','base64 url unicode html hex json 格式化 压缩 时间戳 aes 加密 随机密码 违禁词 jwt 汇率 翻译 节假日 短链 二维码 diff robots.txt','编解码 / 密码 / 汇率 / 翻译 / 节假日 / 短链 / Diff','code','orange','NEW'],
   ['AI 与模型','tools/ai/','ai','llm api ollama 模型 github skill clawhub 榜单','大模型能力榜、本地规格与 API 价格','sparkles','purple',''],
   ['全球比价','tools/deals/','deals','域名 云额度 chatgpt claude 价格 比价','多币种换算、云主机与域名比价','globe','amber',''],
   ['端口速查','tools/ports/','ports','port tcp udp redis ss 端口 3306 6379','常见 TCP/UDP 与敏感端口检索','plug','rose',''],
@@ -24,7 +24,11 @@ const probeSubTools = [
   ['probe:cdn','CDN 厂商检测','tools/probe/?view=cdn','cdn cloudflare fastly akamai 阿里云 腾讯云 厂商 节点','多地解析与响应头指纹识别主流 CDN 厂商','server','purple','NEW'],
   ['probe:ssl','SSL 证书查询','tools/probe/?view=ssl','ssl tls https 证书 有效期 签发机构 san 加密套件','实时检测 HTTPS 证书链、协议、到期倒计时与 CT 记录','check','emerald','NEW'],
   ['probe:subdomain','子域名查询','tools/probe/?view=subdomain','subdomain 子域名 资产 发现 certspotter hackertarget','聚合 CT 日志与公开 DNS 枚举目标子域名并导出 CSV','layers','blue','NEW'],
-  ['probe:source','查看网页源代码','tools/probe/?view=source','source html 源码 抓取 网页源代码','抓取网页源码、结构预览与一键复制','file-code','rose','']
+  ['probe:bgp','BGP / ASN 路由查询','tools/probe/?view=bgp','bgp asn 前缀 prefix ripestat 网工 自治系统 whois','RIPEstat 公共 API 查询 ASN、BGP 宣告前缀与网段归属','network','indigo','NEW'],
+  ['probe:mailsec','邮件安全 DNS 体检','tools/probe/?view=mailsec','spf dmarc mx caa 邮件 安全 dns 体检 评分','Cloudflare DoH 一次检测 MX/SPF/DMARC/CAA 并打分','check','emerald','NEW'],
+  ['probe:rdns','PTR 反向解析','tools/probe/?view=rdns','ptr rdns 反向解析 in-addr.arpa ip6.arpa 归属','自动生成反向域并交叉验证 PTR 主机名与 BGP ASN','radar','cyan','NEW'],
+  ['probe:mac','MAC 厂商与格式转换','tools/probe/?view=mac','mac oui 厂商 cisco 思科 华为 h3c eui-64 网工','主流交换机 OUI 厂商识别、思科/华为格式互转与 EUI-64','server','amber','NEW'],
+  ['probe:source','查看网页源代码','tools/probe/?view=source','source html 源码 markdown jina 抓取 网页源代码','支持原始 HTML 源码抓取与 Jina Reader 完整正文提取','file-code','rose','']
 ];
 const devSubTools = [
   ['dev:encode','编码转换','tools/dev/?view=encode','unicode base64 url html hex 编码 解码','Unicode / Base64 / URL / HTML / Hex 互转','code','orange',''],
@@ -34,6 +38,11 @@ const devSubTools = [
   ['dev:password','随机密码生成器','tools/dev/?view=password','password 密码 随机 强密码 熵值 生成器','浏览器 CSPRNG 生成强密码、批量导出与强度评估','wrench','violet','NEW'],
   ['dev:sensitive','违禁词查询','tools/dev/?view=sensitive','违禁词 敏感词 极限词 广告法 合规 检测','本地识别广告法极限词、诱导词与高危表述并高亮提示','info','rose','NEW'],
   ['dev:jwt','JWT 令牌解析','tools/dev/?view=jwt','jwt token header payload base64 过期 校验','本地解码 JWT Header/Payload 并检查过期时间','tag','indigo','NEW'],
+  ['dev:fx','实时汇率换算','tools/dev/?view=fx','汇率 换算 美元 人民币 欧元 日元 fx currency','Open ExchangeRate 实时多币种汇率换算表','globe','emerald','NEW'],
+  ['dev:translate','中英多语翻译','tools/dev/?view=translate','翻译 translate 英语 中文 日语 日志 文档','MyMemory 免费公共 API，快速翻译报错日志与文档','sparkles','blue','NEW'],
+  ['dev:holiday','节假日与工期计算','tools/dev/?view=holiday','节假日 调休 补班 工作日 工期 排期 日历','中国法定节假日与调休补班查询 + 实际工作日计算','calendar-clock','teal','NEW'],
+  ['dev:shorturl','短链与二维码','tools/dev/?view=shorturl','短链接 shorturl is.gd 二维码 qrcode wifi','is.gd 免费永久短链 + QRServer 高清 PNG 二维码生成','bolt','amber','NEW'],
+  ['dev:diff','配置与文本对比','tools/dev/?view=diff','diff 对比 配置 nginx 交换机 差异','本地逐行对比 Nginx/交换机配置变更差异','list','violet','NEW'],
   ['dev:robots','robots.txt 生成','tools/dev/?view=robots','robots.txt seo 蜘蛛 爬虫 生成器','可视化勾选常见蜘蛛与路径规则生成','scroll','blue','']
 ];
 const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
@@ -64,7 +73,7 @@ const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
   </section>
   <section class="tool-menu-group" aria-label="站长网络探测直达">
     <div class="tool-overview-head">
-      <h2 class="tool-menu-heading"><span class="tool-heading-icon" data-tool-tone="violet"><%- ds_icon('radar') %></span>站长网络探测直达 <small>(14)</small></h2>
+      <h2 class="tool-menu-heading"><span class="tool-heading-icon" data-tool-tone="violet"><%- ds_icon('radar') %></span>站长与网工探测直达 <small>(18)</small></h2>
       <a class="tool-overview-enter" href="<%= url_for('tools/probe/') %>">进入工作台 →</a>
     </div>
     <div class="tool-overview-grid">
@@ -81,7 +90,7 @@ const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
   </section>
   <section class="tool-menu-group" aria-label="编码与开发直达">
     <div class="tool-overview-head">
-      <h2 class="tool-menu-heading"><span class="tool-heading-icon" data-tool-tone="orange"><%- ds_icon('code') %></span>编码与开发直达 <small>(8)</small></h2>
+      <h2 class="tool-menu-heading"><span class="tool-heading-icon" data-tool-tone="orange"><%- ds_icon('code') %></span>编码与日常工作直达 <small>(13)</small></h2>
       <a class="tool-overview-enter" href="<%= url_for('tools/dev/') %>">进入工作台 →</a>
     </div>
     <div class="tool-overview-grid">

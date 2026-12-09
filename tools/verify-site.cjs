@@ -33,8 +33,8 @@ const radarPages = {
  'tools/lifecycle/index.html':['systems','eol','patches','ops','notices'],
  'tools/ai/index.html':['rank','models','benchmarks','local-models','ai-tools','skills'],
  'tools/deals/index.html':['prices','cloud','domains','hardware'],
- 'tools/probe/index.html':['whois','whois-batch','ip','ip-batch','http','http-batch','dns','ping','traceroute','speedtest','cdn','ssl','subdomain','source'],
- 'tools/dev/index.html':['encode','minify','timestamp','crypto','password','sensitive','jwt','robots'],
+ 'tools/probe/index.html':['whois','whois-batch','ip','ip-batch','http','http-batch','dns','ping','traceroute','speedtest','cdn','ssl','subdomain','bgp','mailsec','rdns','mac','source'],
+ 'tools/dev/index.html':['encode','minify','timestamp','crypto','password','sensitive','jwt','fx','translate','holiday','shorturl','diff','robots'],
  'favorites/software/index.html':['cli','alternatives']
 };
 for (const [file,expected] of Object.entries(radarPages)) {
