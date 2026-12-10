@@ -7,13 +7,7 @@
    const homeTools=[
      ['今日简报','tools/','服务状态、热榜与工程动态速递','file','blue'],
      ['运维计算器','tools/calc/','Cron / RAID / CIDR 子网 / Chmod / 传输耗时','calc','emerald'],
-     ['站长网络探测','tools/probe/','Whois / IP / DNS / Ping / CDN / SSL / BGP / MAC','radar','violet'],
-     ['编码与开发','tools/dev/','编解码 / 密码 / 汇率 / 翻译 / 节假日 / 短链 / Diff','code','orange'],
-     ['AI 与模型','tools/ai/','大模型榜单、规格与 API 价格','sparkles','purple'],
-     ['全球比价','tools/deals/','多币种换算、云主机与域名比价','globe','amber'],
-     ['端口速查','tools/ports/','常见 TCP/UDP 与敏感端口检索','plug','rose'],
-     ['镜像连通性','tools/net/','镜像源 HTTP 探测与耗时对比','gauge','indigo'],
-     ['版本与生命周期','tools/lifecycle/','OS / K8s / DB 主流版本 EOL 速查','calendar-clock','teal']
+     ['站长网络探测','tools/probe/','Whois / IP / DNS / Ping / CDN / SSL / BGP / MAC','radar','violet']
    ]; %>
 <div class="home-first-screen <%= cfg.hero.enable===false?'hero-disabled':'' %>"><% if(cfg.hero.enable!==false){ %><section class="hero <%= cfg.motd.enable===false?'motd-disabled':'' %>"><div><p class="eyebrow">DOSBAT / ENGINEERING NOTES</p><h1><% if(splitMatch){ %><span class="hero-title-main"><%= splitMatch[1] %></span><span class="hero-title-accent"><%= splitMatch[2] %></span><% }else{ %><%= rawHeroTitle %><% } %></h1><p class="intro"><%= theme.intro %></p><div class="hero-actions"><% if(cfg.hero.search!==false){ %><button class="hero-search js-only" data-search><%- ds_icon('search') %><span>搜索文章、文档、命令或问题…</span><strong>搜索</strong></button><% } %><% if(hasRadar){ %><a class="hero-briefing" href="<%= url_for('tools/') %>"><%- ds_icon('file') %><span>今日简报</span></a><% } %><% if(hasFavorites){ %><a class="hero-favorites" href="<%= url_for('favorites/') %>"><%- ds_icon('bookmark') %><span>收藏</span></a><% } %></div><div class="tags"><span class="muted">常用关键词</span><% ds_tags().slice(0,Math.max(0,Number(cfg.hero.hot_tags)||0)).forEach(t=>{ %><a class="tag" data-tone="<%= ds_tag_tone(t.name) %>" href="<%- url_for(t.path) %>"><%- ds_icon('tag') %><%= t.name %></a><% }); %></div></div><%- partial('_partial/motd') %></section><% } %><section class="section" id="home-domains" data-page-toc="领域探索"><div class="section-title"><h2><%- ds_icon('layers') %>领域探索</h2></div><div class="domain-grid"><% ds_domains().forEach(d=>{ %><a class="domain" href="<%- url_for(d.path) %>"><span class="tile-icon domain-logo" data-icon="<%= d.icon %>"><%- ds_icon(d.icon) %></span><span><b><%= d.name %></b><small><%= d.description %></small></span></a><% }); %></div></section></div>
 <%- partial('_partial/home-manuals') %>
@@ -24,7 +18,7 @@
       <h2><span class="home-toolbox-icon"><%- ds_icon('wrench') %></span>工程师工具箱</h2>
       <p class="home-toolbox-sub">9 款在线工程工具，覆盖日常计算、实时简报、网络探测与开发编解码</p>
     </div>
-    <a class="text-btn" href="<%- url_for('tools/all/') %>">全部工具 <%- ds_icon('chevron') %></a>
+    <a class="chip home-manuals-more" href="<%- url_for('tools/all/') %>" aria-label="更多工具">更多<%- ds_icon('chevron') %></a>
   </div>
   <div class="home-toolbox-grid">
     <% homeTools.forEach(([tName,tPath,tDesc,tIcon,tTone])=>{ %>
