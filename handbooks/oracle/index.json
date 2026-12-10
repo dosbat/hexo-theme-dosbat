@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "architecture",
+    "title": "SGA/PGA 内存架构、后台进程与物理存储结构",
+    "description": "拆解 Oracle 实例与数据库的分离模型、SGA/PGA 核心内存组件（Buffer Cache、Shared Pool、Redo Log Buffer）、DBWn/LGWR/CKPT/SMON/PMON/ARCn 后台进程协同以及控制文件、数据文件与联机重做日志的物理映射。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/memory-architecture.html"
+  },
+  {
+    "slug": "cdb-pdb",
+    "title": "多租户架构（CDB/PDB）生命周期管理与资源隔离",
+    "description": "覆盖 Oracle 19c/21c/23ai 多租户容器架构（CDB$ROOT、PDB$SEED、用户 PDB）、本地/公共用户权限边界、在线热克隆与拔插迁移（Unplug/Plug）、PDB 快照及 Resource Manager（DBRM）CPU/IOPS 隔离实战。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/multi/introduction-to-the-multitenant-architecture.html"
+  },
+  {
+    "slug": "indexes-optimizer",
+    "title": "B-Tree/Bitmap/函数索引、CBO 优化器与统计信息治理",
+    "description": "深入 B-Tree、Bitmap、反向键与函数索引的适用边界与行锁陷阱、基于成本的优化器（CBO）基数与直方图估算原理、DBMS_STATS 增量统计信息收集、绑定变量窥探（ACS）及 SPM 执行计划基线锁定。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/tgsql/query-optimizer-concepts.html"
+  },
+  {
+    "slug": "mvcc-undo-locks",
+    "title": "MVCC 读一致性、Undo 表空间、行锁与死锁（ORA-00060）",
+    "description": "剖析 Oracle 基于 SCN 与 Undo 块的 CR 块多版本读一致性实现、UNDO_RETENTION 与 RETENTION GUARANTEE 机制、TX/TM 队列锁与无索引外键引发的全表锁、死锁追踪文件解读及 ORA-01555 根治方案。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html"
+  },
+  {
+    "slug": "sql-tuning-awr",
+    "title": "执行计划解读、AWR/ASH/ADDM 性能剖析与慢 SQL 调优",
+    "description": "详解 DBMS_XPLAN.DISPLAY_CURSOR 真实行对比（E-Rows vs A-Rows）、Hash/Nested Loops/Sort Merge 连接择优、AWR/ASH/ADDM 报告核心指标定位、SQL Tuning Advisor 与 SQL Profile/Patch 线上无侵入止血。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/tgsql/generating-and-displaying-execution-plans.html"
+  },
+  {
+    "slug": "monitoring",
+    "title": "V$/DBA 视图巡检、等待事件（Wait Events）与告警基线",
+    "description": "梳理 V$SESSION、V$ACTIVE_SESSION_HISTORY、V$SYSTEM_EVENT、DBA_TABLESPACE_USAGE_METRICS 等核心巡检 SQL，深度解读 db file sequential/scattered read、log file sync、enq: TX 等典型等待事件与分级告警阈值。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/about-dynamic-performance-views.html"
+  },
+  {
+    "slug": "dataguard",
+    "title": "Active Data Guard 容灾架构、Switchover/Failover 与延迟排查",
+    "description": "解析物理备库 MRP 实时日志应用、最大保护/最大可用/最大性能三种保护模式、ADG 实时只读查询与 DML 重定向、DGMGRL Broker 零丢失 Switchover/Failover、FSFO 自动故障切换及传输/应用延迟排查。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/oracle-data-guard-concepts.html"
+  },
+  {
+    "slug": "rac-cluster",
+    "title": "Oracle RAC 多节点集群、ASM 存储与 Cache Fusion 调优",
+    "description": "拆解 Grid Infrastructure（OCR、Voting Disk、SCAN IP、VIP）、ASM 磁盘组冗余与 AU 条带化、全局缓存服务 GCS/GES 与 Cache Fusion（gc cr/current 块传输）、srvctl/crsctl 运维及脑裂驱逐排障。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/introduction-to-oracle-rac.html"
+  },
+  {
+    "slug": "rman-backup",
+    "title": "RMAN 全量/增量热备、归档日志治理与 PITR 时间点恢复",
+    "description": "构建生产级 RMAN Level 0/1 增量备份与块变更追踪（BCT）、FRA 快速恢复区与归档日志清理策略、备份加密与交叉校验、完全/不完全恢复（PITR）、PDB 级单库恢复及闪回数据库（Flashback）秒级回退。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/introduction-backup-recovery.html"
+  },
+  {
+    "slug": "partition-tablespace",
+    "title": "分区表治理、表空间扩容、在线重定义与高水位线回收",
+    "description": "落地范围/间隔/哈希/组合分区与本地索引（Local Index）治理规范、Bigfile/Smallfile 表空间与 TEMP/UNDO 扩容、DBMS_REDEFINITION 与 MOVE ONLINE 无锁重组、高水位线（HWM）碎片收缩与 LOB 段优化。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/vldbg/partition-concepts.html"
+  },
+  {
+    "slug": "parameters-security",
+    "title": "生产 SPFILE 核心参数调优、Profile 安全基线与审计",
+    "description": "提供 32C/128G 生产库 SPFILE 与 Linux HugePages/内核参数基线清单，详解 ASMM 与 AMM 抉择、Profile 密码复杂度与会话资源限制、最小权限角色分离、TDE 透明加密与统一审计（Unified Auditing）。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/introduction-to-oracle-database-security.html"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "高频 ORA 报错速查与生产应急排障 SOP",
+    "description": "提供 ORA-01555、ORA-00060、ORA-01653、ORA-04031、ORA-00257、ORA-12514/12541、ORA-00020、ORA-00600 八大生产高频致命报错的根因定位、一分钟止血命令与长期根治 checklist。",
+    "source": "https://docs.oracle.com/en/database/oracle/oracle-database/19/errmg/ORA-00000.html"
+  }
+]

@@ -6,8 +6,9 @@
    const hasFavorites=(theme.nav||[]).some(item=>item.path==='favorites/');
    const homeTools=[
      ['今日简报','tools/','服务状态、热榜与工程动态速递','file','blue'],
-     ['网络诊断','tools/calc/?view=cidr','CIDR 子网计算与排障命令构建','activity','cyan'],
-     ['运维计算器','tools/calc/','Cron / RAID / Chmod / 传输耗时','calc','emerald'],
+     ['运维计算器','tools/calc/','Cron / RAID / CIDR 子网 / Chmod / 传输耗时','calc','emerald'],
+     ['站长网络探测','tools/probe/','Whois / IP / DNS / Ping / CDN / SSL / BGP / MAC','radar','violet'],
+     ['编码与开发','tools/dev/','编解码 / 密码 / 汇率 / 翻译 / 节假日 / 短链 / Diff','code','orange'],
      ['AI 与模型','tools/ai/','大模型榜单、规格与 API 价格','sparkles','purple'],
      ['全球比价','tools/deals/','多币种换算、云主机与域名比价','globe','amber'],
      ['端口速查','tools/ports/','常见 TCP/UDP 与敏感端口检索','plug','rose'],
@@ -21,7 +22,7 @@
   <div class="section-title home-toolbox-head">
     <div>
       <h2><span class="home-toolbox-icon"><%- ds_icon('wrench') %></span>工程师工具箱</h2>
-      <p class="home-toolbox-sub">8 款在线工程工具，覆盖日常计算、实时简报与网络排障</p>
+      <p class="home-toolbox-sub">9 款在线工程工具，覆盖日常计算、实时简报、网络探测与开发编解码</p>
     </div>
     <a class="text-btn" href="<%- url_for('tools/all/') %>">全部工具 <%- ds_icon('chevron') %></a>
   </div>

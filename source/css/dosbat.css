@@ -942,6 +942,10 @@ body[data-search-enabled="false"] [data-search]{display:none!important}.home-fir
 .handbook-heading[data-handbook="huawei"] { --handbook-accent: #cf0a2c; }
 .handbook-heading[data-handbook="h3c"] { --handbook-accent: #005bac; }
 .handbook-heading[data-handbook="ruijie"] { --handbook-accent: #e11d48; }
+.handbook-heading[data-handbook="cisco"] { --handbook-accent: #049fd9; }
+.handbook-heading[data-handbook="postgresql"] { --handbook-accent: #336791; }
+.handbook-heading[data-handbook="oracle"] { --handbook-accent: #f80000; }
+.handbook-heading[data-handbook="sqlserver"] { --handbook-accent: #cc2927; }
 .handbook-heading-art {
   position: absolute;
   inset: 0 0 0 auto;
@@ -2564,29 +2568,63 @@ header.top {
   margin: 0;
 }
 .about-kpi {
+  display: block;
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--bg);
+  text-decoration: none;
+  transition: border-color .16s, background-color .16s, transform .16s, box-shadow .16s;
+}
+.about-kpi-link:hover,
+.about-kpi-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--surface);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -12px rgba(15, 23, 42, .24);
 }
 .dark .about-kpi {
   background: rgba(15, 23, 42, .65);
   border-color: #1e293b;
 }
-.about-kpi dt {
+.dark .about-kpi-link:hover,
+.dark .about-kpi-link:focus-visible {
+  background: rgba(30, 41, 59, .85);
+  border-color: #3b82f6;
+}
+.about-kpi dt,
+.about-kpi-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   color: var(--muted);
   font-size: 12px;
   margin-bottom: 6px;
 }
-.about-kpi dd {
+.about-kpi-link .about-kpi-label::after {
+  content: "→";
+  opacity: .45;
+  transition: opacity .15s, transform .15s;
+}
+.about-kpi-link:hover .about-kpi-label::after {
+  opacity: 1;
+  transform: translateX(2px);
+  color: var(--accent);
+}
+.about-kpi dd,
+.about-kpi-value {
+  display: block;
   margin: 0;
   font: 800 22px/1.2 var(--mono);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.about-kpi dd.kpi-emerald { color: #10b981; }
-.about-kpi dd.kpi-blue { color: #3b82f6; }
-.dark .about-kpi dd.kpi-blue { color: #60a5fa; }
+.about-kpi dd.kpi-emerald,
+.about-kpi-value.kpi-emerald { color: #10b981; }
+.about-kpi dd.kpi-blue,
+.about-kpi-value.kpi-blue { color: #3b82f6; }
+.dark .about-kpi dd.kpi-blue,
+.dark .about-kpi-value.kpi-blue { color: #60a5fa; }
 .about-disclaimer {
   margin: 26px 0 4px;
   padding: 14px 18px;
@@ -3052,7 +3090,7 @@ header.top {
 }
 .home-toolbox-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 .home-tool-card {
@@ -3098,6 +3136,8 @@ header.top {
 .home-tool-icon[data-tool-tone="rose"] { --tool-icon-color: #f43f5e; }
 .home-tool-icon[data-tool-tone="indigo"] { --tool-icon-color: #6366f1; }
 .home-tool-icon[data-tool-tone="teal"] { --tool-icon-color: #14b8a6; }
+.home-tool-icon[data-tool-tone="violet"] { --tool-icon-color: #8b5cf6; }
+.home-tool-icon[data-tool-tone="orange"] { --tool-icon-color: #f97316; }
 .home-tool-copy {
   min-width: 0;
   display: grid;

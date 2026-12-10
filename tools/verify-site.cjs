@@ -171,7 +171,7 @@ const homeManuals=home.match(/<section class="section home-manuals"[\s\S]*?<\/se
 assert(homeManuals?.includes('常用手册')&&homeManuals.includes('href="/manuals/" aria-label="更多手册"'));
 assert.deepEqual([...homeManuals.matchAll(/class="doc doc-cat" href="\/manuals\/#cat-(\w+)"/g)].map(match=>match[1]),['network','ops','database','languages']);
 assert.equal((homeManuals.match(/class="tile-icon handbook-cat-icon"/g)||[]).length,4);
-assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,14);
+assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,18);
 assert(!homeManuals.includes('class="doc-foot"'),'Homepage handbook cards omit the footer');
 assert(!read('manuals/index.html').includes('长期维护的文档'));
 assert(read('manuals/index.html').includes('来自全部文章'));
@@ -208,7 +208,7 @@ for(const doc of kubernetesDocs){
 }
 assert(read('manuals/kubernetes/deployment/index.html').includes('<pre>'));
 let languageChapters=0;
-for (const kind of ['python','shell','go','rust','mysql','redis','mongodb','huawei','h3c','ruijie']) {
+for (const kind of ['python','shell','go','rust','mysql','postgresql','oracle','sqlserver','redis','mongodb','huawei','h3c','ruijie','cisco']) {
  const base='manuals/'+kind+'/';
  const chapters=require('../handbooks/'+kind+'/index.json');
  languageChapters+=chapters.length;
@@ -231,7 +231,11 @@ for (const svg of [
  'mongodb-replica-set.svg','mongodb-sharded-cluster.svg','mongodb-wiredtiger-flow.svg',
  'huawei-mlag-campus.svg','huawei-usg-security-flow.svg','huawei-troubleshooting-flow.svg',
  'h3c-irf-mad.svg','h3c-secpath-flow.svg','h3c-troubleshooting-flow.svg',
- 'ruijie-vsu-campus.svg','ruijie-wall-flow.svg','ruijie-troubleshooting-flow.svg'
+ 'ruijie-vsu-campus.svg','ruijie-wall-flow.svg','ruijie-troubleshooting-flow.svg',
+ 'cisco-vpc-ha.svg','cisco-asa-packet-flow.svg','cisco-troubleshooting-flow.svg',
+ 'oracle-architecture.svg','oracle-dataguard-rac.svg','oracle-rman-recovery.svg',
+ 'sqlserver-architecture.svg','sqlserver-alwayson-ag.svg','sqlserver-backup-chain.svg',
+ 'pg-architecture-mvcc.svg','pg-ha-patroni.svg','pg-backup-pitr.svg'
 ]) {
  assert(read('manual-assets/diagrams/'+svg).includes('<svg'),svg+' is generated');
 }

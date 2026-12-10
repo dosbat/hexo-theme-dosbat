@@ -112,6 +112,42 @@ const manuals = [
     docsUrl: 'https://www.ruijie.com.cn/fw/wd/',
     sourceName: '锐捷网络文档中心',
     entries: require('../handbooks/ruijie/index.json')
+  },
+  {
+    id: 'cisco',
+    title: '思科网络手册',
+    summary: '思科 IOS-XE / NX-OS 路由交换、EIGRP/OSPF/BGP、vPC/SVL、ASA/FTD 防火墙与高频排错。',
+    intro: '面向企业园区与数据中心实战，详述 IOS-XE 与 NX-OS CLI 基线、EtherChannel/Rapid-PVST+、IP SLA/EIGRP/OSPF/BGP/VRF、StackWise Virtual 与 Nexus vPC 架构图、ASA/FTD packet-tracer 与高频 Syslog 排障 SOP。',
+    docsUrl: 'https://www.cisco.com/c/en/us/support/index.html',
+    sourceName: 'Cisco 官方技术文档',
+    entries: require('../handbooks/cisco/index.json')
+  },
+  {
+    id: 'postgresql',
+    title: 'PostgreSQL 手册',
+    summary: 'PostgreSQL 15/16/17 架构、MVCC/Vacuum 治理、GIN/BRIN 索引、Patroni 高可用与 pgBackRest PITR。',
+    intro: '面向生产 DBA 与后端工程实战，系统拆解 Shared Buffers/WAL/Checkpoint、MVCC 表膨胀与防 XID 回卷、EXPLAIN BUFFERS 慢查调优、Patroni + etcd + PgBouncer 高可用架构图与高频排障 SOP。',
+    docsUrl: 'https://www.postgresql.org/docs/current/',
+    sourceName: 'PostgreSQL 官方文档',
+    entries: require('../handbooks/postgresql/index.json')
+  },
+  {
+    id: 'oracle',
+    title: 'Oracle 手册',
+    summary: 'Oracle 19c/21c/23ai SGA/PGA 架构、CDB/PDB、AWR/ASH 调优、ADG/RAC 高可用与 RMAN 备份恢复。',
+    intro: '深入企业级 Oracle 生产运维，涵盖内存与后台进程架构图、Undo 读一致性与 ORA-00060 死锁剖析、AWR/ASH 等待事件治理、Active Data Guard 与 RAC 集群、RMAN PITR 及高频 ORA 报错排障 SOP。',
+    docsUrl: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/',
+    sourceName: 'Oracle 官方文档',
+    entries: require('../handbooks/oracle/index.json')
+  },
+  {
+    id: 'sqlserver',
+    title: 'SQL Server 手册',
+    summary: 'SQL Server 2019/2022 存储引擎、TempDB、聚集索引、RCSI 锁机制、Always On AG 与日志备份链。',
+    intro: '聚焦生产 SQL Server DBA 实战，系统覆盖 Buffer Pool/WAL/TempDB 架构图、参数嗅探与 Query Store、DMV/Wait Stats 监控、Always On 可用性组架构、全量/差异/日志备份链 PITR 及 Error 9002/1205/823 排障 SOP。',
+    docsUrl: 'https://learn.microsoft.com/en-us/sql/sql-server/',
+    sourceName: 'Microsoft SQL Server 文档',
+    entries: require('../handbooks/sqlserver/index.json')
   }
 ];
 

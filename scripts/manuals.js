@@ -13,6 +13,10 @@ const handbookCatalog = {
     id: 'ruijie', title: '锐捷网络手册', logo: 'ruijie.svg', tone: 'warning', path: 'manuals/ruijie/',
     description: 'RGOS 路由交换、VSU/RLDP、NFPP/RG-WALL 防火墙与排错。', icon: 'network', menuTone: 'orange'
   },
+  cisco: {
+    id: 'cisco', title: '思科网络手册', logo: 'cisco.svg', tone: 'info', path: 'manuals/cisco/',
+    description: 'IOS-XE/NX-OS 路由交换、vPC/SVL、ASA/FTD 防火墙与排错。', icon: 'network', menuTone: 'cyan'
+  },
   docker: {
     id: 'docker', title: 'Docker 手册', logo: 'docker.svg', tone: 'info', path: 'manuals/docker/',
     description: '镜像构建、容器运行、网络与 Compose。', size: require('../handbooks/docker-official.json').length + ' 篇', icon: 'box', menuTone: 'blue'
@@ -53,6 +57,18 @@ const handbookCatalog = {
     id: 'mongodb', title: 'MongoDB 手册', logo: 'mongodb.svg', tone: 'success', path: 'manuals/mongodb/',
     description: 'WiredTiger 监控、慢查询剖析、副本集、分片集群与 Oplog 恢复。', icon: 'layers', menuTone: 'emerald'
   },
+  postgresql: {
+    id: 'postgresql', title: 'PostgreSQL 手册', logo: 'postgresql.svg', tone: 'info', path: 'manuals/postgresql/',
+    description: 'MVCC 与 Vacuum 防膨胀、GIN/BRIN 索引、Patroni 高可用与 PITR 恢复。', icon: 'database', menuTone: 'blue'
+  },
+  oracle: {
+    id: 'oracle', title: 'Oracle 手册', logo: 'oracle.svg', tone: 'danger', path: 'manuals/oracle/',
+    description: 'SGA/PGA、CDB/PDB、AWR 调优、ADG/RAC 高可用与 RMAN 恢复。', icon: 'database', menuTone: 'rose'
+  },
+  sqlserver: {
+    id: 'sqlserver', title: 'SQL Server 手册', logo: 'sqlserver.svg', tone: 'warning', path: 'manuals/sqlserver/',
+    description: '聚集索引、RCSI 锁诊断、Query Store、Always On AG 与日志备份链。', icon: 'database', menuTone: 'orange'
+  },
   technical: {
     id: 'technical', title: '技术速查', logo: 'quickreference.svg', tone: 'secondary', path: 'manuals/technical/',
     description: '开发工具、常见配置与快捷键。', size: require('../handbooks/technical.json').length + ' 份速查', icon: 'tag', menuTone: 'purple'
@@ -63,10 +79,10 @@ const handbookGroups = [
   {
     id: 'network',
     name: '网络设备与安全',
-    description: '华为 VRP、华三 Comware 与锐捷 RGOS 路由交换、高可用、防火墙及故障排错。',
+    description: '华为 VRP、华三 Comware、锐捷 RGOS 与思科 IOS-XE/NX-OS 路由交换、高可用、防火墙及故障排错。',
     icon: 'network',
     tone: 'rose',
-    keys: ['huawei', 'h3c', 'ruijie']
+    keys: ['huawei', 'h3c', 'ruijie', 'cisco']
   },
   {
     id: 'ops',
@@ -79,10 +95,10 @@ const handbookGroups = [
   {
     id: 'database',
     name: '数据库与缓存',
-    description: 'MySQL、Redis 与 MongoDB 生产高可用、慢查询治理、监控与容灾备份。',
+    description: 'MySQL、PostgreSQL、Oracle、SQL Server、Redis 与 MongoDB 生产高可用、慢查治理与容灾备份。',
     icon: 'layers',
     tone: 'emerald',
-    keys: ['mysql', 'redis', 'mongodb']
+    keys: ['mysql', 'postgresql', 'oracle', 'sqlserver', 'redis', 'mongodb']
   },
   {
     id: 'languages',

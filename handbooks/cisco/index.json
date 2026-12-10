@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "cli-basics",
+    "title": "IOS-XE / NX-OS CLI 视图、SSH/AAA 基线与配置回滚",
+    "description": "厘清 Cisco IOS-XE（Catalyst 9000）与 NX-OS（Nexus 9000）CLI 层级、配置归档与原子回滚（configure replace、archive、reload in、checkpoint/rollback）、SSHv2/AAA/TACACS+ 基线与 RBAC 角色权限。",
+    "source": "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/fundamentals/configuration/xe-17/cf-xe-17-book.html"
+  },
+  {
+    "slug": "vlan-switching",
+    "title": "VLAN、EtherChannel 聚合、Rapid-PVST+/MST 与防环",
+    "description": "掌握 Access/Trunk/Native VLAN 规范、LACP/PAgP EtherChannel 负载均衡与聚合排错，以及 Rapid-PVST+/MST 生成树调优、PortFast/BPDU Guard/Root Guard、UDLD、Errdisable 自动恢复与风暴抑制。",
+    "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/lyr2/b_179_lyr2_9300_cg.html"
+  },
+  {
+    "slug": "routing-static-ospf",
+    "title": "静态路由、IP SLA/Track、PBR、EIGRP 与 OSPF 实战",
+    "description": "落地浮动静态路由联动 IP SLA 与 Enhanced Object Tracking、基于 route-map 的 PBR 策略路由分流、EIGRP Named Mode 与 Feasible Successor 毫秒切换，以及 OSPF 多区域/Stub/NSSA 精简与 BFD 加速收敛。",
+    "source": "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_ospf/configuration/xe-17/iro-xe-17-book.html"
+  },
+  {
+    "slug": "bgp-vrf-mpls",
+    "title": "BGP 选路调优、VRF-Lite、MPLS L3VPN 与 EVPN",
+    "description": "逐条拆解思科 BGP 选路原则（Weight/Local-Pref/AS-Path/MED）、Route-Reflector 反射防环与前缀过滤、VRF-Lite 与 MP-BGP Route-Target 跨域互访，以及数据中心 Nexus VXLAN BGP EVPN 分布式网关架构。",
+    "source": "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_bgp/configuration/xe-17/irg-xe-17-book.html"
+  },
+  {
+    "slug": "ha-stackwise-vpc",
+    "title": "StackWise Virtual、Nexus vPC 双活与 HSRP 高可用",
+    "description": "对比 Catalyst 9000 StackWise Virtual（SVL + DAD）与 Nexus vPC 跨框双活架构，详解 vPC Peer-Link、Peer-Keepalive、Orphan Port 与 Type-1/Type-2 一致性巡检，以及 HSRP + Track 网关冗余实战。",
+    "source": "https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus9000/sw/93x/interfaces/configuration/guide/b-cisco-nexus-9000-nx-os-interfaces-configuration-guide-93x/b-cisco-nexus-9000-nx-os-interfaces-configuration-guide-93x_chapter_01000.html"
+  },
+  {
+    "slug": "firewall-asa-ftd",
+    "title": "ASA / FTD 防火墙安全级别、ACL、MPF 与 Failover 双机",
+    "description": "深入思科 ASA 与 FTD（Lina + Snort）报文处理流水线、Security-Level 域间模型、Object-Group 精细化 ACL、MPF（class-map/policy-map）应用层检测、Active/Standby Failover 双机热备与 packet-tracer 排障。",
+    "source": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa916/configuration/firewall/asa-916-firewall-config.html"
+  },
+  {
+    "slug": "nat-vpn",
+    "title": "ASA/IOS-XE Twice NAT、DMVPN、IPsec IKEv2 与 AnyConnect VPN",
+    "description": "梳理 ASA Auto NAT 与 Twice NAT 优先级顺序（含 Identity NAT 豁免与 Hairpin 回流）、IOS-XE IKEv2 Route-Based VTI 专线隧道、DMVPN Phase 3 NHRP 动态分支互联与 AnyConnect / Secure Client SSL VPN 部署。",
+    "source": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa916/configuration/firewall/asa-916-firewall-config/nat-reference.html"
+  },
+  {
+    "slug": "acl-qos-security",
+    "title": "扩展 ACL、MQC QoS 调度与园区二层安全加固",
+    "description": "掌握标准/扩展/命名 ACL 精确匹配与日志审计、MQC 三段式 QoS（class-map/policy-map）LLQ 语音低延迟队列与 CBWFQ/Policing 限速，以及 DHCP Snooping、DAI、IP Source Guard、Port-Security 与 CoPP 加固。",
+    "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/sec/b_179_sec_9300_cg.html"
+  },
+  {
+    "slug": "wlan-wlc-ap",
+    "title": "Catalyst 9800 WLC 与 CAPWAP AP 无线组网实战",
+    "description": "解析 Catalyst 9800（IOS-XE）Policy/Site/RF Tag 三标签配置模型、DHCP Option 43 跨三层 CAPWAP 发现、FlexConnect 本地转发分支架构、802.1X/WPA3-Enterprise 认证及 AP 上线排障命令。",
+    "source": "https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/17-9/config-guide/b_wl_17_9_cg.html"
+  },
+  {
+    "slug": "troubleshooting-errors",
+    "title": "IOS-XE / NX-OS / ASA 高频报错日志速查与排障 SOP",
+    "description": "沉淀思科一线高频 syslog 报错处置矩阵与分层排障 SOP，覆盖 ERR_DISABLE、OSPF/BGP 断连、光模块 DOM 诊断、vPC 挂起、ASA 106023 拦截与 packet-tracer、CPU 冲高及 SPAN/ERSPAN/EPC 抓包留证。",
+    "source": "https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-xe-17/216091-troubleshoot-common-cisco-ios-xe-and-nx.html"
+  }
+]

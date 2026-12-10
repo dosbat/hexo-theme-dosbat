@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "architecture",
+    "title": "多进程架构、Shared Buffers、WAL 预写日志与 Checkpoint 刷脏",
+    "description": "拆解 PostgreSQL 多进程模型、Shared Buffers 双重缓存与时钟扫描、WAL 预写日志及全页写（FPW）、Background Writer 与 Checkpoint 平滑刷脏全链路。",
+    "source": "https://www.postgresql.org/docs/current/runtime-config-resource.html"
+  },
+  {
+    "slug": "mvcc-vacuum",
+    "title": "MVCC 多版本原理、表膨胀治理、Autovacuum 与防事务 ID 回卷",
+    "description": "深入 Heap 元组 xmin/xmax/ctid 与可见性映射 VM、HOT 更新机制、表与索引膨胀评估、Autovacuum 精细调优，以及 32 位 XID 冻结与防事务 ID 回卷基线。",
+    "source": "https://www.postgresql.org/docs/current/routine-vacuuming.html"
+  },
+  {
+    "slug": "indexes",
+    "title": "B-Tree、GIN、GiST、BRIN、部分索引与 JSONB 索引实战",
+    "description": "全面覆盖 B-Tree 去重与 INCLUDE 覆盖索引、GIN 倒排索引与 jsonb_path_ops、GiST 范围/空间索引、BRIN 时序大表压缩、部分索引与表达式索引生产选型。",
+    "source": "https://www.postgresql.org/docs/current/indexes.html"
+  },
+  {
+    "slug": "locks-transactions",
+    "title": "事务隔离级别（RC/RR/SSI）、8 级表锁与锁冲突排查",
+    "description": "剖析 Read Committed/Repeatable Read/Serializable（SSI）并发语义、8 级表锁兼容矩阵、FOR UPDATE/SKIP LOCKED 行锁语义、pg_blocking_pids 锁链排查与死锁治理。",
+    "source": "https://www.postgresql.org/docs/current/explicit-locking.html"
+  },
+  {
+    "slug": "explain-slow-query",
+    "title": "EXPLAIN (ANALYZE, BUFFERS) 解读与 pg_stat_statements 慢查治理",
+    "description": "精通执行计划扫描/连接算子与 Buffers 命中统计、行数估算失真与扩展统计信息、并行查询调优，以及 pg_stat_statements Top SQL 与 auto_explain 慢查闭环。",
+    "source": "https://www.postgresql.org/docs/current/using-explain.html"
+  },
+  {
+    "slug": "monitoring",
+    "title": "核心系统视图、pg_stat_activity 巡检与 Prometheus 告警基线",
+    "description": "梳理 pg_stat_activity、pg_stat_database、pg_stat_user_tables、pg_stat_io/checkpointer 核心视图，提供 postgres_exporter 配置与生产级 Prometheus 告警阈值基线。",
+    "source": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+  },
+  {
+    "slug": "replication",
+    "title": "流复制（Streaming Replication）、逻辑复制与复制槽防撑爆",
+    "description": "详解 WAL Sender/Receiver 物理流复制链路、同步复制 synchronous_commit 分级权衡、逻辑复制发布/订阅、max_slot_wal_keep_size 防磁盘撑爆与热备查询冲突处理。",
+    "source": "https://www.postgresql.org/docs/current/high-availability.html"
+  },
+  {
+    "slug": "ha-patroni-pool",
+    "title": "Patroni + etcd + HAProxy 高可用集群与 PgBouncer 连接池实战",
+    "description": "落地 Patroni + etcd 分布式一致性选主与自动故障转移、HAProxy 读写健康分流、pg_rewind 快速重入，以及 PgBouncer Transaction Pooling 连接池生产调优与避坑。",
+    "source": "https://www.postgresql.org/docs/current/warm-standby.html"
+  },
+  {
+    "slug": "backup-pitr",
+    "title": "pg_dump、pg_basebackup、pgBackRest 热备与 PITR 时间点恢复",
+    "description": "对比逻辑备份 pg_dump 与物理基础备份 pg_basebackup，实战 pgBackRest 全量/差异/增量热备与 WAL 归档、对象存储加密压缩，以及误删表 PITR 时间点恢复演练。",
+    "source": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+  },
+  {
+    "slug": "partition-ddl",
+    "title": "声明式分区表、CONCURRENTLY 并发建索引与零锁 DDL 规范",
+    "description": "实践 RANGE/LIST/HASH 声明式分区与 pg_partman 自动维护、CREATE INDEX CONCURRENTLY 并发建索与无效索引清理、lock_timeout 保护及 PG 15/16/17 零锁 DDL 变更清单。",
+    "source": "https://www.postgresql.org/docs/current/ddl-partitioning.html"
+  },
+  {
+    "slug": "parameters-security",
+    "title": "生产 postgresql.conf 调优、pg_hba.conf 与 RLS 行级安全",
+    "description": "提供 16C/64G 生产级 postgresql.conf 完整基线、Linux HugePages 与内核参数优化、scram-sha-256 与 pg_hba.conf 最小化接入、TLS 加密及 RLS 多租户行级安全策略。",
+    "source": "https://www.postgresql.org/docs/current/runtime-config.html"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "线上高频故障应急排障 SOP",
+    "description": "面向值班 DBA 的 6 大高频故障应急手册：XID 回卷紧急处置、WAL 堆积撑爆磁盘、长事务/Idle in Transaction 阻塞 Vacuum、连接数耗尽、主从同步中断与 pg_repack 无锁清膨胀。",
+    "source": "https://www.postgresql.org/docs/current/maintenance.html"
+  }
+]
