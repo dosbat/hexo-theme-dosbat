@@ -1,0 +1,85 @@
+<%
+const ctxTags = page.tags && typeof page.tags.toArray === 'function' ? page.tags.toArray().map(t => t.name) : [];
+const ctxCats = page.categories && typeof page.categories.toArray === 'function' ? page.categories.toArray().map(c => c.name) : [];
+const ctxText = [page.title || '', ds_text(page.description || ''), ...ctxTags, ...ctxCats].join(' ').toLowerCase();
+
+const manualCatalog = [
+  { key: 'docker', re: /docker|容器|compose|dockerfile|镜像/i, title: 'Docker 手册', desc: '容器运行、网络、Compose 与防火墙排障速查', path: 'manuals/docker/', icon: 'box', tone: 'blue' },
+  { key: 'nginx', re: /nginx|openresty|反向代理|负载均衡|ssl|tls|https/i, title: 'Nginx 手册', desc: '反向代理、HTTPS/TLS、限流与性能调优参数', path: 'manuals/nginx/', icon: 'globe', tone: 'green' },
+  { key: 'kubernetes', re: /k8s|kubernetes|kubectl|pod|helm|ingress/i, title: 'Kubernetes 手册', desc: '集群部署、工作负载排障与节点维护指南', path: 'manuals/kubernetes/', icon: 'layers', tone: 'blue' },
+  { key: 'mysql', re: /mysql|mariadb|innodb|binlog|慢查询/i, title: 'MySQL 手册', desc: '索引锁机制、慢查询调优、主从复制与备份恢复', path: 'manuals/mysql/', icon: 'database', tone: 'amber' },
+  { key: 'redis', re: /redis|哨兵|sentinel|缓存|aof|rdb/i, title: 'Redis 手册', desc: '持久化备份、缓存雪崩防护、哨兵与 Cluster', path: 'manuals/redis/', icon: 'zap', tone: 'rose' },
+  { key: 'postgresql', re: /postgres|pgsql|psql/i, title: 'PostgreSQL 手册', desc: 'SQL 调优、VACUUM、流复制与高可用实践', path: 'manuals/postgresql/', icon: 'database', tone: 'blue' },
+  { key: 'mongodb', re: /mongo|mongod/i, title: 'MongoDB 手册', desc: '索引优化、副本集、分片集群与日常维护', path: 'manuals/mongodb/', icon: 'database', tone: 'green' },
+  { key: 'oracle', re: /oracle|rman|ora-|tablespace/i, title: 'Oracle 手册', desc: '实例管理、RMAN 备份恢复、AWR 调优与排错', path: 'manuals/oracle/', icon: 'database', tone: 'rose' },
+  { key: 'sqlserver', re: /sql\s*server|mssql|tsql/i, title: 'SQL Server 手册', desc: 'AlwaysOn、锁排查、索引维护与备份策略', path: 'manuals/sqlserver/', icon: 'database', tone: 'purple' },
+  { key: 'huawei', re: /华为|huawei|vrp|usg|ce\d{4}|s\d{4}/i, title: '华为网络手册', desc: 'VRP 路由交换、OSPF/BGP、防火墙与排错命令', path: 'manuals/huawei/', icon: 'network', tone: 'rose' },
+  { key: 'h3c', re: /华三|h3c|comware|irf/i, title: '华三网络手册', desc: 'Comware V7/V9 路由交换、IRF 堆叠与安全策略', path: 'manuals/h3c/', icon: 'network', tone: 'blue' },
+  { key: 'ruijie', re: /锐捷|ruijie|rgos|vsu/i, title: '锐捷网络手册', desc: 'RGOS 路由交换、VSU、安全防护与故障定位', path: 'manuals/ruijie/', icon: 'network', tone: 'amber' },
+  { key: 'cisco', re: /思科|cisco|ios-xe|nx-os|asa|ccna|ccnp/i, title: '思科网络手册', desc: 'IOS/NX-OS 路由交换、VLAN、ACL 与排错速查', path: 'manuals/cisco/', icon: 'network', tone: 'blue' },
+  { key: 'shell', re: /shell|bash|awk|sed|grep|脚本|crontab|cron/i, title: 'Shell 手册', desc: 'Bash 语法、管道文本处理与定时任务速查', path: 'manuals/shell/', icon: 'terminal', tone: 'green' },
+  { key: 'python', re: /python|pip|venv|django|flask/i, title: 'Python 手册', desc: '语法速查、虚拟环境、自动化运维与脚本实战', path: 'manuals/python/', icon: 'code', tone: 'amber' },
+  { key: 'go', re: /\bgolang\b|\bgo\s+mod\b|goroutine/i, title: 'Go 手册', desc: '并发编程、标准库、性能剖析与工程实践', path: 'manuals/go/', icon: 'code', tone: 'blue' },
+  { key: 'rust', re: /\brust\b|cargo|tokio/i, title: 'Rust 手册', desc: '所有权机制、Cargo 工具链与系统编程速查', path: 'manuals/rust/', icon: 'code', tone: 'amber' },
+  { key: 'linux', re: /linux|centos|ubuntu|debian|rhel|rhcsa|systemd|firewalld|iptables|ssh|磁盘|内核|selinux|lvm|安全基线/i, title: 'Linux 手册', desc: '按用途速查常用 Linux 命令、参数与排障示例', path: 'manuals/linux/', icon: 'terminal', tone: 'green' }
+];
+
+const matchedManuals = [];
+for (const item of manualCatalog) {
+  if (item.re.test(ctxText)) {
+    matchedManuals.push(item);
+    if (matchedManuals.length >= 2) break;
+  }
+}
+if (!matchedManuals.length) {
+  matchedManuals.push(
+    /网络|交换|路由|防火墙|dns|vpn|bgp|vlan/i.test(ctxText)
+      ? manualCatalog.find(item => item.key === 'huawei')
+      : manualCatalog.find(item => item.key === 'linux')
+  );
+}
+
+let matchedTool = {
+  title: '运维计算器',
+  desc: 'Cron 表达式、CIDR 子网划分、RAID 容量与 Chmod 权限计算',
+  path: 'tools/calc/',
+  icon: 'calculator',
+  tone: 'green'
+};
+if (/弱电|电气|电工|配电|线径|空开|ups|机房|功率|电压|电流|桥架|光纤|poe/i.test(ctxText)) {
+  matchedTool = { title: '电气与电工工具', desc: '线径载流量、电压降、空开选型、UPS 续航与光伏发电评估', path: 'tools/electric/', icon: 'zap', tone: 'amber' };
+} else if (/dns|whois|ssl|tls|域名|ping|cdn|bgp|asn|ip|网络|防火墙|路由|交换|反查/i.test(ctxText)) {
+  matchedTool = { title: '站长网络探测', desc: 'Whois、IP 归属、DNS 全球解析、SSL 证书与 BGP/ASN 探测', path: 'tools/net/', icon: 'radar', tone: 'purple' };
+} else if (/端口|port|未授权|安全基线|弱密码|ssh|telnet|redis|mysql|扫描/i.test(ctxText)) {
+  matchedTool = { title: '端口速查工具', desc: '常见 TCP/UDP 服务端口、协议说明与高危敏感端口检索', path: 'tools/ports/', icon: 'shield', tone: 'rose' };
+} else if (/镜像|yum|apt|docker|pip|npm|源|repo/i.test(ctxText)) {
+  matchedTool = { title: '镜像连通性探测', desc: '主流国内开源镜像源 HTTP 延迟实测与一键换源配置', path: 'tools/mirrors/', icon: 'gauge', tone: 'blue' };
+} else if (/centos|ubuntu|debian|grafana|升级|版本|eol/i.test(ctxText)) {
+  matchedTool = { title: '版本与生命周期 EOL', desc: 'OS / K8s / 数据库主流版本生命周期与停止维护时间速查', path: 'tools/lifecycle/', icon: 'calendar', tone: 'green' };
+} else if (/json|base64|正则|编码|jwt|密码|加密|diff|时间/i.test(ctxText)) {
+  matchedTool = { title: '编码与开发工具', desc: '编解码、随机强密码生成、文本 Diff 与实用开发助手', path: 'tools/dev/', icon: 'code', tone: 'amber' };
+}
+
+const ctxCards = [
+  ...matchedManuals.map(item => ({ ...item, kind: '延伸手册' })),
+  { ...matchedTool, kind: '在线工具' }
+];
+%>
+<section class="article-context-box" aria-label="延伸手册与在线工具">
+  <div class="article-context-head">
+    <strong><%- ds_icon('compass') %>延伸查阅 · 配套手册与工具</strong>
+    <a href="<%- url_for('tools/all/') %>">全部工具箱 →</a>
+  </div>
+  <div class="article-context-grid">
+    <% ctxCards.forEach(card => { %>
+    <a class="article-context-card" href="<%- url_for(card.path) %>">
+      <span class="article-context-icon" data-tool-tone="<%= card.tone %>"><%- ds_icon(card.icon) %></span>
+      <span class="article-context-body">
+        <span class="article-context-kind"><%= card.kind %></span>
+        <strong><%= card.title %></strong>
+        <small><%= card.desc %></small>
+      </span>
+    </a>
+    <% }); %>
+  </div>
+</section>

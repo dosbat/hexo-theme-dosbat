@@ -151,6 +151,8 @@
     clearTimeout(searchTimer);
     searchTimer = setTimeout(paint, 140);
   }
+  const initialQuery = new URLSearchParams(location.search).get('q');
+  if (initialQuery && searchEnabled) openSearch(initialQuery.trim());
   all('[data-search]').forEach(button => button.addEventListener('click', () => openSearch()));
   clearQuery.addEventListener('click', () => openSearch());
   suggestions.querySelectorAll('button').forEach(button => {
@@ -329,7 +331,8 @@
   const tocButton = $('#toc-button');
   const tocPopover = $('#toc-popover');
   const tocLinksBox = $('#toc-links');
-  const pageSections = !sourceList ? all('[data-page-toc][id]') : [];
+  const isHome = Boolean($('.home-first-screen'));
+  const pageSections = !sourceList && !isHome ? all('[data-page-toc][id]') : [];
   const hasToc = Boolean(sourceList || pageSections.length);
   tocButton.hidden = !hasToc;
   const setTocOpen = open => {

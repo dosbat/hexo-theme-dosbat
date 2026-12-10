@@ -43,6 +43,25 @@ hexo.extend.helper.register('ds_seo', function (page) {
   const image = imageUrl(this, page.cover) || imageUrl(this, this.theme.social_image);
   const structured = [];
 
+  if (this.is_home() && (!page.current || page.current === 1)) {
+    const searchUrl = pageUrl(this, '/') + '?q={search_term_string}';
+    structured.push({
+      '@type': 'WebSite',
+      name: siteName,
+      url: canonical,
+      description,
+      inLanguage: this.config.language,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: searchUrl
+        },
+        'query-input': 'required name=search_term_string'
+      }
+    });
+  }
+
   if (article) {
     const author = page.author || this.config.author;
     structured.push({

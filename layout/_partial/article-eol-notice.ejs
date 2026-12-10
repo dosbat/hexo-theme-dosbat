@@ -1,0 +1,36 @@
+<%
+const eolText = [
+  page.title || '',
+  ds_text(page.description || ''),
+  (page.tags && typeof page.tags.toArray === 'function' ? page.tags.toArray().map(t => t.name).join(' ') : ''),
+  String(page.raw || page.content || '').replace(/<[^>]+>/g, ' ').slice(0, 1800)
+].join(' ');
+const eolRules = [
+  { re: /\bcentos\s*8(?:\.\d+)?\b/i, name: 'CentOS 8', tip: '已于 2021-12 停止维护，命令与仓库源可参考 Rocky / AlmaLinux / RHEL 8/9' },
+  { re: /\bcentos\s*7(?:\.\d+)?\b/i, name: 'CentOS 7', tip: '已于 2024-06 结束生命周期，生产环境建议评估迁移至 Rocky / AlmaLinux 9 或 Debian/Ubuntu LTS' },
+  { re: /\bcentos\s*6(?:\.\d+)?\b/i, name: 'CentOS 6', tip: '已于 2020-11 停止维护，仅作历史排障参考' },
+  { re: /\bubuntu\s*16\.04\b/i, name: 'Ubuntu 16.04 LTS', tip: '标准支持已结束，建议升级至 Ubuntu 22.04 / 24.04 LTS' },
+  { re: /\bubuntu\s*18\.04\b/i, name: 'Ubuntu 18.04 LTS', tip: '标准支持已于 2023-05 结束，建议升级至 Ubuntu 22.04 / 24.04 LTS' },
+  { re: /\bubuntu\s*20\.04\b/i, name: 'Ubuntu 20.04 LTS', tip: '标准支持已于 2025-05 结束，建议升级至 Ubuntu 22.04 / 24.04 LTS' },
+  { re: /\bgrafana\s*7(?:\.\d+)*\b/i, name: 'Grafana 7.x', tip: '属于较早期大版本，新版配置项与插件生态存在差异' },
+  { re: /\bmysql\s*5\.[67]\b/i, name: 'MySQL 5.x', tip: '已结束官方维护（EOL），生产环境建议升级至 MySQL 8.0 / 8.4 LTS' },
+  { re: /\bphp\s*7\.[0-4]\b/i, name: 'PHP 7.x', tip: '已停止官方安全更新，建议升级至 PHP 8.2+' },
+  { re: /\bpython\s*2(?:\.7)?\b/i, name: 'Python 2.x', tip: '已于 2020-01 停止维护，建议迁移至 Python 3' }
+];
+const eolHits = [];
+for (const rule of eolRules) {
+  if (rule.re.test(eolText)) {
+    eolHits.push(rule);
+    if (eolHits.length >= 2) break;
+  }
+}
+if (eolHits.length) {
+  const leadHit = eolHits[0];
+  const names = eolHits.map(item => item.name).join(' / ');
+%>
+<aside class="article-eol-notice" role="note" aria-label="适用版本与生命周期提示">
+  <span class="article-eol-badge">版本提示</span>
+  <p class="article-eol-copy">本文涉及 <strong><%= names %></strong> 环境（<%= leadHit.tip %>），实操前建议核对当前系统版本。</p>
+  <a class="article-eol-link" href="<%- url_for('tools/lifecycle/') %>?view=eol">查看 EOL 速查 →</a>
+</aside>
+<% } %>
