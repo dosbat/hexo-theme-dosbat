@@ -24,7 +24,7 @@ assert(desktopTools&&mobileTools,'Tools disclosure is rendered on desktop and mo
 for (const menu of [desktopTools,mobileTools]) {
  assert(menu.includes('aria-label="工具栏目"')&&!/实时雷达|独立项目|镜像源探测/.test(menu));
  const links=[...menu.matchAll(/<a class="nav-link[^"]*" href="([^"]+)"/g)].map(match=>match[1]);
- assert.deepEqual(links,['/tools/','/tools/calc/','/tools/probe/','/tools/dev/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/net/','/tools/lifecycle/']);
+ assert.deepEqual(links,['/tools/','/tools/calc/','/tools/probe/','/tools/dev/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/net/','/tools/lifecycle/','/tools/util/']);
  assert(!menu.includes('href="/tools/all/"'));
  assert(!menu.includes('target="_blank"'));
 }
@@ -38,6 +38,7 @@ const radarPages = {
  'tools/deals/index.html':['prices','cloud','domains','hardware'],
  'tools/probe/index.html':['whois','whois-batch','ip','ip-batch','http','http-batch','dns','ping','traceroute','speedtest','cdn','ssl','subdomain','bgp','mailsec','rdns','mac','source'],
  'tools/dev/index.html':['encode','minify','timestamp','crypto','password','sensitive','jwt','fx','translate','holiday','shorturl','diff','robots'],
+ 'tools/util/index.html':['cve','pkg','dnsbl','weather','country','dict','wiki','crypto'],
  'favorites/software/index.html':['cli','alternatives']
 };
 for (const [file,expected] of Object.entries(radarPages)) {
@@ -45,7 +46,7 @@ for (const [file,expected] of Object.entries(radarPages)) {
  const views=[...page.matchAll(/data-view-pane="([^"]+)"/g)].map(match=>match[1]);
  assert.deepEqual(views,expected,file);
  assert(page.includes('class="article-heading library-heading"'));
- assert.equal(page.includes('id="radar-refresh"'),!['tools/calc/index.html','tools/probe/index.html','tools/dev/index.html'].includes(file));
+ assert.equal(page.includes('id="radar-refresh"'),!['tools/calc/index.html','tools/probe/index.html','tools/dev/index.html','tools/util/index.html'].includes(file));
  assert.equal(page.includes('id="radar-status"'),file==='tools/index.html');
  assert.equal(page.includes('id="radar-currency-controls"'),file==='tools/ai/index.html'||file==='tools/deals/index.html');
 }
@@ -53,7 +54,7 @@ assert(home.includes('class="hero-briefing" href="/tools/">') && home.includes('
 assert(read('tools/mirrors/index.html').includes('data-tools-target="/tools/net/"'));
 assert(read('tools/net/index.html').includes('<h1 id="radar-section-title">镜像连通性</h1>'));
 assert(read('tools/all/index.html').includes('id="tool-overview-query"'));
-assert.equal([...read('tools/all/index.html').matchAll(/<h2 class="tool-menu-heading"/g)].length,4);
+assert.equal([...read('tools/all/index.html').matchAll(/<h2 class="tool-menu-heading"/g)].length,5);
 const briefingSnapshot = JSON.parse(read('data/radar/briefing.json'));
 assert(briefingSnapshot.at && briefingSnapshot.feeds && briefingSnapshot.notices?.items);
 assert.equal(briefingSnapshot.gitee?.items.length,10);
@@ -171,7 +172,7 @@ const homeManuals=home.match(/<section class="section home-manuals"[\s\S]*?<\/se
 assert(homeManuals?.includes('常用手册')&&homeManuals.includes('href="/manuals/" aria-label="更多手册"'));
 assert.deepEqual([...homeManuals.matchAll(/class="doc doc-cat" href="\/manuals\/#cat-(\w+)"/g)].map(match=>match[1]),['network','ops','database','languages']);
 assert.equal((homeManuals.match(/class="tile-icon handbook-cat-icon"/g)||[]).length,4);
-assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,18);
+assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,19);
 assert(!homeManuals.includes('class="doc-foot"'),'Homepage handbook cards omit the footer');
 assert(!read('manuals/index.html').includes('长期维护的文档'));
 assert(read('manuals/index.html').includes('来自全部文章'));
@@ -208,7 +209,7 @@ for(const doc of kubernetesDocs){
 }
 assert(read('manuals/kubernetes/deployment/index.html').includes('<pre>'));
 let languageChapters=0;
-for (const kind of ['python','shell','go','rust','mysql','postgresql','oracle','sqlserver','redis','mongodb','huawei','h3c','ruijie','cisco']) {
+for (const kind of ['python','shell','go','rust','mysql','postgresql','oracle','sqlserver','redis','mongodb','huawei','h3c','ruijie','cisco','nginx']) {
  const base='manuals/'+kind+'/';
  const chapters=require('../handbooks/'+kind+'/index.json');
  languageChapters+=chapters.length;
@@ -235,7 +236,8 @@ for (const svg of [
  'cisco-vpc-ha.svg','cisco-asa-packet-flow.svg','cisco-troubleshooting-flow.svg',
  'oracle-architecture.svg','oracle-dataguard-rac.svg','oracle-rman-recovery.svg',
  'sqlserver-architecture.svg','sqlserver-alwayson-ag.svg','sqlserver-backup-chain.svg',
- 'pg-architecture-mvcc.svg','pg-ha-patroni.svg','pg-backup-pitr.svg'
+ 'pg-architecture-mvcc.svg','pg-ha-patroni.svg','pg-backup-pitr.svg',
+ 'nginx-architecture.svg','nginx-proxy-loadbalance.svg','nginx-tls-quic.svg','nginx-security-ratelimit.svg'
 ]) {
  assert(read('manual-assets/diagrams/'+svg).includes('<svg'),svg+' is generated');
 }

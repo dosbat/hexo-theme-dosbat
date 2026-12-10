@@ -29,6 +29,10 @@ const handbookCatalog = {
     id: 'kubernetes', title: 'Kubernetes手册', logo: 'kubernetes.svg', tone: 'info', path: 'manuals/kubernetes/',
     description: '从练习集群、应用部署到节点维护与排障。', size: require('../handbooks/kubernetes/index.json').length + ' 章', icon: 'hexagon', menuTone: 'indigo'
   },
+  nginx: {
+    id: 'nginx', title: 'Nginx 手册', logo: 'nginx.svg', tone: 'success', path: 'manuals/nginx/',
+    description: '反向代理、负载均衡、TLS 1.3/QUIC、限流缓存、高可用与 502/504 排障。', icon: 'server', menuTone: 'emerald'
+  },
   python: {
     id: 'python', title: 'Python 手册', logo: 'python.svg', tone: 'info', path: 'manuals/python/',
     description: '语法、虚拟环境、数据处理与命令行脚本。', icon: 'file-code', menuTone: 'blue'
@@ -87,10 +91,10 @@ const handbookGroups = [
   {
     id: 'ops',
     name: '系统运维与云原生',
-    description: 'Linux 命令、Docker 容器、Kubernetes 编排与日常技术速查。',
+    description: 'Linux 命令、Nginx 反向代理、Docker 容器、Kubernetes 编排与日常技术速查。',
     icon: 'server',
     tone: 'blue',
-    keys: ['linux', 'docker', 'kubernetes', 'technical']
+    keys: ['linux', 'nginx', 'docker', 'kubernetes', 'technical']
   },
   {
     id: 'database',

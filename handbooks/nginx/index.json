@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "architecture",
+    "title": "Master/Worker 进程模型、epoll 事件驱动与零拷贝原理",
+    "description": "深入解析 Nginx Master/Worker 进程协作机制、reuseport 与 EPOLLEXCLUSIVE 防惊群原理、并发连接容量核算、sendfile 零拷贝与平滑热升级信号链。",
+    "source": "https://nginx.org/en/docs/control.html"
+  },
+  {
+    "slug": "config-directives",
+    "title": "配置上下文继承规则、location 匹配优先级与内置变量",
+    "description": "厘清 http/server/location 三级上下文数组指令覆盖陷阱（add_header/proxy_set_header）、location 五级匹配优先级、$host 与 $http_host 差异及 SPA try_files 最佳实践。",
+    "source": "https://nginx.org/en/docs/http/ngx_http_core_module.html"
+  },
+  {
+    "slug": "reverse-proxy",
+    "title": "反向代理实战、上游长连接 Keepalive 与 WebSocket/gRPC 代理",
+    "description": "系统掌握 proxy_pass 尾部斜杠路径拼接规则、真实客户端 IP 防伪造透传、HTTP/1.1 上游长连接池防 TIME_WAIT 耗尽，以及 SSE/AI 流式输出、WebSocket 与 gRPC 代理配置。",
+    "source": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+  },
+  {
+    "slug": "load-balancing",
+    "title": "负载均衡算法、健康检查与灰度蓝绿分流",
+    "description": "对比加权轮询、least_conn、ip_hash 与一致性哈希选型，剖析 max_fails/fail_timeout 与 proxy_next_upstream 非幂等防重坑，落地主动健康检查与 split_clients/map 灰度分流。",
+    "source": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html"
+  },
+  {
+    "slug": "https-tls",
+    "title": "HTTPS / TLS 1.3 安全基线、HTTP/2 & HTTP/3 QUIC 与证书自动化",
+    "description": "落地 Mozilla Intermediate TLS 1.2/1.3 安全基线、OCSP Stapling、HSTS、0-RTT 防重放、HTTP/2 与 HTTP/3 QUIC 双栈配置，以及 acme.sh/Certbot 零中断证书自动续期。",
+    "source": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+  },
+  {
+    "slug": "caching-static",
+    "title": "静态资源极致优化、Gzip/Brotli 压缩与 proxy_cache 边缘缓存",
+    "description": "掌握 open_file_cache 文件描述符缓存、ETag/Cache-Control 强弱协商、Gzip/Brotli 分级压缩、proxy_cache_lock 防击穿与 use_stale 抗雪崩，以及防盗链与大文件 Range 续传。",
+    "source": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_cache"
+  },
+  {
+    "slug": "rewrite-scripting",
+    "title": "Rewrite 规则、Map/Geo 映射与 njs/OpenResty 扩展",
+    "description": "剖析 If Is Evil 底层阶段根源并用 map/try_files/return 替代，明确 last/break/redirect/permanent 标志差异，结合 geo/map 白名单及 njs/OpenResty Lua 实现边缘鉴权与动态改写。",
+    "source": "https://nginx.org/en/docs/http/ngx_http_rewrite_module.html"
+  },
+  {
+    "slug": "rate-limit-security",
+    "title": "漏桶限流、并发连接防护、安全响应头与 WAF 纵深防御",
+    "description": "精确拆解 limit_req_zone 的 rate/burst/nodelay/delay 漏桶行为与 limit_conn_zone 并发封顶，构建真实 IP 白名单限流、CSP/HSTS 安全头、default_server 防恶意 Host 与 Coraza/ModSecurity WAF 防线。",
+    "source": "https://nginx.org/en/docs/http/ngx_http_limit_req_module.html"
+  },
+  {
+    "slug": "stream-l4",
+    "title": "四层代理（Stream）：TCP/UDP 负载均衡、数据库代理与 SNI 分流",
+    "description": "基于 ngx_stream_core_module 实现 MySQL、Redis、PostgreSQL 与 UDP DNS 四层负载，利用 ssl_preread 在单 443 端口无解密多协议 SNI 分流，并通过 Proxy Protocol v1/v2 透传真实 IP。",
+    "source": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html"
+  },
+  {
+    "slug": "logging-monitoring",
+    "title": "结构化 JSON 日志、上游耗时拆解与 Prometheus 监控基线",
+    "description": "规范全链路 JSON 访问日志与上游四段耗时指标拆解，配置异步缓冲与 logrotate USR1 无损切割，搭建 stub_status + nginx-prometheus-exporter/VTS 监控与 SRE 分级告警阈值。",
+    "source": "https://nginx.org/en/docs/http/ngx_http_log_module.html"
+  },
+  {
+    "slug": "ha-keepalived",
+    "title": "高可用集群：Keepalived VIP、LVS 联动与无状态云原生架构",
+    "description": "实战 Keepalived VRRP 主备/双主 VIP 漂移与 vrrp_script 防脑裂，解析 LVS DR + Nginx 四七层大流量架构、云原生 SLB/ALB 水平扩缩与 GitOps 自动化配置校验发布。",
+    "source": "https://nginx.org/en/docs/beginners_guide.html"
+  },
+  {
+    "slug": "performance-tuning",
+    "title": "高并发生产 nginx.conf 完整模板与 Linux 内核网络调优",
+    "description": "提供 16C/32G 生产级完整 nginx.conf 基线模板，逐项对齐 worker_rlimit_nofile、systemd LimitNOFILE 与 Linux sysctl TCP/BBR 内核参数，并给出 wrk/k6 压测与拐点观测方法。",
+    "source": "https://nginx.org/en/docs/ngx_core_module.html"
+  },
+  {
+    "slug": "docker-k8s-ingress",
+    "title": "容器化部署、Docker 动态 DNS 与 K8s Ingress Controller 实战",
+    "description": "构建非 root Alpine 容器镜像与 foreground 运行模型，解决 Docker Compose 容器重启 IP 变更引发的 502（resolver 127.0.0.11），并精通 ingress-nginx 核心注解、金丝雀发布与 preStop 零丢包停机。",
+    "source": "https://nginx.org/en/docs/http/ngx_http_core_module.html#resolver"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "线上高频故障应急排障手册（502 / 504 / 499 / 413 / 连接耗尽）",
+    "description": "面向生产值班的 Nginx 故障急救 SOP：系统覆盖 502/504/499/413/403、Too many open files 与 Cannot assign requested address 的根因定位、紧急止血命令及 tcpdump 联合抓包排查。",
+    "source": "https://nginx.org/en/docs/debugging_log.html"
+  }
+]

@@ -1,6 +1,6 @@
 <div class="radar-toolbar">
   <div class="radar-update">
     <time id="radar-updated" aria-live="polite">等待更新</time>
-    <% if(!['calc','probe','dev'].includes(page.radar_section)){ %><button type="button" class="radar-action" id="radar-refresh"><%= page.radar_section==='brief'?'刷新简报快照':'刷新' %></button><% } %>
+    <% if(!['calc','probe','dev','util'].includes(page.radar_section)){ %><button type="button" class="radar-action" id="radar-refresh"><%= page.radar_section==='brief'?'刷新简报快照':'刷新' %></button><% } %>
   </div>
 </div>

@@ -3,7 +3,7 @@
   const root = document.querySelector('.radar');
   if (!root) return;
   const section = root.dataset.radarKey;
-  if (section !== 'probe' && section !== 'dev') return;
+  if (!['probe', 'dev', 'util'].includes(section)) return;
 
   const csvStore = new Map();
   const copyStore = new Map();
@@ -143,9 +143,16 @@
   }
 
   async function queryDoh(host, rrType) {
-    return fetchJson('https://cloudflare-dns.com/dns-query?name=' + encodeURIComponent(host) + '&type=' + encodeURIComponent(rrType), {
-      headers: { Accept: 'application/dns-json' }
-    });
+    const q = '?name=' + encodeURIComponent(host) + '&type=' + encodeURIComponent(rrType);
+    const tryEndpoint = (url, headers) => fetchJson(url, { signal: AbortSignal.timeout(8000), ...(headers ? { headers } : {}) });
+    try {
+      return await Promise.any([
+        tryEndpoint('https://dns.alidns.com/resolve' + q),
+        tryEndpoint('https://cloudflare-dns.com/dns-query' + q, { Accept: 'application/dns-json' })
+      ]);
+    } catch {
+      return tryEndpoint('https://dns.google/resolve' + q);
+    }
   }
 
   const cdnSignatures = [
@@ -214,6 +221,46 @@
       }
     }
     return '';
+  }
+
+  function parseCymruTxt(ans) {
+    const raw = (ans?.Answer || []).map(a => String(a.data || '').replace(/^"|"$/g, '').replace(/"\s*"/g, '')).find(s => s.includes('|'));
+    return raw ? raw.split('|').map(s => s.trim()) : null;
+  }
+
+  async function queryCymruAsn(num) {
+    const cleanNum = String(num || '').replace(/^AS/i, '').trim();
+    if (!/^\d+$/.test(cleanNum)) return null;
+    const parts = parseCymruTxt(await queryDoh('AS' + cleanNum + '.asn.cymru.com', 'TXT'));
+    if (!parts) return null;
+    return {
+      asn: 'AS' + (parts[0] || cleanNum),
+      country: parts[1] || '',
+      rir: (parts[2] || '').toUpperCase(),
+      allocated: parts[3] || '',
+      holder: parts[4] || ''
+    };
+  }
+
+  async function queryCymruIp(ipOrCidr) {
+    const baseIp = String(ipOrCidr || '').trim().split('/')[0];
+    const ptr = reverseIpPtr(baseIp);
+    if (!ptr) return null;
+    const lookup = ptr.endsWith('.in-addr.arpa')
+      ? ptr.replace(/\.in-addr\.arpa$/, '.origin.asn.cymru.com')
+      : ptr.replace(/\.ip6\.arpa$/, '.origin6.asn.cymru.com');
+    const parts = parseCymruTxt(await queryDoh(lookup, 'TXT'));
+    if (!parts) return null;
+    const asnNums = (parts[0] || '').split(/\s+/).filter(n => /^\d+$/.test(n));
+    const primaryAsn = asnNums[0] ? await queryCymruAsn(asnNums[0]).catch(() => null) : null;
+    return {
+      asns: asnNums.map(n => 'AS' + n),
+      prefix: parts[1] || '',
+      country: parts[2] || '',
+      rir: (parts[3] || '').toUpperCase(),
+      allocated: parts[4] || '',
+      holder: primaryAsn?.holder || ''
+    };
   }
 
   function buildGpRequest(u, method) {
@@ -539,42 +586,77 @@
             }
           } else if (type === 'bgp') {
             const raw = form.target.value.trim();
+            if (!raw) throw Error('请输入 ASN（如 AS13335 / 4134）、IP 或网段');
             const isAsn = /^(?:AS)?\d+$/i.test(raw);
             if (isAsn) {
-              const asn = raw.toUpperCase().startsWith('AS') ? raw.toUpperCase() : 'AS' + raw;
-              const [ov, wh] = await Promise.all([
-                fetchJson('https://stat.ripe.net/data/as-overview/data.json?resource=' + encodeURIComponent(asn)),
-                fetchJson('https://stat.ripe.net/data/whois/data.json?resource=' + encodeURIComponent(asn)).catch(() => null)
+              const num = raw.replace(/^AS/i, '');
+              const asn = 'AS' + num;
+              const [ov, wh, cymru] = await Promise.all([
+                fetchJson('https://stat.ripe.net/data/as-overview/data.json?resource=' + encodeURIComponent(asn), { signal: AbortSignal.timeout(7000) }).catch(() => null),
+                fetchJson('https://stat.ripe.net/data/whois/data.json?resource=' + encodeURIComponent(asn), { signal: AbortSignal.timeout(7000) }).catch(() => null),
+                queryCymruAsn(num).catch(() => null)
               ]);
-              const d = ov.data || {};
+              if (!ov && !cymru) throw Error('RIPEstat 与 Team Cymru BGP 数据源均暂不可用，请稍后重试');
+              const d = ov?.data || {};
               const rec = Object.fromEntries((wh?.data?.records?.[0] || []).map(r => [r.key, r.value]));
+              const sources = [ov ? 'RIPEstat' : '', cymru ? 'Team Cymru DoH' : ''].filter(Boolean).join(' + ');
               out.replaceChildren(renderKv([
                 ['查询 ASN', asn],
-                ['持有组织 (Holder)', d.holder || rec['as-name'] || '—'],
-                ['全局路由公告', d.announced ? '已公告 (Announced)' : '未公告'],
-                ['注册管理区 (RIR)', d.block?.name || d.block?.resource || '—'],
-                ['组织描述', rec.descr || rec['org-name'] || '—'],
-                ['国家 / 地区', rec.country || '—']
+                ['持有组织 (Holder)', d.holder || cymru?.holder || rec['as-name'] || '—'],
+                ['全局路由公告', ov ? (d.announced ? '已公告 (Announced)' : '未公告') : (cymru?.holder ? '已登记分配' : '—')],
+                ['注册管理区 (RIR)', d.block?.name || d.block?.resource || cymru?.rir || '—'],
+                ['分配日期', cymru?.allocated || '—'],
+                ['组织描述', rec.descr || rec['org-name'] || cymru?.holder || '—'],
+                ['国家 / 地区', rec.country || cymru?.country || '—'],
+                ['数据源', sources]
               ]));
             } else {
-              const [ni, po, wh] = await Promise.all([
-                fetchJson('https://stat.ripe.net/data/network-info/data.json?resource=' + encodeURIComponent(raw)).catch(() => null),
-                fetchJson('https://stat.ripe.net/data/prefix-overview/data.json?resource=' + encodeURIComponent(raw)),
-                fetchJson('https://stat.ripe.net/data/whois/data.json?resource=' + encodeURIComponent(raw)).catch(() => null)
+              let queryTarget = raw;
+              let resolvedNote = '';
+              const basePart = raw.split('/')[0];
+              const isIpLike = /^\d{1,3}(\.\d{1,3}){3}$/.test(basePart) || basePart.includes(':');
+              if (!isIpLike) {
+                const host = cleanHost(raw);
+                const dnsA = await queryDoh(host, 'A').catch(() => null);
+                const firstIp = (dnsA?.Answer || []).find(a => a.type === 1)?.data;
+                if (!firstIp) throw Error('无法解析目标域名或 IP 格式无效：' + raw);
+                queryTarget = firstIp;
+                resolvedNote = host + ' → ' + firstIp;
+              }
+              const baseIp = queryTarget.split('/')[0];
+              const [ni, po, wh, cymru, geo] = await Promise.all([
+                fetchJson('https://stat.ripe.net/data/network-info/data.json?resource=' + encodeURIComponent(queryTarget), { signal: AbortSignal.timeout(7000) }).catch(() => null),
+                fetchJson('https://stat.ripe.net/data/prefix-overview/data.json?resource=' + encodeURIComponent(queryTarget), { signal: AbortSignal.timeout(7000) }).catch(() => null),
+                fetchJson('https://stat.ripe.net/data/whois/data.json?resource=' + encodeURIComponent(queryTarget), { signal: AbortSignal.timeout(7000) }).catch(() => null),
+                queryCymruIp(baseIp).catch(() => null),
+                queryIp(baseIp).catch(() => null)
               ]);
-              const pd = po.data || {};
-              const asns = (pd.asns || []).map(a => 'AS' + a.asn + (a.holder ? ' (' + a.holder + ')' : ''));
+              if (!po && !ni && !cymru && !geo) throw Error('RIPEstat、Team Cymru BGP 与 GeoIP 数据源均不可达，请检查网络连接');
+              const pd = po?.data || {};
+              const ripeAsns = (pd.asns || []).map(a => 'AS' + a.asn + (a.holder ? ' (' + a.holder + ')' : ''));
+              const cymruAsns = cymru?.asns?.length ? cymru.asns.map((a, i) => i === 0 && cymru.holder ? a + ' (' + cymru.holder + ')' : a) : [];
+              const originAsnText = ripeAsns.length
+                ? ripeAsns.join('；')
+                : (ni?.data?.asns?.length ? ni.data.asns.map(a => 'AS' + a).join(', ') : (cymruAsns.length ? cymruAsns.join('；') : (geo?.asn || '—')));
+              const prefixText = pd.resource || ni?.data?.prefix || cymru?.prefix || '—';
+              const announcedText = po
+                ? (pd.announced ? '全局路由表已公告' : '未公告')
+                : (cymru?.prefix ? '全局路由表已公告 (BGP Origin)' : '—');
               const rec = Object.fromEntries((wh?.data?.records?.[0] || []).map(r => [r.key, r.value]));
-              out.replaceChildren(renderKv([
-                ['查询目标', raw],
-                ['BGP 路由前缀', pd.resource || ni?.data?.prefix || '—'],
-                ['宣告状态', pd.announced ? '全局路由表已公告' : '未公告'],
-                ['起源 ASN', asns.length ? asns.join('；') : (ni?.data?.asns?.map(a => 'AS' + a).join(', ') || '—')],
-                ['网段名称 (netname)', rec.netname || rec.NetName || '—'],
-                ['地址段 (inetnum)', rec.inetnum || rec.NetRange || '—'],
-                ['国家 / 地区', rec.country || rec.Country || '—'],
-                ['描述', rec.descr || rec.OrgName || '—']
-              ]));
+              const sources = [po || ni ? 'RIPEstat' : '', cymru ? 'Team Cymru DoH' : '', geo ? 'ipwho.is' : ''].filter(Boolean).join(' + ');
+              const rows = [
+                ['查询目标', resolvedNote || raw],
+                ['BGP 路由前缀', prefixText],
+                ['宣告状态', announcedText],
+                ['起源 ASN', originAsnText],
+                ['注册管理区 / 分配日', [cymru?.rir, cymru?.allocated].filter(Boolean).join(' · ') || '—'],
+                ['网段 / 运营商', rec.netname || rec.NetName || geo?.isp || '—'],
+                ['地址段 (inetnum)', rec.inetnum || rec.NetRange || cymru?.prefix || '—'],
+                ['国家 / 归属地', geo?.location || rec.country || rec.Country || cymru?.country || '—'],
+                ['组织描述', rec.descr || rec.OrgName || cymru?.holder || '—'],
+                ['数据源', sources]
+              ];
+              out.replaceChildren(renderKv(rows));
             }
           } else if (type === 'mailsec') {
             const host = cleanHost(form.target.value).toLowerCase();
@@ -617,21 +699,23 @@
             const ip = form.target.value.trim();
             const ptrName = reverseIpPtr(ip);
             if (!ptrName) throw Error('请输入合法的 IPv4 或 IPv6 地址');
-            const [ptrRes, niRes, geoRes] = await Promise.allSettled([
+            const [ptrRes, niRes, cymruRes, geoRes] = await Promise.allSettled([
               queryDoh(ptrName, 'PTR'),
-              fetchJson('https://stat.ripe.net/data/network-info/data.json?resource=' + encodeURIComponent(ip)),
+              fetchJson('https://stat.ripe.net/data/network-info/data.json?resource=' + encodeURIComponent(ip), { signal: AbortSignal.timeout(7000) }),
+              queryCymruIp(ip),
               queryIp(ip)
             ]);
             const ptrs = ptrRes.status === 'fulfilled' ? (ptrRes.value.Answer || []).map(a => a.data.replace(/\.$/, '')) : [];
             const ni = niRes.status === 'fulfilled' ? niRes.value.data : null;
+            const cymru = cymruRes.status === 'fulfilled' ? cymruRes.value : null;
             const geo = geoRes.status === 'fulfilled' ? geoRes.value : null;
             out.replaceChildren(renderKv([
               ['目标 IP', ip],
               ['反向查询域名', ptrName],
               ['PTR 主机名', ptrs.length ? ptrs.join(', ') : '无 PTR 反向解析记录'],
-              ['BGP 路由前缀', ni?.prefix || '—'],
-              ['所属 ASN', ni?.asns?.length ? ni.asns.map(a => 'AS' + a).join(', ') : (geo?.asn || '—')],
-              ['运营商 / 位置', geo ? [geo.isp, geo.location].filter(Boolean).join(' · ') : '—']
+              ['BGP 路由前缀', ni?.prefix || cymru?.prefix || '—'],
+              ['所属 ASN', ni?.asns?.length ? ni.asns.map(a => 'AS' + a).join(', ') : (cymru?.asns?.length ? cymru.asns.join(', ') : (geo?.asn || '—'))],
+              ['运营商 / 位置', geo ? [geo.isp, geo.location].filter(Boolean).join(' · ') : (cymru?.holder || '—')]
             ]));
           } else if (type === 'mac') {
             const clean = form.target.value.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
@@ -1351,5 +1435,282 @@
     document.querySelector('#dev-robots-copy')?.addEventListener('click', e => copyText(rOut.value, e.currentTarget));
     document.querySelector('#dev-robots-download')?.addEventListener('click', () => downloadText('robots.txt', rOut.value));
     buildRobots();
+  }
+
+  // ==================== UTIL FREE-API WORKBENCH ====================
+  if (section === 'util') {
+    const wmoMap = {
+      0: '晴朗', 1: '大部晴朗', 2: '局部多云', 3: '阴天', 45: '雾', 48: '冻雾',
+      51: '小毛毛雨', 53: '中等毛毛雨', 55: '浓毛毛雨', 61: '小雨', 63: '中雨', 65: '大雨',
+      66: '冻雨', 67: '强冻雨', 71: '小雪', 73: '中雪', 75: '大雪', 77: '雪粒',
+      80: '小阵雨', 81: '中阵雨', 82: '强阵雨', 85: '小阵雪', 86: '大阵雪',
+      95: '雷暴', 96: '雷暴伴小冰雹', 99: '强雷暴伴冰雹'
+    };
+    const zhCountryMap = {
+      '中国': 'china', '美国': 'united states', '日本': 'japan', '韩国': 'south korea',
+      '新加坡': 'singapore', '英国': 'united kingdom', '德国': 'germany', '法国': 'france',
+      '加拿大': 'canada', '澳大利亚': 'australia', '澳洲': 'australia', '俄罗斯': 'russia',
+      '印度': 'india', '泰国': 'thailand', '越南': 'vietnam', '马来西亚': 'malaysia',
+      '印度尼西亚': 'indonesia', '荷兰': 'netherlands', '瑞士': 'switzerland', '瑞典': 'sweden',
+      '意大利': 'italy', '西班牙': 'spain', '巴西': 'brazil', '阿联酋': 'united arab emirates',
+      '香港': 'hong kong', '台湾': 'taiwan', '澳门': 'macau'
+    };
+    const dnsblZones = [
+      ['Spamhaus ZEN', 'zen.spamhaus.org'],
+      ['SpamCop', 'bl.spamcop.net'],
+      ['Barracuda', 'b.barracudacentral.org'],
+      ['SORBS', 'dnsbl.sorbs.net'],
+      ['PSBL', 'psbl.surriel.com']
+    ];
+
+    root.querySelectorAll('[data-util-form]').forEach(form => {
+      const type = form.dataset.utilForm;
+      const out = root.querySelector('[data-util-out="' + type + '"]');
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        out.replaceChildren(el('p', '正在调用公共 API 查询，请稍候…', 'radar-note'));
+        try {
+          if (type === 'cve') {
+            const eco = form.eco.value;
+            const target = form.target.value.trim();
+            const ver = (form.version?.value || '').trim();
+            if (!target) throw Error('请输入漏洞编号或开源包名称');
+            if (eco === 'id') {
+              const v = await fetchJson('https://api.osv.dev/v1/vulns/' + encodeURIComponent(target));
+              const aliases = (v.aliases || []).join(', ') || '—';
+              const sev = (v.severity || []).map(s => (s.type || '') + ': ' + (s.score || '')).join(' | ') || (v.database_specific?.severity || '—');
+              const fixed = [];
+              (v.affected || []).forEach(a => {
+                const pkg = a.package ? (a.package.ecosystem + '/' + a.package.name) : '';
+                (a.ranges || []).forEach(r => (r.events || []).forEach(ev => {
+                  if (ev.fixed) fixed.push((pkg ? pkg + ' ≥ ' : '') + ev.fixed);
+                }));
+              });
+              const refs = (v.references || []).slice(0, 4).map(r => r.url).join(' ; ') || '—';
+              out.replaceChildren(renderKv([
+                ['漏洞编号', v.id || target],
+                ['关联编号 (Aliases)', aliases],
+                ['严重级别 / CVSS', sev],
+                ['发布 / 更新时间', [v.published?.slice(0, 10), v.modified?.slice(0, 10)].filter(Boolean).join(' / ') || '—'],
+                ['摘要', v.summary || '—'],
+                ['修复版本', fixed.length ? [...new Set(fixed)].slice(0, 8).join('；') : '请参考官方公告'],
+                ['详细说明', (v.details || '—').slice(0, 500) + ((v.details || '').length > 500 ? '…' : '')],
+                ['参考链接', refs]
+              ]));
+            } else {
+              const payload = { package: { ecosystem: eco, name: target } };
+              if (ver) payload.version = ver;
+              const d = await fetchJson('https://api.osv.dev/v1/query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              const vulns = d.vulns || [];
+              if (!vulns.length) {
+                out.replaceChildren(el('p', '未在 OSV 数据库中检索到 ' + eco + '/' + target + (ver ? '@' + ver : '') + ' 的公开漏洞记录。', 'radar-note'));
+              } else {
+                const rows = vulns.slice(0, 25).map(v => {
+                  const fix = [];
+                  (v.affected || []).forEach(a => (a.ranges || []).forEach(r => (r.events || []).forEach(ev => { if (ev.fixed) fix.push(ev.fixed); })));
+                  return [
+                    v.id,
+                    (v.aliases || []).slice(0, 2).join(', ') || '—',
+                    v.database_specific?.severity || (v.severity?.[0]?.score || '—'),
+                    fix.length ? [...new Set(fix)].slice(0, 3).join(', ') : '—',
+                    (v.summary || v.details || '—').slice(0, 80)
+                  ];
+                });
+                out.replaceChildren(
+                  el('p', '共检索到 ' + vulns.length + ' 条关联漏洞（展示前 ' + rows.length + ' 条）：', 'radar-note'),
+                  renderTable(['OSV ID', 'CVE 别名', '严重度', '修复版本', '摘要'], rows)
+                );
+              }
+            }
+          } else if (type === 'pkg') {
+            const reg = form.registry.value;
+            const target = form.target.value.trim();
+            if (!target) throw Error('请输入包名或 owner/repo');
+            if (reg === 'npm') {
+              const d = await fetchJson('https://registry.npmjs.org/' + encodeURIComponent(target) + '/latest');
+              out.replaceChildren(renderKv([
+                ['npm 包名', d.name || target],
+                ['最新版本', d.version || '—'],
+                ['开源协议', typeof d.license === 'string' ? d.license : (d.license?.type || '—')],
+                ['简介', d.description || '—'],
+                ['直接依赖数', String(Object.keys(d.dependencies || {}).length)],
+                ['安装命令', 'npm install ' + (d.name || target)],
+                ['主页 / 仓库', d.homepage || (typeof d.repository === 'string' ? d.repository : d.repository?.url) || '—']
+              ]));
+            } else if (reg === 'pypi') {
+              const d = await fetchJson('https://pypi.org/pypi/' + encodeURIComponent(target) + '/json');
+              const info = d.info || {};
+              out.replaceChildren(renderKv([
+                ['PyPI 包名', info.name || target],
+                ['最新版本', info.version || '—'],
+                ['Python 版本要求', info.requires_python || '—'],
+                ['开源协议', info.license || '—'],
+                ['简介', info.summary || '—'],
+                ['作者', info.author || info.maintainer || '—'],
+                ['安装命令', 'pip install ' + (info.name || target)],
+                ['项目链接', info.home_page || info.project_url || '—']
+              ]));
+            } else {
+              const slug = target.replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
+              const [repo, rel] = await Promise.all([
+                fetchJson('https://api.github.com/repos/' + slug),
+                fetchJson('https://api.github.com/repos/' + slug + '/releases/latest').catch(() => null)
+              ]);
+              out.replaceChildren(renderKv([
+                ['GitHub 仓库', repo.full_name || slug],
+                ['最新版本 (Release)', rel ? (rel.tag_name + ' · ' + (rel.published_at || '').slice(0, 10)) : '无正式 Release'],
+                ['Stars / Forks / Issues', (repo.stargazers_count ?? 0).toLocaleString() + ' / ' + (repo.forks_count ?? 0).toLocaleString() + ' / ' + (repo.open_issues_count ?? 0).toLocaleString()],
+                ['主语言 / 协议', [repo.language, repo.license?.spdx_id].filter(Boolean).join(' · ') || '—'],
+                ['默认分支', repo.default_branch || '—'],
+                ['简介', repo.description || '—'],
+                ['仓库地址', repo.html_url || '—']
+              ]));
+            }
+          } else if (type === 'dnsbl') {
+            const ip = form.target.value.trim();
+            if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) throw Error('请输入合法的 IPv4 地址（DNSBL 主要面向 IPv4）');
+            const rev = ip.split('.').reverse().join('.');
+            const results = await Promise.all(dnsblZones.map(async ([name, zone]) => {
+              try {
+                const d = await queryDoh(rev + '.' + zone, 'A');
+                const ans = (d.Answer || []).filter(a => a.type === 1).map(a => a.data);
+                const listed = ans.length > 0 && !ans.every(a => a.startsWith('127.255.'));
+                return [name, zone, listed ? '已命中黑名单' : '正常（未命中）', ans.join(', ') || 'NXDOMAIN'];
+              } catch {
+                return [name, zone, '查询超时', '—'];
+              }
+            }));
+            const hitCount = results.filter(r => r[2] === '已命中黑名单').length;
+            out.replaceChildren(
+              el('p', 'IP ' + ip + ' 检测完成：' + (hitCount ? '命中 ' + hitCount + ' 个黑名单，建议排查邮件/发包行为并申请申诉解封。' : '5 大主流 DNSBL 均未命中，IP 信誉良好。'), 'radar-note'),
+              renderTable(['黑名单组织', '查询域', '状态', '返回码'], results)
+            );
+          } else if (type === 'weather') {
+            const city = form.target.value.trim();
+            const geo = await fetchJson('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=zh&format=json');
+            const loc = geo.results?.[0];
+            if (!loc) throw Error('未找到城市：' + city + '，可尝试更常见的中英文城市名');
+            const wf = await fetchJson(
+              'https://api.open-meteo.com/v1/forecast?latitude=' + loc.latitude + '&longitude=' + loc.longitude +
+              '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+              '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto'
+            );
+            const cur = wf.current || {};
+            const daily = wf.daily || {};
+            const days = (daily.time || []).map((t, i) => [
+              t,
+              wmoMap[daily.weather_code?.[i]] || ('代码 ' + daily.weather_code?.[i]),
+              daily.temperature_2m_min?.[i] + '°C ~ ' + daily.temperature_2m_max?.[i] + '°C',
+              (daily.precipitation_probability_max?.[i] ?? '—') + '%'
+            ]);
+            out.replaceChildren(
+              renderKv([
+                ['城市 / 地区', [loc.name, loc.admin1, loc.country].filter(Boolean).join(' · ')],
+                ['经纬度 / 时区', loc.latitude.toFixed(3) + ', ' + loc.longitude.toFixed(3) + ' · ' + (wf.timezone || loc.timezone || '—')],
+                ['当前天气', wmoMap[cur.weather_code] || ('WMO ' + cur.weather_code)],
+                ['实时温度 / 体感', cur.temperature_2m + ' °C（体感 ' + cur.apparent_temperature + ' °C）'],
+                ['相对湿度 / 风速', cur.relative_humidity_2m + '% · ' + cur.wind_speed_10m + ' km/h']
+              ]),
+              renderTable(['日期', '天气现象', '温度区间', '降水概率'], days)
+            );
+          } else if (type === 'country') {
+            const raw = form.target.value.trim();
+            const mapped = zhCountryMap[raw] || raw;
+            const fields = '?fields=name,cca2,cca3,idd,currencies,capital,region,subregion,timezones,population,tld';
+            const url = /^[a-zA-Z]{2,3}$/.test(mapped)
+              ? 'https://restcountries.com/v3.1/alpha/' + encodeURIComponent(mapped) + fields
+              : 'https://restcountries.com/v3.1/name/' + encodeURIComponent(mapped) + fields;
+            const res = await fetchJson(url);
+            const c = Array.isArray(res) ? res[0] : res;
+            if (!c) throw Error('未匹配到国家/地区：' + raw);
+            const dial = c.idd?.root ? (c.idd.suffixes?.length === 1 ? c.idd.root + c.idd.suffixes[0] : c.idd.root + (c.idd.suffixes?.length ? ' (' + c.idd.suffixes.slice(0, 4).join(', ') + ')' : '')) : '—';
+            const cur = Object.entries(c.currencies || {}).map(([k, v]) => k + ' (' + v.name + (v.symbol ? ' ' + v.symbol : '') + ')').join('；') || '—';
+            out.replaceChildren(renderKv([
+              ['国家 / 地区', (c.name?.common || raw) + (c.name?.official ? ' · ' + c.name.official : '')],
+              ['ISO 代码', [c.cca2, c.cca3].filter(Boolean).join(' / ') || '—'],
+              ['国际电话区号', dial],
+              ['首都', (c.capital || []).join(', ') || '—'],
+              ['货币', cur],
+              ['所在区域', [c.region, c.subregion].filter(Boolean).join(' / ') || '—'],
+              ['时区', (c.timezones || []).join(', ') || '—'],
+              ['顶级域 (TLD) / 人口', ((c.tld || []).join(', ') || '—') + ' · ' + (c.population ? c.population.toLocaleString() : '—')]
+            ]));
+          } else if (type === 'dict') {
+            const word = form.target.value.trim().toLowerCase();
+            if (!/^[a-z-]+$/i.test(word)) throw Error('请输入英文单词（仅限字母与连字符）');
+            const arr = await fetchJson('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word));
+            const entry = arr[0];
+            const phonetic = entry.phonetic || (entry.phonetics || []).find(p => p.text)?.text || '—';
+            const audioUrl = (entry.phonetics || []).find(p => p.audio)?.audio || '';
+            const rows = [];
+            (entry.meanings || []).forEach(m => {
+              (m.definitions || []).slice(0, 3).forEach(def => {
+                rows.push([m.partOfSpeech, def.definition, def.example || '—']);
+              });
+            });
+            const frag = document.createDocumentFragment();
+            frag.append(renderKv([
+              ['单词', entry.word],
+              ['音标', phonetic],
+              ['同义词', (entry.meanings || []).flatMap(m => m.synonyms || []).slice(0, 8).join(', ') || '—']
+            ]));
+            if (audioUrl) {
+              const audio = document.createElement('audio');
+              audio.controls = true;
+              audio.src = audioUrl;
+              audio.style.margin = '10px 0';
+              frag.append(audio);
+            }
+            frag.append(renderTable(['词性', '英文释义', '例句'], rows));
+            out.replaceChildren(frag);
+          } else if (type === 'wiki') {
+            const lang = form.lang.value === 'en' ? 'en' : 'zh';
+            const title = form.target.value.trim();
+            const d = await fetchJson('https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title));
+            const link = d.content_urls?.desktop?.page || '';
+            const rows = [
+              ['词条标题', d.title || title],
+              ['简述', d.description || '—'],
+              ['摘要', d.extract || '—'],
+              ['原文链接', link || '—']
+            ];
+            const frag = document.createDocumentFragment();
+            frag.append(renderKv(rows));
+            if (link) {
+              const a = el('a', '在 Wikipedia 打开完整词条 →', 'radar-action');
+              a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+              a.style.marginTop = '10px'; a.style.display = 'inline-flex';
+              frag.append(a);
+            }
+            out.replaceChildren(frag);
+          } else if (type === 'crypto') {
+            const ids = form.target.value.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean).slice(0, 15);
+            if (!ids.length) throw Error('请至少输入一个 CoinGecko 币种 ID');
+            const d = await fetchJson('https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(ids.join(',')) + '&vs_currencies=usd,cny&include_24hr_change=true');
+            const rows = ids.map(id => {
+              const item = d[id];
+              if (!item) return [id, '未找到', '—', '—'];
+              const chg = typeof item.usd_24h_change === 'number' ? (item.usd_24h_change >= 0 ? '+' : '') + item.usd_24h_change.toFixed(2) + '%' : '—';
+              return [
+                id.toUpperCase(),
+                '$' + Number(item.usd).toLocaleString('en-US', { maximumFractionDigits: 4 }),
+                '¥' + Number(item.cny).toLocaleString('zh-CN', { maximumFractionDigits: 2 }),
+                chg
+              ];
+            });
+            out.replaceChildren(
+              el('p', '数据来源 CoinGecko 实时公开接口（' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + ' 更新）：', 'radar-note'),
+              renderTable(['币种', '美元 (USD)', '人民币 (CNY)', '24h 涨跌'], rows)
+            );
+          }
+        } catch (err) {
+          out.replaceChildren(el('p', '查询失败：' + (err.message || err), 'radar-error'));
+        }
+      });
+    });
   }
 })();

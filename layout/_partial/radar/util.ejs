@@ -1,0 +1,102 @@
+<section class="radar-panel" aria-label="效率与实用 API">
+  <div class="radar-subnav" role="group" aria-label="效率与实用 API 子工具">
+    <button type="button" class="radar-action" data-view="cve" aria-pressed="true">CVE 漏洞查询</button>
+    <button type="button" class="radar-action" data-view="pkg" aria-pressed="false">包与版本速查</button>
+    <button type="button" class="radar-action" data-view="dnsbl" aria-pressed="false">DNSBL 黑名单</button>
+    <button type="button" class="radar-action" data-view="weather" aria-pressed="false">全球天气预报</button>
+    <button type="button" class="radar-action" data-view="country" aria-pressed="false">国家与区号</button>
+    <button type="button" class="radar-action" data-view="dict" aria-pressed="false">英文技术词典</button>
+    <button type="button" class="radar-action" data-view="wiki" aria-pressed="false">维基百科速查</button>
+    <button type="button" class="radar-action" data-view="crypto" aria-pressed="false">加密实时行情</button>
+  </div>
+
+  <section data-view-pane="cve" aria-label="CVE 与开源漏洞查询">
+    <form class="wb-form" data-util-form="cve">
+      <select name="eco" aria-label="查询方式">
+        <option value="id">按漏洞编号 (CVE / GHSA)</option>
+        <option value="npm">npm 包漏洞</option>
+        <option value="PyPI">PyPI 包漏洞</option>
+        <option value="Go">Go 模块漏洞</option>
+        <option value="Maven">Maven 包漏洞</option>
+        <option value="Debian">Debian 软件包</option>
+      </select>
+      <input type="text" name="target" placeholder="如 CVE-2024-3094、GHSA-jfh8-c2jp-5v3q 或 lodash" value="GHSA-jfh8-c2jp-5v3q" required>
+      <input type="text" name="version" placeholder="可选版本号（如 4.17.20）" style="max-width:170px">
+      <button type="submit" class="radar-action is-primary">OSV 实时检索</button>
+    </form>
+    <p class="radar-note">调用 Google OSV.dev 免费免登录漏洞库 API，查询 CVE/GHSA 详情或扫描指定开源包/版本受影响漏洞与修复版本。</p>
+    <div class="wb-result" data-util-out="cve">点击“OSV 实时检索”查看漏洞详情。</div>
+  </section>
+
+  <section data-view-pane="pkg" aria-label="开源包与仓库版本速查" hidden>
+    <form class="wb-form" data-util-form="pkg">
+      <select name="registry" aria-label="仓库源">
+        <option value="npm">npm (Node.js)</option>
+        <option value="pypi">PyPI (Python)</option>
+        <option value="github">GitHub Release (owner/repo)</option>
+      </select>
+      <input type="text" name="target" placeholder="如 hexo、requests 或 nginx/nginx" value="hexo" required>
+      <button type="submit" class="radar-action is-primary">查询最新版本</button>
+    </form>
+    <p class="radar-note">直连 npm Registry、PyPI JSON API 与 GitHub Releases 公共接口，免登录速查最新版本、协议、依赖与安装命令。</p>
+    <div class="wb-result" data-util-out="pkg">选择仓库源并输入包名或 owner/repo 查询。</div>
+  </section>
+
+  <section data-view-pane="dnsbl" aria-label="IP 黑名单信誉检测" hidden>
+    <form class="wb-form" data-util-form="dnsbl">
+      <input type="text" name="target" placeholder="输入待检测 IPv4（如 8.8.8.8 或服务器公网 IP）" value="1.1.1.1" required>
+      <button type="submit" class="radar-action is-primary">DNSBL 实时检测</button>
+    </form>
+    <p class="radar-note">通过公共 DoH 并行查询 Spamhaus ZEN、SpamCop、Barracuda、SORBS、PSBL 五大权威反垃圾黑名单，排查发信拒收与 IP 信誉。</p>
+    <div class="wb-result" data-util-out="dnsbl">输入公网 IPv4 点击检测。</div>
+  </section>
+
+  <section data-view-pane="weather" aria-label="全球城市实时天气与预报" hidden>
+    <form class="wb-form" data-util-form="weather">
+      <input type="text" name="target" placeholder="输入中英文城市名（如 北京、上海、深圳、Tokyo、Singapore）" value="北京" required>
+      <button type="submit" class="radar-action is-primary">查询天气</button>
+    </form>
+    <p class="radar-note">调用 Open-Meteo 免费开源气象 API（Geocoding + Forecast），实时获取温度、体感、湿度、风速与未来 7 天预报。</p>
+    <div class="wb-result" data-util-out="weather">输入城市名称点击“查询天气”。</div>
+  </section>
+
+  <section data-view-pane="country" aria-label="全球国家区号与货币速查" hidden>
+    <form class="wb-form" data-util-form="country">
+      <input type="text" name="target" placeholder="输入中英文国家名或两字母代码（如 日本、新加坡、US、DE、China）" value="日本" required>
+      <button type="submit" class="radar-action is-primary">查询国家信息</button>
+    </form>
+    <p class="radar-note">调用 REST Countries 公共 API，速查国际电话区号、货币代码、首都、时区、顶级域与人口信息（支持常见中文国名映射）。</p>
+    <div class="wb-result" data-util-out="country">输入国家名称或 ISO 代码查询。</div>
+  </section>
+
+  <section data-view-pane="dict" aria-label="英文技术词典与发音" hidden>
+    <form class="wb-form" data-util-form="dict">
+      <input type="text" name="target" placeholder="输入英文单词（如 latency、idempotent、quorum、throughput）" value="latency" required>
+      <button type="submit" class="radar-action is-primary">查词典</button>
+    </form>
+    <p class="radar-note">调用 Free Dictionary API，获取音标、真人发音音频、词性释义、例句与同义词，适合阅读英文技术文档与 RFC。</p>
+    <div class="wb-result" data-util-out="dict">输入英文单词点击“查词典”。</div>
+  </section>
+
+  <section data-view-pane="wiki" aria-label="维基百科概念速查" hidden>
+    <form class="wb-form" data-util-form="wiki">
+      <select name="lang" aria-label="语言">
+        <option value="zh">中文维基 (zh)</option>
+        <option value="en">英文维基 (en)</option>
+      </select>
+      <input type="text" name="target" placeholder="输入技术术语或词条（如 BGP、Kubernetes、MVCC、Nginx）" value="BGP" required>
+      <button type="submit" class="radar-action is-primary">维基速查</button>
+    </form>
+    <p class="radar-note">调用 Wikimedia REST Summary 公共 API，免登录快速提取词条摘要与原文链接。</p>
+    <div class="wb-result" data-util-out="wiki">输入词条名称点击“维基速查”。</div>
+  </section>
+
+  <section data-view-pane="crypto" aria-label="主流加密货币实时行情" hidden>
+    <form class="wb-form" data-util-form="crypto">
+      <input type="text" name="target" placeholder="CoinGecko 币种 ID（逗号分隔）" value="bitcoin,ethereum,solana,binancecoin,ripple,dogecoin" required>
+      <button type="submit" class="radar-action is-primary">拉取实时行情</button>
+    </form>
+    <p class="radar-note">调用 CoinGecko 免费公共价格 API，实时查看主流币种美元/人民币报价与 24 小时涨跌幅。</p>
+    <div class="wb-result" data-util-out="crypto">点击“拉取实时行情”获取最新报价。</div>
+  </section>
+</section>

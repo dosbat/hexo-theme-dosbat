@@ -1978,10 +1978,10 @@
       if (refresher) refresher.hidden=true;
       return;
     }
-    if (section === 'probe' || section === 'dev') {
+    if (section === 'probe' || section === 'dev' || section === 'util') {
       updated.removeAttribute('title');
       updated.removeAttribute('datetime');
-      updated.textContent=section === 'dev' ? '浏览器本地运算' : '纯前端实时探测';
+      updated.textContent = section === 'dev' ? '浏览器本地运算' : section === 'util' ? '公共 API 实时查询' : '纯前端实时探测';
       if (refresher) refresher.hidden=true;
       return;
     }

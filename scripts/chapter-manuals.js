@@ -148,6 +148,15 @@ const manuals = [
     docsUrl: 'https://learn.microsoft.com/en-us/sql/sql-server/',
     sourceName: 'Microsoft SQL Server 文档',
     entries: require('../handbooks/sqlserver/index.json')
+  },
+  {
+    id: 'nginx',
+    title: 'Nginx 手册',
+    summary: 'Nginx 1.24/1.26 生产实战：Master/Worker 架构、反向代理、负载均衡、TLS 1.3/HTTP3、限流缓存与高频排障。',
+    intro: '面向高并发运维与架构实战，系统拆解 epoll 与零拷贝原理、location 匹配与反代长连接、四七层负载均衡、TLS 1.3/QUIC、漏桶限流与边缘缓存防雪崩、Keepalived 高可用、K8s Ingress 及 502/504/499 应急排障 SOP。',
+    docsUrl: 'https://nginx.org/en/docs/',
+    sourceName: 'Nginx 官方文档',
+    entries: require('../handbooks/nginx/index.json')
   }
 ];
 

@@ -16,7 +16,7 @@
   <div class="section-title home-toolbox-head">
     <div>
       <h2><span class="home-toolbox-icon"><%- ds_icon('wrench') %></span>工程师工具箱</h2>
-      <p class="home-toolbox-sub">9 款在线工程工具，覆盖日常计算、实时简报、网络探测与开发编解码</p>
+      <p class="home-toolbox-sub">10 款在线工程工具，覆盖日常计算、实时简报、网络探测、开发编解码与实用 API</p>
     </div>
     <a class="chip home-manuals-more" href="<%- url_for('tools/all/') %>" aria-label="更多工具">更多<%- ds_icon('chevron') %></a>
   </div>
@@ -30,6 +30,6 @@
   </div>
 </section>
 <% } %>
-<section class="section" id="home-recent" data-page-toc="最近更新"><div class="section-title"><h2><%- ds_icon('clock') %>最近更新</h2><a class="text-btn" href="<%- url_for('archives/') %>">浏览归档 <%- ds_icon('chevron') %></a></div><div class="feed"><div><% const posts=ds_recent().slice(0,cfg.recent_posts); posts.forEach(item=>{ %><%- partial('_partial/post-row',{item}) %><% }); if(!posts.length){ %><p class="empty">还没有文章，写下第一条工程笔记。</p><% } %></div><aside class="home-sidebar" aria-label="标签与相关内容"><%- partial('_partial/tag-cloud') %><div class="side-note" id="home-explore" data-page-toc="沿着问题，继续探索"><h3 class="flex"><%- ds_icon('network') %>沿着问题，继续探索</h3><p>从一个现象出发，把相关的经验串起来。</p><% ds_domains().filter(d=>d.count).slice(0,3).forEach(d=>{ %><a href="<%- url_for(d.path) %>"><%- ds_icon('folder') %><%= d.name %>实践笔记</a><% }); %></div></aside></div></section>
+<section class="section" id="home-recent" data-page-toc="最近更新"><div class="section-title"><h2><%- ds_icon('clock') %>最近更新</h2><a class="text-btn" href="<%- url_for('archives/') %>">浏览归档 <%- ds_icon('chevron') %></a></div><div class="feed"><div><% const posts=ds_recent().slice(0,cfg.recent_posts); posts.forEach(item=>{ %><%- partial('_partial/post-row',{item}) %><% }); if(!posts.length){ %><p class="empty">还没有文章，写下第一条工程笔记。</p><% }else{ %><div class="home-recent-more"><a class="home-more-btn" href="<%- url_for('articles/') %>">查看更多文章 <%- ds_icon('chevron') %></a></div><% } %></div><aside class="home-sidebar" aria-label="标签与相关内容"><%- partial('_partial/tag-cloud') %><div class="side-note" id="home-explore" data-page-toc="沿着问题，继续探索"><h3 class="flex"><%- ds_icon('network') %>沿着问题，继续探索</h3><p>从一个现象出发，把相关的经验串起来。</p><% ds_domains().filter(d=>d.count).slice(0,3).forEach(d=>{ %><a href="<%- url_for(d.path) %>"><%- ds_icon('folder') %><%= d.name %>实践笔记</a><% }); %></div></aside></div></section>
 
 <% } %>

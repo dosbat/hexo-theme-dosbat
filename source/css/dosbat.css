@@ -946,6 +946,7 @@ body[data-search-enabled="false"] [data-search]{display:none!important}.home-fir
 .handbook-heading[data-handbook="postgresql"] { --handbook-accent: #336791; }
 .handbook-heading[data-handbook="oracle"] { --handbook-accent: #f80000; }
 .handbook-heading[data-handbook="sqlserver"] { --handbook-accent: #cc2927; }
+.handbook-heading[data-handbook="nginx"] { --handbook-accent: #009639; }
 .handbook-heading-art {
   position: absolute;
   inset: 0 0 0 auto;
@@ -3163,6 +3164,34 @@ header.top {
 @media (max-width: 560px) {
   .home-toolbox-grid { grid-template-columns: 1fr; }
 }
+.home-recent-more {
+  margin-top: 14px;
+}
+.home-more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: border-color .16s, color .16s, background-color .16s, transform .16s;
+}
+.home-more-btn svg.i { width: 15px; height: 15px; transition: transform .16s; }
+.home-more-btn:hover,
+.home-more-btn:focus-visible {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--soft);
+  color: var(--accent);
+}
+.home-more-btn:hover svg.i { transform: translateX(3px); }
 
 /* Floating TOC Popover beside Bottom-Right Dock */
 .js .toc-popover.js-only { display: flex; }
