@@ -874,3 +874,34 @@
   addEventListener('hashchange', () => reveal(location.hash));
   reveal(location.hash);
 })();
+
+(() => {
+  const pills = [...document.querySelectorAll('.manual-cat-pill')];
+  const groups = [...document.querySelectorAll('.manual-cat-group')];
+  if (!pills.length || !groups.length) return;
+  const validIds = new Set(groups.map(g => g.dataset.manualGroup));
+  function selectCat(cat, updateHash) {
+    const next = validIds.has(cat) ? cat : 'all';
+    pills.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.manualCat === next)));
+    groups.forEach(g => { g.hidden = next !== 'all' && g.dataset.manualGroup !== next; });
+    if (updateHash) {
+      const targetUrl = next === 'all' ? location.pathname + location.search : '#cat-' + next;
+      try { history.replaceState(null, '', targetUrl); } catch {}
+    }
+  }
+  function applyFromHash() {
+    const m = location.hash.match(/^#cat-([a-z0-9_-]+)$/i);
+    if (m && validIds.has(m[1])) {
+      selectCat(m[1], false);
+      const menu = document.getElementById('manuals-menu');
+      if (menu) menu.open = false;
+      const section = document.getElementById('quick-reference');
+      if (section) section.scrollIntoView({ behavior: 'instant', block: 'start' });
+    } else if (!location.hash) {
+      selectCat('all', false);
+    }
+  }
+  pills.forEach(btn => btn.addEventListener('click', () => selectCat(btn.dataset.manualCat, true)));
+  addEventListener('hashchange', applyFromHash);
+  applyFromHash();
+})();

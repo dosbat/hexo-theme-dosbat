@@ -1,16 +1,16 @@
-<% const manuals = ds_handbook_catalog(['docker','linux','kubernetes','python','shell']).slice(0, ds_config().featured_docs); %>
-<% if(manuals.length){ %>
+<% const groups = ds_handbook_groups().slice(0, ds_config().featured_docs); %>
+<% if(groups.length){ %>
   <section class="section home-manuals" id="docs" data-page-toc="常用手册">
     <div class="section-title">
       <h2><%- ds_icon('book') %>常用手册</h2>
       <a class="chip home-manuals-more" href="<%= url_for('manuals/') %>" aria-label="更多手册">更多<%- ds_icon('chevron') %></a>
     </div>
     <div class="doc-grid">
-      <% manuals.forEach(manual=>{ %>
-        <a class="doc" href="<%= url_for(manual.path) %>">
-          <%- partial('_partial/handbook-logo', {manual}) %>
-          <h3><%= manual.title %></h3>
-          <p><%= manual.description %></p>
+      <% groups.forEach(group=>{ %>
+        <a class="doc doc-cat" href="<%= url_for('manuals/') %>#cat-<%= group.id %>">
+          <span class="tile-icon handbook-cat-icon" data-tool-tone="<%= group.tone %>"><%- ds_icon(group.icon) %></span>
+          <h3><span><%= group.name %></span><span class="doc-cat-count"><%= group.items.length %> 本</span></h3>
+          <p><%= group.description %></p>
         </a>
       <% }); %>
     </div>

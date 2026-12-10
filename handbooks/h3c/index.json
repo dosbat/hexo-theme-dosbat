@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "cli-basics",
+    "title": "Comware V7/V9 视图、RBAC 权限与安全基线",
+    "description": "掌握 Comware V7/V9 命令行视图、RBAC 细粒度角色权限、SSH/AAA 安全加固基线、配置自动归档回滚及 IPE 版本升级与 IRF ISSU 平滑割接。",
+    "source": "https://www.h3c.com/cn/Service/Document_Software/Document_Center/"
+  },
+  {
+    "slug": "vlan-switching",
+    "title": "VLAN 划分、LACP 聚合、MSTP 与二层防环",
+    "description": "详解 Access/Trunk/Hybrid 端口规范、Bridge-Aggregation 动态 LACP 负载分担、MSTP 多实例生成树防环、Smart-Link 毫秒倒换及 Loopback-Detection 环路检测。",
+    "source": "https://www.h3c.com/cn/Service/Document_Software/Document_Center/"
+  },
+  {
+    "slug": "routing-static-ospf",
+    "title": "静态路由联动、策略路由 PBR 与 OSPF 多区域实战",
+    "description": "落地静态路由联动 Track/NQA/BFD 探测切换、Policy-Based-Route 精细策略选路，以及 OSPF 多区域规划、Stub/NSSA 特殊区域优化与 MD5 认证排错。",
+    "source": "https://www.h3c.com/cn/Service/Document_Software/Document_Center/"
+  },
+  {
+    "slug": "bgp-vrf-evpn",
+    "title": "BGP 选路调优、VRF 隔离与 VXLAN/EVPN 实战",
+    "description": "剖析 BGP 选路属性（Local-Pref/AS-Path/MED）与 Route-Policy 路由过滤、VPN-Instance（VRF）多租户隔离及 VXLAN/EVPN 分布式网关数据中心落地配置。",
+    "source": "https://www.h3c.com/cn/Service/Document_Software/Document_Center/"
+  },
+  {
+    "slug": "ha-irf-mlag",
+    "title": "高可用架构：IRF2/IRF3 堆叠、MAD 检测与 DRNI/M-LAG",
+    "description": "深入华三 IRF2/IRF3 堆叠虚拟化搭建、LACP/BFD/ARP MAD 多主分裂检测与防脑裂机制，并对比详解 DRNI（M-LAG）跨框聚合在核心双活场景下的最佳实践。",
+    "source": "https://www.h3c.com/cn/Service/Document_Software/Document_Center/"
+  },
+  {
+    "slug": "firewall-secpath",
+    "title": "SecPath 防火墙安全域、对象组与状态会话诊断",
+    "description": "全面拆解 SecPath F1000/F5000 首包慢转与会话快转流水线、Security-Zone 与对象组设计、Security-Policy 精细化策略编排及状态会话表与 ASPF/ALG 诊断。",
+    "source": "https://www.h3c.com/cn/Service/Document_Software/Document_Center/"
+  },
+  {
+    "slug": "nat-vpn",
+    "title": "NAT 地址转换、IKEv2 IPsec 与 ADVPN/SSL VPN",
+    "description": "涵盖 NAT Outbound/NAT Server/NAT Hairpin 回流配置、IKEv2 + IPsec Tunnel 路由模式专线互联、ADVPN 动态多点隧道及 SSL VPN 远程安全接入部署。",
+    "source": "https://www.h3c.com/cn/Service/Document_Software/Document_Center/"
+  },
+  {
+    "slug": "acl-qos-security",
+    "title": "ACL 规则、QoS 流量治理与园区准入安全防护",
+    "description": "系统梳理 Comware ACL 编号与命名规范、MQC 三段式 QoS Policy（流分类/CAR 限速/EF-AF 队列调度）以及 802.1X、DHCP Snooping 与 ARP Detection 接入层加固。",
+    "source": "https://www.h3c.com/cn/Service/Document_Software/Document_Center/"
+  },
+  {
+    "slug": "wlan-ac-fit",
+    "title": "无线 AC + Fit AP 零配置上线、转发与射频调优",
+    "description": "覆盖 DHCP Option 43 跨网段零配置上线、集中转发与本地转发选型对比、服务模板与 AP 组批量下发、RRM 智能信道功率调优及双机 AC 热备架构。",
+    "source": "https://www.h3c.com/cn/Service/Document_Software/Document_Center/"
+  },
+  {
+    "slug": "troubleshooting-errors",
+    "title": "Comware 高频报错日志速查与排错实战 SOP",
+    "description": "整理华三现网高频告警日志（MAD 冲突、LAGG 异常、STP 震荡、MAC 漂移、OSPF 断连、会话满与攻击告警）的定位处置矩阵，以及 packet-capture 抓包与诊断包收集规范。",
+    "source": "https://www.h3c.com/cn/Service/Document_Software/Document_Center/"
+  }
+]

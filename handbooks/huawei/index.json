@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "cli-basics",
+    "title": "VRP 视图架构、SSH 安全基线、配置回滚与系统升级",
+    "description": "厘清 VRP 5 与 VRP 8（CloudEngine/NE）视图与提交模型差异，落地 Console/STelnet 安全加固、两阶段 commit 试运行回滚、配置文件管理与 .cc/.pat 平滑升级 SOP。",
+    "source": "https://support.huawei.com/enterprise/zh/doc/index.html"
+  },
+  {
+    "slug": "vlan-switching",
+    "title": "VLAN、Hybrid 端口、Eth-Trunk 聚合与 MSTP 防环",
+    "description": "拆解 Access/Trunk/Hybrid 端口 Tag 转发机制、Eth-Trunk 静态 LACP 负载均衡与活动接口上下限，以及 STP/RSTP/MSTP 多实例规划与边缘端口/BPDU/根保护加固。",
+    "source": "https://support.huawei.com/enterprise/zh/doc/index.html"
+  },
+  {
+    "slug": "routing-static-ospf",
+    "title": "静态路由联动 NQA/BFD、策略路由与 OSPF 多区域实战",
+    "description": "掌握静态路由与 NQA/BFD 毫秒级联动切换、基于 MQC 的 PBR 策略路由双出口分流，以及 OSPF 区域规划、Stub/Totally Stub/NSSA 路由精简、接口认证与邻居排障。",
+    "source": "https://support.huawei.com/enterprise/zh/doc/index.html"
+  },
+  {
+    "slug": "bgp-vrf-mpls",
+    "title": "BGP 13 条选路原则、路由反射器、VRF 隔离与 MPLS/EVPN",
+    "description": "逐条剖析华为 BGP 13 条选路规则（含私有 Preferred-Value）、IBGP 路由反射器 RR 与防环属性、VRF（VPN-Instance）多租户隔离，以及 MPLS L3VPN 向 VXLAN EVPN 演进实战。",
+    "source": "https://support.huawei.com/enterprise/zh/doc/index.html"
+  },
+  {
+    "slug": "ha-stack-mlag",
+    "title": "CSS/iStack 堆叠、双主检测 MAD、VRRP 与数据中心 M-LAG",
+    "description": "对比园区 CSS/iStack 堆叠与数据中心 M-LAG 跨设备链路聚合，详解直连/代理 MAD 双主检测防脑裂、VRRP 联动上行接口与 BFD，以及 M-LAG Peer-Link/Keepalive 部署规范。",
+    "source": "https://support.huawei.com/enterprise/zh/doc/index.html"
+  },
+  {
+    "slug": "firewall-usg",
+    "title": "USG6000E 安全区域、安全策略、会话表与 ASPF/ALG",
+    "description": "深入华为 USG6000E 防火墙报文处理流水线、Local/Trust/DMZ/Untrust 区域模型、Security-Policy 精细化策略、五元组状态会话表与 ASPF/Server-Map 多通道协议穿透机制。",
+    "source": "https://support.huawei.com/enterprise/zh/doc/index.html"
+  },
+  {
+    "slug": "nat-ipsec-vpn",
+    "title": "源 NAT、NAT Server 黑洞路由、IPsec VPN 与 SSL VPN",
+    "description": "梳理 Easy-IP、NAPT 地址池与 NAT Server 公网发布配置（含黑洞路由防环与双向 NAT 避坑），落地基于 Tunnel 口与 IKEv2 的站点互联 IPsec VPN 及移动办公 SSL VPN 架构。",
+    "source": "https://support.huawei.com/enterprise/zh/doc/index.html"
+  },
+  {
+    "slug": "acl-qos-security",
+    "title": "ACL 分类、MQC 流策略限速与二层接入安全加固",
+    "description": "掌握基本/高级/二层 ACL 编号区间与通配符掩码、MQC 流分类/流行为 CAR 限速与 DSCP 优先级重标记，以及端口安全、DHCP Snooping、DAI 与 IPSG 接入层防私接防仿冒方案。",
+    "source": "https://support.huawei.com/enterprise/zh/doc/index.html"
+  },
+  {
+    "slug": "wlan-ac-ap",
+    "title": "WLAN 旁挂组网、Option 43 上线、转发模式与漫游优化",
+    "description": "剖析 AC 旁挂二层/三层组网架构、DHCP Option 43 引导 AP 跨网段建立 CAPWAP 隧道、直接转发与隧道转发的业务对比、射频调优参数以及 802.11k/v/r 智能漫游配置。",
+    "source": "https://support.huawei.com/enterprise/zh/doc/index.html"
+  },
+  {
+    "slug": "troubleshooting-errors",
+    "title": "华为 VRP 高频报错日志速查与分层排错 SOP",
+    "description": "沉淀一线高频报错日志处置手册，覆盖 OSPF 邻居震荡、MAC 漂移成环、CPCAR 丢包、BGP Idle/Active、光模块光衰/CRC、USG 来回路径不一致及镜像抓包与一键诊断信息采集。",
+    "source": "https://support.huawei.com/enterprise/zh/doc/index.html"
+  }
+]

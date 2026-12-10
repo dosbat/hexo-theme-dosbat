@@ -169,9 +169,9 @@ for (const slug of ['linux','handover','electric']) {
 }
 const homeManuals=home.match(/<section class="section home-manuals"[\s\S]*?<\/section>/)?.[0];
 assert(homeManuals?.includes('常用手册')&&homeManuals.includes('href="/manuals/" aria-label="更多手册"'));
-assert.deepEqual([...homeManuals.matchAll(/class="doc" href="\/manuals\/(\w+)\//g)].map(match=>match[1]),['docker','linux','kubernetes','python','shell']);
-assert.equal((homeManuals.match(/class="tile-icon handbook-logo"/g)||[]).length,5);
-assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,11);
+assert.deepEqual([...homeManuals.matchAll(/class="doc doc-cat" href="\/manuals\/#cat-(\w+)"/g)].map(match=>match[1]),['network','ops','database','languages']);
+assert.equal((homeManuals.match(/class="tile-icon handbook-cat-icon"/g)||[]).length,4);
+assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,14);
 assert(!homeManuals.includes('class="doc-foot"'),'Homepage handbook cards omit the footer');
 assert(!read('manuals/index.html').includes('长期维护的文档'));
 assert(read('manuals/index.html').includes('来自全部文章'));
@@ -208,7 +208,7 @@ for(const doc of kubernetesDocs){
 }
 assert(read('manuals/kubernetes/deployment/index.html').includes('<pre>'));
 let languageChapters=0;
-for (const kind of ['python','shell','go','rust','mysql','redis','mongodb']) {
+for (const kind of ['python','shell','go','rust','mysql','redis','mongodb','huawei','h3c','ruijie']) {
  const base='manuals/'+kind+'/';
  const chapters=require('../handbooks/'+kind+'/index.json');
  languageChapters+=chapters.length;
@@ -228,7 +228,10 @@ for (const svg of [
  'rust-ownership-borrow.svg','rust-tokio-runtime.svg',
  'mysql-replication.svg','mysql-ha-mgr.svg','mysql-innodb-2pc.svg','mysql-backup-pitr.svg',
  'redis-cache-protection.svg','redis-replication-sentinel.svg','redis-cluster-topology.svg','redis-persistence-cow.svg',
- 'mongodb-replica-set.svg','mongodb-sharded-cluster.svg','mongodb-wiredtiger-flow.svg'
+ 'mongodb-replica-set.svg','mongodb-sharded-cluster.svg','mongodb-wiredtiger-flow.svg',
+ 'huawei-mlag-campus.svg','huawei-usg-security-flow.svg','huawei-troubleshooting-flow.svg',
+ 'h3c-irf-mad.svg','h3c-secpath-flow.svg','h3c-troubleshooting-flow.svg',
+ 'ruijie-vsu-campus.svg','ruijie-wall-flow.svg','ruijie-troubleshooting-flow.svg'
 ]) {
  assert(read('manual-assets/diagrams/'+svg).includes('<svg'),svg+' is generated');
 }

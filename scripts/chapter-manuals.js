@@ -85,6 +85,33 @@ const manuals = [
     docsUrl: 'https://www.mongodb.com/docs/manual/',
     sourceName: 'MongoDB 官方文档',
     entries: require('../handbooks/mongodb/index.json')
+  },
+  {
+    id: 'huawei',
+    title: '华为网络手册',
+    summary: '华为 VRP / CloudEngine 路由交换、OSPF/BGP/VRF、M-LAG/CSS、USG 防火墙与高频报错排错。',
+    intro: '面向企业网与数据中心网工实战，系统梳理 VRP 命令行、Eth-Trunk/MSTP、OSPF/BGP 选路、CSS/M-LAG 架构图、USG 安全策略/NAT/IPsec VPN、无线 AC/AP 及典型 Syslog 排错 SOP。',
+    docsUrl: 'https://support.huawei.com/enterprise/zh/doc/index.html',
+    sourceName: '华为企业产品文档中心',
+    entries: require('../handbooks/huawei/index.json')
+  },
+  {
+    id: 'h3c',
+    title: '华三网络手册',
+    summary: '华三 Comware V7/V9 路由交换、IRF/MAD/DRNI、SecPath 防火墙、VPN 与高频报错排错。',
+    intro: '覆盖 Comware V7/V9 RBAC 与配置回滚、Bridge-Aggregation/Smart-Link、OSPF/BGP/EVPN、IRF 多主分裂检测架构图、SecPath 转发流水线与 Comware 典型 Syslog 诊断流程。',
+    docsUrl: 'https://www.h3c.com/cn/Service/Document_Software/Document_Center/',
+    sourceName: '新华三文档中心',
+    entries: require('../handbooks/h3c/index.json')
+  },
+  {
+    id: 'ruijie',
+    title: '锐捷网络手册',
+    summary: '锐捷 RGOS 路由交换、VSU/BFD 双主检测、RLDP 防环、NFPP、RG-WALL 防火墙与排错。',
+    intro: '聚焦园区网与数据中心常见部署，详述 RGOS 类 Cisco CLI、AP 聚合、RLDP 环路检测、OSPF/BGP/VRF、VSU 双机虚拟化架构图、RG-WALL 源进源出策略、NFPP 防护及高频故障定位 SOP。',
+    docsUrl: 'https://www.ruijie.com.cn/fw/wd/',
+    sourceName: '锐捷网络文档中心',
+    entries: require('../handbooks/ruijie/index.json')
   }
 ];
 

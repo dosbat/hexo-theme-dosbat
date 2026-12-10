@@ -1,16 +1,40 @@
+<% const groups = ds_handbook_groups(); const totalManuals = groups.reduce((n, g) => n + g.items.length, 0); %>
 <section class="manuals-page manuals-hub" id="docs">
-  <%- partial('_partial/library-heading',{motif:'book',title:'手册',description:'查询命令、技术速查与操作手册。',
+  <%- partial('_partial/library-heading',{motif:'book',title:'手册',description:'按技术领域分类查阅网络设备、系统运维、数据库与编程语言实战手册。',
     headingAddon:partial('_partial/manual-search')}) %>
   <section class="manual-hub-section" id="quick-reference" aria-labelledby="manual-catalog-heading">
-    <h2 id="manual-catalog-heading">命令与速查</h2>
-    <div class="manual-portals">
-      <% ds_handbook_catalog().forEach(manual=>{ %>
-        <a class="domain manual-portal" data-tone="<%= manual.tone %>" href="<%= url_for(manual.path) %>">
-          <%- partial('_partial/handbook-logo', {manual}) %>
-          <b><%= manual.title %></b>
-          <small><%= manual.description %></small>
-        </a>
+    <div class="manual-hub-header">
+      <h2 id="manual-catalog-heading">命令与速查</h2>
+      <div class="manual-cat-pills js-only" role="group" aria-label="按类别筛选手册">
+        <button type="button" class="manual-cat-pill" data-manual-cat="all" aria-pressed="true">全部 <small><%= totalManuals %></small></button>
+        <% groups.forEach(group=>{ %>
+          <button type="button" class="manual-cat-pill" data-manual-cat="<%= group.id %>" aria-pressed="false"><%= group.name %> <small><%= group.items.length %></small></button>
+        <% }); %>
+      </div>
+    </div>
+    <div class="manual-cat-groups">
+      <% groups.forEach(group=>{ %>
+        <section class="manual-cat-group" data-manual-group="<%= group.id %>" id="cat-<%= group.id %>" aria-labelledby="manual-cat-<%= group.id %>">
+          <div class="manual-cat-head">
+            <h3 id="manual-cat-<%= group.id %>">
+              <span class="tool-mega-icon" data-tool-tone="<%= group.tone %>"><%- ds_icon(group.icon) %></span>
+              <span><%= group.name %></span>
+              <span class="manual-cat-count"><%= group.items.length %> 本</span>
+            </h3>
+            <p class="manual-cat-desc"><%= group.description %></p>
+          </div>
+          <div class="manual-portals">
+            <% group.items.forEach(manual=>{ %>
+              <a class="domain manual-portal" data-tone="<%= manual.tone %>" href="<%= url_for(manual.path) %>">
+                <%- partial('_partial/handbook-logo', {manual}) %>
+                <b><%= manual.title %></b>
+                <small><%= manual.description %></small>
+              </a>
+            <% }); %>
+          </div>
+        </section>
       <% }); %>
     </div>
   </section>
-<aside class="manual-crosslinks" aria-labelledby="manual-guides"><h2 id="manual-guides">相关清单与指南 <small>来自全部文章</small></h2><p class="muted">这些记录保留在文章中，这里仅提供相关入口。</p><ul><% (page.manual_items||[]).forEach(item=>{ %><li><a href="<%- url_for(item.path) %>"><%= item.title %></a></li><% }); %></ul><a class="text-btn" href="<%- url_for('articles/') %>">浏览全部文章 <%- ds_icon('chevron') %></a></aside></section>
+  <aside class="manual-crosslinks" aria-labelledby="manual-guides"><h2 id="manual-guides">相关清单与指南 <small>来自全部文章</small></h2><p class="muted">这些记录保留在文章中，这里仅提供相关入口。</p><ul><% (page.manual_items||[]).forEach(item=>{ %><li><a href="<%- url_for(item.path) %>"><%= item.title %></a></li><% }); %></ul><a class="text-btn" href="<%- url_for('articles/') %>">浏览全部文章 <%- ds_icon('chevron') %></a></aside>
+</section>

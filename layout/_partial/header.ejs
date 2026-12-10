@@ -6,18 +6,7 @@ if(theme.toolbox?.enable===true && !navItems.some(item=>item.path==='tools/')){
   navItems.splice(manuals===-1?navItems.length:manuals+1,0,{name:'工具',path:'tools/'});
 }
 const navCurrent=item=>item.dropdown==='radar'? currentPath.startsWith('tools/'):item.path==='/'?!currentPath:item.path==='manuals/'?/^(manuals|docs)\//.test(currentPath):currentPath.startsWith(item.path);
-const manualMenuItems=[
-  ['Docker 手册','manuals/docker/','容器引擎','box','blue'],
-  ['Linux 手册','manuals/linux/','系统基础','terminal','emerald'],
-  ['Kubernetes 手册','manuals/kubernetes/','云原生编排','hexagon','indigo'],
-  ['Python 手册','manuals/python/','脚本与工程','file-code','blue'],
-  ['Shell 手册','manuals/shell/','自动化脚本','scroll','teal'],
-  ['Go 手册','manuals/go/','并发与后端服务','code','cyan'],
-  ['Rust 手册','manuals/rust/','系统与内存安全','wrench','orange'],
-  ['MySQL 手册','manuals/mysql/','慢查询、主从与备份','database','blue'],
-  ['Redis 手册','manuals/redis/','雪崩防护、哨兵与集群','bolt','rose'],
-  ['MongoDB 手册','manuals/mongodb/','监控、副本集与分片','layers','emerald']
-];
+const manualMenuGroups=ds_handbook_groups();
 %>
 <header class="top glass">
   <div class="wrap bar">
@@ -33,17 +22,17 @@ const manualMenuItems=[
           <details id="manuals-menu"<% if(navCurrent(item)){ %> data-current="true"<% } %>>
             <summary class="flex"><%= item.name %> <%- ds_icon('chevron-down') %></summary>
             <div class="drop glass manual-menu-options">
-              <div class="manual-menu-list" aria-label="手册栏目">
-                <% manualMenuItems.forEach(([mName,mPath,mDesc,mIcon,mTone])=>{ const isCurr=currentPath===mPath; %>
-                  <a class="nav-link tool-mega-item manual-menu-item" href="<%- url_for(mPath) %>"<% if(isCurr){ %> aria-current="page"<% } %>>
-                    <span class="tool-mega-icon" data-tool-tone="<%= mTone %>"><%- ds_icon(mIcon) %></span>
-                    <span class="tool-mega-copy"><strong><%= mName %></strong><small><%= mDesc %></small></span>
+              <div class="manual-menu-cat-list" aria-label="手册分类">
+                <% manualMenuGroups.forEach(group=>{ %>
+                  <a class="nav-link tool-mega-item manual-menu-item" href="<%- url_for('manuals/') %>#cat-<%= group.id %>">
+                    <span class="tool-mega-icon" data-tool-tone="<%= group.tone %>"><%- ds_icon(group.icon) %></span>
+                    <span class="tool-mega-copy"><strong><%= group.name %> <em class="manual-menu-count"><%= group.items.length %> 本</em></strong><small><%= group.description %></small></span>
                   </a>
                 <% }); %>
               </div>
               <div class="manual-menu-foot">
                 <a href="<%- url_for('manuals/technical/') %>">技术速查</a>
-                <a href="<%- url_for('manuals/') %>">全部手册 →</a>
+                <a href="<%- url_for('manuals/') %>">全部手册（<%= manualMenuGroups.reduce((n,g)=>n+g.items.length,0) %> 本） →</a>
               </div>
             </div>
           </details>
@@ -76,14 +65,13 @@ const manualMenuItems=[
         <details class="mobile-category mobile-manuals"<% if(navCurrent(item)){ %> data-current="true"<% } %>>
           <summary class="result"><%= item.name %> <%- ds_icon('chevron-down') %></summary>
           <nav class="tool-menu-options">
-            <% manualMenuItems.forEach(([mName,mPath,mDesc,mIcon,mTone])=>{ %>
-              <a class="nav-link tool-mega-item" href="<%- url_for(mPath) %>"<% if(currentPath===mPath){ %> aria-current="page"<% } %>>
-                <span class="tool-mega-icon" data-tool-tone="<%= mTone %>"><%- ds_icon(mIcon) %></span>
-                <span class="tool-mega-copy"><strong><%= mName %></strong><small><%= mDesc %></small></span>
+            <% manualMenuGroups.forEach(group=>{ %>
+              <a class="nav-link tool-mega-item" href="<%- url_for('manuals/') %>#cat-<%= group.id %>">
+                <span class="tool-mega-icon" data-tool-tone="<%= group.tone %>"><%- ds_icon(group.icon) %></span>
+                <span class="tool-mega-copy"><strong><%= group.name %></strong><small><%= group.description %></small></span>
               </a>
             <% }); %>
-            <a class="nav-link tool-mega-item" href="<%- url_for('manuals/technical/') %>"><span class="tool-mega-icon" data-tool-tone="blue"><%- ds_icon('tag') %></span><span class="tool-mega-copy"><strong>技术速查</strong><small>常用开发与运维备忘</small></span></a>
-            <a class="nav-link tool-mega-item" href="<%- url_for('manuals/') %>"><span class="tool-mega-icon" data-tool-tone="blue"><%- ds_icon('book') %></span><span class="tool-mega-copy"><strong>全部手册</strong><small>查看所有文档索引</small></span></a>
+            <a class="nav-link tool-mega-item" href="<%- url_for('manuals/') %>"><span class="tool-mega-icon" data-tool-tone="blue"><%- ds_icon('book') %></span><span class="tool-mega-copy"><strong>全部手册</strong><small>查看全部 <%= manualMenuGroups.reduce((n,g)=>n+g.items.length,0) %> 本手册</small></span></a>
           </nav>
         </details>
       <% } else { %>

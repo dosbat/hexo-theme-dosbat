@@ -1,54 +1,109 @@
 'use strict';
 
 const handbookCatalog = {
+  huawei: {
+    id: 'huawei', title: '华为网络手册', logo: 'huawei.svg', tone: 'danger', path: 'manuals/huawei/',
+    description: 'VRP 路由交换、OSPF/BGP、M-LAG/CSS、USG 防火墙与排错。', icon: 'network', menuTone: 'rose'
+  },
+  h3c: {
+    id: 'h3c', title: '华三网络手册', logo: 'h3c.svg', tone: 'info', path: 'manuals/h3c/',
+    description: 'Comware V7/V9 路由交换、IRF/MAD、SecPath 防火墙与排错。', icon: 'network', menuTone: 'blue'
+  },
+  ruijie: {
+    id: 'ruijie', title: '锐捷网络手册', logo: 'ruijie.svg', tone: 'warning', path: 'manuals/ruijie/',
+    description: 'RGOS 路由交换、VSU/RLDP、NFPP/RG-WALL 防火墙与排错。', icon: 'network', menuTone: 'orange'
+  },
   docker: {
-    title: 'Docker 手册', logo: 'docker.svg', tone: 'info', path: 'manuals/docker/',
-    description: '镜像构建、容器运行、网络与 Compose。', size: require('../handbooks/docker-official.json').length + ' 篇'
+    id: 'docker', title: 'Docker 手册', logo: 'docker.svg', tone: 'info', path: 'manuals/docker/',
+    description: '镜像构建、容器运行、网络与 Compose。', size: require('../handbooks/docker-official.json').length + ' 篇', icon: 'box', menuTone: 'blue'
   },
   linux: {
-    title: 'Linux 手册', logo: 'linux/favicon.ico', tone: 'success', path: 'manuals/linux/',
-    description: '按用途查找命令、参数和示例。', size: require('../handbooks/linux.json').length + ' 个命令'
+    id: 'linux', title: 'Linux 手册', logo: 'linux/favicon.ico', tone: 'success', path: 'manuals/linux/',
+    description: '按用途查找命令、参数和示例。', size: require('../handbooks/linux.json').length + ' 个命令', icon: 'terminal', menuTone: 'emerald'
   },
   kubernetes: {
-    title: 'Kubernetes手册', logo: 'kubernetes.svg', tone: 'info', path: 'manuals/kubernetes/',
-    description: '从练习集群、应用部署到节点维护与排障。', size: require('../handbooks/kubernetes/index.json').length + ' 章'
+    id: 'kubernetes', title: 'Kubernetes手册', logo: 'kubernetes.svg', tone: 'info', path: 'manuals/kubernetes/',
+    description: '从练习集群、应用部署到节点维护与排障。', size: require('../handbooks/kubernetes/index.json').length + ' 章', icon: 'hexagon', menuTone: 'indigo'
   },
   python: {
-    title: 'Python 手册', logo: 'python.svg', tone: 'info', path: 'manuals/python/',
-    description: '语法、虚拟环境、数据处理与命令行脚本。'
+    id: 'python', title: 'Python 手册', logo: 'python.svg', tone: 'info', path: 'manuals/python/',
+    description: '语法、虚拟环境、数据处理与命令行脚本。', icon: 'file-code', menuTone: 'blue'
   },
   shell: {
-    title: 'Shell 手册', logo: 'bash.svg', tone: 'success', path: 'manuals/shell/',
-    description: 'Bash 引号、管道、日志处理与定时任务。'
+    id: 'shell', title: 'Shell 手册', logo: 'bash.svg', tone: 'success', path: 'manuals/shell/',
+    description: 'Bash 引号、管道、日志处理与定时任务。', icon: 'scroll', menuTone: 'teal'
   },
   go: {
-    title: 'Go 手册', logo: 'golang.svg', tone: 'info', path: 'manuals/go/',
-    description: 'Go Modules、Goroutine 并发、HTTP 服务与 pprof 排障。'
+    id: 'go', title: 'Go 手册', logo: 'golang.svg', tone: 'info', path: 'manuals/go/',
+    description: 'Go Modules、Goroutine 并发、HTTP 服务与 pprof 排障。', icon: 'code', menuTone: 'cyan'
   },
   rust: {
-    title: 'Rust 手册', logo: 'rust.svg', tone: 'warning', path: 'manuals/rust/',
-    description: '所有权与借用、Trait、错误处理、Tokio 异步与性能剖析。'
+    id: 'rust', title: 'Rust 手册', logo: 'rust.svg', tone: 'warning', path: 'manuals/rust/',
+    description: '所有权与借用、Trait、错误处理、Tokio 异步与性能剖析。', icon: 'wrench', menuTone: 'orange'
   },
   mysql: {
-    title: 'MySQL 手册', logo: 'mysql.svg', tone: 'info', path: 'manuals/mysql/',
-    description: '索引与锁、慢查询调优、监控告警、主从 MGR 高可用与备份。'
+    id: 'mysql', title: 'MySQL 手册', logo: 'mysql.svg', tone: 'info', path: 'manuals/mysql/',
+    description: '索引与锁、慢查询调优、监控告警、主从 MGR 高可用与备份。', icon: 'database', menuTone: 'blue'
   },
   redis: {
-    title: 'Redis 手册', logo: 'redis.svg', tone: 'danger', path: 'manuals/redis/',
-    description: '持久化备份、缓存雪崩防护、哨兵模式、Cluster 集群与慢查监控。'
+    id: 'redis', title: 'Redis 手册', logo: 'redis.svg', tone: 'danger', path: 'manuals/redis/',
+    description: '持久化备份、缓存雪崩防护、哨兵模式、Cluster 集群与慢查监控。', icon: 'bolt', menuTone: 'rose'
   },
   mongodb: {
-    title: 'MongoDB 手册', logo: 'mongodb.svg', tone: 'success', path: 'manuals/mongodb/',
-    description: 'WiredTiger 监控、慢查询剖析、副本集、分片集群与 Oplog 恢复。'
+    id: 'mongodb', title: 'MongoDB 手册', logo: 'mongodb.svg', tone: 'success', path: 'manuals/mongodb/',
+    description: 'WiredTiger 监控、慢查询剖析、副本集、分片集群与 Oplog 恢复。', icon: 'layers', menuTone: 'emerald'
   },
   technical: {
-    title: '技术速查', logo: 'quickreference.svg', tone: 'secondary', path: 'manuals/technical/',
-    description: '开发工具、常见配置与快捷键。', size: require('../handbooks/technical.json').length + ' 份速查'
+    id: 'technical', title: '技术速查', logo: 'quickreference.svg', tone: 'secondary', path: 'manuals/technical/',
+    description: '开发工具、常见配置与快捷键。', size: require('../handbooks/technical.json').length + ' 份速查', icon: 'tag', menuTone: 'purple'
   }
 };
 
-hexo.extend.helper.register('ds_handbook_catalog', (keys = ['linux','technical','docker','kubernetes','python','shell','go','rust','mysql','redis','mongodb']) =>
-  keys.map(key => handbookCatalog[key]));
+const handbookGroups = [
+  {
+    id: 'network',
+    name: '网络设备与安全',
+    description: '华为 VRP、华三 Comware 与锐捷 RGOS 路由交换、高可用、防火墙及故障排错。',
+    icon: 'network',
+    tone: 'rose',
+    keys: ['huawei', 'h3c', 'ruijie']
+  },
+  {
+    id: 'ops',
+    name: '系统运维与云原生',
+    description: 'Linux 命令、Docker 容器、Kubernetes 编排与日常技术速查。',
+    icon: 'server',
+    tone: 'blue',
+    keys: ['linux', 'docker', 'kubernetes', 'technical']
+  },
+  {
+    id: 'database',
+    name: '数据库与缓存',
+    description: 'MySQL、Redis 与 MongoDB 生产高可用、慢查询治理、监控与容灾备份。',
+    icon: 'layers',
+    tone: 'emerald',
+    keys: ['mysql', 'redis', 'mongodb']
+  },
+  {
+    id: 'languages',
+    name: '编程语言与脚本',
+    description: 'Shell、Python、Go 与 Rust 工程规范、并发模型与性能排障。',
+    icon: 'code',
+    tone: 'orange',
+    keys: ['shell', 'python', 'go', 'rust']
+  }
+];
+
+const allKeys = handbookGroups.flatMap(group => group.keys);
+
+hexo.extend.helper.register('ds_handbook_catalog', (keys = allKeys) =>
+  keys.map(key => handbookCatalog[key]).filter(Boolean));
+
+hexo.extend.helper.register('ds_handbook_groups', () =>
+  handbookGroups.map(group => ({
+    ...group,
+    items: group.keys.map(key => handbookCatalog[key]).filter(Boolean)
+  })));
 
 hexo.extend.generator.register('dosbat-manuals',function(locals){
   if(locals.pages.toArray().some(p=>p.path==='manuals/index.html'))return [];
