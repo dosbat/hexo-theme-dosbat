@@ -92,10 +92,31 @@ async function kernel() {
     return row ? [{kind,version:row.version,date:row.released?.isodate}] : [];
   });
 }
+async function daily60s() {
+  const endpoints = ['https://60s.viki.moe/v2/60s', 'https://60s.b23.run/v2/60s'];
+  let lastErr;
+  for (const url of endpoints) {
+    try {
+      const res = await get(url);
+      const d = res?.data;
+      if (!Array.isArray(d?.news) || !d.news.length) throw Error('Empty 60s news list');
+      return {
+        date: d.date || '',
+        week: d.day_of_week || '',
+        lunar: d.lunar_date || '',
+        news: d.news.slice(0, 15).map(item => String(item).trim()).filter(Boolean),
+        tip: d.tip || '',
+        updated: d.updated || '',
+        source: url
+      };
+    } catch (err) { lastErr = err; }
+  }
+  throw lastErr || Error('60s news API unavailable');
+}
 async function main() {
   const previous=await get('https://dosbat.com/data/radar/briefing.json').catch(()=>fs.existsSync(seed)?read(seed):{});
   const tasks={ briefing:()=>get(api+'briefing'), lifecycle:()=>get(api+'lifecycle-news'), status:()=>get(api+'status'),
-    crypto:marketCoin, xau:()=>rate('xau'), xag:()=>rate('xag'), usd:()=>rate('usd'), sentiment:fear, kev, kernel,
+    daily60s, crypto:marketCoin, xau:()=>rate('xau'), xag:()=>rate('xag'), usd:()=>rate('usd'), sentiment:fear, kev, kernel,
     ...Object.fromEntries(Object.entries(regionalAssets).map(([id,symbol])=>[id,()=>chart(symbol)])) };
   const now=new Date().toISOString();
   const values=await Promise.all(Object.entries(tasks).map(async ([key,load])=>{

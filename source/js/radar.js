@@ -845,7 +845,104 @@
       .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
     const updates=feedCard('运维快讯',recent);
     updates.append(internal('tools/lifecycle/?view=ops','查看版本与安全快照'));
-    $('#radar-brief-ops-summary').replaceChildren(updates);
+
+    const dailyBox=el('section',null,'radar-column radar-feed-card radar-60s-card');
+    const dailyHead=el('div',null,'radar-60s-head');
+    dailyHead.append(el('h2','每日 60 秒看世界','radar-feed-heading'));
+    const dailyActions=el('div',null,'radar-60s-actions');
+    const dailyExpandBtn=el('button','展开全部','radar-action radar-brief-btn');
+    dailyExpandBtn.type='button';
+    const dailyCopyBtn=el('button','复制简报','radar-action radar-brief-btn');
+    dailyCopyBtn.type='button';
+    dailyActions.append(dailyExpandBtn,dailyCopyBtn);
+    dailyHead.append(dailyActions);
+    const dailyMeta=el('p',null,'radar-60s-meta');
+    const dailyBody=el('div',null,'radar-60s-body');
+    const dailyTip=el('p',null,'radar-60s-tip');
+    dailyTip.hidden=true;
+    const dailyFoot=el('div',null,'radar-60s-foot');
+    dailyFoot.append(el('span','免费开放 API · 每日自动更新'),anchor('https://github.com/vikiboss/60s','60s API'));
+    dailyBox.append(dailyHead,dailyMeta,dailyBody,dailyTip,dailyFoot);
+
+    let currentDaily60s = feeds.daily60s?.data || null;
+    let dailyExpanded = false;
+    function renderDaily60s(item) {
+      currentDaily60s = item;
+      if (!item || !Array.isArray(item.news) || !item.news.length) {
+        dailyMeta.textContent = '正在获取今日 60 秒简报…';
+        dailyBody.replaceChildren(note('正在从免费公共 API 拉取今日 15 条简报，请稍候…'));
+        dailyTip.hidden = true;
+        dailyExpandBtn.hidden = true;
+        return;
+      }
+      const dateStr = item.date ? when(item.date) : eolCalendar.format(new Date());
+      dailyMeta.textContent = [dateStr, item.week, item.lunar ? '农历 ' + item.lunar : ''].filter(Boolean).join(' · ');
+      const list = el('ol', null, 'radar-60s-list' + (dailyExpanded ? ' is-expanded' : ''));
+      for (const [idx, line] of item.news.slice(0, 15).entries()) {
+        const li = el('li');
+        li.append(el('span', String(idx + 1).padStart(2, '0'), 'radar-60s-num'), el('span', line, 'radar-60s-text'));
+        list.append(li);
+      }
+      dailyBody.replaceChildren(list);
+      dailyExpandBtn.hidden = item.news.length <= 6;
+      dailyExpandBtn.textContent = dailyExpanded ? '收起列表' : '展开全部 ' + Math.min(15, item.news.length) + ' 条';
+      if (item.tip) {
+        dailyTip.textContent = '微语：' + item.tip;
+        dailyTip.hidden = false;
+      } else dailyTip.hidden = true;
+    }
+    dailyExpandBtn.addEventListener('click', () => {
+      dailyExpanded = !dailyExpanded;
+      renderDaily60s(currentDaily60s);
+    });
+    dailyCopyBtn.addEventListener('click', async () => {
+      if (!currentDaily60s?.news?.length) return;
+      const lines = [
+        '每日 60 秒看世界 · ' + [currentDaily60s.date, currentDaily60s.week, currentDaily60s.lunar].filter(Boolean).join(' '),
+        '',
+        ...currentDaily60s.news.map((t, i) => (i + 1) + '、' + t)
+      ];
+      if (currentDaily60s.tip) lines.push('', '微语：' + currentDaily60s.tip);
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        dailyCopyBtn.textContent = '已复制 ✓';
+        setTimeout(() => { dailyCopyBtn.textContent = '复制简报'; }, 1600);
+      } catch {
+        dailyCopyBtn.textContent = '无法复制';
+      }
+    });
+    renderDaily60s(currentDaily60s);
+    const todayStr = eolCalendar.format(new Date());
+    if (!currentDaily60s || currentDaily60s.date !== todayStr || feeds.daily60s?.stale) {
+      (async () => {
+        for (const url of ['https://60s.viki.moe/v2/60s', 'https://60s.b23.run/v2/60s']) {
+          try {
+            const res = await json(url);
+            const d = res?.data;
+            if (Array.isArray(d?.news) && d.news.length) {
+              renderDaily60s({
+                date: d.date || todayStr,
+                week: d.day_of_week || '',
+                lunar: d.lunar_date || '',
+                news: d.news.slice(0, 15).map(s => String(s).trim()).filter(Boolean),
+                tip: d.tip || '',
+                updated: d.updated || '',
+                source: url
+              });
+              return;
+            }
+          } catch {}
+        }
+        if (!currentDaily60s) {
+          dailyMeta.textContent = '今日简报暂不可用';
+          dailyBody.replaceChildren(note('公共 API 暂时不可达，请稍后点击刷新重试。'));
+        }
+      })();
+    }
+
+    const pair=el('div',null,'radar-brief-pair');
+    pair.append(updates,dailyBox);
+    $('#radar-brief-ops-summary').replaceChildren(pair);
     feedGrid.append(official);
     target.replaceChildren(toolbar,wrapper,feedGrid);
   }

@@ -350,7 +350,23 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
 }
 
 /* Tool controls and compact result tables */
-#radar-brief-ops-summary{margin-bottom:12px}
+#radar-brief-ops-summary{margin-bottom:14px}
+.radar-brief-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:stretch}
+.radar-60s-card{display:flex;flex-direction:column}
+.radar-60s-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.radar-60s-head .radar-feed-heading{margin:0}
+.radar-60s-actions{display:inline-flex;align-items:center;gap:6px;flex:none}
+.radar-60s-meta{margin:0 0 10px;font-size:12.5px;font-weight:600;color:var(--accent)}
+.radar-60s-body{flex:1;min-height:0}
+.radar-60s-list{list-style:none;margin:0;padding:0;max-height:312px;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.radar-60s-list.is-expanded{max-height:none;overflow:visible}
+.radar-60s-list li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--ink)}
+.radar-60s-list li:last-child{border-bottom:0}
+.radar-60s-num{display:inline-flex;align-items:center;justify-content:center;height:20px;margin-top:2px;border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font:700 11px var(--mono)}
+.radar-60s-text{min-width:0;overflow-wrap:anywhere}
+.radar-60s-tip{margin:10px 0 0;padding:9px 11px;border-radius:9px;background:color-mix(in srgb,var(--accent) 8%,var(--bg));border-left:3px solid var(--accent);font-size:12.5px;line-height:1.55;color:var(--muted)}
+.radar-60s-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media(max-width:860px){.radar-brief-pair{grid-template-columns:minmax(0,1fr)}}
 #radar-market{margin-bottom:14px}
 #radar-market .radar-market-card{padding-block:6px}
 #radar-briefing .radar-feed-grid>.radar-column{grid-column:1/-1}
