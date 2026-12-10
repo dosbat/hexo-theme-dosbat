@@ -364,7 +364,138 @@
     const popLinks = [...mobileList.querySelectorAll('a[href^="#"]')];
     const links = [...desktopLinks, ...popLinks];
     const headings = (desktopLinks.length ? desktopLinks : popLinks).map(link => document.getElementById(linkId(link))).filter(Boolean);
-    const sectionOffset = () => ($('header.top')?.getBoundingClientRect().height || 80) + 28;
+
+    // Curved stepped SVG rail for desktop sidebar TOC (Fumadocs / MinIO style)
+    let railWrap = null;
+    let railSvg = null;
+    let railTrack = null;
+    let railProgress = null;
+    let railDot = null;
+    let railNodes = [];
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const isSidebarAside = toc && toc.tagName === 'ASIDE' && sourceList && desktopLinks.length;
+    if (isSidebarAside) {
+      railWrap = document.createElement('div');
+      railWrap.className = 'toc-rail-wrap';
+      sourceList.before(railWrap);
+      railWrap.append(sourceList);
+      railSvg = document.createElementNS(svgNS, 'svg');
+      railSvg.setAttribute('class', 'toc-rail-svg');
+      railSvg.setAttribute('aria-hidden', 'true');
+      railTrack = document.createElementNS(svgNS, 'path');
+      railTrack.setAttribute('class', 'toc-rail-track');
+      railProgress = document.createElementNS(svgNS, 'path');
+      railProgress.setAttribute('class', 'toc-rail-progress');
+      railDot = document.createElementNS(svgNS, 'circle');
+      railDot.setAttribute('class', 'toc-rail-dot');
+      railDot.setAttribute('r', '3.2');
+      railSvg.append(railTrack, railProgress, railDot);
+      railWrap.prepend(railSvg);
+      desktopLinks.forEach(link => {
+        let depth = -1;
+        let p = link.parentElement;
+        while (p && p !== railWrap) {
+          if (p.tagName === 'OL' || p.tagName === 'UL') depth++;
+          p = p.parentElement;
+        }
+        link.dataset.tocDepth = String(Math.max(0, Math.min(2, depth)));
+      });
+    }
+
+    function buildSteppedPath(nodes, endIdx, endToMid) {
+      if (!nodes.length || endIdx < 0) return '';
+      const last = Math.min(endIdx, nodes.length - 1);
+      const parts = [];
+      for (let i = 0; i <= last; i++) {
+        const cur = nodes[i];
+        const yEnd = (i === last && endToMid) ? cur.mid : cur.bottom;
+        if (i === 0) {
+          parts.push(`M ${cur.x} ${cur.top}`);
+        } else {
+          const prev = nodes[i - 1];
+          if (prev.x !== cur.x) {
+            const cTop = Math.max(prev.top + 2, prev.bottom - 5);
+            const cBot = Math.min(cur.bottom - 2, cur.top + 5);
+            const midY = (cTop + cBot) / 2;
+            parts.push(`L ${prev.x} ${cTop}`);
+            parts.push(`C ${prev.x} ${midY} ${cur.x} ${midY} ${cur.x} ${cBot}`);
+          } else {
+            parts.push(`L ${cur.x} ${cur.top}`);
+          }
+        }
+        parts.push(`L ${cur.x} ${yEnd}`);
+      }
+      return parts.join(' ');
+    }
+
+    function measureRail() {
+      if (!railWrap || !railSvg) return;
+      const wRect = railWrap.getBoundingClientRect();
+      if (!wRect.height) return;
+      railNodes = desktopLinks.map(link => {
+        const r = link.getBoundingClientRect();
+        const depth = Number(link.dataset.tocDepth || 0);
+        const top = Math.round((r.top - wRect.top) * 10) / 10;
+        const bottom = Math.round((r.bottom - wRect.top) * 10) / 10;
+        return {
+          link,
+          id: linkId(link),
+          x: 4 + depth * 12,
+          top: top + 3,
+          bottom: bottom - 3,
+          mid: Math.round(((top + bottom) / 2) * 10) / 10
+        };
+      });
+      const maxX = Math.max(...railNodes.map(n => n.x), 4) + 8;
+      railSvg.setAttribute('width', String(maxX));
+      railSvg.setAttribute('height', String(Math.ceil(wRect.height)));
+      railSvg.setAttribute('viewBox', `0 0 ${maxX} ${Math.ceil(wRect.height)}`);
+      railTrack.setAttribute('d', buildSteppedPath(railNodes, railNodes.length - 1, false));
+    }
+
+    function updateRailProgress(activeId) {
+      if (!railNodes.length) measureRail();
+      if (!railNodes.length) return;
+      let activeIdx = railNodes.findIndex(n => n.id === activeId);
+      if (activeIdx < 0) activeIdx = 0;
+      const cur = railNodes[activeIdx];
+      railProgress.setAttribute('d', buildSteppedPath(railNodes, activeIdx, true));
+      railDot.setAttribute('cx', String(cur.x));
+      railDot.setAttribute('cy', String(cur.mid));
+      railNodes.forEach((n, idx) => {
+        n.link.classList.toggle('is-passed', idx <= activeIdx);
+      });
+    }
+
+    if (railWrap && 'ResizeObserver' in window) {
+      let roRaf = 0;
+      const ro = new ResizeObserver(() => {
+        if (roRaf) cancelAnimationFrame(roRaf);
+        roRaf = requestAnimationFrame(() => {
+          roRaf = 0;
+          measureRail();
+          const curr = desktopLinks.find(l => l.classList.contains('active'));
+          updateRailProgress(curr ? linkId(curr) : '');
+        });
+      });
+      ro.observe(railWrap);
+    }
+    if (railWrap) {
+      railWrap.addEventListener('click', event => {
+        const clicked = event.target.closest('a[href^="#"]');
+        if (!clicked) return;
+        const targetId = linkId(clicked);
+        for (const link of links) {
+          const current = targetId === linkId(link);
+          link.classList.toggle('active', current);
+          if (current) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+        updateRailProgress(targetId);
+      });
+    }
+
+    const sectionOffset = () => ($('header.top')?.getBoundingClientRect().height || 80) + 56;
     const atBottom = () => document.documentElement.scrollHeight - scrollY - innerHeight < 4;
     const updateToc = () => {
       let active = headings[0];
@@ -386,6 +517,7 @@
         if (current) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
       }
+      if (railWrap) updateRailProgress(active?.id || '');
     };
     if ('IntersectionObserver' in window) {
       let observer;
