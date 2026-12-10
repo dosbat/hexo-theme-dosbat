@@ -9,6 +9,7 @@ const panels = {
   lifecycle: ['operations', 'systems'],
   probe: ['operations', 'whois'],
   dev: ['operations', 'encode'],
+  electric: ['operations', 'power'],
   util: ['operations', 'cve'],
   resources: ['operations', 'cli'],
   toolbox: ['operations', 'cron']
@@ -16,7 +17,7 @@ const panels = {
 const section = Object.hasOwn(panels, page.radar_section) ? page.radar_section : 'brief';
 const [panel, firstView] = panels[section];
 const motif = {brief:'file',ai:'layers',deals:'tag',calc:'terminal',ports:'network',net:'server',
-  lifecycle:'calendar',probe:'radar',dev:'code',util:'bolt',resources:'folder',toolbox:'terminal'}[section];
+  lifecycle:'calendar',probe:'radar',dev:'code',electric:'bolt',util:'sparkles',resources:'folder',toolbox:'terminal'}[section];
 const showToolStrip = !['toolbox', 'resources'].includes(section);
 %>
 <link rel="stylesheet" href="<%= url_for('css/radar.css') %>?v=tools-v2">
@@ -30,4 +31,4 @@ const showToolStrip = !['toolbox', 'resources'].includes(section);
 </section>
 <script src="<%= url_for('js/radar.js') %>?v=tools-v2" defer></script>
 <% if (section === 'calc' || section === 'toolbox') { %><script src="<%= url_for('js/radar-calculators.js') %>" defer></script><% } %>
-<% if (['probe', 'dev', 'util'].includes(section)) { %><script src="<%= url_for('js/radar-workbench.js') %>?v=tools-v3" defer></script><% } %>
+<% if (['probe', 'dev', 'electric', 'util'].includes(section)) { %><script src="<%= url_for('js/radar-workbench.js') %>?v=tools-v4" defer></script><% } %>

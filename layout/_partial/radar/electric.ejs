@@ -1,0 +1,137 @@
+<section class="radar-panel" aria-label="电气与电工工具">
+  <div class="radar-subnav" role="group" aria-label="电气与电工子工具">
+    <button type="button" class="radar-action" data-view="power" aria-pressed="true">功率电流与空开</button>
+    <button type="button" class="radar-action" data-view="cable" aria-pressed="false">电缆线径与压降</button>
+    <button type="button" class="radar-action" data-view="ups" aria-pressed="false">UPS 蓄电池时长</button>
+    <button type="button" class="radar-action" data-view="cctv" aria-pressed="false">监控存储与 PoE</button>
+    <button type="button" class="radar-action" data-view="signal" aria-pressed="false">4-20mA 模拟量</button>
+    <button type="button" class="radar-action" data-view="resistor" aria-pressed="false">电阻解码与欧姆</button>
+    <button type="button" class="radar-action" data-view="motor" aria-pressed="false">电机与电容补偿</button>
+    <button type="button" class="radar-action" data-view="solar" aria-pressed="false">光伏辐照 API</button>
+  </div>
+
+  <section data-view-pane="power" aria-label="单相三相功率电流与空开选型">
+    <form class="wb-form" data-elec-form="power">
+      <select name="phase" aria-label="相制">
+        <option value="3">三相 380V (动力/配电)</option>
+        <option value="1">单相 220V (照明/插座)</option>
+      </select>
+      <input type="number" name="kw" step="0.1" min="0.01" value="15" placeholder="负载功率 kW" required>
+      <input type="number" name="pf" step="0.01" min="0.3" max="1" value="0.85" placeholder="功率因数 cosφ" style="max-width:130px" required>
+      <select name="load" aria-label="负载类型">
+        <option value="resistive">阻性/常规负载 (1.25× C型)</option>
+        <option value="motor">感性/电机负载 (1.5× D型)</option>
+      </select>
+      <button type="submit" class="radar-action is-primary">计算电流与选型</button>
+    </form>
+    <p class="radar-note">依据 <code>I = P / (√3·U·cosφ)</code>（三相）与 <code>I = P / (U·cosφ)</code>（单相）核算计算电流，自动给出国标断路器（MCB/MCCB）、接触器与热继电器推荐规格。</p>
+    <div class="wb-result" data-elec-out="power"></div>
+  </section>
+
+  <section data-view-pane="cable" aria-label="电缆线径安全载流量与压降核算" hidden>
+    <form class="wb-form" data-elec-form="cable">
+      <select name="phase" aria-label="相制">
+        <option value="3">三相 380V</option>
+        <option value="1">单相 220V</option>
+      </select>
+      <select name="material" aria-label="导体材质">
+        <option value="cu">铜芯 (ρ=0.0175)</option>
+        <option value="al">铝芯 (ρ=0.0283)</option>
+      </select>
+      <input type="number" name="kw" step="0.1" min="0.1" value="22" placeholder="负载功率 kW" required>
+      <input type="number" name="length" step="1" min="1" value="120" placeholder="单程长度 m" style="max-width:130px" required>
+      <input type="number" name="pf" step="0.01" min="0.4" max="1" value="0.85" placeholder="cosφ" style="max-width:100px" required>
+      <button type="submit" class="radar-action is-primary">核算线径与压降</button>
+    </form>
+    <p class="radar-note">按 GB 50054 低压配电规范校验持续载流量与线路电压降（<code>ΔU% ≤ 5%</code>），自动推荐国标电缆截面（<code>1.5~240 mm²</code>）。</p>
+    <div class="wb-result" data-elec-out="cable"></div>
+  </section>
+
+  <section data-view-pane="ups" aria-label="UPS 功率与蓄电池后备时长计算" hidden>
+    <form class="wb-form" data-elec-form="ups">
+      <input type="number" name="kw" step="0.5" min="0.1" value="10" placeholder="实际负载 kW" required>
+      <select name="dc" aria-label="直流母线电压">
+        <option value="192">192V (16节×12V)</option>
+        <option value="240">240V (20节×12V)</option>
+        <option value="384">384V (32节×12V)</option>
+        <option value="96">96V (8节×12V)</option>
+        <option value="48">48V (4节×12V)</option>
+      </select>
+      <input type="number" name="ah" step="1" min="7" value="100" placeholder="单节电池 Ah" style="max-width:130px" required>
+      <input type="number" name="groups" step="1" min="1" value="2" placeholder="并联组数" style="max-width:110px" required>
+      <input type="number" name="eff" step="0.01" min="0.7" max="0.98" value="0.92" placeholder="逆变效率" style="max-width:110px" required>
+      <button type="submit" class="radar-action is-primary">估算后备时长</button>
+    </form>
+    <p class="radar-note">按机房 UPS 恒功率放电模型结合 Peukert 放电系数估算满载/半载后备时长、直流放电电流及推荐 UPS 额定 kVA。</p>
+    <div class="wb-result" data-elec-out="ups"></div>
+  </section>
+
+  <section data-view-pane="cctv" aria-label="弱电监控存储与 PoE 供电预算" hidden>
+    <form class="wb-form" data-elec-form="cctv">
+      <input type="number" name="cams" step="1" min="1" value="32" placeholder="摄像头数量" style="max-width:130px" required>
+      <select name="bitrate" aria-label="单路码率">
+        <option value="2">2MP 1080P · H.265 (2 Mbps)</option>
+        <option value="4" selected>4MP 2K · H.265 (4 Mbps)</option>
+        <option value="6">4MP 2K · H.264 (6 Mbps)</option>
+        <option value="8">8MP 4K · H.265 (8 Mbps)</option>
+      </select>
+      <input type="number" name="days" step="1" min="1" value="30" placeholder="保存天数" style="max-width:110px" required>
+      <input type="number" name="poew" step="0.5" min="1" value="10.5" placeholder="单台功耗 W" style="max-width:120px" required>
+      <button type="submit" class="radar-action is-primary">计算存储与 PoE</button>
+    </form>
+    <p class="radar-note">按 1000 进制标称硬盘与 1024 进制文件系统折算（0.91 有效系数），同步输出总码率、单盘/RAID5 盘位建议及 PoE 交换机总供电预算。</p>
+    <div class="wb-result" data-elec-out="cctv"></div>
+  </section>
+
+  <section data-view-pane="signal" aria-label="4-20mA 与 0-10V 工业模拟量换算" hidden>
+    <form class="wb-form" data-elec-form="signal">
+      <select name="type" aria-label="信号类型">
+        <option value="4-20">4 ~ 20 mA 电流环</option>
+        <option value="0-10">0 ~ 10 V 电压信号</option>
+        <option value="1-5">1 ~ 5 V 电压信号</option>
+      </select>
+      <input type="number" name="val" step="0.01" value="12" placeholder="实测信号值 (mA 或 V)" style="max-width:150px" required>
+      <input type="number" name="min" step="0.1" value="0" placeholder="量程下限" style="max-width:110px" required>
+      <input type="number" name="max" step="0.1" value="1.6" placeholder="量程上限" style="max-width:110px" required>
+      <input type="text" name="unit" value="MPa" placeholder="工程单位" style="max-width:90px">
+      <button type="submit" class="radar-action is-primary">换算工程量与 PLC 码值</button>
+    </form>
+    <p class="radar-note">支持传感器实测电流/电压一键换算工程物理量，并同步输出西门子 S7（0~27648）、三菱（0~4000）与 12-bit/16-bit ADC 原始码值及断线告警判断。</p>
+    <div class="wb-result" data-elec-out="signal"></div>
+  </section>
+
+  <section data-view-pane="resistor" aria-label="贴片电阻解码与欧姆定律计算" hidden>
+    <form class="wb-form" data-elec-form="resistor">
+      <input type="text" name="smd" value="472" placeholder="贴片码 (如 472、1002、4R7、01C)" style="max-width:210px">
+      <input type="number" name="u" step="any" value="24" placeholder="电压 U (V)" style="max-width:120px">
+      <input type="number" name="i" step="any" value="" placeholder="电流 I (A，留空反算)" style="max-width:150px">
+      <input type="number" name="r" step="any" value="120" placeholder="电阻 R (Ω，留空反算)" style="max-width:150px">
+      <button type="submit" class="radar-action is-primary">解码并求解欧姆定律</button>
+    </form>
+    <p class="radar-note">支持 3 位/4 位贴片丝印、R 小数点码（如 <code>4R7</code>=4.7Ω）与 EIA-96 精密码（如 <code>01C</code>=10kΩ）；欧姆定律任意填写 <code>U/I/R</code> 中的两项即可反推全部四项（含功率 <code>P</code> 与电阻功率选型）。</p>
+    <div class="wb-result" data-elec-out="resistor"></div>
+  </section>
+
+  <section data-view-pane="motor" aria-label="电机启动与无功电容补偿计算" hidden>
+    <form class="wb-form" data-elec-form="motor">
+      <input type="number" name="kw" step="0.5" min="0.5" value="45" placeholder="电机/系统有功 kW" required>
+      <input type="number" name="pf1" step="0.01" min="0.4" max="0.98" value="0.78" placeholder="补偿前 cosφ1" style="max-width:130px" required>
+      <input type="number" name="pf2" step="0.01" min="0.7" max="0.99" value="0.95" placeholder="目标 cosφ2" style="max-width:130px" required>
+      <input type="number" name="kva" step="10" min="50" value="630" placeholder="变压器容量 kVA" style="max-width:140px" required>
+      <button type="submit" class="radar-action is-primary">计算启动与补偿容量</button>
+    </form>
+    <p class="radar-note">依据 <code>Qc = P × (tanφ1 - tanφ2)</code> 核算低压无功电容补偿容量（kVar），同步给出 380V 电机额定电流、全压/星三角启动电流对比及变压器负载率评估。</p>
+    <div class="wb-result" data-elec-out="motor"></div>
+  </section>
+
+  <section data-view-pane="solar" aria-label="全球光伏辐照与发电量测算 API" hidden>
+    <form class="wb-form" data-elec-form="solar">
+      <input type="text" name="city" value="北京" placeholder="城市名（如 北京、成都、深圳、乌鲁木齐）" required>
+      <input type="number" name="kwp" step="0.5" min="0.5" value="10" placeholder="装机容量 kWp" style="max-width:140px" required>
+      <input type="number" name="pr" step="0.01" min="0.5" max="0.95" value="0.80" placeholder="系统效率 PR" style="max-width:120px" required>
+      <button type="submit" class="radar-action is-primary">查询实测辐照并估算发电</button>
+    </form>
+    <p class="radar-note">调用 Open-Meteo 免费免登录太阳能辐照 API（<code>shortwave_radiation_sum</code> / <code>sunshine_duration</code>），结合装机容量与综合效率 PR 估算未来 7 天日发电量（kWh）、满发等效小时数与 CO₂ 减排量。</p>
+    <div class="wb-result" data-elec-out="solar">输入城市与装机 kWp 点击测算实时光伏发电量。</div>
+  </section>
+</section>

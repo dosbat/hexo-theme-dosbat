@@ -4,7 +4,7 @@
    const aboutFirst = isAboutPage ? ds_first_date() : '';
    const aboutDays = isAboutPage ? Math.max(0, Math.floor((Date.now() - new Date(aboutFirst)) / 86400000)) : 0;
    const aboutHasRadar = (theme.nav||[]).some(item=>item.dropdown==='radar');
-   const aboutToolCount = aboutHasRadar ? 10 : (theme.toolbox?.enable ? 6 : 0);
+   const aboutToolCount = aboutHasRadar ? 11 : (theme.toolbox?.enable ? 6 : 0);
    const aboutStartYear = aboutFirst ? new Date(aboutFirst).getFullYear() : 2019;
    const aboutNowYear = new Date().getFullYear(); %>
 <div class="crumb"><a href="<%- url_for('/') %>" aria-label="首页"><%- ds_icon('home') %></a><%- ds_icon('chevron') %><a href="<%- url_for(page.doc?'manuals/':'articles/') %>"><%= page.doc?'手册':'文章' %></a></div><div class="reading <%= page.doc?'manual-reading':'' %>"><% if(page.doc){ %><%- partial('_partial/manual-nav') %><% }else{ %><aside class="toc"<% if(page.toc===false||ds_config().toc.enable===false){ %> hidden<% } %>><h3><%- ds_icon('list') %>本文目录</h3><%- toc(page.content,{list_number:false,max_depth:ds_config().toc.max_depth}) %></aside><% } %><article class="paper"<% if(page.doc||is_post()){ %> data-pagefind-body data-pagefind-filter="section[data-search-section]" data-search-section="<%= page.doc?'技术文档':'博客' %>"<% } %>><% if(is_post() && !page.doc){ %><%- partial('_partial/article-heading') %><% }else if(isAboutPage){ %>

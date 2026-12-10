@@ -3,7 +3,7 @@
   const root = document.querySelector('.radar');
   if (!root) return;
   const section = root.dataset.radarKey;
-  if (!['probe', 'dev', 'util'].includes(section)) return;
+  if (!['probe', 'dev', 'electric', 'util'].includes(section)) return;
 
   const csvStore = new Map();
   const copyStore = new Map();
@@ -1446,15 +1446,48 @@
       80: '小阵雨', 81: '中阵雨', 82: '强阵雨', 85: '小阵雪', 86: '大阵雪',
       95: '雷暴', 96: '雷暴伴小冰雹', 99: '强雷暴伴冰雹'
     };
-    const zhCountryMap = {
-      '中国': 'china', '美国': 'united states', '日本': 'japan', '韩国': 'south korea',
-      '新加坡': 'singapore', '英国': 'united kingdom', '德国': 'germany', '法国': 'france',
-      '加拿大': 'canada', '澳大利亚': 'australia', '澳洲': 'australia', '俄罗斯': 'russia',
-      '印度': 'india', '泰国': 'thailand', '越南': 'vietnam', '马来西亚': 'malaysia',
-      '印度尼西亚': 'indonesia', '荷兰': 'netherlands', '瑞士': 'switzerland', '瑞典': 'sweden',
-      '意大利': 'italy', '西班牙': 'spain', '巴西': 'brazil', '阿联酋': 'united arab emirates',
-      '香港': 'hong kong', '台湾': 'taiwan', '澳门': 'macau'
-    };
+    const countryFallback = [
+      { zh: '中国', en: 'China', cca2: 'CN', cca3: 'CHN', dial: '+86', capital: 'Beijing (北京)', currency: 'CNY (人民币 ¥)', region: 'Asia / Eastern Asia', tz: 'UTC+08:00', tld: '.cn' },
+      { zh: '日本', en: 'Japan', cca2: 'JP', cca3: 'JPN', dial: '+81', capital: 'Tokyo (东京)', currency: 'JPY (日元 ¥)', region: 'Asia / Eastern Asia', tz: 'UTC+09:00', tld: '.jp' },
+      { zh: '美国', en: 'United States', cca2: 'US', cca3: 'USA', dial: '+1', capital: 'Washington, D.C.', currency: 'USD (美元 $)', region: 'Americas / North America', tz: 'UTC-10:00 ~ UTC-05:00', tld: '.us' },
+      { zh: '韩国', en: 'South Korea', cca2: 'KR', cca3: 'KOR', dial: '+82', capital: 'Seoul (首尔)', currency: 'KRW (韩元 ₩)', region: 'Asia / Eastern Asia', tz: 'UTC+09:00', tld: '.kr' },
+      { zh: '新加坡', en: 'Singapore', cca2: 'SG', cca3: 'SGP', dial: '+65', capital: 'Singapore', currency: 'SGD (新加坡元 S$)', region: 'Asia / South-Eastern Asia', tz: 'UTC+08:00', tld: '.sg' },
+      { zh: '英国', en: 'United Kingdom', cca2: 'GB', cca3: 'GBR', dial: '+44', capital: 'London (伦敦)', currency: 'GBP (英镑 £)', region: 'Europe / Northern Europe', tz: 'UTC+00:00', tld: '.uk' },
+      { zh: '德国', en: 'Germany', cca2: 'DE', cca3: 'DEU', dial: '+49', capital: 'Berlin (柏林)', currency: 'EUR (欧元 €)', region: 'Europe / Western Europe', tz: 'UTC+01:00', tld: '.de' },
+      { zh: '法国', en: 'France', cca2: 'FR', cca3: 'FRA', dial: '+33', capital: 'Paris (巴黎)', currency: 'EUR (欧元 €)', region: 'Europe / Western Europe', tz: 'UTC+01:00', tld: '.fr' },
+      { zh: '加拿大', en: 'Canada', cca2: 'CA', cca3: 'CAN', dial: '+1', capital: 'Ottawa (渥太华)', currency: 'CAD (加元 C$)', region: 'Americas / North America', tz: 'UTC-08:00 ~ UTC-03:30', tld: '.ca' },
+      { zh: '澳大利亚', en: 'Australia', cca2: 'AU', cca3: 'AUS', dial: '+61', capital: 'Canberra (堪培拉)', currency: 'AUD (澳元 A$)', region: 'Oceania', tz: 'UTC+08:00 ~ UTC+10:00', tld: '.au' },
+      { zh: '香港', en: 'Hong Kong', cca2: 'HK', cca3: 'HKG', dial: '+852', capital: 'Hong Kong', currency: 'HKD (港币 HK$)', region: 'Asia / Eastern Asia', tz: 'UTC+08:00', tld: '.hk' },
+      { zh: '台湾', en: 'Taiwan', cca2: 'TW', cca3: 'TWN', dial: '+886', capital: 'Taipei (台北)', currency: 'TWD (新台币 NT$)', region: 'Asia / Eastern Asia', tz: 'UTC+08:00', tld: '.tw' },
+      { zh: '澳门', en: 'Macau', cca2: 'MO', cca3: 'MAC', dial: '+853', capital: 'Macau', currency: 'MOP (澳门元 MOP$)', region: 'Asia / Eastern Asia', tz: 'UTC+08:00', tld: '.mo' },
+      { zh: '俄罗斯', en: 'Russia', cca2: 'RU', cca3: 'RUS', dial: '+7', capital: 'Moscow (莫斯科)', currency: 'RUB (卢布 ₽)', region: 'Europe / Asia', tz: 'UTC+02:00 ~ UTC+12:00', tld: '.ru' },
+      { zh: '印度', en: 'India', cca2: 'IN', cca3: 'IND', dial: '+91', capital: 'New Delhi', currency: 'INR (卢比 ₹)', region: 'Asia / Southern Asia', tz: 'UTC+05:30', tld: '.in' },
+      { zh: '泰国', en: 'Thailand', cca2: 'TH', cca3: 'THA', dial: '+66', capital: 'Bangkok (曼谷)', currency: 'THB (泰铢 ฿)', region: 'Asia / South-Eastern Asia', tz: 'UTC+07:00', tld: '.th' },
+      { zh: '越南', en: 'Vietnam', cca2: 'VN', cca3: 'VNM', dial: '+84', capital: 'Hanoi (河内)', currency: 'VND (越南盾 ₫)', region: 'Asia / South-Eastern Asia', tz: 'UTC+07:00', tld: '.vn' },
+      { zh: '马来西亚', en: 'Malaysia', cca2: 'MY', cca3: 'MYS', dial: '+60', capital: 'Kuala Lumpur (吉隆坡)', currency: 'MYR (林吉特 RM)', region: 'Asia / South-Eastern Asia', tz: 'UTC+08:00', tld: '.my' },
+      { zh: '印度尼西亚', en: 'Indonesia', cca2: 'ID', cca3: 'IDN', dial: '+62', capital: 'Jakarta (雅加达)', currency: 'IDR (印尼盾 Rp)', region: 'Asia / South-Eastern Asia', tz: 'UTC+07:00 ~ UTC+09:00', tld: '.id' },
+      { zh: '荷兰', en: 'Netherlands', cca2: 'NL', cca3: 'NLD', dial: '+31', capital: 'Amsterdam', currency: 'EUR (欧元 €)', region: 'Europe / Western Europe', tz: 'UTC+01:00', tld: '.nl' },
+      { zh: '瑞士', en: 'Switzerland', cca2: 'CH', cca3: 'CHE', dial: '+41', capital: 'Bern', currency: 'CHF (瑞士法郎)', region: 'Europe / Western Europe', tz: 'UTC+01:00', tld: '.ch' },
+      { zh: '瑞典', en: 'Sweden', cca2: 'SE', cca3: 'SWE', dial: '+46', capital: 'Stockholm', currency: 'SEK (瑞典克朗)', region: 'Europe / Northern Europe', tz: 'UTC+01:00', tld: '.se' },
+      { zh: '意大利', en: 'Italy', cca2: 'IT', cca3: 'ITA', dial: '+39', capital: 'Rome', currency: 'EUR (欧元 €)', region: 'Europe / Southern Europe', tz: 'UTC+01:00', tld: '.it' },
+      { zh: '西班牙', en: 'Spain', cca2: 'ES', cca3: 'ESP', dial: '+34', capital: 'Madrid', currency: 'EUR (欧元 €)', region: 'Europe / Southern Europe', tz: 'UTC+01:00', tld: '.es' },
+      { zh: '巴西', en: 'Brazil', cca2: 'BR', cca3: 'BRA', dial: '+55', capital: 'Brasília', currency: 'BRL (雷亚尔 R$)', region: 'Americas / South America', tz: 'UTC-05:00 ~ UTC-02:00', tld: '.br' },
+      { zh: '阿联酋', en: 'United Arab Emirates', cca2: 'AE', cca3: 'ARE', dial: '+971', capital: 'Abu Dhabi', currency: 'AED (迪拉姆)', region: 'Asia / Western Asia', tz: 'UTC+04:00', tld: '.ae' },
+      { zh: '菲律宾', en: 'Philippines', cca2: 'PH', cca3: 'PHL', dial: '+63', capital: 'Manila', currency: 'PHP (比索 ₱)', region: 'Asia / South-Eastern Asia', tz: 'UTC+08:00', tld: '.ph' },
+      { zh: '新西兰', en: 'New Zealand', cca2: 'NZ', cca3: 'NZL', dial: '+64', capital: 'Wellington', currency: 'NZD (纽元 NZ$)', region: 'Oceania', tz: 'UTC+12:00', tld: '.nz' },
+      { zh: '墨西哥', en: 'Mexico', cca2: 'MX', cca3: 'MEX', dial: '+52', capital: 'Mexico City', currency: 'MXN (比索)', region: 'Americas / North America', tz: 'UTC-08:00 ~ UTC-05:00', tld: '.mx' },
+      { zh: '土耳其', en: 'Turkey', cca2: 'TR', cca3: 'TUR', dial: '+90', capital: 'Ankara', currency: 'TRY (里拉 ₺)', region: 'Asia / Western Asia', tz: 'UTC+03:00', tld: '.tr' },
+      { zh: '沙特阿拉伯', en: 'Saudi Arabia', cca2: 'SA', cca3: 'SAU', dial: '+966', capital: 'Riyadh', currency: 'SAR (里亚尔)', region: 'Asia / Western Asia', tz: 'UTC+03:00', tld: '.sa' },
+      { zh: '爱尔兰', en: 'Ireland', cca2: 'IE', cca3: 'IRL', dial: '+353', capital: 'Dublin', currency: 'EUR (欧元 €)', region: 'Europe / Northern Europe', tz: 'UTC+00:00', tld: '.ie' },
+      { zh: '波兰', en: 'Poland', cca2: 'PL', cca3: 'POL', dial: '+48', capital: 'Warsaw', currency: 'PLN (兹罗提)', region: 'Europe / Central Europe', tz: 'UTC+01:00', tld: '.pl' },
+      { zh: '以色列', en: 'Israel', cca2: 'IL', cca3: 'ISR', dial: '+972', capital: 'Jerusalem', currency: 'ILS (新谢克尔 ₪)', region: 'Asia / Western Asia', tz: 'UTC+02:00', tld: '.il' },
+      { zh: '南非', en: 'South Africa', cca2: 'ZA', cca3: 'ZAF', dial: '+27', capital: 'Pretoria', currency: 'ZAR (兰特)', region: 'Africa / Southern Africa', tz: 'UTC+02:00', tld: '.za' }
+    ];
+    const zhCountryMap = Object.fromEntries(countryFallback.map(c => [c.zh, c.en.toLowerCase()]));
+    zhCountryMap['澳洲'] = 'australia';
+    zhCountryMap['沙特'] = 'saudi arabia';
+    zhCountryMap['印尼'] = 'indonesia';
+    zhCountryMap['大马'] = 'malaysia';
     const dnsblZones = [
       ['Spamhaus ZEN', 'zen.spamhaus.org'],
       ['SpamCop', 'bl.spamcop.net'],
@@ -1620,25 +1653,54 @@
           } else if (type === 'country') {
             const raw = form.target.value.trim();
             const mapped = zhCountryMap[raw] || raw;
-            const fields = '?fields=name,cca2,cca3,idd,currencies,capital,region,subregion,timezones,population,tld';
+            const norm = raw.toLowerCase().replace(/^\+/, '');
+            const localHit = countryFallback.find(c =>
+              c.zh === raw ||
+              c.en.toLowerCase() === mapped.toLowerCase() ||
+              c.cca2.toLowerCase() === norm ||
+              c.cca3.toLowerCase() === norm ||
+              c.dial.replace(/^\+/, '') === norm
+            );
+            if (localHit) {
+              out.replaceChildren(renderKv([
+                ['国家 / 地区', localHit.zh + ' · ' + localHit.en],
+                ['ISO 代码', localHit.cca2 + ' / ' + localHit.cca3],
+                ['国际电话区号', localHit.dial],
+                ['首都', localHit.capital],
+                ['货币', localHit.currency],
+                ['所在区域', localHit.region],
+                ['时区', localHit.tz],
+                ['顶级域 (TLD)', localHit.tld],
+                ['数据源', '内置 ISO-3166 / ITU-T E.164 权威库']
+              ]));
+              return;
+            }
+            const fields = '?fields=name,cca2,idd,currencies,capital,region,timezones,tld';
             const url = /^[a-zA-Z]{2,3}$/.test(mapped)
               ? 'https://restcountries.com/v3.1/alpha/' + encodeURIComponent(mapped) + fields
               : 'https://restcountries.com/v3.1/name/' + encodeURIComponent(mapped) + fields;
-            const res = await fetchJson(url);
-            const c = Array.isArray(res) ? res[0] : res;
-            if (!c) throw Error('未匹配到国家/地区：' + raw);
-            const dial = c.idd?.root ? (c.idd.suffixes?.length === 1 ? c.idd.root + c.idd.suffixes[0] : c.idd.root + (c.idd.suffixes?.length ? ' (' + c.idd.suffixes.slice(0, 4).join(', ') + ')' : '')) : '—';
-            const cur = Object.entries(c.currencies || {}).map(([k, v]) => k + ' (' + v.name + (v.symbol ? ' ' + v.symbol : '') + ')').join('；') || '—';
-            out.replaceChildren(renderKv([
-              ['国家 / 地区', (c.name?.common || raw) + (c.name?.official ? ' · ' + c.name.official : '')],
-              ['ISO 代码', [c.cca2, c.cca3].filter(Boolean).join(' / ') || '—'],
-              ['国际电话区号', dial],
-              ['首都', (c.capital || []).join(', ') || '—'],
-              ['货币', cur],
-              ['所在区域', [c.region, c.subregion].filter(Boolean).join(' / ') || '—'],
-              ['时区', (c.timezones || []).join(', ') || '—'],
-              ['顶级域 (TLD) / 人口', ((c.tld || []).join(', ') || '—') + ' · ' + (c.population ? c.population.toLocaleString() : '—')]
-            ]));
+            let c = null;
+            if (!/^\+?\d{1,4}$/.test(raw)) {
+              const res = await fetchJson(url, { signal: AbortSignal.timeout(6000) }).catch(() => null);
+              c = Array.isArray(res) ? res[0] : res;
+            }
+            if (c && c.name) {
+              const dial = c.idd?.root ? (c.idd.suffixes?.length === 1 ? c.idd.root + c.idd.suffixes[0] : c.idd.root + (c.idd.suffixes?.length ? ' (' + c.idd.suffixes.slice(0, 4).join(', ') + ')' : '')) : '—';
+              const cur = Object.entries(c.currencies || {}).map(([k, v]) => k + ' (' + v.name + (v.symbol ? ' ' + v.symbol : '') + ')').join('；') || '—';
+              out.replaceChildren(renderKv([
+                ['国家 / 地区', (c.name?.common || raw) + (c.name?.official ? ' (' + c.name.official + ')' : '')],
+                ['ISO 代码', c.cca2 || '—'],
+                ['国际电话区号', dial],
+                ['首都', (c.capital || []).join(', ') || '—'],
+                ['货币', cur],
+                ['所在区域', c.region || '—'],
+                ['时区', (c.timezones || []).join(', ') || '—'],
+                ['顶级域 (TLD)', (c.tld || []).join(', ') || '—'],
+                ['数据源', 'REST Countries v3.1 API']
+              ]));
+            } else {
+              throw Error('未匹配到国家/地区：' + raw + '（支持中英文国名、两字母代码或国际区号如 +81）');
+            }
           } else if (type === 'dict') {
             const word = form.target.value.trim().toLowerCase();
             if (!/^[a-z-]+$/i.test(word)) throw Error('请输入英文单词（仅限字母与连字符）');
@@ -1670,18 +1732,33 @@
           } else if (type === 'wiki') {
             const lang = form.lang.value === 'en' ? 'en' : 'zh';
             const title = form.target.value.trim();
-            const d = await fetchJson('https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title));
-            const link = d.content_urls?.desktop?.page || '';
-            const rows = [
-              ['词条标题', d.title || title],
-              ['简述', d.description || '—'],
-              ['摘要', d.extract || '—'],
-              ['原文链接', link || '—']
-            ];
+            let d = await fetchJson('https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title), { signal: AbortSignal.timeout(6000) }).catch(() => null);
+            let sourceName = 'Wikipedia (' + lang + ')';
+            let link = d?.content_urls?.desktop?.page || '';
+            let desc = d?.description || '—';
+            let extract = d?.extract || '';
+            let heading = d?.title || title;
+            if (!extract) {
+              const bk = await fetchJson('https://60s.viki.moe/v2/baike?word=' + encodeURIComponent(title), { signal: AbortSignal.timeout(8000) }).catch(() => null);
+              if (bk?.data?.abstract || bk?.data?.description) {
+                sourceName = '百度百科公共镜像 (Wikipedia 不可达时自动兜底)';
+                heading = bk.data.title || title;
+                desc = bk.data.description || '—';
+                extract = bk.data.abstract || bk.data.description;
+                link = bk.data.url || '';
+              }
+            }
+            if (!extract) throw Error('Wikipedia 与百科镜像均未找到词条：' + title);
             const frag = document.createDocumentFragment();
-            frag.append(renderKv(rows));
+            frag.append(renderKv([
+              ['词条标题', heading],
+              ['简述', desc],
+              ['摘要', extract],
+              ['数据源', sourceName],
+              ['原文链接', link || '—']
+            ]));
             if (link) {
-              const a = el('a', '在 Wikipedia 打开完整词条 →', 'radar-action');
+              const a = el('a', '打开完整词条原文 →', 'radar-action');
               a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer';
               a.style.marginTop = '10px'; a.style.display = 'inline-flex';
               frag.append(a);
@@ -1690,27 +1767,380 @@
           } else if (type === 'crypto') {
             const ids = form.target.value.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean).slice(0, 15);
             if (!ids.length) throw Error('请至少输入一个 CoinGecko 币种 ID');
-            const d = await fetchJson('https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(ids.join(',')) + '&vs_currencies=usd,cny&include_24hr_change=true');
-            const rows = ids.map(id => {
-              const item = d[id];
-              if (!item) return [id, '未找到', '—', '—'];
-              const chg = typeof item.usd_24h_change === 'number' ? (item.usd_24h_change >= 0 ? '+' : '') + item.usd_24h_change.toFixed(2) + '%' : '—';
+            const d = await fetchJson('https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(ids.join(',')) + '&vs_currencies=usd,cny&include_24hr_change=true', { signal: AbortSignal.timeout(7000) }).catch(() => null);
+            let rows;
+            let srcLabel = 'CoinGecko 实时公开接口';
+            if (d) {
+              rows = ids.map(id => {
+                const item = d[id];
+                if (!item) return [id, '未找到', '—', '—'];
+                const chg = typeof item.usd_24h_change === 'number' ? (item.usd_24h_change >= 0 ? '+' : '') + item.usd_24h_change.toFixed(2) + '%' : '—';
+                return [
+                  id.toUpperCase(),
+                  '$' + Number(item.usd).toLocaleString('en-US', { maximumFractionDigits: 4 }),
+                  '¥' + Number(item.cny).toLocaleString('zh-CN', { maximumFractionDigits: 2 }),
+                  chg
+                ];
+              });
+            } else {
+              const symMap = { bitcoin: 'BTCUSDT', ethereum: 'ETHUSDT', solana: 'SOLUSDT', binancecoin: 'BNBUSDT', ripple: 'XRPUSDT', dogecoin: 'DOGEUSDT', toncoin: 'TONUSDT' };
+              const fx = await fetchJson('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(6000) }).catch(() => null);
+              const cnyRate = fx?.rates?.CNY || 7.25;
+              const tickers = await Promise.all(ids.map(async id => {
+                const sym = symMap[id] || (id.toUpperCase() + 'USDT');
+                const t = await fetchJson('https://api.binance.com/api/v3/ticker/24hr?symbol=' + encodeURIComponent(sym), { signal: AbortSignal.timeout(6000) }).catch(() => null);
+                return [id, t];
+              }));
+              if (!tickers.some(([, t]) => t?.lastPrice)) throw Error('CoinGecko 与 Binance 公共行情接口均暂不可达');
+              srcLabel = 'Binance Public Ticker 兜底';
+              rows = tickers.map(([id, t]) => {
+                if (!t?.lastPrice) return [id.toUpperCase(), '未匹配', '—', '—'];
+                const usd = Number(t.lastPrice);
+                const chg = Number(t.priceChangePercent);
+                return [
+                  id.toUpperCase(),
+                  '$' + usd.toLocaleString('en-US', { maximumFractionDigits: 4 }),
+                  '¥' + (usd * cnyRate).toLocaleString('zh-CN', { maximumFractionDigits: 2 }),
+                  (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%'
+                ];
+              });
+            }
+            out.replaceChildren(
+              el('p', '数据来源 ' + srcLabel + '（' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + ' 更新）：', 'radar-note'),
+              renderTable(['币种', '美元 (USD)', '人民币 (CNY)', '24h 涨跌'], rows)
+            );
+          } else if (type === 'aqi') {
+            const city = form.target.value.trim();
+            const geo = await fetchJson('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=zh&format=json');
+            const loc = geo.results?.[0];
+            if (!loc) throw Error('未找到城市：' + city);
+            const aq = await fetchJson(
+              'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + loc.latitude + '&longitude=' + loc.longitude +
+              '&current=us_aqi,european_aqi,pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,ozone,uv_index&timezone=auto'
+            );
+            const c = aq.current || {};
+            const level = c.us_aqi <= 50 ? '优 (Good)' : c.us_aqi <= 100 ? '良 (Moderate)' : c.us_aqi <= 150 ? '轻度敏感' : c.us_aqi <= 200 ? '中度污染' : '重度污染';
+            out.replaceChildren(renderKv([
+              ['监测城市', [loc.name, loc.admin1, loc.country].filter(Boolean).join(' · ')],
+              ['空气质量等级 (US AQI)', (c.us_aqi ?? '—') + ' · ' + level],
+              ['欧标指数 (EU AQI)', String(c.european_aqi ?? '—')],
+              ['PM2.5 / PM10', (c.pm2_5 ?? '—') + ' μg/m³ · ' + (c.pm10 ?? '—') + ' μg/m³'],
+              ['臭氧 (O₃) / 二氧化氮 (NO₂)', (c.ozone ?? '—') + ' μg/m³ · ' + (c.nitrogen_dioxide ?? '—') + ' μg/m³'],
+              ['一氧化碳 (CO) / 紫外线 UV', (c.carbon_monoxide ?? '—') + ' μg/m³ · UV ' + (c.uv_index ?? '—')]
+            ]));
+          } else if (type === 'sun') {
+            const city = form.target.value.trim();
+            const geo = await fetchJson('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=zh&format=json');
+            const loc = geo.results?.[0];
+            if (!loc) throw Error('未找到城市：' + city);
+            const d = await fetchJson(
+              'https://api.open-meteo.com/v1/forecast?latitude=' + loc.latitude + '&longitude=' + loc.longitude +
+              '&daily=sunrise,sunset,daylight_duration,uv_index_max&timezone=auto'
+            );
+            const daily = d.daily || {};
+            const rows = (daily.time || []).map((t, i) => {
+              const sec = Number(daily.daylight_duration?.[i] || 0);
+              const hrs = Math.floor(sec / 3600);
+              const mins = Math.round((sec % 3600) / 60);
               return [
-                id.toUpperCase(),
-                '$' + Number(item.usd).toLocaleString('en-US', { maximumFractionDigits: 4 }),
-                '¥' + Number(item.cny).toLocaleString('zh-CN', { maximumFractionDigits: 2 }),
-                chg
+                t,
+                (daily.sunrise?.[i] || '').slice(11, 16) || '—',
+                (daily.sunset?.[i] || '').slice(11, 16) || '—',
+                hrs + ' 小时 ' + mins + ' 分',
+                String(daily.uv_index_max?.[i] ?? '—')
               ];
             });
             out.replaceChildren(
-              el('p', '数据来源 CoinGecko 实时公开接口（' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + ' 更新）：', 'radar-note'),
-              renderTable(['币种', '美元 (USD)', '人民币 (CNY)', '24h 涨跌'], rows)
+              renderKv([
+                ['目标城市', [loc.name, loc.admin1, loc.country].filter(Boolean).join(' · ')],
+                ['经纬度 / 时区', loc.latitude.toFixed(4) + ', ' + loc.longitude.toFixed(4) + ' · ' + (d.timezone || '—')],
+                ['今日光控建议', '日落 ' + (rows[0]?.[2] || '—') + ' 开灯/切红外 · 次日日出 ' + (rows[1]?.[1] || rows[0]?.[1] || '—') + ' 关灯']
+              ]),
+              renderTable(['日期', '日出', '日落', '昼长', '最大 UV'], rows)
             );
+          } else if (type === 'ghuser') {
+            const user = form.target.value.trim().replace(/^@/, '');
+            if (!user) throw Error('请输入 GitHub 用户名或组织名');
+            const [profile, repos] = await Promise.all([
+              fetchJson('https://api.github.com/users/' + encodeURIComponent(user)),
+              fetchJson('https://api.github.com/users/' + encodeURIComponent(user) + '/repos?sort=updated&per_page=30').catch(() => [])
+            ]);
+            const top = (Array.isArray(repos) ? repos : []).sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0)).slice(0, 8);
+            const rows = top.map(r => [r.name, r.language || '—', String(r.stargazers_count || 0), String(r.forks_count || 0), (r.description || '—').slice(0, 60)]);
+            out.replaceChildren(
+              renderKv([
+                ['账号 / 名称', profile.login + (profile.name ? ' (' + profile.name + ')' : '')],
+                ['类型 / 所在地', [profile.type, profile.location].filter(Boolean).join(' · ') || '—'],
+                ['简介', profile.bio || '—'],
+                ['公开仓库 / Followers / Following', (profile.public_repos ?? 0) + ' / ' + (profile.followers ?? 0).toLocaleString() + ' / ' + (profile.following ?? 0)],
+                ['注册时间 / 主页', (profile.created_at || '').slice(0, 10) + ' · ' + (profile.blog || profile.html_url || '—')]
+              ]),
+              top.length ? renderTable(['仓库名', '主语言', 'Stars', 'Forks', '简介'], rows) : el('p', '暂无公开仓库。', 'radar-note')
+            );
+          } else if (type === 'hitokoto') {
+            const cat = form.cat.value;
+            const d = await fetchJson('https://v1.hitokoto.cn/?encode=json' + (cat ? '&c=' + encodeURIComponent(cat) : ''));
+            const quote = d.hitokoto || '—';
+            const from = [d.from_who, d.from ? '《' + d.from + '》' : ''].filter(Boolean).join(' · ') || '佚名';
+            const copyBtn = el('button', '复制语录', 'radar-action');
+            copyBtn.type = 'button';
+            copyBtn.style.marginTop = '10px';
+            copyBtn.addEventListener('click', () => copyText(quote + ' —— ' + from, copyBtn));
+            const frag = document.createDocumentFragment();
+            frag.append(renderKv([
+              ['一言内容', quote],
+              ['出处 / 作者', from],
+              ['编号', '#' + (d.id || '—')]
+            ]), copyBtn);
+            out.replaceChildren(frag);
           }
         } catch (err) {
           out.replaceChildren(el('p', '查询失败：' + (err.message || err), 'radar-error'));
         }
       });
+    });
+  }
+
+  // ==================== ELECTRICAL & LOW-VOLTAGE WORKBENCH ====================
+  if (section === 'electric') {
+    const breakerSpecs = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250];
+    const cuCableTable = [
+      [1.5, 16], [2.5, 25], [4, 32], [6, 42], [10, 60], [16, 80], [25, 105],
+      [35, 130], [50, 160], [70, 205], [95, 250], [120, 290], [150, 330], [185, 375], [240, 440]
+    ];
+    const eia96Base = [
+      100,102,105,107,110,113,115,118,121,124,127,130,133,137,140,143,147,150,154,158,162,165,169,174,
+      178,182,187,191,196,200,205,210,215,221,226,232,237,243,249,255,261,267,274,280,287,294,301,309,
+      316,324,332,340,348,357,365,374,383,392,402,412,422,432,442,453,464,475,487,499,511,523,536,549,
+      562,576,590,604,619,634,649,665,681,698,715,732,750,768,787,806,825,845,866,887,909,931,953,976
+    ];
+    const eia96Mul = { Z: 0.001, Y: 0.01, R: 0.01, X: 0.1, S: 0.1, A: 1, B: 10, H: 10, C: 100, D: 1000, E: 10000, F: 100000 };
+    function fmtOhm(ohms) {
+      if (ohms >= 1e6) return (ohms / 1e6).toFixed(2).replace(/\.00$/, '') + ' MΩ';
+      if (ohms >= 1e3) return (ohms / 1e3).toFixed(2).replace(/\.00$/, '') + ' kΩ';
+      return ohms.toFixed(2).replace(/\.00$/, '') + ' Ω';
+    }
+    function decodeSmd(code) {
+      const s = String(code || '').trim().toUpperCase();
+      if (!s) return null;
+      if (/^\d*R\d*$/.test(s) && s !== 'R') return { val: parseFloat(s.replace('R', '.')), rule: 'R 小数点标识' };
+      if (/^\d{3}$/.test(s)) return { val: parseInt(s.slice(0, 2), 10) * Math.pow(10, parseInt(s[2], 10)), rule: '3 位标准贴片码 (±5%)' };
+      if (/^\d{4}$/.test(s)) return { val: parseInt(s.slice(0, 3), 10) * Math.pow(10, parseInt(s[3], 10)), rule: '4 位精密贴片码 (±1%)' };
+      const m = s.match(/^(\d{2})([A-Z])$/);
+      if (m) {
+        const idx = parseInt(m[1], 10) - 1;
+        if (idx >= 0 && idx < 96 && eia96Mul[m[2]] != null) {
+          return { val: eia96Base[idx] * eia96Mul[m[2]], rule: 'EIA-96 1% 精密码' };
+        }
+      }
+      return null;
+    }
+
+    async function runElec(form) {
+      const type = form.dataset.elecForm;
+      const out = root.querySelector('[data-elec-out="' + type + '"]');
+      try {
+        if (type === 'power') {
+          const phase = Number(form.phase.value);
+          const kw = Number(form.kw.value);
+          const pf = Number(form.pf.value);
+          const isMotor = form.load.value === 'motor';
+          const u = phase === 3 ? 380 : 220;
+          const current = phase === 3 ? (kw * 1000) / (Math.sqrt(3) * u * pf) : (kw * 1000) / (u * pf);
+          const factor = isMotor ? 1.5 : 1.25;
+          const breaker = breakerSpecs.find(b => b >= current * factor) || Math.ceil(current * factor);
+          const curve = isMotor ? 'D 型（抗启动冲击）或配电机保护型塑壳' : 'C 型（常规配电/照明）';
+          const contactor = breakerSpecs.find(b => b >= current * (isMotor ? 1.3 : 1.15)) || breaker;
+          out.replaceChildren(renderKv([
+            ['计算工作电流 (Ic)', current.toFixed(2) + ' A'],
+            ['视在功率 (S)', (kw / pf).toFixed(2) + ' kVA（有功 ' + kw + ' kW · cosφ=' + pf + '）'],
+            ['推荐断路器额定电流', breaker + ' A（按 ' + factor + '× 安全系数）'],
+            ['脱扣曲线建议', curve],
+            ['交流接触器建议', contactor + ' A（AC-3 级）'],
+            ['热继电器整定范围', (current * 0.95).toFixed(1) + ' A ~ ' + (current * 1.15).toFixed(1) + ' A']
+          ]));
+        } else if (type === 'cable') {
+          const phase = Number(form.phase.value);
+          const isCu = form.material.value === 'cu';
+          const kw = Number(form.kw.value);
+          const len = Number(form.length.value);
+          const pf = Number(form.pf.value);
+          const u = phase === 3 ? 380 : 220;
+          const rho = isCu ? 0.0175 : 0.0283;
+          const current = phase === 3 ? (kw * 1000) / (Math.sqrt(3) * u * pf) : (kw * 1000) / (u * pf);
+          const table = cuCableTable.map(([s, amp]) => [s, isCu ? amp : Math.round(amp * 0.78)]);
+          const ampPick = table.find(([, amp]) => amp >= current * 1.15) || table[table.length - 1];
+          let dropPick = table[table.length - 1];
+          const rows = table.filter(([s]) => s >= Math.max(1.5, ampPick[0] * 0.5)).slice(0, 7).map(([s, amp]) => {
+            const du = phase === 3 ? (Math.sqrt(3) * current * len * rho * pf) / s : (2 * current * len * rho * pf) / s;
+            const pct = (du / u) * 100;
+            const ok = amp >= current * 1.1 && pct <= 5;
+            if (ok && dropPick === table[table.length - 1] && s < dropPick[0]) dropPick = [s, amp];
+            return [s + ' mm²', amp + ' A', du.toFixed(2) + ' V', pct.toFixed(2) + '%', ok ? '符合规范' : (amp < current * 1.1 ? '载流不足' : '压降超 5%')];
+          });
+          const best = table.find(([s, amp]) => {
+            const du = phase === 3 ? (Math.sqrt(3) * current * len * rho * pf) / s : (2 * current * len * rho * pf) / s;
+            return amp >= current * 1.15 && (du / u) * 100 <= 5;
+          }) || table[table.length - 1];
+          const bestDu = phase === 3 ? (Math.sqrt(3) * current * len * rho * pf) / best[0] : (2 * current * len * rho * pf) / best[0];
+          out.replaceChildren(
+            renderKv([
+              ['计算电流 / 距离', current.toFixed(2) + ' A · ' + len + ' m（' + (isCu ? '铜芯' : '铝芯') + ' ' + (phase === 3 ? '三相380V' : '单相220V') + '）'],
+              ['推荐国标截面积', best[0] + ' mm²（允许载流 ' + best[1] + ' A）'],
+              ['实算电压降 (ΔU)', bestDu.toFixed(2) + ' V（占比 ' + ((bestDu / u) * 100).toFixed(2) + '%，规范要求 ≤ 5%）']
+            ]),
+            renderTable(['国标截面', '参考载流量', '压降 (V)', '压降率', '合规评估'], rows)
+          );
+        } else if (type === 'ups') {
+          const kw = Number(form.kw.value);
+          const dc = Number(form.dc.value);
+          const ah = Number(form.ah.value);
+          const groups = Number(form.groups.value);
+          const eff = Number(form.eff.value);
+          const cells = Math.round(dc / 12);
+          const dcCurrent = (kw * 1000) / (dc * eff);
+          const totalAh = ah * groups;
+          // Peukert-adjusted realistic lead-acid usable capacity factor (~0.75 at high C-rate, up to 0.9 at low C-rate)
+          const cRate = dcCurrent / totalAh;
+          const usableFactor = Math.max(0.55, Math.min(0.92, 0.92 - cRate * 0.25));
+          const hoursFull = (totalAh * usableFactor) / dcCurrent;
+          const minsFull = Math.round(hoursFull * 60);
+          const minsHalf = Math.round(minsFull * 2.25);
+          const recKva = Math.ceil((kw / 0.8) / 5) * 5;
+          out.replaceChildren(renderKv([
+            ['直流放电电流', dcCurrent.toFixed(1) + ' A（倍率 ' + cRate.toFixed(2) + 'C）'],
+            ['电池总配置', cells + ' 节串联 × ' + groups + ' 组并联 = 共 ' + (cells * groups) + ' 节（12V ' + ah + 'Ah）'],
+            ['满载预估后备时长', Math.floor(minsFull / 60) + ' 小时 ' + (minsFull % 60) + ' 分钟（约 ' + minsFull + ' 分钟）'],
+            ['半载（50%）预估时长', Math.floor(minsHalf / 60) + ' 小时 ' + (minsHalf % 60) + ' 分钟（约 ' + minsHalf + ' 分钟）'],
+            ['推荐 UPS 额定容量', '≥ ' + Math.max(recKva, Math.ceil(kw / 0.8)) + ' kVA（按 0.8 负载率留余量）']
+          ]));
+        } else if (type === 'cctv') {
+          const cams = Number(form.cams.value);
+          const mbps = Number(form.bitrate.value);
+          const days = Number(form.days.value);
+          const poew = Number(form.poew.value);
+          const totalMbps = cams * mbps;
+          const gbPerDay = (totalMbps * 86400) / 8 / 1024;
+          const totalTbNet = (gbPerDay * days) / 1024;
+          const rawTb = totalTbNet / 0.91;
+          const disks8t = Math.ceil(rawTb / 8) + 1; // +1 for RAID5 parity
+          const totalPoeW = cams * poew;
+          const switchBudget = Math.ceil(totalPoeW * 1.25);
+          out.replaceChildren(renderKv([
+            ['总视频码率带宽', totalMbps + ' Mbps（约 ' + (totalMbps / 8).toFixed(1) + ' MB/s，建议上联千兆/万兆口）'],
+            ['每日录像增量', gbPerDay.toFixed(1) + ' GB / 天'],
+            [days + ' 天净存储 / 标称硬盘', totalTbNet.toFixed(2) + ' TB（净） → 需标称 ' + rawTb.toFixed(2) + ' TB（按 0.91 折算）'],
+            ['8TB 企业监控盘（RAID5）', '需 ' + disks8t + ' 块（含 1 块校验盘，可用约 ' + ((disks8t - 1) * 8 * 0.91).toFixed(1) + ' TB）'],
+            ['PoE 总功耗 / 交换机预算', totalPoeW.toFixed(0) + ' W → 建议选配 ≥ ' + switchBudget + ' W PoE+ 整机功率']
+          ]));
+        } else if (type === 'signal') {
+          const sigType = form.type.value;
+          const val = Number(form.val.value);
+          const lo = Number(form.min.value);
+          const hi = Number(form.max.value);
+          const unit = (form.unit.value || '').trim();
+          const [sMin, sMax, sUnit] = sigType === '4-20' ? [4, 20, 'mA'] : sigType === '0-10' ? [0, 10, 'V'] : [1, 5, 'V'];
+          const ratio = (val - sMin) / (sMax - sMin);
+          const eng = lo + ratio * (hi - lo);
+          const s7 = Math.round(ratio * 27648);
+          const mitsu = Math.round(ratio * 4000);
+          const adc12 = Math.round(ratio * 4095);
+          const status = val < sMin * 0.9 ? '⚠️ 低于量程下限（疑似传感器断线/掉电）' : val > sMax * 1.02 ? '⚠️ 超出量程上限（溢出告警）' : '正常量程内';
+          out.replaceChildren(renderKv([
+            ['换算工程量', eng.toFixed(4) + (unit ? ' ' + unit : '') + '（量程百分比 ' + (ratio * 100).toFixed(2) + '%）'],
+            ['通道状态诊断', status],
+            ['西门子 S7-1200/1500 码值', s7 + '（0 ~ 27648）'],
+            ['三菱 FX/Q 系列码值', mitsu + '（0 ~ 4000）'],
+            ['通用 12-bit ADC 码值', adc12 + '（0 ~ 4095）'],
+            ['信号规格', sigType + ' ' + sUnit + ' → 对应 ' + lo + ' ~ ' + hi + ' ' + unit]
+          ]));
+        } else if (type === 'resistor') {
+          const smdRes = decodeSmd(form.smd.value);
+          const uIn = form.u.value !== '' ? Number(form.u.value) : null;
+          const iIn = form.i.value !== '' ? Number(form.i.value) : null;
+          const rIn = form.r.value !== '' ? Number(form.r.value) : (smdRes ? smdRes.val : null);
+          let u = uIn, i = iIn, r = rIn;
+          if (u != null && r != null && r > 0 && i == null) i = u / r;
+          else if (u != null && i != null && i > 0 && r == null) r = u / i;
+          else if (i != null && r != null && u == null) u = i * r;
+          const p = (u != null && i != null) ? u * i : null;
+          const rows = [];
+          if (form.smd.value.trim()) {
+            rows.push(['贴片电阻丝印 (' + form.smd.value.trim().toUpperCase() + ')', smdRes ? fmtOhm(smdRes.val) + '（' + smdRes.rule + '）' : '未能识别该丝印格式']);
+          }
+          if (u != null && i != null && r != null) {
+            const pRec = p <= 0.125 ? '0805 (1/8W)' : p <= 0.25 ? '1206 / 1/4W 色环' : p <= 0.5 ? '1/2W 金属膜' : p <= 2 ? '2W~3W 氧化膜' : '≥ ' + Math.ceil(p * 2) + 'W 水泥/铝壳电阻';
+            rows.push(
+              ['电压 U', u.toFixed(3).replace(/\.?0+$/, '') + ' V'],
+              ['电流 I', i >= 1 ? i.toFixed(3) + ' A' : (i * 1000).toFixed(2) + ' mA'],
+              ['电阻 R', fmtOhm(r)],
+              ['耗散功率 P', p >= 1 ? p.toFixed(3) + ' W' : (p * 1000).toFixed(2) + ' mW'],
+              ['推荐电阻功率封装（2×余量）', pRec]
+            );
+          } else {
+            rows.push(['欧姆定律提示', '请任意输入 U / I / R 中的两项进行求解']);
+          }
+          out.replaceChildren(renderKv(rows));
+        } else if (type === 'motor') {
+          const kw = Number(form.kw.value);
+          const pf1 = Number(form.pf1.value);
+          const pf2 = Number(form.pf2.value);
+          const kva = Number(form.kva.value);
+          const iRated = (kw * 1000) / (Math.sqrt(3) * 380 * pf1);
+          const iDol = iRated * 6.5;
+          const iYd = iDol / 3;
+          const tan1 = Math.tan(Math.acos(pf1));
+          const tan2 = Math.tan(Math.acos(pf2));
+          const qc = Math.max(0, kw * (tan1 - tan2));
+          const loadBefore = ((kw / pf1) / kva) * 100;
+          const loadAfter = ((kw / pf2) / kva) * 100;
+          out.replaceChildren(renderKv([
+            ['380V 额定电流 (In)', iRated.toFixed(2) + ' A'],
+            ['直接全压启动电流 (~6.5×)', iDol.toFixed(1) + ' A（建议 ≤15kW 使用）'],
+            ['星三角降压启动电流 (~1/3)', iYd.toFixed(1) + ' A（启动转矩同步降为 1/3）'],
+            ['需装无功补偿电容 (Qc)', qc.toFixed(1) + ' kVar（cosφ ' + pf1 + ' → ' + pf2 + '）'],
+            ['变压器负载率变化 (' + kva + ' kVA)', loadBefore.toFixed(1) + '% → 补偿后 ' + loadAfter.toFixed(1) + '%（释放视在容量 ' + ((kw / pf1) - (kw / pf2)).toFixed(1) + ' kVA）']
+          ]));
+        } else if (type === 'solar') {
+          out.replaceChildren(el('p', '正在调用 Open-Meteo 太阳能辐照 API 测算…', 'radar-note'));
+          const city = form.city.value.trim();
+          const kwp = Number(form.kwp.value);
+          const pr = Number(form.pr.value);
+          const geo = await fetchJson('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=zh&format=json');
+          const loc = geo.results?.[0];
+          if (!loc) throw Error('未找到城市：' + city);
+          const sf = await fetchJson(
+            'https://api.open-meteo.com/v1/forecast?latitude=' + loc.latitude + '&longitude=' + loc.longitude +
+            '&daily=shortwave_radiation_sum,sunshine_duration,sunrise,sunset&timezone=auto'
+          );
+          const daily = sf.daily || {};
+          let sumKwh = 0;
+          const rows = (daily.time || []).map((t, i) => {
+            const mj = Number(daily.shortwave_radiation_sum?.[i] || 0);
+            const psh = mj / 3.6; // MJ/m² -> kWh/m² (Peak Sun Hours)
+            const kwh = psh * kwp * pr;
+            sumKwh += kwh;
+            const sunH = (Number(daily.sunshine_duration?.[i] || 0) / 3600).toFixed(1);
+            return [t, mj.toFixed(1) + ' MJ/m²', psh.toFixed(2) + ' h', sunH + ' h', kwh.toFixed(1) + ' kWh'];
+          });
+          out.replaceChildren(
+            renderKv([
+              ['测算地点', [loc.name, loc.admin1, loc.country].filter(Boolean).join(' · ')],
+              ['装机容量 / 系统效率', kwp + ' kWp · PR = ' + (pr * 100).toFixed(0) + '%'],
+              ['未来 7 天预计总发电量', sumKwh.toFixed(1) + ' kWh（日均 ' + (sumKwh / Math.max(1, rows.length)).toFixed(1) + ' kWh）'],
+              ['预计 7 天 CO₂ 减排', (sumKwh * 0.5703).toFixed(1) + ' kg（按国家电网碳排因子 0.5703 kg/kWh）']
+            ]),
+            renderTable(['日期', '总太阳辐照', '满发等效时', '日照时长', '预计发电量'], rows)
+          );
+        }
+      } catch (err) {
+        out.replaceChildren(el('p', '计算或查询失败：' + (err.message || err), 'radar-error'));
+      }
+    }
+
+    root.querySelectorAll('[data-elec-form]').forEach(form => {
+      form.addEventListener('submit', e => { e.preventDefault(); runElec(form); });
+      if (form.dataset.elecForm !== 'solar') runElec(form);
     });
   }
 })();

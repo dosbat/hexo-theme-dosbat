@@ -4,12 +4,13 @@ const megaTools = [
   ['运维计算器','tools/calc/','calc','cron raid cidr chmod 传输 耗时 子网 掩码 网络排障','Cron / RAID / CIDR 子网 / Chmod / 传输耗时','calc','emerald',''],
   ['站长网络探测','tools/probe/','probe','whois ip dns ping traceroute 路由 http 测速 网页源码 cdn ssl 证书 子域名 bgp asn 邮件 spf dmarc ptr mac 网工','Whois / IP / DNS / Ping / CDN / SSL / BGP / MAC','radar','violet','NEW'],
   ['编码与开发','tools/dev/','dev','base64 url unicode html hex json 格式化 压缩 时间戳 aes 加密 随机密码 违禁词 jwt 汇率 翻译 节假日 短链 二维码 diff robots.txt','编解码 / 密码 / 汇率 / 翻译 / 节假日 / 短链 / Diff','code','orange','NEW'],
+  ['电气与电工','tools/electric/','electric','电工 电气 功率 电流 空开 电缆 线径 压降 ups 蓄电池 监控 存储 poe 4-20ma 电阻 欧姆 电机 电容 光伏 辐照','空开 / 电缆压降 / UPS / 监控 PoE / 4-20mA / 电阻 / 光伏 API','bolt','amber','NEW'],
   ['AI 与模型','tools/ai/','ai','llm api ollama 模型 github skill clawhub 榜单','大模型能力榜、本地规格与 API 价格','sparkles','purple',''],
   ['全球比价','tools/deals/','deals','域名 云额度 chatgpt claude 价格 比价','多币种换算、云主机与域名比价','globe','amber',''],
   ['端口速查','tools/ports/','ports','port tcp udp redis ss 端口 3306 6379','常见 TCP/UDP 与敏感端口检索','plug','rose',''],
   ['镜像连通性','tools/net/','net','http https mirror ubuntu debian alpine docker npm pypi maven 镜像源 响应耗时 测速','镜像源 HTTP 探测与换源配置','gauge','indigo',''],
   ['版本与生命周期','tools/lifecycle/','lifecycle','eol windows ubuntu linux 补丁 生命周期','OS / K8s / DB 主流版本 EOL 速查','calendar-clock','teal',''],
-  ['效率与实用 API','tools/util/','util','cve osv 漏洞 npm pypi github 天气 dnsbl 黑名单 国家区号 词典 维基 行情','CVE 漏洞 / 包版本 / 天气 / DNSBL / 区号 / 词典 / 行情','bolt','cyan','NEW']
+  ['效率与实用 API','tools/util/','util','cve osv 漏洞 npm pypi github 天气 aqi 空气 日出日落 dnsbl 黑名单 国家区号 词典 维基 行情 一言','CVE / 包版本 / 天气 AQI / 日出 / GitHub / DNSBL / 行情','sparkles','cyan','NEW']
 ];
 const probeSubTools = [
   ['probe:whois','Whois 域名查询','tools/probe/?view=whois','whois rdap 域名 注册商 到期','免费 RDAP 域名注册商与到期时间查询','globe','violet',''],
@@ -54,7 +55,21 @@ const utilSubTools = [
   ['util:country','国家区号与货币速查','tools/util/?view=country','country 国家 区号 国际电话 货币 时区 首都','REST Countries 查国际区号、货币、时区与首都','globe','emerald','NEW'],
   ['util:dict','英文技术词典与发音','tools/util/?view=dict','dictionary 词典 英文 音标 发音 例句 rfc','Free Dictionary 查英文技术词汇音标、发音与例句','book','indigo','NEW'],
   ['util:wiki','维基百科概念速查','tools/util/?view=wiki','wikipedia 维基百科 概念 摘要 bgp k8s','Wikimedia REST 接口免登录速查中英文词条摘要','search','teal','NEW'],
-  ['util:crypto','加密货币实时行情','tools/util/?view=crypto','crypto btc eth sol 行情 币价 coingecko','CoinGecko 实时美元/人民币报价与 24h 涨跌幅','activity','orange','NEW']
+  ['util:crypto','加密货币实时行情','tools/util/?view=crypto','crypto btc eth sol 行情 币价 coingecko','CoinGecko 实时美元/人民币报价与 24h 涨跌幅','activity','orange','NEW'],
+  ['util:aqi','空气质量与 UV 监测','tools/util/?view=aqi','aqi pm2.5 pm10 空气质量 紫外线 uv open-meteo','Open-Meteo 实时 US/EU AQI、PM2.5 与 UV 指数','sun','emerald','NEW'],
+  ['util:sun','日出日落与光控排程','tools/util/?view=sun','sunrise sunset 日出 日落 昼长 路灯 光控','精确 7 日日出日落与昼长，辅助路灯/监控光控校准','clock','amber','NEW'],
+  ['util:ghuser','GitHub 开发者画像','tools/util/?view=ghuser','github user 仓库 star 开源 画像 api','免登录查 GitHub 开发者/组织概览与 Top Star 仓库','code','indigo','NEW'],
+  ['util:hitokoto','每日一言与随机语录','tools/util/?view=hitokoto','hitokoto 一言 语录 诗词 签名 motd','Hitokoto 免费随机短句语录，支持按分类刷新','sparkles','purple','NEW']
+];
+const electricSubTools = [
+  ['elec:power','单三相功率与空开选型','tools/electric/?view=power','电工 功率 电流 空开 断路器 接触器 380v 220v','计算单/三相工作电流并推荐 C/D 型空开与接触器','bolt','amber','NEW'],
+  ['elec:cable','电缆线径与压降核算','tools/electric/?view=cable','电缆 线径 载流量 压降 铜芯 铝芯 gb50054','按 GB 50054 5% 压降红线核算国标电缆截面积','activity','orange','NEW'],
+  ['elec:ups','UPS 蓄电池后备时长','tools/electric/?view=ups','ups 蓄电池 机房 后备时间 kva ah 192v','按负载与电池容量估算机房 UPS 满载/半载续航','server','blue','NEW'],
+  ['elec:cctv','弱电监控存储与 PoE','tools/electric/?view=cctv','弱电 监控 录像 存储 raid5 poe 摄像头 码率','核算多路 H.265/H.264 录像 TB、盘位与 PoE 供电','network','violet','NEW'],
+  ['elec:signal','4-20mA / 0-10V 模拟量','tools/electric/?view=signal','4-20ma 0-10v plc 模拟量 西门子 27648 传感器','工程量与西门子/三菱 PLC 原始 ADC 码值双向换算','gauge','emerald','NEW'],
+  ['elec:resistor','电阻解码与欧姆定律','tools/electric/?view=resistor','贴片电阻 smd eia-96 色环 欧姆定律 u i r p','贴片丝印/EIA-96 阻值解码 + U/I/R/P 欧姆求解','calc','rose','NEW'],
+  ['elec:motor','电机启动与电容补偿','tools/electric/?view=motor','电机 星三角 无功补偿 电容 kvar 变压器 负载率','核算星三角启动电流、电容补偿 kVar 与变压器负载率','settings','indigo','NEW'],
+  ['elec:solar','全球光伏辐照发电 API','tools/electric/?view=solar','光伏 太阳能 辐照度 发电量 kwh open-meteo api','Open-Meteo 实时太阳能辐照 API 估算 7 日发电量','sun','teal','NEW']
 ];
 const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
 %>
@@ -66,9 +81,9 @@ const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
   <div class="tool-overview-grid" id="tool-fav-grid"></div>
 </section>
 <div class="tool-directory-groups" aria-label="工具栏目">
-  <section class="tool-menu-group" aria-label="全部 10 大功能模块">
+  <section class="tool-menu-group" aria-label="全部 11 大功能模块">
     <div class="tool-overview-head">
-      <h2 class="tool-menu-heading"><span class="tool-heading-icon"><%- ds_icon('grid') %></span>全部 10 大功能模块 <small>(10)</small></h2>
+      <h2 class="tool-menu-heading"><span class="tool-heading-icon"><%- ds_icon('grid') %></span>全部 11 大功能模块 <small>(11)</small></h2>
     </div>
     <div class="tool-overview-grid">
       <% megaTools.forEach(([name,path,section,keywords,description,icon,tone,badge])=>{ const toolId='mod:'+section; %>
@@ -116,9 +131,26 @@ const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
       <% }); %>
     </div>
   </section>
+  <section class="tool-menu-group" aria-label="电气与电工直达">
+    <div class="tool-overview-head">
+      <h2 class="tool-menu-heading"><span class="tool-heading-icon" data-tool-tone="amber"><%- ds_icon('bolt') %></span>电气与电工直达 <small>(8)</small></h2>
+      <a class="tool-overview-enter" href="<%= url_for('tools/electric/') %>">进入工作台 →</a>
+    </div>
+    <div class="tool-overview-grid">
+      <% electricSubTools.forEach(([toolId,name,path,keywords,description,icon,tone,badge])=>{ %>
+        <div class="tool-card-wrap" data-tool-card data-tool-id="<%= toolId %>" data-tool-terms="<%= [name,description,keywords].join(' ') %>">
+          <a class="nav-link tool-mega-item tool-overview-card" href="<%= url_for(path) %>" data-tool-terms="<%= keywords %>">
+            <span class="tool-mega-icon" data-tool-tone="<%= tone %>"><%- ds_icon(icon) %></span>
+            <span class="tool-mega-copy"><strong><%= name %><% if(badge){ %><span class="tool-badge-tag is-<%= badge.toLowerCase() %>"><%= badge %></span><% } %></strong><small><%= description %></small></span>
+          </a>
+          <button type="button" class="tool-star-btn js-only" data-tool-star="<%= toolId %>" aria-label="收藏 <%= name %>" aria-pressed="false"><%- ds_icon('star') %></button>
+        </div>
+      <% }); %>
+    </div>
+  </section>
   <section class="tool-menu-group" aria-label="效率与实用 API 直达">
     <div class="tool-overview-head">
-      <h2 class="tool-menu-heading"><span class="tool-heading-icon" data-tool-tone="cyan"><%- ds_icon('bolt') %></span>效率与实用 API 直达 <small>(8)</small></h2>
+      <h2 class="tool-menu-heading"><span class="tool-heading-icon" data-tool-tone="cyan"><%- ds_icon('sparkles') %></span>效率与实用 API 直达 <small>(12)</small></h2>
       <a class="tool-overview-enter" href="<%= url_for('tools/util/') %>">进入工作台 →</a>
     </div>
     <div class="tool-overview-grid">

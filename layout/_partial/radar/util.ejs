@@ -8,6 +8,10 @@
     <button type="button" class="radar-action" data-view="dict" aria-pressed="false">英文技术词典</button>
     <button type="button" class="radar-action" data-view="wiki" aria-pressed="false">维基百科速查</button>
     <button type="button" class="radar-action" data-view="crypto" aria-pressed="false">加密实时行情</button>
+    <button type="button" class="radar-action" data-view="aqi" aria-pressed="false">空气质量 AQI</button>
+    <button type="button" class="radar-action" data-view="sun" aria-pressed="false">日出日落光控</button>
+    <button type="button" class="radar-action" data-view="ghuser" aria-pressed="false">GitHub 画像</button>
+    <button type="button" class="radar-action" data-view="hitokoto" aria-pressed="false">每日一言</button>
   </div>
 
   <section data-view-pane="cve" aria-label="CVE 与开源漏洞查询">
@@ -98,5 +102,48 @@
     </form>
     <p class="radar-note">调用 CoinGecko 免费公共价格 API，实时查看主流币种美元/人民币报价与 24 小时涨跌幅。</p>
     <div class="wb-result" data-util-out="crypto">点击“拉取实时行情”获取最新报价。</div>
+  </section>
+
+  <section data-view-pane="aqi" aria-label="全球空气质量与紫外线监测" hidden>
+    <form class="wb-form" data-util-form="aqi">
+      <input type="text" name="target" placeholder="输入中英文城市名（如 北京、上海、广州、成都）" value="北京" required>
+      <button type="submit" class="radar-action is-primary">查询空气质量</button>
+    </form>
+    <p class="radar-note">调用 Open-Meteo Air Quality 免费免登录公共 API，实时获取 US/EU AQI、PM2.5、PM10、臭氧与紫外线 UV 指数，便于户外巡检与出行评估。</p>
+    <div class="wb-result" data-util-out="aqi">输入城市名称点击“查询空气质量”。</div>
+  </section>
+
+  <section data-view-pane="sun" aria-label="全球日出日落与光控排程时刻" hidden>
+    <form class="wb-form" data-util-form="sun">
+      <input type="text" name="target" placeholder="输入中英文城市名（如 北京、拉萨、哈尔滨、Singapore）" value="北京" required>
+      <button type="submit" class="radar-action is-primary">查询日出日落</button>
+    </form>
+    <p class="radar-note">调用 Open-Meteo 天文气象 API，输出未来 7 天精确日出、日落、日照昼长与紫外峰值，可用于路灯经纬度时控开关与监控红外切换校准。</p>
+    <div class="wb-result" data-util-out="sun">输入城市点击查询 7 日精确日出日落时刻。</div>
+  </section>
+
+  <section data-view-pane="ghuser" aria-label="GitHub 开发者与组织画像" hidden>
+    <form class="wb-form" data-util-form="ghuser">
+      <input type="text" name="target" placeholder="输入 GitHub 用户名或组织名（如 dosbat、nginx、torvalds）" value="dosbat" required>
+      <button type="submit" class="radar-action is-primary">拉取 GitHub 画像</button>
+    </form>
+    <p class="radar-note">调用 GitHub Public REST API（免登录每小时 60 次），查看账号概览、公开仓库数、粉丝数与按 Star 排序的热门项目清单。</p>
+    <div class="wb-result" data-util-out="ghuser">输入用户名点击“拉取 GitHub 画像”。</div>
+  </section>
+
+  <section data-view-pane="hitokoto" aria-label="每日一言与随机语录" hidden>
+    <form class="wb-form" data-util-form="hitokoto">
+      <select name="cat" aria-label="语录分类">
+        <option value="">全部分类随机</option>
+        <option value="k">哲学思考</option>
+        <option value="d">文学经典</option>
+        <option value="i">诗词名句</option>
+        <option value="a">动画台词</option>
+        <option value="l">抖机灵</option>
+      </select>
+      <button type="submit" class="radar-action is-primary">换一句</button>
+    </form>
+    <p class="radar-note">调用 Hitokoto（一言）免费免登录公共 API，随机获取短句灵感，适合终端 MOTD 或文章摘录。</p>
+    <div class="wb-result" data-util-out="hitokoto">点击“换一句”获取今日一言。</div>
   </section>
 </section>

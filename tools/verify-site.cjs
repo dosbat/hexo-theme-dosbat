@@ -24,7 +24,7 @@ assert(desktopTools&&mobileTools,'Tools disclosure is rendered on desktop and mo
 for (const menu of [desktopTools,mobileTools]) {
  assert(menu.includes('aria-label="工具栏目"')&&!/实时雷达|独立项目|镜像源探测/.test(menu));
  const links=[...menu.matchAll(/<a class="nav-link[^"]*" href="([^"]+)"/g)].map(match=>match[1]);
- assert.deepEqual(links,['/tools/','/tools/calc/','/tools/probe/','/tools/dev/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/net/','/tools/lifecycle/','/tools/util/']);
+ assert.deepEqual(links,['/tools/','/tools/calc/','/tools/probe/','/tools/dev/','/tools/electric/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/net/','/tools/lifecycle/','/tools/util/']);
  assert(!menu.includes('href="/tools/all/"'));
  assert(!menu.includes('target="_blank"'));
 }
@@ -38,7 +38,8 @@ const radarPages = {
  'tools/deals/index.html':['prices','cloud','domains','hardware'],
  'tools/probe/index.html':['whois','whois-batch','ip','ip-batch','http','http-batch','dns','ping','traceroute','speedtest','cdn','ssl','subdomain','bgp','mailsec','rdns','mac','source'],
  'tools/dev/index.html':['encode','minify','timestamp','crypto','password','sensitive','jwt','fx','translate','holiday','shorturl','diff','robots'],
- 'tools/util/index.html':['cve','pkg','dnsbl','weather','country','dict','wiki','crypto'],
+ 'tools/electric/index.html':['power','cable','ups','cctv','signal','resistor','motor','solar'],
+ 'tools/util/index.html':['cve','pkg','dnsbl','weather','country','dict','wiki','crypto','aqi','sun','ghuser','hitokoto'],
  'favorites/software/index.html':['cli','alternatives']
 };
 for (const [file,expected] of Object.entries(radarPages)) {
@@ -46,7 +47,7 @@ for (const [file,expected] of Object.entries(radarPages)) {
  const views=[...page.matchAll(/data-view-pane="([^"]+)"/g)].map(match=>match[1]);
  assert.deepEqual(views,expected,file);
  assert(page.includes('class="article-heading library-heading"'));
- assert.equal(page.includes('id="radar-refresh"'),!['tools/calc/index.html','tools/probe/index.html','tools/dev/index.html','tools/util/index.html'].includes(file));
+ assert.equal(page.includes('id="radar-refresh"'),!['tools/calc/index.html','tools/probe/index.html','tools/dev/index.html','tools/electric/index.html','tools/util/index.html'].includes(file));
  assert.equal(page.includes('id="radar-status"'),file==='tools/index.html');
  assert.equal(page.includes('id="radar-currency-controls"'),file==='tools/ai/index.html'||file==='tools/deals/index.html');
 }
@@ -54,7 +55,7 @@ assert(home.includes('class="hero-briefing" href="/tools/">') && home.includes('
 assert(read('tools/mirrors/index.html').includes('data-tools-target="/tools/net/"'));
 assert(read('tools/net/index.html').includes('<h1 id="radar-section-title">镜像连通性</h1>'));
 assert(read('tools/all/index.html').includes('id="tool-overview-query"'));
-assert.equal([...read('tools/all/index.html').matchAll(/<h2 class="tool-menu-heading"/g)].length,5);
+assert.equal([...read('tools/all/index.html').matchAll(/<h2 class="tool-menu-heading"/g)].length,6);
 const briefingSnapshot = JSON.parse(read('data/radar/briefing.json'));
 assert(briefingSnapshot.at && briefingSnapshot.feeds && briefingSnapshot.notices?.items);
 assert.equal(briefingSnapshot.gitee?.items.length,10);

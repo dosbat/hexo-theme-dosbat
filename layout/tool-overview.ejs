@@ -1,10 +1,10 @@
 <link rel="stylesheet" href="<%= url_for('css/radar.css') %>?v=tools-v2">
 <section class="wrap tool-overview" data-pagefind-ignore>
-  <%- partial('_partial/library-heading',{motif:'layers',title:page.title || 'DOS/BAT 工程师工具平台',description:'9 大运维与站长开发模块 · 30+ 免费免登录工具大一统聚合，支持本地收藏持久化。'}) %>
+  <%- partial('_partial/library-heading',{motif:'layers',title:page.title || 'DOS/BAT 工程师工具平台',description:'11 大运维、电工与开发模块 · 50+ 免费免登录工具大一统聚合，支持本地收藏持久化。'}) %>
   <%- partial('_partial/tool-strip', { activeStripKey: 'overview' }) %>
   <div class="tool-overview-search">
     <label for="tool-overview-query">搜索工具</label>
-    <input id="tool-overview-query" type="search" placeholder="快速过滤全部 30+ 工具（如 ssl、cdn、子域名、密码、违禁词、whois、cron）..." autocomplete="off">
+    <input id="tool-overview-query" type="search" placeholder="快速过滤全部 50+ 工具（如 电缆、空开、ups、cve、天气、ssl、whois、cron）..." autocomplete="off">
     <p role="status" id="tool-overview-result"></p>
   </div>
   <%- partial('_partial/tool-links', {toolDirectory:true}) %>
