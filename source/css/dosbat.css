@@ -1879,19 +1879,23 @@ header.top {
 }
 @media (max-width: 1380px) and (min-width: 761px) {
   .floating {
-    right: 10px;
-    bottom: max(14px, env(safe-area-inset-bottom));
-    padding: 4px;
+    flex-direction: row;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 4px 5px;
     gap: 3px;
-    border-radius: 12px;
+    border-radius: 999px;
   }
   .floating .rail-button {
     width: 32px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: 50%;
   }
-  .home-first-screen {
-    padding-right: 48px;
+  .floating .tip:before {
+    right: 0;
+    top: auto;
+    bottom: calc(100% + 8px);
+    transform: none;
   }
 }
 @media (max-width: 760px) {
@@ -1918,7 +1922,33 @@ header.top {
   background: #131e30;
   border-bottom: 1px solid #243247;
   padding: 0 14px;
-  height: 40px;
+  height: 34px;
+}
+.motd .term-body {
+  padding: 14px 18px 12px;
+  min-height: 0;
+  line-height: 1.48;
+}
+.motd-welcome { font-size: 13px; }
+.motd-notice { margin: 4px 0 9px; font-size: 11px; }
+.motd-command { margin-bottom: 6px; font-size: 11px; }
+.motd-feature { margin-bottom: 10px; }
+.motd-feature strong { font-size: 15px; line-height: 1.4; }
+.motd-feature small { margin-top: 2px; font-size: 11px; }
+.motd-login { font-size: 11px; line-height: 1.5; }
+.motd-tail { margin-top: 8px; font-size: 11px; }
+.motd-bars { height: 14px; margin-bottom: 4px; }
+@media (min-width: 761px) {
+  .home-first-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .home-first-screen > .hero {
+    flex: none;
+    align-items: end;
+    width: 100%;
+  }
 }
 .motd .term-title {
   margin-left: 6px;
@@ -1945,23 +1975,23 @@ header.top {
 .motd .motd-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0 0 16px;
+  gap: 6px;
+  margin: 0 0 10px;
 }
 .motd-stat-card {
-  padding: 8px 11px;
+  padding: 6px 10px;
   border: 1px solid #223149;
-  border-radius: 9px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, .03);
 }
 .motd-stat-card dt {
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: .8px;
   color: #8fb9ae;
 }
 .motd-stat-card dd {
-  margin: 2px 0 0;
-  font-size: 14px;
+  margin: 1px 0 0;
+  font-size: 13px;
   color: #f1f5f9;
   font-weight: 700;
   white-space: nowrap;
@@ -1970,8 +2000,8 @@ header.top {
 }
 .motd-cli {
   display: block;
-  margin-top: 14px;
-  padding-top: 12px;
+  margin-top: 9px;
+  padding-top: 8px;
   border-top: 1px solid #223149;
 }
 .js .motd-cli.js-only { display: block; }
