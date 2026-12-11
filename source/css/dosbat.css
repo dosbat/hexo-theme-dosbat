@@ -4011,3 +4011,71 @@ header.top {
     border-bottom: 1px solid var(--line);
   }
 }
+
+
+/* Compact vertical rhythm across homepage, manuals, lists, favorites, tags, archives, and footer */
+@media (min-width: 761px) {
+  .home-first-screen {
+    height: auto;
+    min-height: 0;
+    padding: 16px 0 6px;
+  }
+  .home-first-screen > .hero {
+    padding-block: 8px 12px;
+  }
+  .home-first-screen + .section {
+    padding-top: 12px;
+  }
+}
+.section {
+  padding: 12px 0 18px;
+}
+.section-title {
+  margin-bottom: 14px;
+}
+.manuals-page,
+.tag-directory,
+.stats-directory {
+  padding: 20px 0 16px;
+  min-height: 0;
+}
+.bookmarks-page {
+  padding: 18px 0 16px;
+  min-height: 0;
+}
+.library-layout {
+  padding-top: 22px;
+  min-height: 0;
+}
+.series-index {
+  padding-bottom: 16px;
+  min-height: 0;
+}
+.logs-archive {
+  padding-bottom: 16px;
+}
+.crumb {
+  padding: 16px 0;
+}
+.manual-crosslinks {
+  margin: 16px 0 0;
+  padding-top: 16px;
+}
+.manual-portals {
+  margin: 14px 0 20px;
+}
+.reading {
+  padding-bottom: 18px;
+}
+.list-head {
+  padding: 20px 0 12px;
+}
+footer,
+.site-footer {
+  margin-top: 16px;
+  padding: 18px 0;
+}
+main:has(.home-first-screen) + footer {
+  margin-top: 10px;
+  padding-block: 16px;
+}
