@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "architecture-kraft",
+    "title": "核心架构演进、KRaft 去 ZooKeeper 共识原理与 Topic/Partition/ISR 模型",
+    "description": "深入剖析 Apache Kafka 从 ZooKeeper 到 KRaft Raft 元数据共识的架构演进，拆解 Controller Quorum、Topic/Partition 副本分布、ISR 同步集合、HW/LEO 水位线与 Leader Epoch 防数据分歧机制。",
+    "source": "https://kafka.apache.org/documentation/#kraft"
+  },
+  {
+    "slug": "cluster-deployment",
+    "title": "生产集群部署实战：3 节点 KRaft 物理机/systemd 与 Docker/K8s Strimzi 部署模板",
+    "description": "提供 3 节点 KRaft 生产级 server.properties 完整基线、kafka-storage 格式化与 systemd 服务编排，以及 Docker Compose 本地调试与 Kubernetes Strimzi Operator 云原生高可用部署模板。",
+    "source": "https://kafka.apache.org/documentation/#kraft_deployment"
+  },
+  {
+    "slug": "storage-zero-copy",
+    "title": "底层存储引擎：Log Segment、稀疏索引、Page Cache 顺序写与 sendfile 零拷贝原理",
+    "description": "详解 Partition 日志分段（.log/.index/.timeindex）物理结构与二分定位机制，剖析顺序追加写、OS Page Cache、sendfile 零拷贝与 SSL 退化边界，以及 Log Retention 与 Compaction 清理策略。",
+    "source": "https://kafka.apache.org/documentation/#persistence"
+  },
+  {
+    "slug": "producer-reliability",
+    "title": "生产者深度调优：acks/min.insync.replicas、幂等性、事务 EOS、批量压缩与分区策略",
+    "description": "系统拆解 acks=all 与 min.insync.replicas 零丢数铁律、PID+Sequence 幂等防重与跨分区事务 EOS 原理，结合 batch.size/linger.ms/LZ4/Zstd 吞吐压榨与 Sticky 分区策略避免热点倾斜。",
+    "source": "https://kafka.apache.org/documentation/#producerconfigs"
+  },
+  {
+    "slug": "consumer-rebalance",
+    "title": "消费者组机制、Offset 提交防丢防重、CooperativeStickyAssignor 增量重平衡与积压治理",
+    "description": "深入解析消费者组分区独占与 Group Coordinator 机制、手动提交 Offset 防丢防重模式、CooperativeStickyAssignor 两阶段增量重平衡与 KIP-848 演进，以及静态成员与消费积压治理方案。",
+    "source": "https://kafka.apache.org/documentation/#consumerconfigs"
+  },
+  {
+    "slug": "cli-operations",
+    "title": "生产高频运维命令速查（Topic 扩分区、副本重分配、Leader 均衡、数据导出与删除）",
+    "description": "汇总 SRE 生产值班高频 CLI 工具链：Topic 创建与扩分区、kafka-reassign-partitions 限速迁移与扩容重平衡、Preferred Leader 均衡、Offset 回溯重置、消息采样及安全清理操作。",
+    "source": "https://kafka.apache.org/documentation/#operations"
+  },
+  {
+    "slug": "security-acl",
+    "title": "生产安全加固：SASL/SCRAM-SHA-512 认证、mTLS 加密传输、ACL 最小权限与配额限流",
+    "description": "落地 Kafka 纵深安全基线：SASL_SSL + SCRAM-SHA-512 动态凭据管理、Broker 间与客户端双向 mTLS 证书签发、StandardAuthorizer 最小权限 ACL 策略，以及 Client/User 生产消费配额防雪崩限流。",
+    "source": "https://kafka.apache.org/documentation/#security"
+  },
+  {
+    "slug": "connect-mirrormaker",
+    "title": "生态集成与容灾：Kafka Connect、Debezium CDC、MirrorMaker 2 跨机房双向容灾与 ZooKeeper 迁移 KRaft",
+    "description": "实战 Kafka Connect Distributed 集群与 Debezium MySQL CDC 实时入湖、MirrorMaker 2 跨机房主备/双活复制与 Offset 翻译同步，以及存量 ZooKeeper 集群在线平滑迁移 KRaft 的完整步骤。",
+    "source": "https://kafka.apache.org/documentation/#connect"
+  },
+  {
+    "slug": "monitoring-tuning",
+    "title": "监控告警与内核调优：JMX/Prometheus 黄金指标、JVM G1GC、Linux vm.dirty 与文件系统基线",
+    "description": "构建 JMX Exporter + Prometheus + Alertmanager 黄金告警体系，精调 Broker 6~8GB G1GC 堆内存防长停顿，对齐 Linux XFS 挂载、vm.dirty 脏页刷盘、文件描述符与 TCP 网络缓冲区基线。",
+    "source": "https://kafka.apache.org/documentation/#monitoring"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "线上高频故障应急排障手册（消费积压、UnderReplicatedPartitions、Rebalance 风暴、磁盘打满与 OOM SOP）",
+    "description": "面向生产值班的 Kafka 故障急救 SOP：系统覆盖消费积压 Lag 飙升、URP 副本不同步、Rebalance 风暴、磁盘 100% 写死只读、Leader 切主抖动与 Broker OOM 的快速定位与止血命令。",
+    "source": "https://kafka.apache.org/documentation/#basic_ops"
+  }
+]

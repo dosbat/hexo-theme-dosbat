@@ -173,7 +173,7 @@ const homeManuals=home.match(/<section class="section home-manuals"[\s\S]*?<\/se
 assert(homeManuals?.includes('常用手册')&&homeManuals.includes('href="/manuals/" aria-label="更多手册"'));
 assert.deepEqual([...homeManuals.matchAll(/class="doc doc-cat" href="\/manuals\/#cat-(\w+)"/g)].map(match=>match[1]),['network','ops','database','languages']);
 assert.equal((homeManuals.match(/class="tile-icon handbook-cat-icon"/g)||[]).length,4);
-assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,19);
+assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,22);
 assert(!homeManuals.includes('class="doc-foot"'),'Homepage handbook cards omit the footer');
 assert(!read('manuals/index.html').includes('长期维护的文档'));
 assert(read('manuals/index.html').includes('来自全部文章'));
@@ -210,7 +210,7 @@ for(const doc of kubernetesDocs){
 }
 assert(read('manuals/kubernetes/deployment/index.html').includes('<pre>'));
 let languageChapters=0;
-for (const kind of ['python','shell','go','rust','mysql','postgresql','oracle','sqlserver','redis','mongodb','huawei','h3c','ruijie','cisco','nginx']) {
+for (const kind of ['python','shell','go','rust','mysql','postgresql','oracle','sqlserver','redis','mongodb','huawei','h3c','ruijie','cisco','nginx','ansible','jenkins','kafka']) {
  const base='manuals/'+kind+'/';
  const chapters=require('../handbooks/'+kind+'/index.json');
  languageChapters+=chapters.length;
@@ -238,7 +238,10 @@ for (const svg of [
  'oracle-architecture.svg','oracle-dataguard-rac.svg','oracle-rman-recovery.svg',
  'sqlserver-architecture.svg','sqlserver-alwayson-ag.svg','sqlserver-backup-chain.svg',
  'pg-architecture-mvcc.svg','pg-ha-patroni.svg','pg-backup-pitr.svg',
- 'nginx-architecture.svg','nginx-proxy-loadbalance.svg','nginx-tls-quic.svg','nginx-security-ratelimit.svg'
+ 'nginx-architecture.svg','nginx-proxy-loadbalance.svg','nginx-tls-quic.svg','nginx-security-ratelimit.svg',
+ 'ansible-architecture.svg','ansible-roles-flow.svg','ansible-rolling-deploy.svg',
+ 'jenkins-architecture.svg','jenkins-cicd-pipeline.svg','jenkins-ha-backup.svg',
+ 'kafka-kraft-architecture.svg','kafka-storage-zerocopy.svg','kafka-consumer-rebalance.svg'
 ]) {
  assert(read('manual-assets/diagrams/'+svg).includes('<svg'),svg+' is generated');
 }

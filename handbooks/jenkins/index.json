@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "architecture-deploy",
+    "title": "Controller/Agent 架构、LTS Docker Compose 与 systemd 生产部署实战",
+    "description": "深入解析 Jenkins Controller/Agent 分布式构建架构与零构建原则，提供 LTS 版本生产级 Docker Compose 与 Linux systemd 完整部署模板、JVM 参数基线与初始化安全核验命令。",
+    "source": "https://www.jenkins.io/doc/book/installing/"
+  },
+  {
+    "slug": "agent-k8s-dynamic",
+    "title": "SSH/Inbound 静态节点配置与 Kubernetes Pod 动态弹性 Agent 实战",
+    "description": "对比 SSH 与 Inbound WebSocket 静态构建节点选型与标签路由调度，落地 Kubernetes Plugin 动态 PodTemplate 多容器流水线、PVC 缓存复用与无状态弹性扩缩容。",
+    "source": "https://www.jenkins.io/doc/book/using/using-agents/"
+  },
+  {
+    "slug": "declarative-pipeline",
+    "title": "Declarative Pipeline 核心语法、Agent/Stages/Post/Options/When 与并发控制",
+    "description": "系统掌握 Declarative Pipeline 标准骨架、agent/environment/options/parameters/when/parallel/post 全量语法，解决并发构建踩踏、人工审批卡死执行器与超时熔断难题。",
+    "source": "https://www.jenkins.io/doc/book/pipeline/syntax/"
+  },
+  {
+    "slug": "shared-library-groovy",
+    "title": "Shared Library 共享库工程化设计、跨项目复用与 Script Security 沙箱治理",
+    "description": "构建企业级 vars/src/resources 共享库目录规范，封装标准化 CI/CD Pipeline 模板并按 Git Tag 版本冻结，彻底规避 CPS 序列化异常（NotSerializableException）与 Script Security 沙箱陷阱。",
+    "source": "https://www.jenkins.io/doc/book/pipeline/shared-libraries/"
+  },
+  {
+    "slug": "credentials-security",
+    "title": "凭据管理（SSH/Token/Kubeconfig/Harbor）、RBAC 权限隔离与反向代理安全基线",
+    "description": "规范 SSH Key、Git Token、Kubeconfig 与 Harbor 凭据分层作用域管理及日志脱敏，落地 Role-Based Authorization Strategy 最小权限矩阵与 Nginx HTTPS 反向代理防 CSRF 安全基线。",
+    "source": "https://www.jenkins.io/doc/book/security/"
+  },
+  {
+    "slug": "cicd-java-node",
+    "title": "企业级 CI 实战：Java Maven/Gradle 与 Node.js 前端缓存加速、SonarQube 质量门禁",
+    "description": "提供 Java Maven/Gradle 后端与 Node.js pnpm 前端生产级 Jenkinsfile，通过依赖缓存提速 60% 以上，集成 JUnit/JaCoCo 测试报告与 SonarQube Quality Gate 质量门禁自动阻断。",
+    "source": "https://www.jenkins.io/doc/book/pipeline/"
+  },
+  {
+    "slug": "cicd-docker-k8s",
+    "title": "容器化 CD 实战：Docker/Kaniko 构建推送 Harbor、Helm/ArgoCD 滚动与金丝雀发布",
+    "description": "对比 Docker BuildKit 与无特权 Kaniko 镜像构建方案并集成 Trivy 镜像安全扫描，落地 Harbor 制品推送、Helm 滚动升级/一键回滚与 ArgoCD GitOps 金丝雀渐进发布实战。",
+    "source": "https://www.jenkins.io/doc/book/pipeline/docker/"
+  },
+  {
+    "slug": "webhook-gitops",
+    "title": "GitLab/GitHub Webhook 自动触发、多分支流水线（Multibranch）与企业微信/钉钉通知",
+    "description": "打通 GitLab/GitHub Webhook 签名校验与精准分支过滤，实战 Multibranch Pipeline 自动发现与清理分支，封装企业微信/钉钉 Markdown 富文本构建通知卡片。",
+    "source": "https://www.jenkins.io/doc/book/pipeline/multibranch/"
+  },
+  {
+    "slug": "backup-tuning",
+    "title": "JVM 内存与 GC 调优、构建历史清理、JCasC 配置即代码与灾备迁移实战",
+    "description": "给出不同规模 Jenkins Controller 的 G1GC 与堆内存配比，落地 JCasC 配置即代码与 plugins.txt 版本锁定，建立单活高可用、Secrets 密钥独立归档与异地灾备还原演练 SOP。",
+    "source": "https://www.jenkins.io/doc/book/managing/system-administration/"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "线上高频故障排障手册（OOM、Agent 断连、Docker 权限、插件冲突、磁盘占满 SOP）",
+    "description": "面向 SRE/DevOps 值班的 Jenkins 急救手册：系统覆盖 Controller OOM/假死、Agent 频繁断连、Docker 权限报错、插件升级启动失败与磁盘 100% 写满的根因定位与安全止血命令。",
+    "source": "https://www.jenkins.io/doc/book/system-administration/monitoring/"
+  }
+]

@@ -157,6 +157,33 @@ const manuals = [
     docsUrl: 'https://nginx.org/en/docs/',
     sourceName: 'Nginx 官方文档',
     entries: require('../handbooks/nginx/index.json')
+  },
+  {
+    id: 'ansible',
+    title: 'Ansible 手册',
+    summary: 'Ansible 自动化运维实战：无代理架构、Inventory、Ad-Hoc、Playbook、Roles、Vault 加密与批量部署排错。',
+    intro: '面向大规模主机与混合云运维实战，系统覆盖控制节点部署、动态 Inventory、Playbook 幂等编排、Jinja2 模板、Roles/Collections 工程化、Ansible Vault 密钥管理、SSH ControlPersist/Mitogen 加速与生产排障 SOP。',
+    docsUrl: 'https://docs.ansible.com/',
+    sourceName: 'Ansible 官方文档',
+    entries: require('../handbooks/ansible/index.json')
+  },
+  {
+    id: 'jenkins',
+    title: 'Jenkins 手册',
+    summary: 'Jenkins CI/CD 生产实战：Controller-Agent 架构、Docker/K8s 动态构建、Declarative Pipeline、蓝绿发布与排错。',
+    intro: '面向企业级持续集成与持续交付实战，详述 LTS 高可用部署、K8s Pod 动态 Agent、Declarative Pipeline 语法与 Shared Library、凭据隔离、Java/Node/Docker/K8s 端到端流水线、Webhook 触发及构建排错 SOP。',
+    docsUrl: 'https://www.jenkins.io/doc/',
+    sourceName: 'Jenkins 官方文档',
+    entries: require('../handbooks/jenkins/index.json')
+  },
+  {
+    id: 'kafka',
+    title: 'Kafka 手册',
+    summary: 'Apache Kafka 3.x/4.x 生产实战：KRaft 集群部署、分区副本 ISR、零拷贝存储、生产消费调优、监控与排障。',
+    intro: '面向高吞吐消息队列与事件流架构，深入解析 KRaft 去 ZooKeeper 集群部署、Topic/Partition/ISR 与端到端不丢不重（EOS）、Broker/OS 调优、Kafka Connect/MirrorMaker 容灾、JMX/Prometheus 监控及积压/Rebalance 排障 SOP。',
+    docsUrl: 'https://kafka.apache.org/documentation/',
+    sourceName: 'Apache Kafka 官方文档',
+    entries: require('../handbooks/kafka/index.json')
   }
 ];
 

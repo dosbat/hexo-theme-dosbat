@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "architecture-install",
+    "title": "架构原理、控制节点部署与 SSH 免密基线",
+    "description": "深入解析 Ansible 无代理（Agentless）控制架构、AnsiballZ 模块推送与幂等执行流水线，完成 Python/ansible-core 控制节点部署与 Ed25519 SSH 免密基线加固。",
+    "source": "https://docs.ansible.com/ansible/latest/getting_started/index.html"
+  },
+  {
+    "slug": "inventory-config",
+    "title": "静态/动态 Inventory 规划、分组变量与 ansible.cfg 生产模板",
+    "description": "系统规划 YAML/INI 多维主机分组与 group_vars/host_vars 层次结构，接入云厂商动态 Inventory 插件，并落地一套完整的生产级 ansible.cfg 基线模板。",
+    "source": "https://docs.ansible.com/ansible/latest/inventory_guide/index.html"
+  },
+  {
+    "slug": "adhoc-modules",
+    "title": "高频 Ad-Hoc 运维命令与核心模块速查（command/shell/copy/template/systemd/lineinfile/apt/dnf）",
+    "description": "掌握紧急巡检与批量操作高频 Ad-Hoc 命令，厘清 command/shell/raw 边界差异，沉淀文件分发、配置修改、服务管理与跨发行版包管理核心模块生产用法。",
+    "source": "https://docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html"
+  },
+  {
+    "slug": "playbook-idempotency",
+    "title": "Playbook 编写规范、变量优先级、条件循环、Handlers 与幂等性设计",
+    "description": "掌握 Playbook 结构规范与 22 级变量优先级实战精简模型，熟练运用 when/loop/register/changed_when/block-rescue 与 Handlers，根治非幂等脚本引发的配置漂移。",
+    "source": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html"
+  },
+  {
+    "slug": "templates-jinja2",
+    "title": "Jinja2 模板语法、过滤器、配置文件动态渲染与校验（validate）",
+    "description": "精通 Jinja2 变量插值、空白控制、循环条件与高频运维过滤器（default/combine/to_nice_yaml/ipaddr），结合 validate 钩子与 --check --diff 实现配置零语法错误发布。",
+    "source": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_templating.html"
+  },
+  {
+    "slug": "roles-collections",
+    "title": "Roles 目录规范、Ansible Galaxy/Collections 离线安装与多环境工程结构",
+    "description": "构建可复用的标准 Role 目录与 dev/staging/prod 多环境隔离仓库，掌握 ansible-galaxy Collections 离线打包分发、版本锁定及 ansible-lint 质量门禁。",
+    "source": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html"
+  },
+  {
+    "slug": "vault-security",
+    "title": "Ansible Vault 密钥加密、多密码 ID、堡垒机 ProxyJump 与最小权限提权（become）",
+    "description": "落地 Ansible Vault 整文件与单变量（encrypt_string）加密、多环境 Vault ID 隔离、no_log 防密文泄露、SSH ProxyJump 跳板穿透与 sudoers 最小权限 become 基线。",
+    "source": "https://docs.ansible.com/ansible/latest/vault_guide/index.html"
+  },
+  {
+    "slug": "deployment-practice",
+    "title": "生产部署实战：Nginx + Docker + 系统基线加固与滚动发布（serial/max_fail_percentage）",
+    "description": "端到端实战系统内核与 SSH 基线加固、Nginx 与 Docker 容器化编排，并结合 serial/max_fail_percentage、delegate_to 摘挂 LB 与 wait_for/uri 探活实现零中断滚动发布。",
+    "source": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html"
+  },
+  {
+    "slug": "performance-tuning",
+    "title": "大规模集群加速：ControlPersist、Pipelining、Forks、Facts 缓存、异步任务与 Mitogen",
+    "description": "针对百台至千台规模集群的执行瓶颈，量化优化 SSH ControlPersist、Pipelining、Forks 并发、Redis/JSON Facts 缓存、async/poll 异步长任务与 strategy/Mitogen 加速方案。",
+    "source": "https://docs.ansible.com/ansible/latest/reference_appendices/config.html"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "线上高频报错排障手册（UNREACHABLE、SSH 权限、Python 解释器、编码与回滚 SOP）",
+    "description": "面向生产值班的 Ansible 排障急救 SOP：覆盖 UNREACHABLE、Host Key 变更、become 提权失败、Python 解释器缺失、Jinja2 编码异常的根因定位、-vvv 诊断与回滚处置。",
+    "source": "https://docs.ansible.com/ansible/latest/tips_tricks/ansible_tips_tricks.html"
+  }
+]

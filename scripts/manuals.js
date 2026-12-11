@@ -33,6 +33,18 @@ const handbookCatalog = {
     id: 'nginx', title: 'Nginx 手册', logo: 'nginx.svg', tone: 'success', path: 'manuals/nginx/',
     description: '反向代理、负载均衡、TLS 1.3/QUIC、限流缓存、高可用与 502/504 排障。', icon: 'server', menuTone: 'emerald'
   },
+  ansible: {
+    id: 'ansible', title: 'Ansible 手册', logo: 'ansible.svg', tone: 'danger', path: 'manuals/ansible/',
+    description: '无代理自动化运维、Inventory、Playbook、Roles、Vault 加密与批量部署。', icon: 'terminal', menuTone: 'rose'
+  },
+  jenkins: {
+    id: 'jenkins', title: 'Jenkins 手册', logo: 'jenkins.svg', tone: 'warning', path: 'manuals/jenkins/',
+    description: 'Controller/Agent 架构、Declarative Pipeline、K8s 动态构建与 CI/CD 实战。', icon: 'wrench', menuTone: 'orange'
+  },
+  kafka: {
+    id: 'kafka', title: 'Kafka 手册', logo: 'kafka.svg', tone: 'info', path: 'manuals/kafka/',
+    description: 'KRaft 集群部署、分区副本 ISR、生产消费调优、积压治理与容灾排障。', icon: 'layers', menuTone: 'indigo'
+  },
   python: {
     id: 'python', title: 'Python 手册', logo: 'python.svg', tone: 'info', path: 'manuals/python/',
     description: '语法、虚拟环境、数据处理与命令行脚本。', icon: 'file-code', menuTone: 'blue'
@@ -91,18 +103,18 @@ const handbookGroups = [
   {
     id: 'ops',
     name: '系统运维与云原生',
-    description: 'Linux 命令、Nginx 反向代理、Docker 容器、Kubernetes 编排与日常技术速查。',
+    description: 'Linux 命令、Nginx 反向代理、Docker 容器、Kubernetes 编排、Ansible 自动化、Jenkins CI/CD 与技术速查。',
     icon: 'server',
     tone: 'blue',
-    keys: ['linux', 'nginx', 'docker', 'kubernetes', 'technical']
+    keys: ['linux', 'nginx', 'docker', 'kubernetes', 'ansible', 'jenkins', 'technical']
   },
   {
     id: 'database',
-    name: '数据库与缓存',
-    description: 'MySQL、PostgreSQL、Oracle、SQL Server、Redis 与 MongoDB 生产高可用、慢查治理与容灾备份。',
+    name: '数据库与中间件',
+    description: 'MySQL、PostgreSQL、Oracle、SQL Server、Redis、MongoDB 与 Kafka 集群部署、调优与容灾。',
     icon: 'layers',
     tone: 'emerald',
-    keys: ['mysql', 'postgresql', 'oracle', 'sqlserver', 'redis', 'mongodb']
+    keys: ['mysql', 'postgresql', 'oracle', 'sqlserver', 'redis', 'mongodb', 'kafka']
   },
   {
     id: 'languages',
