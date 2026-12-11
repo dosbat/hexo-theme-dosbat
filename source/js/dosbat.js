@@ -740,12 +740,26 @@
   if (bookmarkQuery) {
     const normalize = value => value.normalize('NFKC').toLocaleLowerCase();
     const clearBookmarkQuery = $('#bookmark-clear');
+    const accessButtons = all('[data-bookmark-access]');
+    let activeAccess = '';
+    const bookmarkAliases = {
+      k8s: 'kubernetes',
+      tc: '图床',
+      hk: '海康',
+      dh: '大华',
+      hw: '华为',
+      rj: '锐捷',
+      gb: '国家标准',
+      wl: '网络',
+      rd: '弱电',
+      ly: '软路由'
+    };
     const categories = all('[data-bookmark-group]');
     const bookmarkGroups = all('.bookmark-group').map(group => ({
       group,
       category:categories.find(link=>link.dataset.bookmarkGroup===group.id),
       count:group.querySelector('[data-group-count]'),
-      cards:[...group.querySelectorAll('.bookmark-card')].map(card=>[card,normalize(card.dataset.bookmarkText||'')])
+      cards:[...group.querySelectorAll('.bookmark-card')].map(card=>[card,normalize(card.dataset.bookmarkText||''),card.dataset.bookmarkAccessVal||''])
     }));
     const categoryNav = $('.bookmark-categories');
     let activeCategory = null;
@@ -783,8 +797,10 @@
       let count = 0, groups = 0;
       bookmarkGroups.forEach(({group,category,count:groupCount,cards}) => {
         let visible = 0;
-        for (const [card,keywords] of cards) {
-          const hide = !terms.every(term=>keywords.includes(term));
+        for (const [card,keywords,access] of cards) {
+          const accessMatch = !activeAccess || access === activeAccess;
+          const textMatch = terms.every(term => keywords.includes(term) || (bookmarkAliases[term] && keywords.includes(bookmarkAliases[term])));
+          const hide = !(accessMatch && textMatch);
           card.hidden = hide;
           const wrap = card.closest('[data-bookmark-wrap]');
           if (wrap) wrap.hidden = hide;
@@ -801,9 +817,16 @@
       });
       $('#bookmark-result-count').textContent = count + ' 个站点 · ' + groups + ' 个分类';
       $('#bookmark-empty').hidden = count !== 0;
-      clearBookmarkQuery.hidden = bookmarkQuery.value === '';
+      clearBookmarkQuery.hidden = bookmarkQuery.value === '' && !activeAccess;
       updateCategory();
     }
+    accessButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeAccess = btn.dataset.bookmarkAccess || '';
+        accessButtons.forEach(item => item.classList.toggle('is-active', item === btn));
+        filterBookmarks();
+      });
+    });
     function updateBookmarkQuery() {
       const url = new URL(location.href);
       const query = bookmarkQuery.value.trim();
@@ -820,6 +843,8 @@
     bookmarkQuery.addEventListener('input',updateBookmarkQuery);
     clearBookmarkQuery.addEventListener('click',()=>{
       bookmarkQuery.value = '';
+      activeAccess = '';
+      accessButtons.forEach(item => item.classList.toggle('is-active', !item.dataset.bookmarkAccess));
       updateBookmarkQuery();
       bookmarkQuery.focus();
     });

@@ -1,27 +1,39 @@
 <% const groups=(site.data.bookmarks&&site.data.bookmarks.groups)||[], total=groups.reduce((n,g)=>n+g.items.length,0);
-   const hasSoftware=(theme.nav||[]).some(item=>item.dropdown==='radar'); %>
+   const hasSoftware=(theme.nav||[]).some(item=>item.dropdown==='radar');
+   const monogram = name => {
+     const clean = String(name || '').replace(/^[^A-Za-z0-9\u4e00-\u9fff]+/, '');
+     return /^[A-Za-z0-9]/.test(clean) ? clean.slice(0, 2).toUpperCase() : clean.slice(0, 2);
+   };
+   const accessTones = { '自建': 'self', '直连': 'direct', '开源': 'oss', '需代理': 'proxy' }; %>
 <section class="bookmarks-page">
   <header class="article-heading library-heading bookmarks-heading" data-motif="bookmark">
     <div class="article-heading-art" aria-hidden="true"><%- ds_icon('bookmark') %></div>
     <div class="article-heading-content">
       <div class="bookmarks-title">
         <h1>资源收藏</h1>
-        <span class="bookmark-readonly-badge">站长精选 · 只读维护</span>
+        <span class="bookmark-readonly-badge">站长精选 · 定期巡检</span>
         <p id="bookmark-result-count" role="status" aria-live="polite"><%= total %> 个站点 · <%= groups.length %> 个分类</p>
       </div>
-      <p class="bookmarks-subtitle">收录常用运维、开发与工程文档网址，由站点仓库统一维护，访客可直接检索、访问或一键复制链接。</p>
+      <p class="bookmarks-subtitle">收录常用运维、网络、弱电与工程文档网址，已清理失效链接并标注连通性，支持按名称、域名、标签或缩写（如 k8s、图床、弱电）实时检索。</p>
       <div class="bookmarks-tools">
         <div class="bookmark-search js-only" role="search" aria-label="收藏搜索">
           <label for="bookmark-query">查找收藏</label>
           <div>
             <%- ds_icon('search') %>
-            <input id="bookmark-query" type="search" placeholder="搜索名称、用途、域名或标签" autocomplete="off">
+            <input id="bookmark-query" type="search" placeholder="搜索名称、用途、域名、标签或缩写（如 k8s / ssl / 图床 / 弱电）" autocomplete="off">
             <button id="bookmark-clear" class="bookmark-search-clear" type="button" hidden>清除搜索</button>
           </div>
         </div>
         <% if(hasSoftware){ %><a class="bookmark-software-link" href="<%= url_for('favorites/software/') %>">
           <%- ds_icon('terminal') %><span>软件资源专题</span><%- ds_icon('chevron') %>
         </a><% } %>
+      </div>
+      <div class="bookmark-access-filters js-only" role="group" aria-label="按连通性与属性筛选">
+        <button type="button" class="bookmark-access-chip is-active" data-bookmark-access="">全部</button>
+        <button type="button" class="bookmark-access-chip" data-bookmark-access="自建">自建</button>
+        <button type="button" class="bookmark-access-chip" data-bookmark-access="直连">国内直连</button>
+        <button type="button" class="bookmark-access-chip" data-bookmark-access="开源">开源</button>
+        <button type="button" class="bookmark-access-chip" data-bookmark-access="需代理">需代理</button>
       </div>
     </div>
   </header>
@@ -40,16 +52,22 @@
             <span class="bookmark-group-count" data-group-count><%= g.items.length %> 个站点</span>
           </div>
           <div class="bookmark-grid">
-            <% g.items.forEach(item=>{ const tags=Array.isArray(item.tags)?item.tags:[]; %>
+            <% g.items.forEach(item=>{
+                 const tags=Array.isArray(item.tags)?item.tags:[];
+                 const isInternal=/^https?:\/\/dosbat\.com(\/|$)/i.test(item.url||'');
+                 const access=item.access||(isInternal?'自建':'直连');
+                 const iconSrc=item.icon||(isInternal?url_for('images/favicon.svg'):'https://www.google.com/s2/favicons?sz=64&domain='+encodeURIComponent(item.host||''));
+            %>
               <div class="bookmark-card-wrap" data-bookmark-wrap>
-                <a class="bookmark-card" href="<%= item.url %>" target="_blank" rel="noopener noreferrer"
-                   data-bookmark-text="<%= [item.name,item.description,item.host,...tags].join(' ') %>">
+                <a class="bookmark-card" href="<%= item.url %>" target="_blank" rel="<%= isInternal ? 'noopener' : 'noopener noreferrer nofollow' %>"
+                   data-bookmark-access-val="<%= access %>"
+                   data-bookmark-text="<%= [item.name,item.description,item.host,g.name,access,item.keywords||'',...tags].join(' ') %>">
                   <span class="bookmark-logo">
-                    <span class="bookmark-fallback" aria-hidden="true"><%= item.name.slice(0,2) %></span>
-                    <% if(item.icon){ %><img src="<%= item.icon %>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><% } %>
+                    <span class="bookmark-fallback" aria-hidden="true"><%= monogram(item.name) %></span>
+                    <% if(iconSrc){ %><img src="<%= iconSrc %>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><% } %>
                   </span>
                   <span class="bookmark-info">
-                    <span class="bookmark-card-title"><b><%= item.name %></b><span class="bookmark-arrow"><%- ds_icon('external-link') %></span></span>
+                    <span class="bookmark-card-title"><b><%= item.name %></b><span class="bookmark-access-badge" data-access="<%= accessTones[access] || 'direct' %>"><%= access %></span><span class="bookmark-arrow"><%- ds_icon('external-link') %></span></span>
                     <span class="bookmark-description"><%= item.description||item.host %></span>
                     <span class="bookmark-card-meta">
                       <span class="bookmark-host mono"><%= item.host %></span>
@@ -63,7 +81,7 @@
           </div>
         </section>
       <% }); %>
-      <p class="empty" id="bookmark-empty"<% if(total){ %> hidden<% } %>><%= total?'暂无匹配的收藏，可减少关键词或清除搜索。':'暂无收藏。' %></p>
+      <p class="empty" id="bookmark-empty"<% if(total){ %> hidden<% } %>><%= total?'暂无匹配的收藏，可切换筛选条件或清除搜索。':'暂无收藏。' %></p>
     </div>
   </div>
 </section>

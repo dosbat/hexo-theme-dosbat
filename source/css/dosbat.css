@@ -3882,3 +3882,102 @@ header.top {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Favorites page upgrades: sticky nav, access filter pills & badges, clean icon spacing */
+.bookmark-access-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bookmark-access-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.bookmark-access-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.bookmark-access-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.bookmark-card {
+  gap: 13px;
+}
+.bookmark-logo {
+  flex: none;
+  margin-right: 2px;
+}
+.bookmark-fallback {
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.bookmark-access-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-left: 6px;
+}
+.bookmark-access-badge[data-access="self"] {
+  background: rgba(16, 185, 129, .14);
+  color: #047857;
+}
+.dark .bookmark-access-badge[data-access="self"] {
+  background: rgba(16, 185, 129, .2);
+  color: #6ee7b7;
+}
+.bookmark-access-badge[data-access="direct"] {
+  background: rgba(59, 130, 246, .12);
+  color: #1d4ed8;
+}
+.dark .bookmark-access-badge[data-access="direct"] {
+  background: rgba(59, 130, 246, .2);
+  color: #93c5fd;
+}
+.bookmark-access-badge[data-access="oss"] {
+  background: rgba(139, 92, 246, .13);
+  color: #6d28d9;
+}
+.dark .bookmark-access-badge[data-access="oss"] {
+  background: rgba(139, 92, 246, .22);
+  color: #c4b5fd;
+}
+.bookmark-access-badge[data-access="proxy"] {
+  background: rgba(245, 158, 11, .14);
+  color: #b45309;
+}
+.dark .bookmark-access-badge[data-access="proxy"] {
+  background: rgba(245, 158, 11, .2);
+  color: #fcd34d;
+}
+@media (max-width: 960px) {
+  .bookmark-categories {
+    position: sticky;
+    top: 64px;
+    z-index: 8;
+    padding: 8px 0;
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+}
