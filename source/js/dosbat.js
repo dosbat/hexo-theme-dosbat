@@ -657,6 +657,7 @@
       await copy(url);
     });
   }
+  const codeCopyMarkup = '<svg class="code-copy-ico is-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="code-copy-ico is-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>复制</span>';
   all('.prose pre').filter(pre => !pre.closest('.gutter')).forEach(pre => {
     const block = pre.closest('figure.highlight') || pre;
     let wrapper = block.closest('.code-window');
@@ -665,23 +666,23 @@
       wrapper.className = 'code-window';
       const head = document.createElement('div');
       head.className = 'code-window-head';
-      const dots = document.createElement('span');
-      dots.className = 'code-window-dots';
-      dots.setAttribute('aria-hidden', 'true');
-      for (let i = 0; i < 3; i++) dots.append(document.createElement('i'));
       const label = document.createElement('span');
       label.className = 'code-language';
       const code = pre.querySelector('code');
       label.textContent = ((code && [...code.classList].find(name => name.startsWith('language-')) || '').replace('language-', '') || 'TEXT').toUpperCase();
       const button = document.createElement('button');
+      button.type = 'button';
       button.className = 'code-copy';
-      button.textContent = '复制';
+      button.innerHTML = codeCopyMarkup;
       button.setAttribute('aria-label', '复制代码');
-      head.append(dots, label, button);
+      head.append(label, button);
       block.before(wrapper);
       wrapper.append(head, block);
     }
     const button = wrapper.querySelector('.code-copy');
+    if (button && !button.querySelector('.code-copy-ico')) {
+      button.innerHTML = codeCopyMarkup;
+    }
     const originalText = () => {
       const lines = [...pre.querySelectorAll(':scope > .line')];
       return lines.length ? lines.map(line => line.textContent).join('\n') : pre.textContent;
@@ -691,7 +692,9 @@
       if (!(await copy(originalText()))) return;
       clearTimeout(resetCopy);
       const setCopied = copied => {
-        button.textContent = copied ? '已复制 ✓' : '复制';
+        const span = button.querySelector('span');
+        if (span) span.textContent = copied ? '已复制' : '复制';
+        else button.textContent = copied ? '已复制 ✓' : '复制';
         button.setAttribute('aria-label', copied ? '代码已复制' : '复制代码');
         button.toggleAttribute('data-copied', copied);
       };
