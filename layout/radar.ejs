@@ -10,6 +10,7 @@ const panels = {
   probe: ['operations', 'whois'],
   dev: ['operations', 'encode'],
   electric: ['operations', 'power'],
+  finance: ['operations', 'vat'],
   util: ['operations', 'cve'],
   resources: ['operations', 'cli'],
   toolbox: ['operations', 'cron']
@@ -17,7 +18,7 @@ const panels = {
 const section = Object.hasOwn(panels, page.radar_section) ? page.radar_section : 'brief';
 const [panel, firstView] = panels[section];
 const motif = {brief:'file',ai:'layers',deals:'tag',calc:'terminal',ports:'network',net:'server',
-  lifecycle:'calendar',probe:'radar',dev:'code',electric:'bolt',util:'sparkles',resources:'folder',toolbox:'terminal'}[section];
+  lifecycle:'calendar',probe:'radar',dev:'code',electric:'bolt',finance:'calc',util:'sparkles',resources:'folder',toolbox:'terminal'}[section];
 const showToolStrip = !['toolbox', 'resources'].includes(section);
 %>
 <link rel="stylesheet" href="<%- ds_asset('css/radar.css') %>">
@@ -32,4 +33,5 @@ const showToolStrip = !['toolbox', 'resources'].includes(section);
 <script src="<%- ds_asset('js/radar.js') %>" defer></script>
 <% if (section === 'brief') { %><script src="<%- ds_asset('js/radar-daily.js') %>" defer></script><% } %>
 <% if (section === 'calc' || section === 'toolbox') { %><script src="<%- ds_asset('js/radar-calculators.js') %>" defer></script><% } %>
-<% if (['probe', 'dev', 'electric', 'util'].includes(section)) { %><script src="<%- ds_asset('js/radar-workbench.js') %>" defer></script><% } %>
+<% if (section === 'finance') { %><script src="<%- ds_asset('js/radar-finance.js') %>" defer></script><% } %>
+<% if (['probe', 'dev', 'electric', 'util', 'finance'].includes(section)) { %><script src="<%- ds_asset('js/radar-workbench.js') %>" defer></script><% } %>

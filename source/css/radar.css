@@ -1566,6 +1566,7 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
 .radar[data-radar-key="probe"] [data-view-pane],
 .radar[data-radar-key="dev"] .wb-dev-card,
 .radar[data-radar-key="electric"] [data-view-pane],
+.radar[data-radar-key="finance"] [data-view-pane],
 .radar[data-radar-key="util"] [data-view-pane],
 .radar-daily-card,
 .radar-bento-widget,
@@ -1988,4 +1989,39 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
 @media (max-width: 620px) {
   .radar-market-widget .radar-market-card[data-market-key="gold"] { grid-column: 1 / -1; }
   .wb-io-box > .wb-kv-grid { padding: 40px 12px 12px; }
+}
+
+/* Finance & Tax Workbench */
+.fin-rmb-hero {
+  font-size: clamp(19px, 2.3vw, 26px);
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.5;
+  padding: 18px 88px 18px 18px !important;
+  color: var(--ink);
+  word-break: break-all;
+}
+.fin-alert {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.fin-alert.is-good {
+  background: var(--pill-green-bg);
+  border: 1px solid var(--pill-green-bd);
+  color: var(--ink);
+}
+.fin-alert.is-good strong {
+  color: var(--pill-green-fg);
+}
+.fin-alert.is-warn {
+  background: var(--pill-amber-bg);
+  border: 1px solid var(--pill-amber-bd);
+  color: var(--ink);
+}
+.fin-alert.is-warn strong {
+  color: var(--pill-amber-fg);
 }

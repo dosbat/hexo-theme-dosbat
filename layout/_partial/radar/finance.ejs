@@ -1,0 +1,146 @@
+<section class="radar-panel" aria-label="财税与财务工具">
+  <div class="radar-subnav" role="group" aria-label="财税与财务子工具">
+    <button type="button" class="radar-action" data-view="vat" aria-pressed="true">税金税率计算</button>
+    <button type="button" class="radar-action" data-view="labor" aria-pressed="false">劳务报酬个税</button>
+    <button type="button" class="radar-action" data-view="rmb" aria-pressed="false">人民币大写</button>
+    <button type="button" class="radar-action" data-view="salary" aria-pressed="false">工资个税</button>
+    <button type="button" class="radar-action" data-view="bonus" aria-pressed="false">年终奖测算</button>
+    <button type="button" class="radar-action" data-view="loan" aria-pressed="false">房贷月供对比</button>
+    <button type="button" class="radar-action" data-view="compound" aria-pressed="false">复利定投收益</button>
+  </div>
+
+  <section data-view-pane="vat" aria-label="税金税率与发票价税分离计算器">
+    <form class="wb-form" data-fin-form="vat">
+      <select name="mode" aria-label="计算方向">
+        <option value="inc">含税金额 → 拆不含税价与税额</option>
+        <option value="exc">不含税金额 → 算税额与价税合计</option>
+      </select>
+      <input type="number" name="amount" step="0.01" min="0" value="10000" placeholder="输入金额（元）" required>
+      <input type="number" name="rate" step="0.1" min="0" max="100" value="6" placeholder="增值税率 %" style="max-width:120px" required>
+      <select name="urban" aria-label="城建税率">
+        <option value="7">市区城建 7%</option>
+        <option value="5">县城/镇 5%</option>
+        <option value="1">其他地区 1%</option>
+        <option value="0">不计附加税</option>
+      </select>
+      <select name="half" aria-label="六税两费减半优惠">
+        <option value="1">小微/小规模附加税减半 (50%)</option>
+        <option value="0">全额计征附加税 (100%)</option>
+      </select>
+      <button type="submit" class="radar-action is-primary">计算税金与价税</button>
+    </form>
+    <div class="radar-preset-bar" role="group" aria-label="常用增值税率快捷填充">
+      <button type="button" class="radar-action" data-fin-vat-rate="1">1% 小规模优惠</button>
+      <button type="button" class="radar-action" data-fin-vat-rate="3">3% 小规模/简易</button>
+      <button type="button" class="radar-action" data-fin-vat-rate="6">6% 现代服务/软件</button>
+      <button type="button" class="radar-action" data-fin-vat-rate="9">9% 建筑/运输</button>
+      <button type="button" class="radar-action" data-fin-vat-rate="13">13% 货物/设备</button>
+    </div>
+    <p class="radar-note">依据增值税价税分离公式（<code>不含税价 = 含税价 / (1 + 税率)</code>）实时核算税额、城建税、教育费附加（3%）及地方教育附加（2%），同步输出开票用人民币大写金额与多档税率对比。</p>
+    <div class="wb-result" data-fin-out="vat" aria-live="polite"></div>
+  </section>
+
+  <section data-view-pane="labor" aria-label="个人劳务报酬所得税计算器" hidden>
+    <form class="wb-form" data-fin-form="labor">
+      <select name="mode" aria-label="计算方向">
+        <option value="gross">税前劳务费 → 算预扣个税与实得</option>
+        <option value="net">税后实得金额 → 反推税前合同金额</option>
+      </select>
+      <input type="number" name="amount" step="0.01" min="0" value="10000" placeholder="输入金额（元）" required>
+      <button type="submit" class="radar-action is-primary">计算劳务报酬个税</button>
+    </form>
+    <div class="radar-preset-bar" role="group" aria-label="常见劳务报酬金额预设">
+      <button type="button" class="radar-action" data-fin-labor-amt="3000">3,000 元</button>
+      <button type="button" class="radar-action" data-fin-labor-amt="5000">5,000 元</button>
+      <button type="button" class="radar-action" data-fin-labor-amt="10000">10,000 元</button>
+      <button type="button" class="radar-action" data-fin-labor-amt="30000">30,000 元</button>
+      <button type="button" class="radar-action" data-fin-labor-amt="80000">80,000 元</button>
+    </div>
+    <p class="radar-note">严格按照《个人所得税法》劳务报酬预扣预缴规则：单次 ≤ 800 元免税；800–4,000 元减除 800 元；超过 4,000 元减除 20% 费用，再按 20% / 30% / 40% 三级超额累进预扣率计算。次年综合所得汇算清缴时多退少补。</p>
+    <div class="wb-result" data-fin-out="labor" aria-live="polite"></div>
+  </section>
+
+  <section data-view-pane="rmb" aria-label="人民币大写转换器" hidden>
+    <form class="wb-form" data-fin-form="rmb">
+      <input type="text" name="amount" value="12345.67" placeholder="输入阿拉伯数字金额，如 12345.67 或 100,050.00" autocomplete="off" spellcheck="false" required>
+      <button type="submit" class="radar-action is-primary">转换大写</button>
+    </form>
+    <div class="radar-preset-bar" role="group" aria-label="常用金额示例">
+      <button type="button" class="radar-action" data-fin-rmb-amt="100.05">100.05</button>
+      <button type="button" class="radar-action" data-fin-rmb-amt="10050">10,050.00</button>
+      <button type="button" class="radar-action" data-fin-rmb-amt="12345.67">12,345.67</button>
+      <button type="button" class="radar-action" data-fin-rmb-amt="100010000">100,010,000</button>
+      <button type="button" class="radar-action" data-fin-rmb-amt="888888.88">888,888.88</button>
+    </div>
+    <p class="radar-note">严格遵循《支付结算办法》与银行支票、合同、发票财务大写规范（支持最高 9999 亿元、精确到分、自动校验连续零与“整”字规则），实时输入即转换。</p>
+    <div class="wb-result" data-fin-out="rmb" aria-live="polite"></div>
+  </section>
+
+  <section data-view-pane="salary" aria-label="工资个税与五险一金累计预扣计算器" hidden>
+    <form class="wb-form" data-fin-form="salary">
+      <input type="number" name="gross" step="100" min="0" value="20000" placeholder="税前月薪（元）" required>
+      <input type="number" name="social" step="10" min="0" value="3500" placeholder="月五险一金个人合计（元）" style="max-width:210px" required>
+      <input type="number" name="deduction" step="100" min="0" value="1500" placeholder="月专项附加扣除（元）" style="max-width:190px" required>
+      <button type="submit" class="radar-action is-primary">测算全年 12 月个税</button>
+    </form>
+    <div class="radar-preset-bar" role="group" aria-label="常见月薪档位预设">
+      <button type="button" class="radar-action" data-fin-salary-preset="10000:1800:1500">月薪 1 万</button>
+      <button type="button" class="radar-action" data-fin-salary-preset="15000:2625:1500">月薪 1.5 万</button>
+      <button type="button" class="radar-action" data-fin-salary-preset="25000:4375:2000">月薪 2.5 万</button>
+      <button type="button" class="radar-action" data-fin-salary-preset="40000:6800:3000">月薪 4 万</button>
+    </div>
+    <p class="radar-note">按现行综合所得 7 级累计预扣法（月起征点 5,000 元，3%–45% 超额累进）逐月展开 1–12 月预扣个税与净到手工资，直观看到年初低税、年末跳档的变化曲线。</p>
+    <div class="wb-result" data-fin-out="salary" aria-live="polite"></div>
+  </section>
+
+  <section data-view-pane="bonus" aria-label="年终奖个税与单独/合并计税比优" hidden>
+    <form class="wb-form" data-fin-form="bonus">
+      <input type="number" name="bonus" step="100" min="0" value="50000" placeholder="税前年终奖（元）" required>
+      <input type="number" name="annualBase" step="1000" min="0" value="120000" placeholder="不含奖金年应纳税所得额（元）" style="max-width:260px" required>
+      <button type="submit" class="radar-action is-primary">对比单独 vs 合并计税</button>
+    </form>
+    <div class="radar-preset-bar" role="group" aria-label="年终奖临界点示例">
+      <button type="button" class="radar-action" data-fin-bonus-amt="36000">36,000（临界优）</button>
+      <button type="button" class="radar-action" data-fin-bonus-amt="37000">37,000（盲区示例）</button>
+      <button type="button" class="radar-action" data-fin-bonus-amt="144000">144,000（临界优）</button>
+      <button type="button" class="radar-action" data-fin-bonus-amt="150000">150,000（盲区示例）</button>
+    </div>
+    <p class="radar-note">对比「全年一次性奖金单独计税」（政策延续至 2027 年底）与「并入当年综合所得计税」两种方案的实缴税额，并自动检测 6 大“多发 1 元少拿数千元”的年终奖盲区。</p>
+    <div class="wb-result" data-fin-out="bonus" aria-live="polite"></div>
+  </section>
+
+  <section data-view-pane="loan" aria-label="房贷与商业贷款月供对比计算器" hidden>
+    <form class="wb-form" data-fin-form="loan">
+      <input type="number" name="principal" step="1" min="1" max="50000" value="100" placeholder="贷款总额（万元）" style="max-width:170px" required>
+      <input type="number" name="years" step="1" min="1" max="40" value="30" placeholder="贷款年限（年）" style="max-width:150px" required>
+      <input type="number" name="rate" step="0.05" min="0" max="30" value="3.1" placeholder="年利率 %" style="max-width:130px" required>
+      <button type="submit" class="radar-action is-primary">对比等额本息与等额本金</button>
+    </form>
+    <div class="radar-preset-bar" role="group" aria-label="常见房贷利率预设">
+      <button type="button" class="radar-action" data-fin-loan-rate="2.85">公积金 2.85%</button>
+      <button type="button" class="radar-action" data-fin-loan-rate="3.10">首套商贷 3.10%</button>
+      <button type="button" class="radar-action" data-fin-loan-rate="3.45">二套商贷 3.45%</button>
+      <button type="button" class="radar-action" data-fin-loan-rate="4.20">存量商贷 4.20%</button>
+    </div>
+    <p class="radar-note">同屏对比「等额本息」（每月固定还款）与「等额本金」（首月高、逐月递减）的总利息、利息差额及前 12 期还款拆解，辅助提前还款与年限决策。</p>
+    <div class="wb-result" data-fin-out="loan" aria-live="polite"></div>
+  </section>
+
+  <section data-view-pane="compound" aria-label="复利定投收益测算" hidden>
+    <form class="wb-form" data-fin-form="compound">
+      <input type="number" name="initial" step="1000" min="0" value="50000" placeholder="初始本金（元）" style="max-width:170px" required>
+      <input type="number" name="monthly" step="100" min="0" value="2000" placeholder="每月定投（元）" style="max-width:170px" required>
+      <input type="number" name="rate" step="0.1" min="0" max="100" value="6" placeholder="预期年化收益率 %" style="max-width:160px" required>
+      <input type="number" name="years" step="1" min="1" max="50" value="10" placeholder="投资年限（年）" style="max-width:140px" required>
+      <button type="submit" class="radar-action is-primary">测算复利增长</button>
+    </form>
+    <div class="radar-preset-bar" role="group" aria-label="常见年化收益率预设">
+      <button type="button" class="radar-action" data-fin-comp-rate="2.0">定期存款 2.0%</button>
+      <button type="button" class="radar-action" data-fin-comp-rate="3.5">稳健债基 3.5%</button>
+      <button type="button" class="radar-action" data-fin-comp-rate="6.0">红利/宽基 6.0%</button>
+      <button type="button" class="radar-action" data-fin-comp-rate="8.0">长期定投 8.0%</button>
+    </div>
+    <p class="radar-note">按月复利计息（<code>月利率 = 年化 / 12</code>），核算期末总资产、累计投入本金、复利收益占比、72 法则翻倍年限以及逐年资产增长明细。</p>
+    <div class="wb-result" data-fin-out="compound" aria-live="polite"></div>
+  </section>
+</section>

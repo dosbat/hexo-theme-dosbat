@@ -3,7 +3,7 @@
   const root = document.querySelector('.radar');
   if (!root) return;
   const section = root.dataset.radarKey;
-  if (!['probe', 'dev', 'electric', 'util'].includes(section)) return;
+  if (!['probe', 'dev', 'electric', 'util', 'finance'].includes(section)) return;
 
   const csvStore = new Map();
   const copyStore = new Map();
@@ -2244,7 +2244,7 @@
   }
 
   enhanceOutputsIn(root);
-  root.querySelectorAll('[data-wb-out], [id$="-out"], .wb-box').forEach(out => {
+  root.querySelectorAll('[data-wb-out], [data-fin-out], [data-elec-out], [id$="-out"], .wb-box').forEach(out => {
     if (out.tagName === 'TEXTAREA') return;
     const observer = new MutationObserver(() => enhanceOutputsIn(out));
     observer.observe(out, { childList: true, subtree: true });

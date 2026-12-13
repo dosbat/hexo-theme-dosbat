@@ -5,6 +5,7 @@ const megaTools = [
   ['站长网络探测','tools/probe/','probe','whois ip dns ping traceroute 路由 http 测速 网页源码 cdn ssl 证书 子域名 bgp asn 邮件 spf dmarc ptr mac 网工','Whois / IP / DNS / Ping / CDN / SSL / BGP / MAC','radar','violet','NEW'],
   ['编码与开发','tools/dev/','dev','base64 url unicode html hex json 格式化 压缩 时间戳 aes 加密 随机密码 违禁词 jwt 汇率 翻译 节假日 短链 二维码 diff robots.txt','编解码 / 密码 / 汇率 / 翻译 / 节假日 / 短链 / Diff','code','orange','NEW'],
   ['电气与电工','tools/electric/','electric','电工 电气 功率 电流 空开 电缆 线径 压降 ups 蓄电池 监控 存储 poe 4-20ma 电阻 欧姆 电机 电容 光伏 辐照','空开 / 电缆压降 / UPS / 监控 PoE / 4-20mA / 电阻 / 光伏 API','bolt','amber','NEW'],
+  ['财税与财务','tools/finance/','finance','税金 税率 增值税 发票 价税分离 劳务报酬 个税 所得税 人民币大写 工资 五险一金 年终奖 房贷 月供 复利 定投','税金税率 / 劳务报酬个税 / 人民币大写 / 工资年终奖 / 房贷复利','calc','emerald','NEW'],
   ['AI 与模型','tools/ai/','ai','llm api ollama 模型 github skill clawhub 榜单','大模型能力榜、本地规格与 API 价格','sparkles','purple',''],
   ['全球比价','tools/deals/','deals','域名 云额度 chatgpt claude 价格 比价','多币种换算、云主机与域名比价','globe','amber',''],
   ['端口速查','tools/ports/','ports','port tcp udp redis ss 端口 3306 6379','常见 TCP/UDP 与敏感端口检索','plug','rose',''],
@@ -71,6 +72,15 @@ const electricSubTools = [
   ['elec:motor','电机启动与电容补偿','tools/electric/?view=motor','电机 星三角 无功补偿 电容 kvar 变压器 负载率','核算星三角启动电流、电容补偿 kVar 与变压器负载率','settings','indigo','NEW'],
   ['elec:solar','全球光伏辐照发电 API','tools/electric/?view=solar','光伏 太阳能 辐照度 发电量 kwh open-meteo api','Open-Meteo 实时太阳能辐照 API 估算 7 日发电量','sun','teal','NEW']
 ];
+const financeSubTools = [
+  ['fin:vat','税金税率计算器','tools/finance/','税金 税率 增值税 价税分离 含税 不含税 发票 城建税 附加税','含税/不含税双向价税分离、附加税减半与发票大写联动','calc','emerald','HOT'],
+  ['fin:labor','个人劳务报酬所得税','tools/finance/?view=labor','劳务报酬 个人所得税 预扣 税前 税后 反推 兼职 外包','支持税前算税后与税后反推税前，三级超额累进精准核算','file','amber','HOT'],
+  ['fin:rmb','人民币大写转换器','tools/finance/?view=rmb','人民币 大写 金额 财务 支票 发票 合同 数字转中文','符合银行票据规范的财务中文大写、千分位与合同写法一键复制','tag','blue','HOT'],
+  ['fin:salary','工资个税与五险一金','tools/finance/?view=salary','工资 个税 五险一金 社保 公积金 累计预扣 专项附加扣除','新个税 7 级累计预扣法，逐月展开 1–12 月个税与到手工资','activity','indigo','NEW'],
+  ['fin:bonus','年终奖个税与避坑测算','tools/finance/?view=bonus','年终奖 一次性奖金 单独计税 合并计税 盲区 临界点','自动对比单独/合并计税优劣，预警 6 大年终奖盲区','sparkles','rose','NEW'],
+  ['fin:loan','房贷 / 商贷月供对比','tools/finance/?view=loan','房贷 商贷 公积金 lpr 等额本息 等额本金 月供 利息','同屏对比等额本息与等额本金总利息、月供递减与还款拆解','layers','violet','NEW'],
+  ['fin:compound','复利定投收益测算','tools/finance/?view=compound','复利 定投 理财 存款 收益率 72法则 年化 资产增长','按月复利测算初始本金 + 每月定投增长曲线与翻倍年限','gauge','teal','NEW']
+];
 const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
 %>
 <% if (overview) { %>
@@ -81,9 +91,9 @@ const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
   <div class="tool-overview-grid" id="tool-fav-grid"></div>
 </section>
 <div class="tool-directory-groups" aria-label="工具栏目">
-  <section class="tool-menu-group" aria-label="全部 11 大功能模块">
+  <section class="tool-menu-group" aria-label="全部 12 大功能模块">
     <div class="tool-overview-head">
-      <h2 class="tool-menu-heading"><span class="tool-heading-icon"><%- ds_icon('grid') %></span>全部 11 大功能模块 <small>(11)</small></h2>
+      <h2 class="tool-menu-heading"><span class="tool-heading-icon"><%- ds_icon('grid') %></span>全部 12 大功能模块 <small>(12)</small></h2>
     </div>
     <div class="tool-overview-grid">
       <% megaTools.forEach(([name,path,section,keywords,description,icon,tone,badge])=>{ const toolId='mod:'+section; %>
@@ -148,6 +158,23 @@ const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
       <% }); %>
     </div>
   </section>
+  <section class="tool-menu-group" aria-label="财税与财务直达">
+    <div class="tool-overview-head">
+      <h2 class="tool-menu-heading"><span class="tool-heading-icon" data-tool-tone="emerald"><%- ds_icon('calc') %></span>财税与财务直达 <small>(7)</small></h2>
+      <a class="tool-overview-enter" href="<%= url_for('tools/finance/') %>">进入工作台 →</a>
+    </div>
+    <div class="tool-overview-grid">
+      <% financeSubTools.forEach(([toolId,name,path,keywords,description,icon,tone,badge])=>{ %>
+        <div class="tool-card-wrap" data-tool-card data-tool-id="<%= toolId %>" data-tool-terms="<%= [name,description,keywords].join(' ') %>">
+          <a class="nav-link tool-mega-item tool-overview-card" href="<%= url_for(path) %>" data-tool-terms="<%= keywords %>">
+            <span class="tool-mega-icon" data-tool-tone="<%= tone %>"><%- ds_icon(icon) %></span>
+            <span class="tool-mega-copy"><strong><%= name %><% if(badge){ %><span class="tool-badge-tag is-<%= badge.toLowerCase() %>"><%= badge %></span><% } %></strong><small><%= description %></small></span>
+          </a>
+          <button type="button" class="tool-star-btn js-only" data-tool-star="<%= toolId %>" aria-label="收藏 <%= name %>" aria-pressed="false"><%- ds_icon('star') %></button>
+        </div>
+      <% }); %>
+    </div>
+  </section>
   <section class="tool-menu-group" aria-label="效率与实用 API 直达">
     <div class="tool-overview-head">
       <h2 class="tool-menu-heading"><span class="tool-heading-icon" data-tool-tone="cyan"><%- ds_icon('sparkles') %></span>效率与实用 API 直达 <small>(12)</small></h2>
@@ -177,7 +204,8 @@ const megaColumns = [
       ['全球比价','tools/deals/','deals','比价 域名 云主机 订阅 chatgpt claude','云与域名比价','globe'],
       ['版本生命周期','tools/lifecycle/','lifecycle','eol 生命周期 版本 补丁 ubuntu linux mysql k8s','系统停服速查','calendar-clock'],
       ['CVE 漏洞查询','tools/util/?view=cve','util','cve ghsa osv 漏洞 安全 补丁','开源漏洞检索','info'],
-      ['效率实用 API','tools/util/','util','api 天气 aqi 词典 维基 行情 国家区号','实用工具聚合','grid']
+      ['效率实用 API','tools/util/','util','api 天气 aqi 词典 维基 行情 国家区号','实用工具聚合','grid'],
+      ['实时汇率换算','tools/dev/?view=fx','dev','汇率 换算 美元 人民币 欧元 日元 fx currency','多币种实时汇率','globe']
     ]
   },
   {
@@ -189,31 +217,34 @@ const megaColumns = [
       ['DNS / SSL 体检','tools/probe/?view=dns','probe','dns doh ssl tls 证书 a aaaa mx txt cname','解析证书体检','search'],
       ['HTTP 批量查询','tools/probe/?view=http-batch','probe','http status 批量 状态码 响应头 测速','状态码批量查','activity'],
       ['Ping / 路由测速','tools/probe/?view=ping','probe','ping traceroute speedtest 延迟 丢包 路由 测速','延迟路由测速','gauge'],
-      ['端口速查','tools/ports/','ports','port 端口 tcp udp 3306 6379 ss 防火墙','端口暴露速查','plug']
-    ]
-  },
-  {
-    id: 'infra',
-    title: '镜像与网电',
-    items: [
-      ['镜像连通性','tools/net/','net','mirror 镜像 换源 docker ubuntu npm pypi maven 测速','镜像换源测速','server'],
-      ['路由与 BGP','tools/probe/?view=traceroute','probe','traceroute bgp asn mtr 跃点 自治系统 网工','逐跳自治路由','network'],
-      ['CDN / 子域名','tools/probe/?view=cdn','probe','cdn subdomain 子域名 厂商 节点 资产','厂商资产识别','layers'],
-      ['MAC / 邮件安全','tools/probe/?view=mac','probe','mac oui spf dmarc ptr rdns 网工 交换机','厂商SPF体检','check'],
-      ['电气与电工','tools/electric/','electric','电气 电工 功率 电流 空开 电缆 压降 ups 监控 poe 4-20ma 光伏','空开电缆压降','bolt'],
-      ['网页源码查看','tools/probe/?view=source','probe','source 源码 html markdown jina 抓取 网页源代码','源码正文抓取','file-code']
+      ['端口速查','tools/ports/','ports','port 端口 tcp udp 3306 6379 ss 防火墙','端口暴露速查','plug'],
+      ['路由与 BGP','tools/probe/?view=traceroute','probe','traceroute bgp asn mtr cdn mac 自治系统 网工','逐跳自治路由','network']
     ]
   },
   {
     id: 'devops',
-    title: '运维开发',
+    title: '运维开发与网电',
     items: [
       ['运维计算器','tools/calc/','calc','cron raid cidr chmod 传输 子网 掩码 权限 计算器','Cron与子网','calc'],
+      ['镜像连通性','tools/net/','net','mirror 镜像 换源 docker ubuntu npm pypi maven 测速','镜像换源测速','server'],
+      ['电气与电工','tools/electric/','electric','电气 电工 功率 电流 空开 电缆 压降 ups 监控 poe 4-20ma 光伏','空开电缆压降','bolt'],
       ['时间戳转换','tools/dev/?view=timestamp','dev','timestamp 时间戳 unix 日期 时区 秒 毫秒','多时区互转换','clock'],
       ['编码转换','tools/dev/?view=encode','dev','encode decode base64 url unicode html hex 编码 解码','Base64互转','code'],
       ['对称加解密','tools/dev/?view=crypto','dev','crypto aes hmac sha256 加密 解密 哈希 密码 jwt','AES与哈希值','settings'],
-      ['格式化压缩','tools/dev/?view=minify','dev','minify format json js css html 格式化 压缩 diff','JSON代码美化','file-code'],
-      ['robots.txt 生成','tools/dev/?view=robots','dev','robots.txt seo 蜘蛛 爬虫 规则 生成器','爬虫规则生成','scroll']
+      ['格式化压缩','tools/dev/?view=minify','dev','minify format json js css html 格式化 压缩 diff robots','JSON代码美化','file-code']
+    ]
+  },
+  {
+    id: 'finance',
+    title: '财税与财务',
+    items: [
+      ['税金税率计算器','tools/finance/','finance','税金 税率 增值税 价税分离 含税 不含税 发票 城建税 附加税','价税分离附加税','calc'],
+      ['劳务报酬所得税','tools/finance/?view=labor','finance','劳务报酬 个人所得税 预扣 税前 税后 反推 兼职 外包','正反算预扣税','file'],
+      ['人民币大写转换','tools/finance/?view=rmb','finance','人民币 大写 金额 财务 支票 发票 合同 数字转中文','财务票据大写','tag'],
+      ['工资个税五险一金','tools/finance/?view=salary','finance','工资 个税 五险一金 社保 公积金 累计预扣 专项附加扣除','12月累计预扣','activity'],
+      ['年终奖个税测算','tools/finance/?view=bonus','finance','年终奖 一次性奖金 单独计税 合并计税 盲区 临界点','合并单独避坑','sparkles'],
+      ['房贷商贷月供对比','tools/finance/?view=loan','finance','房贷 商贷 公积金 lpr 等额本息 等额本金 月供 利息','本息本金对比','layers'],
+      ['复利定投收益','tools/finance/?view=compound','finance','复利 定投 理财 存款 收益率 72法则 年化 资产增长','定投翻倍测算','gauge']
     ]
   }
 ];
@@ -224,11 +255,11 @@ const isMobileMega = typeof mobileMega !== 'undefined' && mobileMega;
   <div class="tool-mega-bar">
     <label class="tool-mega-search" for="tool-mega-filter">
       <%- ds_icon('search') %>
-      <input id="tool-mega-filter" type="search" autocomplete="off" spellcheck="false" placeholder="搜索 24 项工具：IP、Whois、Cron、AES、端口…">
+      <input id="tool-mega-filter" type="search" autocomplete="off" spellcheck="false" placeholder="搜索 28 项工具：税金、劳务个税、大写、IP、Cron…">
       <kbd>Alt T</kbd>
     </label>
     <div class="tool-mega-bar-meta">
-      <span id="tool-mega-count" role="status" aria-live="polite">24 项工具</span>
+      <span id="tool-mega-count" role="status" aria-live="polite">28 项工具</span>
       <a class="tool-mega-all" href="<%= url_for('tools/all/') %>">全部工具总览 →</a>
     </div>
   </div>
@@ -249,7 +280,7 @@ const isMobileMega = typeof mobileMega !== 'undefined' && mobileMega;
     <% }); %>
   </div>
   <% if (!isMobileMega) { %>
-  <p class="tool-mega-empty" id="tool-mega-empty" hidden>未找到匹配的工具，试试输入 IP、DNS、AES、Cron 或 端口。</p>
+  <p class="tool-mega-empty" id="tool-mega-empty" hidden>未找到匹配的工具，试试输入 税金、劳务、大写、IP、DNS 或 Cron。</p>
   <% } %>
 </div>
 <% } %>
