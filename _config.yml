@@ -62,4 +62,7 @@ search:
 toc:
   enable: true
   max_depth: 3
+outdated_notice:
+  enable: true
+  days: 730
 brand_tagline: 工程师知识库

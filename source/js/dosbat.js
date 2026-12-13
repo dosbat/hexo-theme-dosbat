@@ -1144,3 +1144,27 @@
   addEventListener('hashchange', applyFromHash);
   applyFromHash();
 })();
+
+(() => {
+  const notices = [...document.querySelectorAll('.article-outdated-notice[data-outdated-ref]')];
+  if (!notices.length) return;
+  const now = Date.now();
+  notices.forEach(el => {
+    const refMs = Date.parse(el.dataset.outdatedRef || '');
+    const thresholdDays = Math.max(1, Number(el.dataset.outdatedDays) || 730);
+    if (!Number.isFinite(refMs)) return;
+    const diffDays = Math.max(0, Math.floor((now - refMs) / 86400000));
+    if (diffDays < thresholdDays) {
+      el.hidden = true;
+      return;
+    }
+    const years = Math.floor(diffDays / 365);
+    const months = Math.floor((diffDays % 365) / 30);
+    const text = years >= 1
+      ? (months > 0 ? '距今已 ' + years + ' 年 ' + months + ' 个月' : '距今已满 ' + years + ' 年')
+      : '距今已 ' + diffDays + ' 天';
+    const slot = el.querySelector('[data-outdated-elapsed]');
+    if (slot) slot.textContent = text;
+    el.hidden = false;
+  });
+})();

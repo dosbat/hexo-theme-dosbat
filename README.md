@@ -206,6 +206,14 @@ node tools/new-content.cjs --site /path/to/hexo-site --type postmortem --title "
 
 文章顶部默认将标题、摘要、分类、标签和阅读时间集中在一张横幅卡片中。背景复用主题的线框图标，根据 `domains` 中与文章分类同名的条目选取 `icon`，其余使用通用图案。适配深浅主题，无需外部图片。
 
+**文章内容时效提醒（默认开启，阈值 730 天 / 2 年）**：当文章的发布日期（或 front matter 显式声明的 `updated` 日期）距今超过设定天数时，正文开头会自动展示与「版本提示」同款的琥珀色「时效提醒」横幅，标明发布/更新日期、已过去时长并提供 `/articles/` 入口；无需外部依赖，禁用 JavaScript 时按构建时间静态输出，启用 JavaScript 后按访客当前时间动态计算并自动显现到期文章。可在站点 `_config.dosbat.yml` 中调整或关闭，也支持单篇文章 front matter 设置 `outdated_notice: false`（关闭）或正整数天数（如 `outdated_notice: 365`）单独覆盖：
+
+```yaml
+outdated_notice:
+  enable: true
+  days: 730
+```
+
 全部文章、分类、标签文章列表、归档、收藏、手册和工具栏目共用紧凑的顶部卡片。分类页从 `domains` 读取同名领域的图标和简介。普通页面也可在 front matter 设置 `heading_icon`，例如使用 `info` 为「关于」页启用卡片。
 
 页面可在 front matter 中填写 `related_links`，为「浏览本站」卡片指定 `title`、站内 `path`、`icon` 和 `description`。桌面端显示在正文旁，手机端显示在正文下方。

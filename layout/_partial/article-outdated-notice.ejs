@@ -1,0 +1,32 @@
+<%
+const outdatedCfg = ds_config().outdated_notice || { enable: true, days: 730 };
+const rawOverride = page.outdated_notice;
+const isDisabled = outdatedCfg.enable === false || rawOverride === false;
+const customDays = Number(rawOverride);
+const thresholdDays = Number.isInteger(customDays) && customDays >= 1 && customDays <= 36500 ? customDays : (outdatedCfg.days || 730);
+const refDate = ds_updated(page);
+const refMs = refDate ? Number(new Date(refDate)) : NaN;
+if (!isDisabled && Number.isFinite(refMs)) {
+  const rawPost = String(page && page.raw || '');
+  const fmMatch = /^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(rawPost);
+  const hasExplicitUpdate = Boolean(fmMatch && /^updated\s*:/mi.test(fmMatch[1]) && page.updated);
+  const dateLabel = hasExplicitUpdate ? '最后更新于' : '发布于';
+  const refDateText = date(refDate, 'YYYY-MM-DD');
+  const refIso = new Date(refMs).toISOString();
+  const diffDays = Math.max(0, Math.floor((Date.now() - refMs) / 86400000));
+  const isOutdatedNow = diffDays >= thresholdDays;
+  const years = Math.floor(diffDays / 365);
+  const months = Math.floor((diffDays % 365) / 30);
+  let elapsedText;
+  if (years >= 1) {
+    elapsedText = months > 0 ? ('距今已 ' + years + ' 年 ' + months + ' 个月') : ('距今已满 ' + years + ' 年');
+  } else {
+    elapsedText = '距今已 ' + diffDays + ' 天';
+  }
+%>
+<aside class="article-eol-notice article-outdated-notice" role="note" aria-label="文章内容时效提醒" data-outdated-ref="<%- refIso %>" data-outdated-days="<%= thresholdDays %>"<% if (!isOutdatedNow) { %> hidden<% } %>>
+  <span class="article-eol-badge">时效提醒</span>
+  <p class="article-eol-copy">本文<%= dateLabel %> <strong><%= refDateText %></strong>（<span data-outdated-elapsed><%= elapsedText %></span>），内容可能已过时，部分命令、参数或软件版本可能与当前环境存在差异，实操前请结合最新版本核对。</p>
+  <a class="article-eol-link" href="<%- url_for('articles/') %>">浏览近期文章 →</a>
+</aside>
+<% } %>

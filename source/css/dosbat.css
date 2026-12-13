@@ -3854,6 +3854,16 @@ header.top {
 .dark .article-eol-link {
   color: #fbbf24;
 }
+.article-outdated-notice {
+  font-variant-numeric: tabular-nums;
+}
+.article-outdated-notice[hidden] {
+  display: none;
+}
+.article-outdated-notice:not([hidden]) + .article-eol-notice,
+.article-eol-notice + .article-outdated-notice:not([hidden]) {
+  margin-top: -12px;
+}
 
 .article-context-box {
   margin: 28px 0 20px;

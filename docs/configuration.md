@@ -104,3 +104,13 @@ doc_order: 1
 不写 `doc_id` 时，默认以去掉 `.html/index.html` 的生成路径作为 ID。父级引用不存在、ID 重复或出现循环时中止构建并指出字段，避免悄悄丢失文档。目录树出现在文档索引和文档阅读侧栏；卡片保留平铺索引，方便查找。0 是有效排序值，同序按更新时间排列。
 
 普通文章保持自由 Markdown，不要求额外层级字段。目录可用 `toc.enable` 和 `toc.max_depth` 全站配置，单页 `toc: false` 关闭。
+
+## 文章时效提醒
+
+```yaml
+outdated_notice:
+  enable: true
+  days: 730
+```
+
+默认开启，阈值为 `730` 天（2 年）。优先按文章 front matter 显式填写的 `updated` 计算，未填写时按 `date` 计算；超过阈值后在文章正文开头展示「时效提醒」横幅（与版本生命周期提示同款视觉），支持零 JS 静态渲染与浏览器端按实时日期自动更新。单篇文章可在 front matter 中设置 `outdated_notice: false` 关闭提醒，或填写正整数天数（如 `outdated_notice: 365`）自定义阈值。
