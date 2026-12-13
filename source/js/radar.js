@@ -613,7 +613,12 @@
         const row=el('li');
         const link=anchor(item.url,item.title,'radar-feed-title');
         const meta=el('div',null,'radar-feed-meta');
-        if (item.source) meta.append(el('span',item.source,'radar-feed-source'));
+        if (item.source) {
+          const isSec = /安全|CVE|USN|漏洞/i.test(item.source + ' ' + item.title);
+          const isRel = /内核|版本|release/i.test(item.source);
+          const tone = isSec ? 'is-red' : isRel ? 'is-amber' : 'is-neutral';
+          meta.append(el('span',item.source,'radar-feed-source apple-pill ' + tone));
+        }
         const time=el('time',when(item.date.slice(0,10)));
         time.dateTime=item.date;
         meta.append(time);
@@ -687,28 +692,39 @@
       const at=row?.date || feed?.at;
       return when(at)+(at?.includes('T')&&Number.isFinite(Date.parse(at))?' '+hour.format(new Date(at)):'')+prior(feed);
     };
-    const cards=['BTC','ETH','SOL'].map(symbol=>{
-      const row=tokens.find(item=>item.symbol===symbol);
-      return [symbol,symbol,row?.usd!=null ? money(row.usd,'USD') : row?.usdt!=null ? row.usdt+' USDT' : '暂无',
-        (row ? [change(row.change),row.source,stamp(row,feeds.crypto)].filter(Boolean).join(' · ') : '24 小时变化')];
-    });
-    cards.push(
-      ['gold','国际黄金',gold ? money(gold.usd,'USD')+' / 盎司' : '暂无',gold ? money(gold.cny/31.1035,'CNY')+' / 克 · 日更 '+stamp(gold,feeds.xau) : '日更参考价'],
-      ['fx','USD/CNY',fx ? fx.cny.toFixed(4) : '暂无',fx ? '日更参考汇率 · '+stamp(fx,feeds.usd) : '日更参考汇率']
-    );
+    const cards=[
+      ['gold','国际黄金',gold ? money(gold.usd,'USD')+' / 盎司' : '暂无',gold ? money(gold.cny/31.1035,'CNY')+' / 克 · '+stamp(gold,feeds.xau) : '日更参考价', null],
+      ['fx','USD / CNY',fx ? fx.cny.toFixed(4) : '暂无',fx ? '参考汇率 · '+stamp(fx,feeds.usd) : '日更参考汇率', null],
+      ...['BTC','ETH','SOL'].map(symbol=>{
+        const row=tokens.find(item=>item.symbol===symbol);
+        const chgVal = row && Number.isFinite(row.change) ? row.change : null;
+        return [symbol,symbol,row?.usd!=null ? money(row.usd,'USD') : row?.usdt!=null ? row.usdt+' USDT' : '暂无',
+          (row ? [row.source,stamp(row,feeds.crypto)].filter(Boolean).join(' · ') : '24h 行情'), chgVal];
+      })
+    ];
+    const mHead=el('div',null,'radar-status-head');
+    mHead.append(el('h2','汇率金价与行情'),el('p','定时快照 · 休市显示最近价','radar-note'));
     const strip=el('div',null,'radar-market-strip');
     strip.tabIndex=0;
     strip.setAttribute('role','region');
-    strip.setAttribute('aria-label','核心行情，可横向滚动');
-    cards.forEach(([key,name,value,meta])=>{
+    strip.setAttribute('aria-label','核心行情');
+    cards.forEach(([key,name,value,meta,chgVal])=>{
       const item=el('article',null,'radar-market-card');
+      item.dataset.marketKey=String(key).toLowerCase();
+      const top=el('div',null,'radar-market-card-top');
       const heading=el('h3');
       heading.append(marketAsset(key,name));
-      item.append(heading,el('strong',value),el('small',meta));
+      top.append(heading);
+      if (chgVal != null) {
+        const tone = chgVal > 0 ? 'green' : chgVal < 0 ? 'red' : 'neutral';
+        const pill = el('span', change(chgVal), 'apple-pill is-' + tone);
+        top.append(pill);
+      }
+      item.append(top,el('strong',value),el('small',meta));
       strip.append(item);
     });
     const details=el('details',null,'radar-column radar-market-details');
-    details.append(el('summary','加密行情速览与全球市场'));
+    details.append(el('summary','展开全部加密行情与全球指数'));
     const rows=tokens.map(item=>[marketAsset(item.symbol,item.symbol),item.usd!=null ? money(item.usd,'USD',5) : item.usdt!=null ? item.usdt+' USDT' : '—',
       item.cny!=null ? money(item.cny,'CNY',5) : item.usd!=null&&fx ? '约 '+money(item.usd*fx.cny,'CNY',5) : '—',
       change(item.change) || '—',item.source,stamp(item,feeds.crypto)]);
@@ -723,7 +739,7 @@
     indexes.push([marketAsset('sentiment','加密恐慌与贪婪指数'),fng ? fng.score+' / 100':'—','—',
       anchor('https://alternative.me/crypto/fear-and-greed-index/','Alternative.me'),stamp(fng,feeds.sentiment)]);
     details.append(table(['指标','最新值','涨跌幅','来源','数据日期'],indexes,'全球市场'));
-    target.replaceChildren(strip,note('行情来自定时快照。指数与期货可能延迟，休市时显示最近交易价。'),details);
+    target.replaceChildren(mHead,strip,details);
   }
   function briefing(target,snapshot) {
     const feeds=snapshot.feeds || {};
@@ -843,7 +859,7 @@
       .filter(item=>Date.parse(item.date)>=cutoff)
       .map(item=>({...item,source})))
       .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
-    const updates=feedCard('运维快讯',recent);
+    const updates=feedCard('运维安全与 CVE 快讯',recent);
     updates.append(internal('tools/lifecycle/?view=ops','查看版本与安全快照'));
 
     const dailyBox=el('section',null,'radar-column radar-feed-card radar-60s-card');

@@ -102,17 +102,20 @@
     </article>
   </section>
 
-  <section class="radar-status" aria-labelledby="radar-status-title">
-    <div class="radar-status-head">
-      <h2 id="radar-status-title">核心服务状态</h2>
-      <p id="radar-status-time" class="radar-note"></p>
-    </div>
-    <div class="radar-status-grid" id="radar-status"></div>
-    <p class="radar-message" id="radar-status-message" role="status" hidden></p>
-  </section>
+  <div class="radar-bento-telemetry" aria-label="基建状态与实时行情">
+    <section class="radar-status radar-bento-widget" aria-labelledby="radar-status-title">
+      <div class="radar-status-head">
+        <h2 id="radar-status-title">核心服务状态</h2>
+        <p id="radar-status-time" class="radar-note"></p>
+      </div>
+      <div class="radar-status-grid" id="radar-status"></div>
+      <p class="radar-message" id="radar-status-message" role="status" hidden></p>
+    </section>
+
+    <section id="radar-market" class="radar-market-widget radar-bento-widget" aria-label="汇率金价与市场行情"></section>
+  </div>
 
   <div id="radar-brief-ops-summary"></div>
-  <section id="radar-market" aria-label="市场行情"></section>
   <section id="radar-briefing" data-view-pane="briefing" aria-label="今日简报">
     <div class="radar-content" data-output="briefing"></div>
   </section>
