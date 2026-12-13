@@ -244,14 +244,24 @@
     if (!document.hidden) syncScheduledTheme();
   });
 
+  let themeSwitchTimer;
   function toggleTheme() {
     syncScheduledTheme();
     darkTheme = !darkTheme;
     themeOverride = { dark: darkTheme, until: themeBoundary };
     try { themeStorage?.setItem('dosbat-theme-override', JSON.stringify(themeOverride)); }
     catch { themeStorage = undefined; }
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       applyTheme();
+      return;
+    }
+    if (!document.startViewTransition) {
+      root.classList.add('theme-switching');
+      clearTimeout(themeSwitchTimer);
+      requestAnimationFrame(() => {
+        applyTheme();
+        themeSwitchTimer = setTimeout(() => root.classList.remove('theme-switching'), 260);
+      });
       return;
     }
 

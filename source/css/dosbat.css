@@ -2,54 +2,69 @@
 @font-face{font-family:'JetBrains Mono';src:url('../fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
 :root {
   color-scheme: light;
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --hover: #f1f5f9;
-  --line: #e2e8f0;
-  --ink: #0f172a;
-  --text: #334155;
-  --muted: #64748b;
-  --accent: #059669;
-  --sub: #0284c7;
-  --soft: rgba(5, 150, 105, .10);
-  --glass: rgba(255,255,255,.86);
-  --shadow: 0 18px 48px rgba(15,23,42,.10);
-  --grid-line: rgba(148,163,184,.09);
-  --menu-text: #475569;
-  --menu-hover: #0f172a;
-  --secondary: #ffffff;
-  --secondary-line: #cbd5e1;
-  --secondary-hover: #f8fafc;
-  --code-bg: #0f172a;
-  --ghost-hover: rgba(16,185,129,.12);
-  --primary: linear-gradient(135deg,#10b981 0%,#059669 100%);
-  --primary-glow: 0 8px 24px -6px rgba(16,185,129,.45);
-  --mono: 'JetBrains Mono',Consolas,'SFMono-Regular',monospace;
+  --bg: #F5F5F7;
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --hover: #EFEFF4;
+  --line: rgba(0, 0, 0, 0.06);
+  --secondary-line: rgba(0, 0, 0, 0.11);
+  --ink: #1D1D1F;
+  --text: #3A3A3C;
+  --muted: #6E6E73;
+  --accent: #0066CC;
+  --accent-hover: #0055B3;
+  --sub: #0066CC;
+  --soft: rgba(0, 102, 204, 0.08);
+  --glass: rgba(245, 245, 247, 0.78);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --grid-line: transparent;
+  --menu-text: #3A3A3C;
+  --menu-hover: #1D1D1F;
+  --secondary: #FFFFFF;
+  --secondary-hover: #F5F5F7;
+  --code-bg: #161618;
+  --ghost-hover: rgba(0, 102, 204, 0.10);
+  --primary: #0066CC;
+  --primary-glow: none;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro SC", "PingFang SC", "Hiragino Sans GB", Inter, "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro SC", "PingFang SC", "Hiragino Sans GB", Inter, "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --mono: "SF Mono", SFMono-Regular, "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
 }
 :root.dark {
   color-scheme: dark;
-  --bg: #0b0f17;
-  --surface: #111827;
-  --hover: #192234;
-  --line: #1e293b;
-  --ink: #f8fafc;
-  --text: #cbd5e1;
-  --accent: #10b981;
-  --sub: #38bdf8;
-  --soft: rgba(16, 185, 129, .14);
-  --glass: rgba(11,15,23,.84);
-  --shadow: 0 20px 56px rgba(0,0,0,.46);
-  --grid-line: rgba(148,163,184,.055);
-  --menu-text: #94a3b8;
-  --menu-hover: #ffffff;
-  --secondary: #162033;
-  --secondary-line: #293548;
-  --secondary-hover: #1e2b42;
+  --bg: #000000;
+  --surface: #1C1C1E;
+  --surface-elevated: #2C2C2E;
+  --hover: #2C2C2E;
+  --line: rgba(255, 255, 255, 0.08);
+  --secondary-line: rgba(255, 255, 255, 0.14);
+  --ink: #F5F5F7;
+  --text: #D1D1D6;
+  --muted: #8E8E93;
+  --accent: #2997FF;
+  --accent-hover: #4AA8FF;
+  --sub: #2997FF;
+  --soft: rgba(41, 151, 255, 0.14);
+  --glass: rgba(28, 28, 30, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --shadow-sm: none;
+  --grid-line: transparent;
+  --menu-text: #D1D1D6;
+  --menu-hover: #FFFFFF;
+  --secondary: #2C2C2E;
+  --secondary-hover: #3A3A3C;
+  --code-bg: #121214;
+  --ghost-hover: rgba(41, 151, 255, 0.16);
+  --primary: #2997FF;
+  --primary-glow: none;
 }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:110px}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,'Segoe UI','Microsoft YaHei',sans-serif;font-size:16px;line-height:1.7}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15.5px;line-height:1.7;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit}
 button,a,input{ -webkit-tap-highlight-color:transparent}
@@ -801,14 +816,51 @@ body[data-search-enabled="false"] [data-search]{display:none!important}.home-fir
   .floating { right: 10px; }
   .floating .tip:before { display: none; }
 }
+/* Atomic zero-flicker theme transition (View Transitions + synchronized CSS fallback) */
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: none !important;
+}
 .theme-transition::view-transition-group(root) { animation: none; }
 .theme-transition::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 .theme-transition::view-transition-new(root) {
-  animation: theme-fade-in 220ms ease-out both;
+  animation: theme-fade-in 240ms cubic-bezier(.22, 1, .36, 1) both;
   mix-blend-mode: normal;
   z-index: 1;
 }
 @keyframes theme-fade-in { from { opacity: 0; } to { opacity: 1; } }
+html.theme-switching,
+html.theme-switching body,
+html.theme-switching header.top,
+html.theme-switching .glass,
+html.theme-switching .drop,
+html.theme-switching .floating,
+html.theme-switching dialog,
+html.theme-switching .paper,
+html.theme-switching .domain,
+html.theme-switching .doc,
+html.theme-switching .article-row,
+html.theme-switching .library-panel,
+html.theme-switching .library-heading,
+html.theme-switching .handbook-heading,
+html.theme-switching .radar-card,
+html.theme-switching .radar-daily-card,
+html.theme-switching .radar-status,
+html.theme-switching .radar-column,
+html.theme-switching .radar-table-wrap,
+html.theme-switching .radar-panel-tools,
+html.theme-switching .tool-strip-item,
+html.theme-switching button,
+html.theme-switching a,
+html.theme-switching input,
+html.theme-switching select {
+  transition: background-color 220ms cubic-bezier(.22, 1, .36, 1),
+              color 220ms cubic-bezier(.22, 1, .36, 1),
+              border-color 220ms cubic-bezier(.22, 1, .36, 1),
+              fill 220ms cubic-bezier(.22, 1, .36, 1),
+              stroke 220ms cubic-bezier(.22, 1, .36, 1) !important;
+}
 
 /* Code windows: neutral slate preserves syntax colors in either site theme. */
 .prose .code-window{margin:22px 0;border:1px solid #26303c;border-radius:11px;overflow:hidden;background:var(--code-bg);color:#e1e5eb}
@@ -4078,4 +4130,358 @@ footer,
 main:has(.home-first-screen) + footer {
   margin-top: 10px;
   padding-block: 16px;
+}
+
+/* ==========================================================================
+   Apple Developer Documentation & macOS System Settings Design Layer
+   Canvas: #F5F5F7 / #000000 | Card: #FFFFFF / #1C1C1E | Accent: #0066CC / #2997FF
+   ========================================================================== */
+
+/* 1. Pure Flat Canvas (no grid pattern, no radial glows) */
+body {
+  background-color: var(--bg);
+  background-image: none;
+  color: var(--text);
+  font-family: var(--sans);
+}
+body::before,
+.dark body::before {
+  display: none;
+}
+.home-first-screen,
+.dark .home-first-screen,
+.library-heading,
+.dark .library-heading,
+.handbook-heading,
+.dark .handbook-heading,
+.about-hero,
+.dark .about-hero {
+  background: var(--surface);
+  background-image: none;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.home-first-screen,
+.dark .home-first-screen {
+  background: transparent;
+  border: 0;
+}
+
+/* 2. Frosted Chrome (Apple Materials §12 + Reduced Transparency §14) */
+.glass,
+header.top {
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+header.top {
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+.floating,
+.dark .floating,
+.nav #tools-menu .tool-menu-options,
+.dark .nav #tools-menu .tool-menu-options,
+.nav #manuals-menu .manual-menu-options,
+.dark .nav #manuals-menu .manual-menu-options,
+.nav #category-menu #category-options,
+.dark .nav #category-menu #category-options,
+.drop.glass,
+.dark .drop.glass,
+dialog,
+.dark dialog {
+  background: var(--surface);
+  border: 1px solid var(--secondary-line);
+  box-shadow: var(--shadow);
+}
+.floating {
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  header.top,
+  .floating,
+  dialog {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* 3. Clean 1px Hairline Cards — Strip Heavy Shadows & Flashy Gradients */
+.domain,
+.dark .domain,
+.doc,
+.dark .doc,
+.library-panel,
+.dark .library-panel,
+.paper,
+.dark .paper,
+.stats-panel,
+.dark .stats-panel,
+.logs-year,
+.dark .logs-year,
+.home-sidebar .tag-cloud-section,
+.dark .home-sidebar .tag-cloud-section,
+.home-sidebar .side-note,
+.dark .home-sidebar .side-note,
+.article-row,
+.dark .article-row,
+.bookmark-card,
+.dark .bookmark-card,
+.home-tool-card,
+.dark .home-tool-card,
+.about-stat,
+.dark .about-stat,
+.archive-entry-card,
+.dark .archive-entry-card,
+.handbook-entry,
+.dark .handbook-entry {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.domain:hover,
+.doc:hover,
+.article-row:hover,
+.bookmark-card:hover,
+.home-tool-card:hover,
+.archive-entry-card:hover,
+.handbook-entry:hover {
+  border-color: var(--secondary-line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transform: none;
+}
+.dark .domain:hover,
+.dark .doc:hover,
+.dark .article-row:hover,
+.dark .bookmark-card:hover,
+.dark .home-tool-card:hover,
+.dark .archive-entry-card:hover,
+.dark .handbook-entry:hover {
+  background: var(--surface-elevated);
+  border-color: var(--secondary-line);
+  box-shadow: none;
+}
+
+/* 4. Unified Apple Engineering Blue Accent — No Gradients, No Glows */
+.hero .eyebrow,
+.dark .hero .eyebrow {
+  background: var(--soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+.hero-title-accent,
+.dark .hero-title-accent {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--accent);
+}
+.hero-search {
+  background: var(--surface);
+  border: 1px solid var(--secondary-line);
+  box-shadow: none;
+}
+.hero-search:hover,
+.hero-search:focus-within {
+  border-color: var(--accent);
+}
+.hero-search strong,
+.hero-search:hover strong,
+.linux-query-submit,
+.linux-query-submit:hover,
+.tool-strip-item[aria-current="page"],
+.tool-strip-item[aria-current="page"]:hover,
+.chip.active,
+.primary-btn {
+  background: var(--accent);
+  background-image: none;
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+}
+.hero-search:hover strong,
+.linux-query-submit:hover {
+  background: var(--accent-hover);
+}
+.hero-briefing svg,
+.tool-heading-icon,
+.manual-menu-foot a:hover {
+  color: var(--accent);
+}
+.domain-logo {
+  background: var(--soft);
+  background-image: none;
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+.terminal,
+.dark .terminal {
+  background: var(--code-bg);
+  border: 1px solid var(--secondary-line);
+  box-shadow: none;
+}
+
+/* 5. Instant Pointer-Down Tactile Feedback (Apple Design §1) */
+button:active:not(:disabled),
+.chip:active,
+.icon-btn:active,
+.tool-strip-item:active,
+.hero-search:active,
+.hero-favorites:active,
+.hero-briefing:active,
+.radar-action:active:not(:disabled),
+.radar-mini-btn:active:not(:disabled) {
+  transform: scale(0.98);
+  transition: transform 90ms ease-out;
+}
+button:hover { filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled),
+  .chip:active,
+  .icon-btn:active,
+  .tool-strip-item:active,
+  .radar-action:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* 6. Optical Typography, Long-Form Prose, Code Blocks & Parameter Tables (§15) */
+h1, h2, h3, .hero h1, .paper h1, .library-heading h1, .handbook-heading h1 {
+  font-family: var(--display);
+  color: var(--ink);
+  font-optical-sizing: auto;
+}
+.hero h1 {
+  letter-spacing: -0.028em;
+  line-height: 1.18;
+}
+.paper h1 {
+  font-size: clamp(24px, 2.5vw, 31px);
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.paper h2 {
+  font-size: 20px;
+  line-height: 1.32;
+  letter-spacing: -0.018em;
+  font-weight: 700;
+  margin: 34px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.paper h3 {
+  font-size: 17px;
+  line-height: 1.38;
+  letter-spacing: -0.012em;
+  font-weight: 650;
+  margin: 24px 0 10px;
+}
+.paper p,
+.paper li {
+  font-size: 15.5px;
+  line-height: 1.78;
+  letter-spacing: 0;
+  color: var(--text);
+}
+.paper p { margin: 0 0 14px; }
+.paper li + li { margin-top: 5px; }
+.paper a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.paper a:hover { text-decoration: underline; }
+.paper .prose :not(pre) > code {
+  font-family: var(--mono);
+  font-size: 0.875em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--hover);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.paper blockquote,
+.callout {
+  border-left: 3px solid var(--accent);
+  background: var(--hover);
+  border-radius: 0 10px 10px 0;
+  padding: 13px 16px;
+  margin: 18px 0;
+  color: var(--text);
+}
+.code,
+.code-window,
+.paper figure.highlight {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--code-bg);
+  box-shadow: none;
+}
+pre,
+.code pre,
+.code-window pre,
+figure.highlight pre {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+/* Parameter & Documentation Tables */
+.table-wrap,
+.paper .table-wrap {
+  margin: 18px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+}
+.paper table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13.5px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.paper th {
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.paper td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  vertical-align: top;
+}
+.paper tbody tr:last-child td { border-bottom: 0; }
+.paper tbody tr:hover td { background: var(--hover); }
+.paper td code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+/* Header nav polish */
+.nav > a[aria-current="page"],
+.nav details[data-current="true"] > summary {
+  color: var(--accent);
+}
+.search-trigger {
+  background: var(--surface);
+  border: 1px solid var(--secondary-line);
+}
+.search-trigger:hover {
+  border-color: var(--accent);
+  color: var(--ink);
 }
