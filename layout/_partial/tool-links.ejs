@@ -166,15 +166,90 @@ const overview = typeof toolDirectory !== 'undefined' && toolDirectory;
     </div>
   </section>
 </div>
-<% } else { %>
-<div class="tool-menu-list" aria-label="工具栏目">
-  <div class="tool-mega-grid">
-    <% megaTools.forEach(([name,path,section,keywords,description,icon,tone,badge])=>{ %>
-      <a class="nav-link tool-mega-item" href="<%= url_for(path) %>" data-tool-terms="<%= keywords %>"<% if(page.radar_section===section){ %> aria-current="page"<% } %>>
-        <span class="tool-mega-icon" data-tool-tone="<%= tone %>"><%- ds_icon(icon) %></span>
-        <span class="tool-mega-copy"><strong><%= name %><% if(badge){ %><span class="tool-badge-tag is-<%= badge.toLowerCase() %>"><%= badge %></span><% } %></strong><small><%= description %></small></span>
-      </a>
+<% } else {
+const megaColumns = [
+  {
+    id: 'radar',
+    title: '每日雷达',
+    items: [
+      ['今日简报','tools/','brief','今日简报 黄历 天气 所属地 热榜 新闻 状态 btc','黄历天气热榜','file'],
+      ['AI 与模型','tools/ai/','ai','ai 模型 llm api ollama github skill 榜单','模型榜单比价','sparkles'],
+      ['全球比价','tools/deals/','deals','比价 域名 云主机 订阅 chatgpt claude','云与域名比价','globe'],
+      ['版本生命周期','tools/lifecycle/','lifecycle','eol 生命周期 版本 补丁 ubuntu linux mysql k8s','系统停服速查','calendar-clock'],
+      ['CVE 漏洞查询','tools/util/?view=cve','util','cve ghsa osv 漏洞 安全 补丁','开源漏洞检索','info'],
+      ['效率实用 API','tools/util/','util','api 天气 aqi 词典 维基 行情 国家区号','实用工具聚合','grid']
+    ]
+  },
+  {
+    id: 'network',
+    title: '网络诊断',
+    items: [
+      ['IP / 批量查询','tools/probe/?view=ip-batch','probe','ip 批量 归属地 asn isp geoip','归属地与ASN','radar'],
+      ['Whois / 批量','tools/probe/?view=whois-batch','probe','whois rdap 域名 批量 注册商 到期','域名注册批量','globe'],
+      ['DNS / SSL 体检','tools/probe/?view=dns','probe','dns doh ssl tls 证书 a aaaa mx txt cname','解析证书体检','search'],
+      ['HTTP 批量查询','tools/probe/?view=http-batch','probe','http status 批量 状态码 响应头 测速','状态码批量查','activity'],
+      ['Ping / 路由测速','tools/probe/?view=ping','probe','ping traceroute speedtest 延迟 丢包 路由 测速','延迟路由测速','gauge'],
+      ['端口速查','tools/ports/','ports','port 端口 tcp udp 3306 6379 ss 防火墙','端口暴露速查','plug']
+    ]
+  },
+  {
+    id: 'infra',
+    title: '镜像与网电',
+    items: [
+      ['镜像连通性','tools/net/','net','mirror 镜像 换源 docker ubuntu npm pypi maven 测速','镜像换源测速','server'],
+      ['路由与 BGP','tools/probe/?view=traceroute','probe','traceroute bgp asn mtr 跃点 自治系统 网工','逐跳自治路由','network'],
+      ['CDN / 子域名','tools/probe/?view=cdn','probe','cdn subdomain 子域名 厂商 节点 资产','厂商资产识别','layers'],
+      ['MAC / 邮件安全','tools/probe/?view=mac','probe','mac oui spf dmarc ptr rdns 网工 交换机','厂商SPF体检','check'],
+      ['电气与电工','tools/electric/','electric','电气 电工 功率 电流 空开 电缆 压降 ups 监控 poe 4-20ma 光伏','空开电缆压降','bolt'],
+      ['网页源码查看','tools/probe/?view=source','probe','source 源码 html markdown jina 抓取 网页源代码','源码正文抓取','file-code']
+    ]
+  },
+  {
+    id: 'devops',
+    title: '运维开发',
+    items: [
+      ['运维计算器','tools/calc/','calc','cron raid cidr chmod 传输 子网 掩码 权限 计算器','Cron与子网','calc'],
+      ['时间戳转换','tools/dev/?view=timestamp','dev','timestamp 时间戳 unix 日期 时区 秒 毫秒','多时区互转换','clock'],
+      ['编码转换','tools/dev/?view=encode','dev','encode decode base64 url unicode html hex 编码 解码','Base64互转','code'],
+      ['对称加解密','tools/dev/?view=crypto','dev','crypto aes hmac sha256 加密 解密 哈希 密码 jwt','AES与哈希值','settings'],
+      ['格式化压缩','tools/dev/?view=minify','dev','minify format json js css html 格式化 压缩 diff','JSON代码美化','file-code'],
+      ['robots.txt 生成','tools/dev/?view=robots','dev','robots.txt seo 蜘蛛 爬虫 规则 生成器','爬虫规则生成','scroll']
+    ]
+  }
+];
+const isMobileMega = typeof mobileMega !== 'undefined' && mobileMega;
+%>
+<div class="tool-menu-list tool-mega-container" aria-label="工具栏目">
+  <% if (!isMobileMega) { %>
+  <div class="tool-mega-bar">
+    <label class="tool-mega-search" for="tool-mega-filter">
+      <%- ds_icon('search') %>
+      <input id="tool-mega-filter" type="search" autocomplete="off" spellcheck="false" placeholder="搜索 24 项工具：IP、Whois、Cron、AES、端口…">
+      <kbd>Alt T</kbd>
+    </label>
+    <div class="tool-mega-bar-meta">
+      <span id="tool-mega-count" role="status" aria-live="polite">24 项工具</span>
+      <a class="tool-mega-all" href="<%= url_for('tools/all/') %>">全部工具总览 →</a>
+    </div>
+  </div>
+  <% } %>
+  <div class="tool-mega-cols">
+    <% megaColumns.forEach(col => { %>
+      <section class="tool-mega-col" data-mega-col="<%= col.id %>" aria-label="<%= col.title %>">
+        <h3 class="tool-mega-col-title"><%= col.title %></h3>
+        <div class="tool-mega-col-items">
+          <% col.items.forEach(([name,path,section,keywords,shortDesc,icon]) => { %>
+            <a class="nav-link tool-mega-item" href="<%= url_for(path) %>" data-tool-terms="<%= [name,shortDesc,keywords].join(' ') %>"<% if(page.radar_section===section && !path.includes('?')){ %> aria-current="page"<% } %>>
+              <span class="tool-mega-ico" aria-hidden="true"><%- ds_icon(icon) %></span>
+              <span class="tool-mega-copy"><strong><%= name %></strong><small><%= shortDesc %></small></span>
+            </a>
+          <% }); %>
+        </div>
+      </section>
     <% }); %>
   </div>
+  <% if (!isMobileMega) { %>
+  <p class="tool-mega-empty" id="tool-mega-empty" hidden>未找到匹配的工具，试试输入 IP、DNS、AES、Cron 或 端口。</p>
+  <% } %>
 </div>
 <% } %>

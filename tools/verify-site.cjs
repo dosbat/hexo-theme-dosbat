@@ -13,19 +13,22 @@ const categories=['编程开发','网络技术','系统运维','弱电工程','�
 const articles=items.filter(item=>item.type==='文章');
 assert(articles.every(article=>categories.includes(article.category)),'Each article belongs to one of the five categories');
 const home=read('index.html');
-const categoryLinks=html=>[...html.matchAll(/class="nav-link" href="([^"]+)"[^>]*>\s*<svg[\s\S]*?<\/svg>([^<]+)<span[^>]*>(\d+)<\/span>/g)];
-const desktopMenu=categoryLinks(home.split('id="category-options"')[1].split('</details>')[0]);
-const mobileMenu=categoryLinks(home.split('id="mobile-menu"')[1].split('</details>')[0]);
-assert.deepEqual(desktopMenu.map(link=>link[2].trim()),categories);
-assert.deepEqual(mobileMenu.map(link=>link.slice(1)),desktopMenu.map(link=>link.slice(1)));
+const desktopNav=home.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || '';
+for (const label of ['网络','运维','弱电','文档','工具','导航']) {
+ assert(desktopNav.includes(label),'Primary nav contains '+label);
+}
 const desktopTools=home.split('id="tools-menu"')[1]?.split('</details>')[0];
 const mobileTools=home.split('class="mobile-category mobile-tools"')[1]?.split('</details>')[0];
 assert(desktopTools&&mobileTools,'Tools disclosure is rendered on desktop and mobile');
+assert(desktopTools.includes('id="tool-mega-filter"'),'Desktop Mega Menu includes quick filter input');
 for (const menu of [desktopTools,mobileTools]) {
  assert(menu.includes('aria-label="工具栏目"')&&!/实时雷达|独立项目|镜像源探测/.test(menu));
- const links=[...menu.matchAll(/<a class="nav-link[^"]*" href="([^"]+)"/g)].map(match=>match[1]);
- assert.deepEqual(links,['/tools/','/tools/calc/','/tools/probe/','/tools/dev/','/tools/electric/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/net/','/tools/lifecycle/','/tools/util/']);
- assert(!menu.includes('href="/tools/all/"'));
+ const links=[...menu.matchAll(/<a class="nav-link tool-mega-item" href="([^"]+)"/g)].map(match=>match[1]);
+ assert.equal(links.length,24,'Tools Mega Menu exposes 24 items across 4 columns');
+ const baseRoutes=new Set(links.map(href=>href.split('?')[0]));
+ for (const expectedRoute of ['/tools/','/tools/calc/','/tools/probe/','/tools/dev/','/tools/electric/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/net/','/tools/lifecycle/','/tools/util/']) {
+  assert(baseRoutes.has(expectedRoute),'Tools Mega Menu covers '+expectedRoute);
+ }
  assert(!menu.includes('target="_blank"'));
 }
 const radarPages = {

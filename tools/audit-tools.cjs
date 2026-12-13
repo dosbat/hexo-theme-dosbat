@@ -22,7 +22,11 @@ async function main() {
     await page.goto(start.href,{waitUntil:'domcontentloaded'});
     await page.locator('#tools-menu summary').click();
     await page.screenshot({path:path.join(out,'desktop-menu.png')});
-    const routes=await page.locator('#tools-menu a').evaluateAll(links=>links.map(a=>[a.href,a.textContent.trim()]));
+    const routes=await page.locator('#tools-menu .tool-mega-col a').evaluateAll(links=>{
+      const seen=new Set();
+      return links.map(a=>{const u=new URL(a.href);return [u.origin+u.pathname,a.textContent.trim()];})
+        .filter(([href])=>!seen.has(href)&&(seen.add(href),true));
+    });
     const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     await mobile.goto(start.href,{waitUntil:'domcontentloaded'});
     await mobile.locator('#menu-toggle').click();

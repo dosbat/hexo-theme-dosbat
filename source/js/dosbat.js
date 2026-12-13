@@ -299,6 +299,72 @@
     });
     details.addEventListener('focusout', closeWhenOutside);
   }
+  const toolsDetails = $('#tools-menu');
+  const megaFilter = $('#tool-mega-filter');
+  if (toolsDetails && megaFilter) {
+    const megaCols = [...toolsDetails.querySelectorAll('.tool-mega-col')];
+    const megaItems = [...toolsDetails.querySelectorAll('.tool-mega-col .tool-mega-item')];
+    const megaCount = $('#tool-mega-count');
+    const megaEmpty = $('#tool-mega-empty');
+    let activeMegaIndex = -1;
+    const visibleItems = () => megaItems.filter(el => !el.hidden);
+    const setActiveMega = idx => {
+      const list = visibleItems();
+      megaItems.forEach(el => el.classList.remove('is-kbd-focus'));
+      if (!list.length || idx < 0) { activeMegaIndex = -1; return; }
+      activeMegaIndex = (idx + list.length) % list.length;
+      list[activeMegaIndex].classList.add('is-kbd-focus');
+      list[activeMegaIndex].scrollIntoView({ block: 'nearest' });
+    };
+    const filterMega = () => {
+      const raw = megaFilter.value.trim().toLowerCase();
+      const terms = raw ? raw.split(/\s+/) : [];
+      let shown = 0;
+      for (const col of megaCols) {
+        let colShown = 0;
+        for (const item of col.querySelectorAll('.tool-mega-item')) {
+          const hay = (item.dataset.toolTerms || item.textContent || '').toLowerCase();
+          const match = !terms.length || terms.every(t => hay.includes(t));
+          item.hidden = !match;
+          if (match) { colShown++; shown++; }
+        }
+        col.hidden = colShown === 0;
+      }
+      if (megaCount) megaCount.textContent = raw ? `匹配 ${shown} / ${megaItems.length}` : `${megaItems.length} 项工具`;
+      if (megaEmpty) megaEmpty.hidden = shown > 0;
+      setActiveMega(raw && shown > 0 ? 0 : -1);
+    };
+    megaFilter.addEventListener('input', filterMega);
+    megaFilter.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); setActiveMega(activeMegaIndex + 1); }
+      else if (event.key === 'ArrowUp') { event.preventDefault(); setActiveMega(activeMegaIndex <= 0 ? visibleItems().length - 1 : activeMegaIndex - 1); }
+      else if (event.key === 'Enter') {
+        const list = visibleItems();
+        const chosen = list[activeMegaIndex >= 0 ? activeMegaIndex : 0];
+        if (chosen) { event.preventDefault(); location.href = chosen.href; }
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        toolsDetails.open = false;
+        toolsDetails.querySelector('summary')?.focus();
+      }
+    });
+    toolsDetails.addEventListener('toggle', () => {
+      if (!toolsDetails.open) {
+        if (megaFilter.value) { megaFilter.value = ''; filterMega(); }
+        setActiveMega(-1);
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 't') {
+        event.preventDefault();
+        for (const other of desktopMenus) { if (other !== toolsDetails) other.open = false; }
+        toolsDetails.open = !toolsDetails.open;
+        if (toolsDetails.open) requestAnimationFrame(() => megaFilter.focus());
+      } else if (event.key === 'Escape' && toolsDetails.open) {
+        toolsDetails.open = false;
+      }
+    });
+  }
   const menu = $('#mobile-menu');
   $('#menu-toggle').addEventListener('click', () => {
     menu.hidden = !menu.hidden;
