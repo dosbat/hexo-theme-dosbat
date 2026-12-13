@@ -14,7 +14,7 @@ const articles=items.filter(item=>item.type==='文章');
 assert(articles.every(article=>categories.includes(article.category)),'Each article belongs to one of the five categories');
 const home=read('index.html');
 const desktopNav=home.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || '';
-for (const label of ['网络','运维','弱电','文档','工具','导航']) {
+for (const label of ['首页','分类','手册','工具','收藏','归档','关于']) {
  assert(desktopNav.includes(label),'Primary nav contains '+label);
 }
 const desktopTools=home.split('id="tools-menu"')[1]?.split('</details>')[0];

@@ -4137,10 +4137,19 @@ main:has(.home-first-screen) + footer {
    Canvas: #F5F5F7 / #000000 | Card: #FFFFFF / #1C1C1E | Accent: #0066CC / #2997FF
    ========================================================================== */
 
-/* 1. Pure Flat Canvas (no grid pattern, no radial glows) */
+/* 1. Subtle 32px Technical Graph-Paper Grid Canvas (no radial glows) */
+:root {
+  --grid-line: rgba(15, 23, 42, 0.048);
+}
+.dark {
+  --grid-line: rgba(255, 255, 255, 0.045);
+}
 body {
   background-color: var(--bg);
-  background-image: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
   color: var(--text);
   font-family: var(--sans);
 }
@@ -4487,15 +4496,15 @@ figure.highlight pre {
 }
 
 /* ==========================================================================
-   macOS 48px Sticky Frosted Menubar & Full-Width 4-Column Apple Mega Menu
+   Sticky Frosted Menubar (Classic Nav + Full-Width 4-Column Apple Mega Menu)
    ========================================================================== */
-html { scroll-padding-top: 68px; }
+html { scroll-padding-top: 76px; }
 header.top {
   position: sticky;
   top: 0;
   z-index: 40;
-  height: 48px;
-  min-height: 48px;
+  height: 58px;
+  min-height: 58px;
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -4512,41 +4521,42 @@ header.top::before {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
 header.top .bar {
-  height: 48px;
-  min-height: 48px;
-  gap: 20px;
+  height: 58px;
+  min-height: 58px;
+  gap: 18px;
   align-items: center;
 }
 header.top .brand {
-  gap: 8px;
+  gap: 10px;
   flex: none;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 750;
   letter-spacing: -0.02em;
   padding: 0;
 }
 header.top .brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 36px;
+  height: 36px;
 }
 header.top .brand-mark img {
-  width: 26px;
-  height: 26px;
+  width: 36px;
+  height: 36px;
 }
 header.top .brand-type {
-  flex-direction: row;
-  align-items: baseline;
-  gap: 7px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 header.top .brand-name {
-  font-size: 15.5px;
-  line-height: 1;
+  font-size: 18px;
+  line-height: 1.05;
 }
 header.top .brand-tagline {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   color: var(--muted);
-  letter-spacing: 0;
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
 @media (max-width: 1080px) {
   header.top .brand-tagline { display: none; }
@@ -4646,7 +4656,7 @@ header.top .icon-btn svg.i {
 }
 .nav #tools-menu .tool-mega-sheet {
   position: fixed;
-  top: 48px;
+  top: 58px;
   left: 0;
   right: 0;
   width: 100%;
@@ -4836,7 +4846,7 @@ header.top .icon-btn svg.i {
 
 /* Mobile Mega Menu adaptation */
 .mobile-menu {
-  top: 48px;
+  top: 58px;
   left: 0;
   right: 0;
   width: 100%;
@@ -5005,8 +5015,8 @@ header.top .icon-btn svg.i {
 }
 .bookmark-categories {
   position: sticky;
-  top: 62px;
-  max-height: calc(100dvh - 80px);
+  top: 72px;
+  max-height: calc(100dvh - 88px);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -5203,7 +5213,7 @@ header.top .icon-btn svg.i {
   .bookmarks-layout { display: block; }
   .bookmark-categories {
     position: sticky;
-    top: 48px;
+    top: 58px;
     flex-direction: row;
     overflow-x: auto;
     overflow-y: hidden;
