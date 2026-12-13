@@ -17,6 +17,11 @@ const desktopNav=home.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || '';
 for (const label of ['首页','分类','手册','工具','收藏','归档','关于']) {
  assert(desktopNav.includes(label),'Primary nav contains '+label);
 }
+const categoryLinks=html=>[...html.matchAll(/class="nav-link" href="([^"]+)"[^>]*>\s*<svg[\s\S]*?<\/svg>([^<]+)<span[^>]*>(\d+)<\/span>/g)];
+const desktopMenu=categoryLinks(home.split('id="category-options"')[1].split('</details>')[0]);
+const mobileMenu=categoryLinks(home.split('id="mobile-menu"')[1].split('</details>')[0]);
+assert.deepEqual(desktopMenu.map(link=>link[2].trim()),categories);
+assert.deepEqual(mobileMenu.map(link=>link.slice(1)),desktopMenu.map(link=>link.slice(1)));
 const desktopTools=home.split('id="tools-menu"')[1]?.split('</details>')[0];
 const mobileTools=home.split('class="mobile-category mobile-tools"')[1]?.split('</details>')[0];
 assert(desktopTools&&mobileTools,'Tools disclosure is rendered on desktop and mobile');
