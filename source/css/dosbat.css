@@ -4661,8 +4661,10 @@ header.top .icon-btn svg.i {
   right: 0;
   width: 100%;
   max-width: none;
+  max-height: calc(100dvh - 58px);
+  overflow-y: auto;
   margin: 0;
-  padding: 16px 0 18px;
+  padding: 16px 0 20px;
   border: 0;
   border-bottom: 1px solid var(--secondary-line);
   border-radius: 0;
@@ -4759,8 +4761,8 @@ header.top .icon-btn svg.i {
 .tool-mega-all:hover { text-decoration: underline; }
 .tool-mega-cols {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 40px;
 }
 .tool-mega-col {
   min-width: 0;
@@ -4781,9 +4783,9 @@ header.top .icon-btn svg.i {
 .tool-mega-col .nav-link.tool-mega-item {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 36px;
-  padding: 6px 8px;
+  gap: 10px;
+  min-height: 34px;
+  padding: 5px 10px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;

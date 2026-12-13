@@ -21,7 +21,7 @@ assert.equal(search.length, 13, 'Search contains ten posts and three docs');
 assert.ok(search.some(p => p.content.includes('真实 Markdown')), 'Full text indexed');
 for (const item of search) { assert.ok(item.url.startsWith('/'), 'Local search URL'); assert.ok(!item.content.includes('<script'), 'Text-only content'); }
 if (process.argv.includes('--subdir')) {
-  assert.ok(home.includes('href="/kb/css/dosbat.css"'), 'Stylesheet respects root');
+  assert.ok(home.includes('href="/kb/css/dosbat.css'), 'Stylesheet respects root');
   assert.ok(home.includes('data-search-url="/kb/search.json"'), 'Search URL respects root');
   assert.ok(search.every(p=>p.url.startsWith('/kb/')), 'Search results respect root');
 }

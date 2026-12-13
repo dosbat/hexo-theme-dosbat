@@ -1,9 +1,26 @@
 'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const crypto=require('node:crypto');
 const data=require('../lib/content');
 const description=require('../lib/description');
+const assetVersionCache=new Map();
+const themeSourceDir=path.resolve(__dirname,'../source');
+hexo.extend.helper.register('ds_asset',function(relPath){
+  const clean=String(relPath||'').replace(/^\/+/,'');
+  let hash=assetVersionCache.get(clean);
+  if(hash===undefined){
+    try{
+      const buf=fs.readFileSync(path.join(themeSourceDir,clean));
+      hash=crypto.createHash('sha256').update(buf).digest('hex').slice(0,8);
+    }catch{hash='';}
+    assetVersionCache.set(clean,hash);
+  }
+  return this.url_for(clean)+(hash?'?v='+hash:'');
+});
 hexo.extend.helper.register('ds_description',description.html);
 hexo.extend.filter.register('after_init',function(){hexo.theme.config=data.config(hexo.theme.config);});
-hexo.extend.filter.register('before_generate',function(){hexo.dosbatSearch=null;data.docTree(hexo.locals.get('pages'));});
+hexo.extend.filter.register('before_generate',function(){assetVersionCache.clear();hexo.dosbatSearch=null;data.docTree(hexo.locals.get('pages'));});
 hexo.extend.helper.register('ds_config',function(){return data.config(this.theme);});
 hexo.extend.helper.register('ds_text',value=>data.plain(description.text(value)));
 hexo.extend.helper.register('ds_summary',p=>data.plain(description.text(p.description)||p.excerpt||p.content).slice(0,140));
