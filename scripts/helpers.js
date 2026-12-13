@@ -6,6 +6,19 @@ const data=require('../lib/content');
 const description=require('../lib/description');
 const assetVersionCache=new Map();
 const themeSourceDir=path.resolve(__dirname,'../source');
+const radarPartialDir=path.resolve(__dirname,'../layout/_partial/radar');
+const radarPaneCache=new Map();
+function countRadarPanes(section){
+  const file=({toolbox:'calc',net:'mirrors'}[section]||section)+'.ejs';
+  if(radarPaneCache.has(file))return radarPaneCache.get(file);
+  let count=0;
+  try{
+    const html=fs.readFileSync(path.join(radarPartialDir,file),'utf8');
+    count=(html.match(/data-view-pane="[^"]+"/g)||[]).length;
+  }catch{}
+  radarPaneCache.set(file,count);
+  return count;
+}
 hexo.extend.helper.register('ds_asset',function(relPath){
   const clean=String(relPath||'').replace(/^\/+/,'');
   let hash=assetVersionCache.get(clean);
@@ -20,7 +33,20 @@ hexo.extend.helper.register('ds_asset',function(relPath){
 });
 hexo.extend.helper.register('ds_description',description.html);
 hexo.extend.filter.register('after_init',function(){hexo.theme.config=data.config(hexo.theme.config);});
-hexo.extend.filter.register('before_generate',function(){assetVersionCache.clear();hexo.dosbatSearch=null;data.docTree(hexo.locals.get('pages'));});
+hexo.extend.filter.register('before_generate',function(){assetVersionCache.clear();radarPaneCache.clear();hexo.dosbatSearch=null;data.docTree(hexo.locals.get('pages'));});
+hexo.extend.helper.register('ds_tool_count',function(){
+  const seen=new Set();
+  let total=0;
+  for(const p of this.site.pages.toArray()){
+    if(p.layout!=='radar'||!p.radar_section)continue;
+    const sec=String(p.radar_section);
+    if(sec==='resources'||sec==='toolbox'||seen.has(sec))continue;
+    seen.add(sec);
+    total+=countRadarPanes(sec);
+  }
+  if(total>0)return total;
+  return this.theme.toolbox?.enable?6:0;
+});
 hexo.extend.helper.register('ds_config',function(){return data.config(this.theme);});
 hexo.extend.helper.register('ds_text',value=>data.plain(description.text(value)));
 hexo.extend.helper.register('ds_summary',p=>data.plain(description.text(p.description)||p.excerpt||p.content).slice(0,140));

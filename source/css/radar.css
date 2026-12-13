@@ -1992,14 +1992,25 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
 }
 
 /* Finance & Tax Workbench */
-.fin-rmb-hero {
-  font-size: clamp(19px, 2.3vw, 26px);
-  font-weight: 700;
-  letter-spacing: .04em;
-  line-height: 1.5;
-  padding: 18px 88px 18px 18px !important;
+.wb-code.fin-rmb-hero,
+.wb-io-box > .wb-code.fin-rmb-hero {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
   color: var(--ink);
+  font-family: var(--font);
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 700;
+  letter-spacing: .05em;
+  line-height: 1.5;
+  padding: 20px 92px 20px 20px;
+  border-radius: var(--io-radius);
   word-break: break-all;
+}
+.dark .wb-code.fin-rmb-hero,
+.dark .wb-io-box > .wb-code.fin-rmb-hero {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-alt));
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+  color: #ffffff;
 }
 .fin-alert {
   margin: 0 0 12px;
