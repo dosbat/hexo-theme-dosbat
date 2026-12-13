@@ -20,7 +20,7 @@ const motif = {brief:'file',ai:'layers',deals:'tag',calc:'terminal',ports:'netwo
   lifecycle:'calendar',probe:'radar',dev:'code',electric:'bolt',util:'sparkles',resources:'folder',toolbox:'terminal'}[section];
 const showToolStrip = !['toolbox', 'resources'].includes(section);
 %>
-<link rel="stylesheet" href="<%= url_for('css/radar.css') %>?v=tools-v2">
+<link rel="stylesheet" href="<%= url_for('css/radar.css') %>?v=tools-v5">
 <section class="radar" data-radar-panel="<%= panel %>" data-radar-key="<%= section %>" data-first-view="<%= firstView %>" data-site-base="<%= url_for('/') %>" data-pagefind-ignore>
   <%- partial('_partial/library-heading',{motif,title:page.title,description:page.description,
     headingId:'radar-section-title',headingAddon:partial('_partial/radar-toolbar')}) %>
@@ -29,6 +29,7 @@ const showToolStrip = !['toolbox', 'resources'].includes(section);
   <p id="radar-announcement" class="radar-sr" role="status"></p>
   <noscript><p>请启用 JavaScript 以加载本栏目的数据和工具。</p></noscript>
 </section>
-<script src="<%= url_for('js/radar.js') %>?v=tools-v2" defer></script>
+<script src="<%= url_for('js/radar.js') %>?v=tools-v5" defer></script>
+<% if (section === 'brief') { %><script src="<%= url_for('js/radar-daily.js') %>?v=tools-v5" defer></script><% } %>
 <% if (section === 'calc' || section === 'toolbox') { %><script src="<%= url_for('js/radar-calculators.js') %>" defer></script><% } %>
 <% if (['probe', 'dev', 'electric', 'util'].includes(section)) { %><script src="<%= url_for('js/radar-workbench.js') %>?v=tools-v4" defer></script><% } %>

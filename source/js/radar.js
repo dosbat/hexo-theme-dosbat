@@ -2098,17 +2098,6 @@
   root.querySelectorAll('input[name=radar-rank-track], #radar-rank-docker, #radar-rank-license')
     .forEach(input=>input.addEventListener('change',()=>render()));
   ['rank-query','model-query'].forEach(id => $('#radar-' + id)?.addEventListener('input',() => render()));
-  $('#radar-ip-check')?.addEventListener('click',async event=>{
-    const button=event.currentTarget, output=$('#radar-ip-result');
-    button.disabled=true;
-    output.textContent='正在查询出口网络…';
-    try {
-      const row=await json('https://api.ip.sb/geoip');
-      if (typeof row.ip!=='string') throw Error('Missing public IP');
-      output.textContent=[row.ip,[row.country,row.region,row.city].filter(Boolean).join(' / '),row.isp || row.organization].filter(Boolean).join(' · ');
-    } catch { output.textContent='出口信息暂不可用，可稍后重试。'; }
-    finally { button.disabled=false; }
-  });
   window.addEventListener('popstate',readRadarView);
   readRadarView();
 })();
