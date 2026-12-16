@@ -268,7 +268,7 @@
         }
         shelf.append(box);
       }
-      line(favorites.length?'我的常用':'站长推荐',favorites.length?favorites:cards.filter(c=>/^(GitHub|Docker Hub|Stack Overflow|Cloudflare|MDN|Gitee|DeepL|Google|Bing|V2EX)/i.test(c.row.title)));
+      line('我的常用',favorites);
       line('最近访问',recent);
       shelf.hidden=!shelf.children.length;
     }
