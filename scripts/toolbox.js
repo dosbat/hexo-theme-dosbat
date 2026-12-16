@@ -15,3 +15,10 @@ hexo.extend.generator.register('dosbat-toolbox', function (locals) {
     }
   }];
 });
+
+hexo.extend.generator.register('dosbat-saved-tools', function (locals) {
+  const tools = require('../lib/tool-catalog').available(locals.pages.toArray());
+  const url = hexo.extend.helper.get('url_for');
+  const rows = tools.map(({id,title,path})=>({id,title,path:url.call(hexo,path)}));
+  return {path:'saved-tools.json', data:JSON.stringify(rows)};
+});

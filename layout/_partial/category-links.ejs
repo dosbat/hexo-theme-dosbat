@@ -1,5 +1,15 @@
+<a class="nav-link article-index-link" href="<%= url_for('articles/') %>"<% if(currentPath==='articles/'){ %> aria-current="page"<% } %>>
+  <%- ds_icon('layers') %>全部文章<span class="cat-count mono"><%= ds_posts().length %></span>
+</a>
+<div class="article-menu-rule" role="separator"></div>
 <% ds_domains().forEach(domain => { %>
   <a class="nav-link" href="<%= url_for(domain.path) %>" data-cat-icon="<%= domain.icon %>"<% if(page.category===domain.name){ %> aria-current="page"<% } %>>
     <%- ds_icon(domain.icon) %><%= domain.name %><span class="cat-count mono"><%= domain.count %></span>
   </a>
 <% }); %>
+<% if(archiveItem){ %>
+  <div class="article-menu-rule" role="separator"></div>
+  <a class="nav-link article-archive-link" href="<%= url_for(archiveItem.path) %>"<% if(currentPath.startsWith('archives/')){ %> aria-current="page"<% } %>>
+    <%- ds_icon('clock') %>文章归档<span><%- ds_icon('chevron') %></span>
+  </a>
+<% } %>

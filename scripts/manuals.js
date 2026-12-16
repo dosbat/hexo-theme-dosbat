@@ -128,6 +128,13 @@ const handbookGroups = [
 
 const allKeys = handbookGroups.flatMap(group => group.keys);
 
+const singleFiles = {docker: 'docker-official.json', linux: 'linux.json', technical: 'technical.json'};
+const entryTotal = allKeys.reduce((total, key) => {
+  const file = singleFiles[key] || key + '/index.json';
+  return total + require('../handbooks/' + file).length;
+}, 0);
+hexo.extend.helper.register('ds_handbook_entry_count', () => entryTotal);
+
 hexo.extend.helper.register('ds_handbook_catalog', (keys = allKeys) =>
   keys.map(key => handbookCatalog[key]).filter(Boolean));
 
@@ -140,5 +147,5 @@ hexo.extend.helper.register('ds_handbook_groups', () =>
 hexo.extend.generator.register('dosbat-manuals',function(locals){
   if(locals.pages.toArray().some(p=>p.path==='manuals/index.html'))return [];
   const manuals=locals.posts.sort('date',-1).toArray().filter(p=>p.manual!==false&&(p.manual===true||/手册|指南|清单|速查/.test(p.title||'')));
-  return [{path:'manuals/index.html',layout:'manuals',data:{title:'手册',manual_items:manuals}}];
+  return [{path:'manuals/index.html',layout:'manuals',data:{title:'技术手册',manual_items:manuals}}];
 });

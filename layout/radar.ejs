@@ -22,7 +22,7 @@ const motif = {brief:'file',ai:'layers',deals:'tag',calc:'terminal',ports:'netwo
 const showToolStrip = !['toolbox', 'resources'].includes(section);
 %>
 <link rel="stylesheet" href="<%- ds_asset('css/radar.css') %>">
-<section class="radar" data-radar-panel="<%= panel %>" data-radar-key="<%= section %>" data-first-view="<%= firstView %>" data-site-base="<%= url_for('/') %>" data-pagefind-ignore>
+<section class="radar" data-recent-tools="<%= JSON.stringify(ds_tool_catalog().tools.filter(item=>item.section===section).map(item=>[item.view,item.title,url_for(item.path)])) %>" data-radar-panel="<%= panel %>" data-radar-key="<%= section %>" data-first-view="<%= firstView %>" data-site-base="<%= url_for('/') %>" data-pagefind-ignore>
   <%- partial('_partial/library-heading',{motif,title:page.title,description:page.description,
     headingId:'radar-section-title',headingAddon:partial('_partial/radar-toolbar')}) %>
   <% if (showToolStrip) { %><%- partial('_partial/tool-strip', { activeStripKey: section }) %><% } %>
@@ -35,3 +35,6 @@ const showToolStrip = !['toolbox', 'resources'].includes(section);
 <% if (section === 'calc' || section === 'toolbox') { %><script src="<%- ds_asset('js/radar-calculators.js') %>" defer></script><% } %>
 <% if (section === 'finance') { %><script src="<%- ds_asset('js/radar-finance.js') %>" defer></script><% } %>
 <% if (['probe', 'dev', 'electric', 'util', 'finance'].includes(section)) { %><script src="<%- ds_asset('js/radar-workbench.js') %>" defer></script><% } %>
+<% if (['calc','dev','electric','finance','util','probe'].includes(section)) { %>
+<script src="<%- ds_asset('js/tool-inputs.js') %>" defer></script>
+<% } %>

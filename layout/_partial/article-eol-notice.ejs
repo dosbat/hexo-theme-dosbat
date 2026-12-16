@@ -28,7 +28,7 @@ if (eolHits.length) {
   const leadHit = eolHits[0];
   const names = eolHits.map(item => item.name).join(' / ');
 %>
-<aside class="article-eol-notice" role="note" aria-label="适用版本与生命周期提示">
+<aside data-pagefind-ignore class="article-eol-notice" role="note" aria-label="适用版本与生命周期提示">
   <span class="article-eol-badge">版本提示</span>
   <p class="article-eol-copy">本文涉及 <strong><%= names %></strong> 环境（<%= leadHit.tip %>），实操前建议核对当前系统版本。</p>
   <a class="article-eol-link" href="<%- url_for('tools/lifecycle/') %>?view=eol">查看 EOL 速查 →</a>

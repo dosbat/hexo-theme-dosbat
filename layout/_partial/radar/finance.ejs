@@ -15,8 +15,8 @@
         <option value="inc">含税金额 → 拆不含税价与税额</option>
         <option value="exc">不含税金额 → 算税额与价税合计</option>
       </select>
-      <input type="number" name="amount" step="0.01" min="0" value="10000" placeholder="输入金额（元）" required>
-      <input type="number" name="rate" step="0.1" min="0" max="100" value="6" placeholder="增值税率 %" style="max-width:120px" required>
+      <input inputmode="decimal" type="number" name="amount" step="0.01" min="0" value="10000" placeholder="输入金额（元）" required>
+      <input inputmode="decimal" type="number" name="rate" step="0.1" min="0" max="100" value="6" placeholder="增值税率 %" style="max-width:120px" required>
       <select name="urban" aria-label="城建税率">
         <option value="7">市区城建 7%</option>
         <option value="5">县城/镇 5%</option>
@@ -46,7 +46,7 @@
         <option value="gross">税前劳务费 → 算预扣个税与实得</option>
         <option value="net">税后实得金额 → 反推税前合同金额</option>
       </select>
-      <input type="number" name="amount" step="0.01" min="0" value="10000" placeholder="输入金额（元）" required>
+      <input inputmode="decimal" type="number" name="amount" step="0.01" min="0" value="10000" placeholder="输入金额（元）" required>
       <button type="submit" class="radar-action is-primary">计算劳务报酬个税</button>
     </form>
     <div class="radar-preset-bar" role="group" aria-label="常见劳务报酬金额预设">
@@ -62,7 +62,7 @@
 
   <section data-view-pane="rmb" aria-label="人民币大写转换器" hidden>
     <form class="wb-form" data-fin-form="rmb">
-      <input type="text" name="amount" value="12345.67" placeholder="输入阿拉伯数字金额，如 12345.67 或 100,050.00" autocomplete="off" spellcheck="false" required>
+      <input inputmode="decimal" type="text" name="amount" value="12345.67" placeholder="输入阿拉伯数字金额，如 12345.67 或 100,050.00" autocomplete="off" spellcheck="false" required>
       <button type="submit" class="radar-action is-primary">转换大写</button>
     </form>
     <div class="radar-preset-bar" role="group" aria-label="常用金额示例">
@@ -78,9 +78,9 @@
 
   <section data-view-pane="salary" aria-label="工资个税与五险一金累计预扣计算器" hidden>
     <form class="wb-form" data-fin-form="salary">
-      <input type="number" name="gross" step="100" min="0" value="20000" placeholder="税前月薪（元）" required>
-      <input type="number" name="social" step="10" min="0" value="3500" placeholder="月五险一金个人合计（元）" style="max-width:210px" required>
-      <input type="number" name="deduction" step="100" min="0" value="1500" placeholder="月专项附加扣除（元）" style="max-width:190px" required>
+      <input inputmode="numeric" type="number" name="gross" step="100" min="0" value="20000" placeholder="税前月薪（元）" required>
+      <input inputmode="numeric" type="number" name="social" step="10" min="0" value="3500" placeholder="月五险一金个人合计（元）" style="max-width:210px" required>
+      <input inputmode="numeric" type="number" name="deduction" step="100" min="0" value="1500" placeholder="月专项附加扣除（元）" style="max-width:190px" required>
       <button type="submit" class="radar-action is-primary">测算全年 12 月个税</button>
     </form>
     <div class="radar-preset-bar" role="group" aria-label="常见月薪档位预设">
@@ -95,8 +95,8 @@
 
   <section data-view-pane="bonus" aria-label="年终奖个税与单独/合并计税比优" hidden>
     <form class="wb-form" data-fin-form="bonus">
-      <input type="number" name="bonus" step="100" min="0" value="50000" placeholder="税前年终奖（元）" required>
-      <input type="number" name="annualBase" step="1000" min="0" value="120000" placeholder="不含奖金年应纳税所得额（元）" style="max-width:260px" required>
+      <input inputmode="numeric" type="number" name="bonus" step="100" min="0" value="50000" placeholder="税前年终奖（元）" required>
+      <input inputmode="numeric" type="number" name="annualBase" step="1000" min="0" value="120000" placeholder="不含奖金年应纳税所得额（元）" style="max-width:260px" required>
       <button type="submit" class="radar-action is-primary">对比单独 vs 合并计税</button>
     </form>
     <div class="radar-preset-bar" role="group" aria-label="年终奖临界点示例">
@@ -111,9 +111,9 @@
 
   <section data-view-pane="loan" aria-label="房贷与商业贷款月供对比计算器" hidden>
     <form class="wb-form" data-fin-form="loan">
-      <input type="number" name="principal" step="1" min="1" max="50000" value="100" placeholder="贷款总额（万元）" style="max-width:170px" required>
-      <input type="number" name="years" step="1" min="1" max="40" value="30" placeholder="贷款年限（年）" style="max-width:150px" required>
-      <input type="number" name="rate" step="0.05" min="0" max="30" value="3.1" placeholder="年利率 %" style="max-width:130px" required>
+      <input inputmode="numeric" type="number" name="principal" step="1" min="1" max="50000" value="100" placeholder="贷款总额（万元）" style="max-width:170px" required>
+      <input inputmode="numeric" type="number" name="years" step="1" min="1" max="40" value="30" placeholder="贷款年限（年）" style="max-width:150px" required>
+      <input inputmode="decimal" type="number" name="rate" step="0.05" min="0" max="30" value="3.1" placeholder="年利率 %" style="max-width:130px" required>
       <button type="submit" class="radar-action is-primary">对比等额本息与等额本金</button>
     </form>
     <div class="radar-preset-bar" role="group" aria-label="常见房贷利率预设">
@@ -128,10 +128,10 @@
 
   <section data-view-pane="compound" aria-label="复利定投收益测算" hidden>
     <form class="wb-form" data-fin-form="compound">
-      <input type="number" name="initial" step="1000" min="0" value="50000" placeholder="初始本金（元）" style="max-width:170px" required>
-      <input type="number" name="monthly" step="100" min="0" value="2000" placeholder="每月定投（元）" style="max-width:170px" required>
-      <input type="number" name="rate" step="0.1" min="0" max="100" value="6" placeholder="预期年化收益率 %" style="max-width:160px" required>
-      <input type="number" name="years" step="1" min="1" max="50" value="10" placeholder="投资年限（年）" style="max-width:140px" required>
+      <input inputmode="numeric" type="number" name="initial" step="1000" min="0" value="50000" placeholder="初始本金（元）" style="max-width:170px" required>
+      <input inputmode="numeric" type="number" name="monthly" step="100" min="0" value="2000" placeholder="每月定投（元）" style="max-width:170px" required>
+      <input inputmode="decimal" type="number" name="rate" step="0.1" min="0" max="100" value="6" placeholder="预期年化收益率 %" style="max-width:160px" required>
+      <input inputmode="numeric" type="number" name="years" step="1" min="1" max="50" value="10" placeholder="投资年限（年）" style="max-width:140px" required>
       <button type="submit" class="radar-action is-primary">测算复利增长</button>
     </form>
     <div class="radar-preset-bar" role="group" aria-label="常见年化收益率预设">

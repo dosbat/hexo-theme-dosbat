@@ -5,7 +5,7 @@ recent_posts: 9
 featured_docs: 5
 tag_cloud_limit: 10
 since: ''
-motd_notice: '*** System restart required ***'
+motd_notice: ''
 domains:
   - name: 开发
     icon: code
@@ -22,9 +22,9 @@ domains:
 nav:
   - name: 首页
     path: /
-  - name: 手册
+  - name: 技术手册
     path: manuals/
-  - name: 收藏
+  - name: 网址导航
     path: favorites/
   - name: 归档
     path: archives/

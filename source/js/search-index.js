@@ -90,5 +90,34 @@
     return (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
   }
 
-  return { create, valid, excerpt, highlightParts, deduplicate, canonicalUrl };
+  function rank(items, terms) {
+    const phrase = terms.join(' ');
+    function score(item) {
+      const title = item.title.toLowerCase();
+      const tool = item.type === '工具';
+      const keywords = (item.keywords || '').toLowerCase().split(/\s+/);
+      if (title === phrase) return tool ? 100 : 95;
+      if (tool && item.url.includes('?view=') && keywords.includes(phrase)) return 90;
+      if (terms.every(t => title.includes(t))) return tool ? 85 : 80;
+      if (tool && keywords.includes(phrase)) return 65;
+      if (title.startsWith(terms[0])) return 55;
+      return tool ? 15 : 0;
+    }
+    return items.map(item => ({item, score:score(item)}))
+      .sort((a,b) => b.score - a.score).map(row => row.item);
+  }
+  function matchTools(tools, terms) {
+    const seen = new Set();
+    return rank(tools.filter(item => {
+      const text = [item.title, item.keywords, item.desc].join(' ').toLowerCase();
+      return terms.every(term => /^[a-z0-9]{1,3}$/.test(term)
+        ? text.split(/[^a-z0-9]+/).includes(term) : text.includes(term));
+    }), terms).filter(item => {
+      if (seen.has(item.url)) return false;
+      seen.add(item.url);
+      return true;
+    });
+  }
+
+  return { rank, matchTools, create, valid, excerpt, highlightParts, deduplicate, canonicalUrl };
 });

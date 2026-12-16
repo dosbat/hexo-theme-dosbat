@@ -34,7 +34,9 @@ for (const item of manualCatalog) {
     if (matchedManuals.length >= 2) break;
   }
 }
-if (!matchedManuals.length) {
+const electrical = /弱电|电气|低压柜|4-20mA|监控存储|综自与远动/i.test(ctxText);
+if (electrical) matchedManuals.length=0;
+if (!matchedManuals.length && !electrical) {
   matchedManuals.push(
     /网络|交换|路由|防火墙|dns|vpn|bgp|vlan/i.test(ctxText)
       ? manualCatalog.find(item => item.key === 'huawei')
@@ -42,40 +44,26 @@ if (!matchedManuals.length) {
   );
 }
 
-let matchedTool = {
-  title: '运维计算器',
-  desc: 'Cron 表达式、CIDR 子网划分、RAID 容量与 Chmod 权限计算',
-  path: 'tools/calc/',
-  icon: 'calculator',
-  tone: 'green'
-};
-if (/弱电|电气|电工|配电|线径|空开|ups|机房|功率|电压|电流|桥架|光纤|poe/i.test(ctxText)) {
-  matchedTool = { title: '电气与电工工具', desc: '线径载流量、电压降、空开选型、UPS 续航与光伏发电评估', path: 'tools/electric/', icon: 'zap', tone: 'amber' };
-} else if (/dns|whois|ssl|tls|域名|ping|cdn|bgp|asn|ip|网络|防火墙|路由|交换|反查/i.test(ctxText)) {
-  matchedTool = { title: '站长网络探测', desc: 'Whois、IP 归属、DNS 全球解析、SSL 证书与 BGP/ASN 探测', path: 'tools/net/', icon: 'radar', tone: 'purple' };
-} else if (/端口|port|未授权|安全基线|弱密码|ssh|telnet|redis|mysql|扫描/i.test(ctxText)) {
-  matchedTool = { title: '端口速查工具', desc: '常见 TCP/UDP 服务端口、协议说明与高危敏感端口检索', path: 'tools/ports/', icon: 'shield', tone: 'rose' };
-} else if (/镜像|yum|apt|docker|pip|npm|源|repo/i.test(ctxText)) {
-  matchedTool = { title: '镜像连通性探测', desc: '主流国内开源镜像源 HTTP 延迟实测与一键换源配置', path: 'tools/mirrors/', icon: 'gauge', tone: 'blue' };
-} else if (/centos|ubuntu|debian|grafana|升级|版本|eol/i.test(ctxText)) {
-  matchedTool = { title: '版本与生命周期 EOL', desc: 'OS / K8s / 数据库主流版本生命周期与停止维护时间速查', path: 'tools/lifecycle/', icon: 'calendar', tone: 'green' };
-} else if (/json|base64|正则|编码|jwt|密码|加密|diff|时间/i.test(ctxText)) {
-  matchedTool = { title: '编码与开发工具', desc: '编解码、随机强密码生成、文本 Diff 与实用开发助手', path: 'tools/dev/', icon: 'code', tone: 'amber' };
-}
-
+const {tools} = ds_article_tools(page);
 const ctxCards = [
   ...matchedManuals.map(item => ({ ...item, kind: '延伸手册' })),
-  { ...matchedTool, kind: '在线工具' }
+  ...tools.map(tool=>({...tool,kind:'配套工具',tone:'green'}))
 ];
-%>
-<section class="article-context-box" aria-label="延伸手册与在线工具">
+if(ctxCards.length){
+if(typeof compact!=='undefined' && compact){ %>
+<div class="guide-resources" data-pagefind-ignore>
+  <h3><%= tools.length ? '相关手册与工具' : '相关手册' %></h3>
+  <% for(const card of ctxCards){ %><a href="<%= url_for(card.path) %>"><%= card.title %><%- ds_icon('chevron') %></a><% } %>
+</div>
+<% }else{ %>
+<section data-pagefind-ignore class="article-context-box" aria-label="延伸手册与在线工具">
   <div class="article-context-head">
-    <strong><%- ds_icon('compass') %>延伸查阅 · 配套手册与工具</strong>
-    <a href="<%- url_for('tools/all/') %>">全部工具箱 →</a>
+    <strong><%- ds_icon('compass') %><%= tools.length ? '延伸查阅 · 配套手册与工具' : '延伸查阅 · 相关手册' %></strong>
+    <% if(tools.length){ %><a href="<%- url_for('tools/') %>">全部工具箱 →</a><% } %>
   </div>
   <div class="article-context-grid">
     <% ctxCards.forEach(card => { %>
-    <a class="article-context-card" href="<%- url_for(card.path) %>">
+    <a class="article-context-card"<% if(card.id){ %> data-related-tool="<%= card.id %>"<% } %> href="<%- url_for(card.path) %>">
       <span class="article-context-icon" data-tool-tone="<%= card.tone %>"><%- ds_icon(card.icon) %></span>
       <span class="article-context-body">
         <span class="article-context-kind"><%= card.kind %></span>
@@ -86,3 +74,6 @@ const ctxCards = [
     <% }); %>
   </div>
 </section>
+
+<% } %>
+<% } %>

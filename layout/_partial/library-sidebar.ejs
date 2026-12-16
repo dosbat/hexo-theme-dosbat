@@ -1,5 +1,5 @@
 <% const isArchive=typeof archive!=='undefined'&&archive;
-   const recent=docs?ds_docs():isArchive?ds_recent():ds_posts(); %>
+   const recent=docs?ds_docs():ds_recent(); %>
 <aside class="library-sidebar" aria-label="索引辅助导航">
   <section class="library-panel glass js-only">
     <h2><%- ds_icon('search') %><%= isArchive?'全站搜索':'快速查找' %></h2>

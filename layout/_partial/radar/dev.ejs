@@ -52,7 +52,7 @@
         <button type="button" class="radar-action" id="dev-fmt-copy">复制输出</button>
       </div>
       <div class="wb-split">
-        <label>输入代码<textarea id="dev-fmt-in" rows="9" placeholder="粘贴 JSON / CSS / HTML / JS">{"site":"dosbat.com","modules":10,"tools":24,"local":true}</textarea></label>
+        <label>输入代码<textarea id="dev-fmt-in" rows="9" placeholder="粘贴 JSON / CSS / HTML / JS">{"site":"dosbat.com","tools":<%= ds_tool_count() %>,"local":true}</textarea></label>
         <label>处理结果<textarea id="dev-fmt-out" rows="9" placeholder="格式化或压缩结果"></textarea></label>
       </div>
       <p class="radar-note" id="dev-fmt-status">支持 JSON 语法校验、CSS/HTML/JS 快速美化与压缩。</p>
@@ -123,7 +123,7 @@
       <div class="wb-box">
         <div class="wb-form">
           <label>密码长度 <strong id="dev-pwd-len-val">16</strong><input type="range" id="dev-pwd-len" min="8" max="64" value="16"></label>
-          <label>生成数量<input type="number" id="dev-pwd-count" min="1" max="20" value="5"></label>
+          <label>生成数量<input inputmode="numeric" type="number" id="dev-pwd-count" min="1" max="20" value="5"></label>
         </div>
         <div class="wb-checks">
           <label><input type="checkbox" id="dev-pwd-upper" checked> 大写字母 (A-Z)</label>
@@ -196,7 +196,7 @@
     <div class="wb-dev-card">
       <div class="wb-box">
         <div class="wb-form">
-          <input type="number" id="dev-fx-amount" value="100" step="any" min="0" aria-label="金额">
+          <input inputmode="decimal" type="number" id="dev-fx-amount" value="100" step="any" min="0" aria-label="金额">
           <select id="dev-fx-from" aria-label="源币种">
             <option value="USD" selected>USD 美元</option>
             <option value="CNY">CNY 人民币</option>
@@ -295,7 +295,7 @@
         <div class="wb-box">
           <h3>免费短链接（is.gd API）</h3>
           <form class="wb-form" id="dev-short-form">
-            <input type="url" id="dev-short-in" placeholder="输入需要缩短的完整 URL" value="https://dosbat.com/tools/all/" required>
+            <input type="url" id="dev-short-in" placeholder="输入需要缩短的完整 URL" value="https://dosbat.com/tools/" required>
             <button type="submit" class="radar-action is-primary">生成短链</button>
           </form>
           <div id="dev-short-out"></div>

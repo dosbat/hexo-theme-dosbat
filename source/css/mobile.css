@@ -1,0 +1,53 @@
+/* Loaded only on screens up to 760px wide. */
+.home-first-screen .motd[data-collapsed] { height:auto; min-height:0; }
+.motd[data-collapsed] .term-head,.motd[data-collapsed] .term-body { display:none; }
+.motd .terminal-toggle:not([hidden]) {
+  display:flex; align-items:center; gap:9px; width:100%; min-height:48px; padding:0 16px;
+  color:#eef5ff; background:transparent; border:0; font-size:14px; font-weight:600;
+}
+.terminal-toggle b { color:#76e1bd; font:700 16px monospace; }
+.terminal-toggle span { margin-left:auto; color:#b6c3d4; font-size:13px; }
+.terminal-toggle[aria-expanded=true] svg { transform:rotate(180deg); }
+
+body .floating {
+  right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); padding:2px;
+  flex-direction:row; width:auto; height:auto;
+}
+#rail-search,#rail-theme,#bottom-button,.floating .tip:before,
+.floating:not(.is-visible) #top-button,.floating:not(.is-visible):has(#toc-button[hidden]),
+body:has(input:focus,textarea:focus) .floating { display:none; }
+.floating #toc-button,.floating #top-button { min-width:44px; min-height:44px; }
+.floating #toc-button { width:auto; gap:5px; padding-inline:10px; }
+.floating .rail-button svg.i { width:18px; height:18px; }
+.floating .reading-ring { width:36px; height:36px; }
+#mobile-progress { color:var(--accent); font-size:12px; font-variant-numeric:tabular-nums; font-weight:600; }
+
+html:has(.mobile-toc-sheet[open]) { overflow:hidden; }
+dialog.mobile-toc-sheet {
+  position:fixed; inset:auto 0 0; width:100%; max-width:620px; max-height:85dvh;
+  margin:0 auto; padding:0 0 env(safe-area-inset-bottom); border:0;
+  border-radius:20px 20px 0 0; background:var(--surface); color:var(--ink);
+}
+.mobile-toc-sheet::backdrop { background:rgba(10,18,32,.46); }
+.mobile-toc-sheet #toc-popover {
+  position:static; display:flex; flex-direction:column; width:100%; max-width:none;
+  max-height:72vh; max-height:72dvh; background:transparent; box-shadow:none; border:none;
+  border-radius:0; transform:none;
+}
+.mobile-toc-sheet .toc-popover-head { flex:none; padding:6px 12px 6px 20px; }
+#toc-close { width:44px; height:44px; }
+#toc-links { overflow:auto; overscroll-behavior:contain; padding:8px 12px 16px; max-height:none; }
+#toc-links a { display:flex; align-items:center; min-height:44px; font-size:15px; white-space:normal; line-height:1.5; }
+#toc-links a.active { background:var(--soft); color:var(--accent); font-weight:600; }
+
+.mobile-table { max-width:100%; margin:1.2em 0; }
+.mobile-table.wide:before { display:block; content:"左右滑动查看表格 ↔"; color:var(--muted); font-size:12px; margin-bottom:6px; }
+.mobile-table > div,.paper .prose .code-window figure.highlight { overflow-x:auto; overscroll-behavior-x:contain; }
+.paper .prose .mobile-table table { display:table; width:100%; margin:0; }
+.prose .mobile-table th,.prose .mobile-table td { min-width:7em; overflow-wrap:anywhere; }
+.paper .prose .code-window-head { flex-wrap:wrap; height:auto; }
+.paper .prose .code-window .code-copy,.paper .prose .code-window .code-control,
+.paper #share-link,.paper #guide-actions button,body .tool-input-actions button,body .radar-action {
+  min-height:44px; min-width:44px;
+}
+body .radar input,body .radar textarea,body .radar select { font-size:16px; }

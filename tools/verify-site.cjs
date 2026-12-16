@@ -9,13 +9,37 @@ const postsDir=path.resolve(__dirname,'../site/source/_posts');
 const expectedArticles=fs.readdirSync(postsDir).filter(name=>name.endsWith('.md')).length;
 assert(expectedArticles>=120,'Author site has at least 120 articles');
 const items=JSON.parse(read('search.json'));assert.equal(items.filter(item=>item.type==='文章').length,expectedArticles);
+for (const item of items.filter(entry=>entry.type==='文章')) {
+  const route=decodeURIComponent(item.url).slice(1);
+  const html=read(route.endsWith('/') ? route+'index.html' : route);
+  const guide=html.match(/<section class="guide-summary"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert(guide && /<p>[^<]+<\/p>/.test(guide),'Missing article guide: '+route);
+  assert(html.includes('id="guide-actions"') && html.includes('reading-guide.js') && html.includes('<aside class="related'),'Missing reading controls: '+route);
+  const tools=[...html.matchAll(/data-related-tool="([^"]+)" href="([^"]+)"/g)];
+  assert(tools.length<=2 && new Set(tools.map(t=>t[1])).size===tools.length,'Invalid tool list: '+route);
+  const primary=guide.match(/class="guide-tool" data-pagefind-ignore href="([^"]+)"/);
+  if(primary) assert.equal(primary[1],tools[0]?.[2],route);
+  for(const [,id,href] of tools){
+    const url=new URL(href,'https://dosbat.com');
+    const view=url.searchParams.get('view');
+    const target=read(url.pathname.slice(1)+'index.html');
+    assert(!view || target.includes('data-view="'+view+'"'), 'Invalid article tool '+id+' on '+route);
+  }
+  const targets=[...guide.matchAll(/href="#([^"]+)"/g)].map(match=>match[1]);
+  assert(targets.length && targets.every(id=>html.includes('id="'+id+'"')),'Invalid guide links: '+route);
+}
 const categories=['编程开发','网络技术','系统运维','弱电工程','其他分类'];
 const articles=items.filter(item=>item.type==='文章');
 assert(articles.every(article=>categories.includes(article.category)),'Each article belongs to one of the five categories');
 const home=read('index.html');
 const desktopNav=home.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || '';
-for (const label of ['首页','分类','手册','工具','收藏','归档','关于']) {
+for (const label of ['首页','技术文章','技术手册','在线工具','网址导航','关于']) {
  assert(desktopNav.includes(label),'Primary nav contains '+label);
+}
+for (const menu of [desktopNav,home.split('id="mobile-menu"')[1].split('</header>')[0]]) {
+ const articlesMenu=menu.split('技术文章')[1].split('</details>')[0];
+ assert(articlesMenu.includes('href="/articles/"') && articlesMenu.includes('href="/archives/"'));
+ assert.equal(menu.split('href="/archives/"').length,2);
 }
 const categoryLinks=html=>[...html.matchAll(/class="nav-link" href="([^"]+)"[^>]*>\s*<svg[\s\S]*?<\/svg>([^<]+)<span[^>]*>(\d+)<\/span>/g)];
 const desktopMenu=categoryLinks(home.split('id="category-options"')[1].split('</details>')[0]);
@@ -31,13 +55,13 @@ for (const menu of [desktopTools,mobileTools]) {
  const links=[...menu.matchAll(/<a class="nav-link tool-mega-item" href="([^"]+)"/g)].map(match=>match[1]);
  assert.equal(links.length,28,'Tools Mega Menu exposes 28 items across 4 columns');
  const baseRoutes=new Set(links.map(href=>href.split('?')[0]));
- for (const expectedRoute of ['/tools/','/tools/calc/','/tools/probe/','/tools/dev/','/tools/electric/','/tools/finance/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/net/','/tools/lifecycle/','/tools/util/']) {
+ for (const expectedRoute of ['/tools/brief/','/tools/calc/','/tools/probe/','/tools/dev/','/tools/electric/','/tools/finance/','/tools/ai/','/tools/deals/','/tools/ports/','/tools/net/','/tools/lifecycle/','/tools/util/']) {
   assert(baseRoutes.has(expectedRoute),'Tools Mega Menu covers '+expectedRoute);
  }
  assert(!menu.includes('target="_blank"'));
 }
 const radarPages = {
- 'tools/index.html':['briefing'],
+ 'tools/brief/index.html':['briefing'],
  'tools/calc/index.html':['cron','raid','cidr','chmod','transfer'],
  'tools/ports/index.html':['ports'],
  'tools/net/index.html':['mirrors'],
@@ -57,14 +81,29 @@ for (const [file,expected] of Object.entries(radarPages)) {
  assert.deepEqual(views,expected,file);
  assert(page.includes('class="article-heading library-heading"'));
  assert.equal(page.includes('id="radar-refresh"'),!['tools/calc/index.html','tools/probe/index.html','tools/dev/index.html','tools/electric/index.html','tools/finance/index.html','tools/util/index.html'].includes(file));
- assert.equal(page.includes('id="radar-status"'),file==='tools/index.html');
+ assert.equal(page.includes('id="radar-status"'),file==='tools/brief/index.html');
  assert.equal(page.includes('id="radar-currency-controls"'),file==='tools/ai/index.html'||file==='tools/deals/index.html');
 }
-assert(home.includes('class="hero-briefing" href="/tools/">') && home.includes('今日简报'));
+assert(home.includes('class="hero-briefing" href="/tools/brief/">') && home.includes('今日简报'));
 assert(read('tools/mirrors/index.html').includes('data-tools-target="/tools/net/"'));
 assert(read('tools/net/index.html').includes('<h1 id="radar-section-title">镜像连通性</h1>'));
-assert(read('tools/all/index.html').includes('id="tool-overview-query"'));
-assert.equal([...read('tools/all/index.html').matchAll(/<h2 class="tool-menu-heading"/g)].length,7);
+const overview=read('tools/index.html');
+assert(overview.includes('id="tool-overview-query"'));
+assert.equal((overview.match(/class="tb-group"/g)||[]).length,6);
+const entries=[...overview.matchAll(/data-key="([^"]+)"/g)].map(m=>m[1]);
+const expectedTools=Object.entries(radarPages).filter(([file])=>file.startsWith('tools/')).flatMap(([file,views])=>views.map(view=>file.split('/')[1]+':'+view));
+assert.deepEqual(entries.sort(),expectedTools.sort());
+const searchTools=JSON.parse(read('search-tools.json'));
+assert.equal(searchTools.length,entries.length);
+assert.equal(new Set(searchTools.map(tool=>tool.url)).size,entries.length);
+for (const tool of searchTools) {
+  const url=new URL(tool.url,'https://dosbat.com');
+  const file=url.pathname.slice(1)+'index.html';
+  const view=url.searchParams.get('view');
+  assert(radarPages[file] && (!view || radarPages[file].includes(view)),tool.url);
+  assert(overview.includes('href="'+tool.url+'"'),tool.url);
+}
+assert(read('tools/all/index.html').includes('data-tools-target="/tools/"'));
 const briefingSnapshot = JSON.parse(read('data/radar/briefing.json'));
 assert(briefingSnapshot.at && briefingSnapshot.feeds && briefingSnapshot.notices?.items);
 assert.equal(briefingSnapshot.gitee?.items.length,10);
@@ -72,7 +111,7 @@ assert(briefingSnapshot.gitee.items.every(item=>typeof item.stars==='string' && 
 assert(!Object.hasOwn(briefingSnapshot.feeds.briefing?.data || {},'solidot'));
 assert(read('favorites/index.html').includes('href="/favorites/software/"'));
 for (const [from,to] of [
- ['radar/','tools/'],['radar/ai/','tools/ai/'],['radar/ops/','tools/lifecycle/'],['radar/price/','tools/deals/'],
+ ['radar/','tools/brief/'],['radar/ai/','tools/ai/'],['radar/ops/','tools/lifecycle/'],['radar/price/','tools/deals/'],
  ['tools/ops/','tools/lifecycle/'],['tools/price/','tools/deals/']
 ]) {
  const legacy=read(from+'index.html');
@@ -210,7 +249,7 @@ for(const doc of kubernetesDocs){
  const route='manuals/kubernetes/'+doc.slug+'/';
  const html=read(route+'index.html');
  assert(kubernetesIndex.includes('href="/'+route+'"'));
- assert(html.includes('<h1>'+doc.title+'</h1>'));
+ assert(html.includes('<h1 data-pagefind-weight="8">'+doc.title+'</h1>'));
  assert(html.includes('href="/'+route+'" aria-current="page"'));
  assert(html.includes('class="toc manual-toc chapter-inline-toc"'));
  assert(html.includes('href="'+doc.source+'"'));
@@ -270,7 +309,7 @@ for (const syntax of ['$0','$#','$1','[[ ]]','pipefail','sh','[ ]','case']) {
  assert(shellStart.includes('<code>'+syntax+'</code>'),'Shell prose marks '+syntax+' as inline code');
 }
 assert(home.includes('data-pagefind-url="/pagefind/pagefind.js"'));
-for(const scope of ['Linux 手册','技术文档','博客'])assert(home.includes('name="search-scope" value="'+scope+'"'));
+for(const scope of ['工具','Linux 手册','技术文档','博客'])assert(home.includes('name="search-scope" value="'+scope+'"'));
 for(const route of ['manuals/linux/grep/index.html','manuals/technical/bash/index.html']){
  const html=read(route);
  assert(html.indexOf('class="manual-nav"')<html.indexOf('<article class="paper"')&&
@@ -283,7 +322,7 @@ const aboutGuide=about.match(/<aside class="related related-guide"[^>]*>[\s\S]*?
 assert(aboutGuide?.includes('浏览本站')&&about.includes('class="toc"'));
 assert(about.includes('工程经验，随时可查')&&about.includes('记录编程、网络、系统运维和弱电工程中的配置、排障与实践。'));
 assert.deepEqual([...aboutGuide.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),
- ['/archives/','/manuals/','/tools/all/','/favorites/']);
+ ['/archives/','/manuals/','/tools/','/favorites/']);
 assert(about.includes('href="/tools/ports/">端口速查')&&about.includes('href="/tools/net/">镜像连通性'));
 const archive=read('archives/index.html');
 assert(archive.includes('aria-label="年份索引"')&&archive.includes('href="#logs-2023"'));

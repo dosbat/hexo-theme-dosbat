@@ -88,7 +88,7 @@ async function main() {
       row.thin=row.routeBytes<1500;
     }
     const flags=rows.filter(row=>row.heavy || (row.thin&&!row.internal));
-    for (const row of flags) row.reviewOnly=row.thin && !row.heavy && new URL(row.url).pathname.endsWith('/tools/all/');
+    for (const row of flags) row.reviewOnly=row.thin && !row.heavy && new URL(row.url).pathname.endsWith('/tools/');
     fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({at:new Date().toISOString(),pages:rows,flags},null,2));
     console.log(rows.length+' snapshots, '+flags.length+' items for review.');
     for(const row of flags) console.log(row.file,row.thin?'thin':'',row.heavy?'heavy':'',row.reviewOnly?'directory':'');

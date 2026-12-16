@@ -2077,6 +2077,18 @@
     const requested = new URLSearchParams(location.search).get('view');
     const selected = viewButtons.some(button=>button.dataset.view===requested) ? requested : null;
     active=selected || firstView;
+    if (!['resources','toolbox'].includes(section)) {
+      if (typeof CustomEvent === 'function' && typeof root.dispatchEvent === 'function') {
+        root.dispatchEvent(new CustomEvent('dosbat:tool-view',{detail:active}));
+      }
+      try {
+        const key='dosbat-tools-recent-v1';
+        const saved=JSON.parse(localStorage.getItem(key)||'[]');
+        const id=section+':'+active;
+        const rest=Array.isArray(saved)?saved.filter(value=>value!==id):[];
+        localStorage.setItem(key,JSON.stringify([id,...rest].slice(0,6)));
+      } catch { /* Local history is optional. */ }
+    }
     viewButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===active)));
     panes.forEach(pane=>{pane.hidden=pane.dataset.viewPane!==active;});
     if (viewToolbar) viewToolbar.hidden=viewToolbar.dataset.viewToolbar!==active;

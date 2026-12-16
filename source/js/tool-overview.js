@@ -1,82 +1,131 @@
 (() => {
   'use strict';
-  const STORAGE_KEY = 'dosbat-tools-favorites-v1';
-  const DEFAULT_FAVS = ['mod:brief', 'mod:calc', 'mod:ports', 'probe:ssl', 'probe:ping', 'dev:password'];
-  const input = document.querySelector('#tool-overview-query');
-  const result = document.querySelector('#tool-overview-result');
-  const favSection = document.querySelector('#tool-fav-section');
-  const favGrid = document.querySelector('#tool-fav-grid');
-  const favCount = document.querySelector('#tool-fav-count');
-  const groups = [...document.querySelectorAll('.tool-overview .tool-menu-group')];
-  const cardWraps = [...document.querySelectorAll('.tool-overview [data-tool-card]')];
-
-  function loadFavs() {
+  const root = document.querySelector('.toolbox');
+  if (!root) return;
+  const $ = selector => root.querySelector(selector);
+  const cards = [...root.querySelectorAll('[data-tool-card]')];
+  const byId = new Map(cards.map(card => [card.dataset.toolId, card]));
+  const byView = new Map(cards.map(card => [card.dataset.key, card]));
+  const query = $('#tool-overview-query');
+  const tabs = [...root.querySelectorAll('[data-group]')];
+  const manage = $('#tb-manage');
+  const forget = $('#tb-forget');
+  const favKey = 'dosbat-tools-favorites-v1';
+  const recentKey = 'dosbat-tools-recent-v1';
+  const aliases = {calc:'calc:cron',probe:'probe:whois',dev:'dev:encode',electric:'elec:power',finance:'fin:vat',util:'util:cve',lifecycle:'lifecycle:systems',ai:'ai:rank',deals:'deals:prices'};
+  const recommended = ['calc:cidr','mod:ports','dev:minify','dev:timestamp','calc:cron','mod:brief'];
+  const favorites = new Set();
+  let editing = false;
+  let group = tabs.find(tab=>tab.dataset.group===new URLSearchParams(location.search).get('category'))?.dataset.group || '';
+  function read(key) {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (Array.isArray(saved)) return new Set(saved.filter(id => typeof id === 'string'));
+      const list = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(list)) return list.filter(id => typeof id==='string');
     } catch {}
-    return new Set(DEFAULT_FAVS);
+    return [];
   }
-  const favs = loadFavs();
-  function saveFavs() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...favs])); } catch {}
+  function persist(key, list) {
+    try { localStorage.setItem(key,JSON.stringify(list)); }
+    catch { $('#tool-overview-result').textContent='浏览器未允许存储，变更仅在本页有效。'; }
   }
-
-  function syncStars() {
-    for (const btn of document.querySelectorAll('[data-tool-star]')) {
-      const active = favs.has(btn.dataset.toolStar);
-      btn.setAttribute('aria-pressed', String(active));
-      btn.classList.toggle('is-active', active);
+  function renderLinks(target, list, empty, removable=false) {
+    target.replaceChildren();
+    for (const card of list.filter(Boolean)) {
+      const item = document.createElement(removable ? 'button' : 'a');
+      const title = card.querySelector('strong').textContent;
+      item.textContent = title;
+      if (removable) {
+        item.className='tb-remove';
+        item.dataset.toolStar=card.dataset.toolId;
+        item.setAttribute('aria-label','取消收藏'+title);
+        item.append(' ×');
+      } else item.href=card.querySelector('a').href;
+      target.append(item);
+    }
+    if (!target.childElementCount) target.textContent=empty;
+  }
+  function drawStars() {
+    const personal = favorites.size || editing;
+    $('#tb-fav-label').textContent = personal ? '我的收藏' : '常用推荐';
+    manage.textContent = editing ? '完成' : favorites.size ? '管理收藏' : '添加收藏';
+    manage.setAttribute('aria-pressed',String(editing));
+    const ids=personal ? [...favorites] : recommended;
+    renderLinks($('#tool-fav-grid'),ids.map(id=>byId.get(id)),'点击下方工具右上角的星标添加收藏',editing);
+    for (const card of cards) {
+      const button=card.querySelector('[data-tool-star]');
+      const active=favorites.has(card.dataset.toolId);
+      button.setAttribute('aria-pressed',String(active));
+      button.setAttribute('aria-label',(active?'取消收藏':'收藏')+card.querySelector('strong').textContent);
     }
   }
-
-  function renderFavorites() {
-    if (!favGrid || !favSection) return;
-    const byId = new Map(cardWraps.map(node => [node.dataset.toolId, node]));
-    const items = [...favs].map(id => byId.get(id)).filter(Boolean);
-    if (favCount) favCount.textContent = '(' + items.length + ')';
-    favGrid.replaceChildren();
-    for (const source of items) {
-      const clone = source.cloneNode(true);
-      clone.removeAttribute('data-tool-card');
-      clone.hidden = false;
-      favGrid.append(clone);
+  function refresh() {
+    favorites.clear();
+    for (const saved of read(favKey)) {
+      const id = saved.startsWith('mod:') && aliases[saved.slice(4)] || saved;
+      if (byId.has(id)) favorites.add(id);
     }
-    favSection.hidden = items.length === 0 || Boolean(input?.value.trim());
-    syncStars();
+    drawStars();
+    const recent=read(recentKey).map(id=>byView.get(id)).filter(Boolean);
+    renderLinks($('#tb-recent-grid'),recent,'打开工具后，这里会显示最近使用的 6 项。');
+    forget.hidden=!recent.length;
   }
-
-  document.addEventListener('click', event => {
-    const btn = event.target.closest('[data-tool-star]');
-    if (!btn) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const id = btn.dataset.toolStar;
-    if (favs.has(id)) favs.delete(id);
-    else favs.add(id);
-    saveFavs();
-    renderFavorites();
-  });
-
-  if (input) {
-    input.addEventListener('input', () => {
-      const query = input.value.trim().toLowerCase();
-      const words = query ? query.split(/\s+/) : [];
-      let count = 0;
-      for (const group of groups) {
-        const cards = [...group.querySelectorAll('[data-tool-card]')];
-        for (const card of cards) {
-          const terms = (card.textContent + ' ' + (card.dataset.toolTerms || '')).toLowerCase();
-          const match = !words.length || words.every(word => terms.includes(word));
-          card.hidden = !match;
-          if (match) count++;
-        }
-        group.hidden = cards.every(card => card.hidden);
+  function filter() {
+    const words=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let count=0;
+    for(const section of root.querySelectorAll('[data-section]')) {
+      let hits=0;
+      for(const card of section.querySelectorAll('[data-tool-card]')) {
+        const text=(card.textContent+' '+card.dataset.toolTerms).toLowerCase();
+        const show=(!group || group===section.dataset.section) && words.every(word=>
+          /^[a-z0-9]{1,3}$/.test(word) ? text.split(/[^a-z0-9]+/).includes(word) : text.includes(word));
+        card.hidden=!show;
+        if(show) hits++;
       }
-      if (favSection) favSection.hidden = Boolean(query) || favs.size === 0;
-      if (result) result.textContent = query ? (count ? '找到 ' + count + ' 项工具' : '暂无匹配工具') : '';
-    });
+      section.hidden=!hits;
+      section.querySelector('h2 small').textContent=hits;
+      count+=hits;
+    }
+    for(const tab of tabs) tab.setAttribute('aria-pressed',String(tab.dataset.group===group));
+    $('.tb-shelf').hidden=!!words.length;
+    $('#tool-overview-result').textContent=words.length ? count ? '找到 '+count+' 款工具' : '没有匹配的工具，试试其他关键词或分类。' : '';
+    $('#tb-reset').hidden=!words.length;
   }
-
-  renderFavorites();
+  root.addEventListener('click',event=>{
+    const star=event.target.closest('[data-tool-star]');
+    if(!star) return;
+    const id=star.dataset.toolStar;
+    if(favorites.has(id)) favorites.delete(id);
+    else favorites.add(id);
+    persist(favKey,[...favorites]);
+    drawStars();
+  });
+  manage.onclick=()=>{editing=!editing;drawStars();};
+  forget.onclick=()=>{
+    persist(recentKey,[]);
+    window.dispatchEvent(new Event('dosbat:forget-tools'));
+    refresh();
+  };
+  window.addEventListener('dosbat:recent-changed',refresh);
+  function chooseGroup(value) {
+    group=value;
+    const url=new URL(location.href);
+    if(group) url.searchParams.set('category',group);
+    else url.searchParams.delete('category');
+    history.replaceState(null,'',url);
+    filter();
+  }
+  tabs.forEach(tab=>tab.onclick=()=>chooseGroup(tab.dataset.group));
+  query.oninput=filter;
+  query.onkeydown=event=>{
+    if(event.key==='Enter' && !event.isComposing) cards.find(card=>!card.hidden)?.querySelector('a').click();
+  };
+  $('#tb-reset').onclick=()=>{query.value='';chooseGroup('');query.focus();};
+  document.addEventListener('keydown',event=>{
+    if(event.altKey && event.key.toLowerCase()==='k'){event.preventDefault();query.focus();query.select();}
+  });
+  window.addEventListener('pageshow',()=>{refresh();filter();});
+  window.addEventListener('dosbat:saved',refresh);
+  window.addEventListener('storage',refresh);
+  refresh();
+  filter();
 })();

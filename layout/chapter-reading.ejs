@@ -6,18 +6,18 @@
 <div class="reading handbook-reading chapter-reading">
   <%- partial('_partial/chapter-nav') %>
   <article class="paper" data-pagefind-body data-pagefind-filter="section[data-search-section]" data-search-section="技术文档">
-    <h1><%= page.title %></h1>
+    <h1 data-pagefind-weight="8"><%= page.title %></h1>
     <p class="lead"><%= page.description %></p>
     <%- partial('_partial/manual-toc',{inline:true}) %>
     <div class="prose" data-prose><%- page.content %></div>
-    <div class="endnote">
+    <div data-pagefind-ignore class="endnote">
       来源：<a href="<%= page.source %>" target="_blank" rel="noopener noreferrer"><%= page.manual.sourceName %></a>
       <% if(page.manual.licensePath){ %> ·
       <a href="<%= url_for(page.manual.licensePath) %>">Apache-2.0</a><br>
       <%= page.manual.attribution %>
       <% } %>
     </div>
-    <nav class="post-links" aria-label="相邻章节">
+    <nav data-pagefind-ignore class="post-links" aria-label="相邻章节">
       <% if(page.previous){ %><a href="<%= page.previous.url %>">上一篇：<%= page.previous.title %></a><% } %>
       <% if(page.following){ %><a href="<%= page.following.url %>">下一篇：<%= page.following.title %></a><% } %>
     </nav>

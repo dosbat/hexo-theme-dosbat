@@ -3,6 +3,16 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const all = selector => [...document.querySelectorAll(selector)];
+  const examples = $('.hero-examples[data-examples]');
+  if (examples) {
+    const pool = JSON.parse(examples.dataset.examples);
+    examples.querySelectorAll('a').forEach(link => {
+      const index = Math.floor(Math.random() * pool.length);
+      const [[label, href]] = pool.splice(index, 1);
+      link.textContent = label;
+      link.href = href;
+    });
+  }
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const behavior = reduceMotion ? 'instant' : 'smooth';
   const search = $('#search-dialog');
@@ -50,8 +60,8 @@
     link.className = 'result';
     link.href = url.href;
     const summary = item.excerpt ?? (terms.length ? DosbatSearch.excerpt(item, terms) : item.desc);
-    const type = item.type === '博客' ? '文章' : item.type;
-    for (const [tag, text] of [['b', item.title], ['small', item.category ? type + ' · ' + item.category : type], ['p', summary]]) {
+    const type = item.type === '工具' ? '打开工具 →' : '';
+    for (const [tag, text] of [['b', item.title], ['small', item.category || type], ['p', summary]]) {
       if (!text) continue;
       const child = document.createElement(tag);
       for (const part of DosbatSearch.highlightParts(text, terms)) {
@@ -65,11 +75,17 @@
     }
     return link;
   }
-  async function findMatches(raw, terms, scope) {
+  async function findDocuments(raw, terms, scope) {
     if (pagefindUrl) {
       try {
         const engine = await (pagefind ??= import(pagefindUrl));
-        const response = await engine.search(raw, { filters: scope ? { section: scope } : {} });
+        const options = { filters: scope ? { section: scope } : {} };
+        let response = await engine.search(raw, options);
+        // Ignore punctuation and variable numeric IDs in pasted error messages.
+        if (!response.results.length && terms.length >= 3) {
+          const words = raw.match(/[\p{L}][\p{L}\p{N}_-]*/gu) || [];
+          if (words.length) response = await engine.search(words.join(' '), options);
+        }
         const seen = new Set();
         const items = [];
         const hits = await Promise.all(response.results.slice(0, resultLimit).map(hit => hit.data()));
@@ -95,8 +111,76 @@
       const words = [item.title, item.desc, item.category, item.type, ...(item.tags || []), item.content].join(' ').toLowerCase();
       return (!scope || section === scope) && terms.every(term => words.includes(term));
     }));
-    return { items: matches.slice(0, resultLimit), total: matches.length, fallback: Boolean(pagefindUrl) };
+    return { items: DosbatSearch.rank(matches, terms).slice(0, resultLimit), total: matches.length, fallback: Boolean(pagefindUrl) };
   }
+  let toolIndex;
+  async function findMatches(raw, terms, scope) {
+    if (scope && scope !== '工具') return findDocuments(raw, terms, scope);
+    const url = new URL(document.body.dataset.searchUrl, location.href);
+    const toolsUrl = new URL('search-tools.json', url);
+    toolsUrl.searchParams.set('v', document.body.dataset.searchVersion);
+    toolIndex ??= fetch(toolsUrl).then(response => {
+      if (!response.ok) throw new Error('Tool index unavailable');
+      return response.json();
+    }).catch(error => { toolIndex = undefined; throw error; });
+    const [catalog, docs] = await Promise.allSettled([
+      toolIndex, scope ? {items:[],total:0} : findDocuments(raw, terms, scope)
+    ]);
+    if (scope && catalog.status === 'rejected') throw catalog.reason;
+    const tools = DosbatSearch.matchTools(catalog.value || [], terms);
+    if (!tools.length && docs.status === 'rejected') throw docs.reason;
+    const documents = docs.value || {items:[],total:0};
+    return {
+      items: [...tools, ...documents.items],
+      total: tools.length + documents.total,
+      fallback: documents.fallback || docs.status === 'rejected'
+    };
+  }
+
+  const historyBox = $('#search-history');
+  const historyKey = 'dosbat-recent-search';
+  function recentQueries() {
+    try {
+      const saved = JSON.parse(storage?.getItem(historyKey) || '[]');
+      return saved.filter(word => typeof word === 'string').slice(0, 5);
+    } catch { return []; }
+  }
+  function renderHistory() {
+    const words = recentQueries();
+    historyBox.hidden = !words.length;
+    historyBox.replaceChildren();
+    if (!words.length) return;
+    const label = document.createElement('span');
+    label.textContent = '最近搜索';
+    const clear = document.createElement('button');
+    clear.textContent = '清除记录';
+    clear.className = 'history-clear';
+    clear.onclick = () => {
+      try { storage?.removeItem(historyKey); } catch { /* Storage is optional. */ }
+      historyBox.hidden = true;
+      query.focus();
+    };
+    historyBox.append(label, clear);
+    for (const word of words) {
+      const button = document.createElement('button');
+      button.className = 'chip';
+      button.textContent = word;
+      button.onclick = () => {
+        const allScope = $('input[name="search-scope"][value=""]');
+        if (allScope) allScope.checked = true;
+        openSearch(word);
+      };
+      historyBox.append(button);
+    }
+  }
+  results.addEventListener('click', event => {
+    const word = query.value.trim();
+    if (!event.target.closest('a') || !word || word.length > 64) return;
+    try {
+      const words = recentQueries().filter(w => w.toLowerCase() !== word.toLowerCase());
+      storage?.setItem(historyKey, JSON.stringify([word, ...words].slice(0,5)));
+    } catch { /* Storage is optional. */ }
+  });
   async function paint() {
     const request = ++searchRequest;
     const raw = query.value.trim();
@@ -104,26 +188,42 @@
     results.hidden = !raw;
     suggestions.hidden = Boolean(raw);
     clearQuery.hidden = !query.value;
+    historyBox.hidden = true;
     if (!raw) {
+      renderHistory();
       status.textContent = '';
       return;
     }
 
-    const terms = raw.toLowerCase().split(/\s+/);
+    const terms = raw.toLowerCase().split(/\s+/).slice(0,64);
     const scope = $('input[name="search-scope"]:checked')?.value || '';
     status.textContent = '正在搜索…';
     try {
       const { items, total, fallback } = await findMatches(raw, terms, scope);
       if (request !== searchRequest || !search.open) return;
       status.textContent = (total ? total + ' 条结果' : '没有匹配结果') + (fallback ? ' · 基础索引' : '');
-      for (const item of items) {
+      const groups = new Map();
+      const labels = { '工具':'在线工具', 'Linux 手册':'Linux 命令', '技术文档':'技术手册', '博客':'相关文章', '文章':'相关文章' };
+      for (const item of DosbatSearch.rank(items, terms).slice(0, resultLimit)) {
         const node = resultNode(item, terms);
-        if (node) results.append(node);
+        if (!node) continue;
+        const label = labels[item.type] || item.type;
+        if (!groups.has(label)) {
+          const heading = document.createElement('h3');
+          heading.textContent = label;
+          const group = document.createElement('section');
+          group.className = 'result-group';
+          group.append(heading);
+          results.append(group);
+          groups.set(label, group);
+        }
+        groups.get(label).append(node);
       }
+      results.scrollTop = 0;
       if (!total || total > resultLimit) {
         const hint = document.createElement('p');
         hint.className = !total ? 'empty grep-empty' : 'muted small';
-        hint.textContent = !total ? '试试更短的关键词，或切回「全部内容」。' : '仅展示前 ' + resultLimit + ' 条，可按范围缩小结果。';
+        hint.textContent = !total ? '试试更短的关键词，或切回「全部」。' : '仅展示前 ' + resultLimit + ' 条，可按范围缩小结果。';
         results.append(hint);
       }
     } catch {
@@ -370,17 +470,28 @@
     menu.hidden = !menu.hidden;
     $('#menu-toggle').setAttribute('aria-expanded', String(!menu.hidden));
   });
+  menu.addEventListener('click', event => {
+    if (!event.target.closest('a[href]')) return;
+    menu.hidden = true;
+    $('#menu-toggle').setAttribute('aria-expanded', 'false');
+  });
   document.addEventListener('click', event => {
     all('header details[open], .floating details[open]').forEach(details => {
       if (!details.contains(event.target)) details.open = false;
     });
     if (!event.target.closest('#menu-toggle, #mobile-menu')) { menu.hidden = true; $('#menu-toggle').setAttribute('aria-expanded', 'false'); }
   });
+  const phone = matchMedia('(max-width: 760px)');
+  const articleBody = $('#guide-body');
+  const mobileProgress = $('#mobile-progress');
   const topButton = $('#top-button');
   const floatingDock = $('.floating');
   function progress() {
-    const max = document.documentElement.scrollHeight - innerHeight;
+    const reading = phone.matches && articleBody;
+    const max = (reading ? articleBody.getBoundingClientRect().bottom + scrollY : document.documentElement.scrollHeight) - innerHeight;
     const percent = max > 0 ? Math.max(0, Math.min(100, Math.round(scrollY / max * 100))) : 0;
+    mobileProgress.hidden = !reading || max <= innerHeight;
+    if (!mobileProgress.hidden && mobileProgress.textContent !== percent + '%') mobileProgress.textContent = percent + '%';
     topButton.style.setProperty('--reading-progress', 100 - percent);
     topButton.setAttribute('aria-label', '返回顶部 · 已读 ' + percent + '%');
     floatingDock.classList.toggle('is-visible', innerWidth > 760 || scrollY > 120);
@@ -411,9 +522,26 @@
   const pageSections = !sourceList && !isHome ? all('[data-page-toc][id]') : [];
   const hasToc = Boolean(sourceList || pageSections.length);
   tocButton.hidden = !hasToc;
+  const sheet = document.createElement('dialog');
+  sheet.className = 'mobile-toc-sheet';
+  sheet.setAttribute('aria-label', '本文目录');
+  tocPopover.after(sheet);
+  sheet.addEventListener('cancel', event => {
+    event.preventDefault();
+    setTocOpen(false);
+  });
+  phone.addEventListener('change', () => setTocOpen(false));
   const setTocOpen = open => {
     if (!tocPopover) return;
     tocPopover.hidden = !open;
+    if (open && phone.matches && sheet.showModal) {
+      sheet.append(tocPopover);
+      sheet.showModal();
+      tocLinksBox.querySelector('a.active')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    } else if (sheet.open) {
+      sheet.close();
+      sheet.before(tocPopover);
+    }
     tocButton.setAttribute('aria-expanded', String(open));
   };
   if (hasToc && tocLinksBox) {
@@ -965,8 +1093,53 @@
   }
 
   /* Interactive MOTD tabs & mini CLI */
+  function prepareTables() {
+    if (!phone.matches) return;
+    for (const table of all('.prose table')) {
+      if (table.closest('figure.highlight, .code-window, .mobile-table')) continue;
+      const frame = document.createElement('div');
+      const scroller = document.createElement('div');
+      frame.className = 'mobile-table';
+      scroller.setAttribute('role', 'region');
+      scroller.setAttribute('aria-label', table.caption?.textContent || '文章表格');
+      table.before(frame);
+      frame.append(scroller);
+      scroller.append(table);
+      const update = () => {
+        const wide = scroller.scrollWidth > scroller.clientWidth + 1;
+        frame.classList.toggle('wide', wide);
+        scroller.tabIndex = wide ? 0 : -1;
+      };
+      if (window.ResizeObserver) {
+        const observer = new ResizeObserver(update);
+        observer.observe(scroller);
+        observer.observe(table);
+      }
+      update();
+    }
+  }
+  phone.addEventListener('change', prepareTables);
+  prepareTables();
+
   const motdShell = $('[data-motd-shell]');
   if (motdShell) {
+    const toggle = motdShell.querySelector('.terminal-toggle');
+    const key = 'dosbat:mobile-terminal';
+    let expanded = false;
+    try { expanded = localStorage.getItem(key) === 'open'; } catch {}
+    function renderTerminal() {
+      toggle.hidden = !phone.matches;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.querySelector('span').textContent = expanded ? '收起' : '展开';
+      motdShell.toggleAttribute('data-collapsed', phone.matches && !expanded);
+    }
+    toggle.addEventListener('click', () => {
+      expanded = !expanded;
+      try { localStorage.setItem(key, expanded ? 'open' : 'closed'); } catch {}
+      renderTerminal();
+    });
+    phone.addEventListener('change', renderTerminal);
+    renderTerminal();
     const tabs = [...motdShell.querySelectorAll('[data-motd-tab]')];
     const panes = [...motdShell.querySelectorAll('[data-motd-pane]')];
     tabs.forEach(tab => tab.addEventListener('click', () => {

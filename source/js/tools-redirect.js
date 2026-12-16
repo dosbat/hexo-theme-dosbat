@@ -12,6 +12,12 @@
     ai: { hardware:'tools/deals/' }
   };
   const defaults = { ops:'tools/lifecycle/', price:'tools/deals/', ai:'tools/ai/' };
+  if (group==='overview' && !toolsTarget) {
+    const section = ['briefing','notices'].includes(view) || current.hash.startsWith('#radar-') ? 'brief'
+      : ['cidr','cron','chmod','transfer','raid'].includes(view) ? 'calc' : view==='ports' ? 'ports' : null;
+    if (section) location.replace(new URL('tools/'+section+'/'+current.search+current.hash,new URL(toolsBase,current)));
+    return;
+  }
   const routes = byView[group];
   const relative = routes && Object.hasOwn(routes,view) ? routes[view] : toolsTarget ? defaults[group] : null;
   if (!relative && !toolsTarget) return;

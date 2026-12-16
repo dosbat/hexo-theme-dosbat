@@ -5,7 +5,11 @@
   <p><%= ds_summary(item) %></p>
   <div class="row-meta">
     <span class="row-cat-pill"><%= rowCat %></span>
+    <% if(typeof showDates!=='undefined' && showDates){ %>
+    <span class="row-date mono" data-published="<%= Number(item.date) %>" data-updated="<%= Number(ds_updated(item)) %>">发布 <time datetime="<%= date_xml(item.date) %>"><%= date(item.date,'YYYY-MM-DD') %></time><% if(date(item.date,'YYYY-MM-DD')!==date(ds_updated(item),'YYYY-MM-DD')){ %> · 更新 <time datetime="<%= date_xml(ds_updated(item)) %>"><%= date(ds_updated(item),'YYYY-MM-DD') %></time><% } %></span>
+    <% }else{ %>
     <span class="row-date mono"><time datetime="<%= date_xml(ds_updated(item)) %>"><%= date(ds_updated(item),'YYYY-MM-DD') %></time></span>
+    <% } %>
     <span class="row-read"><%= ds_minutes(item) %> 分钟阅读</span>
     <% if (rowTags.length) { %><span class="row-tags mono"><% rowTags.forEach(t => { %><span>#<%= t.name %></span><% }); %></span><% } %>
   </div>

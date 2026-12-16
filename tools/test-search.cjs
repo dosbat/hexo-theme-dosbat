@@ -21,3 +21,10 @@ const base={url:'/search.json',version:'v1',cache:true,storage,cacheHours:1,maxB
  map.clear();await create({...base,maxBytes:1,fetch}).load();assert.equal(map.size,0,'Large index stays in memory');
  console.log('Search deduplication, cross-page cache, version, expiry, corruption, denied storage, retry, HTTP error, invalid index and timeout verified.');
 })().catch(error=>{console.error(error);process.exitCode=1});
+
+const {rank,matchTools}=require('../source/js/search-index');
+const cidr={title:'CIDR 子网计算器',keywords:'子网 掩码 子网掩码 cidr',url:'/tools/calc/?view=cidr',type:'工具'};
+const raid={title:'RAID 容量计算器',keywords:'raid',url:'/tools/calc/?view=raid',type:'工具'};
+for(const term of ['cidr','子网','掩码','子网掩码'])assert.deepEqual(matchTools([raid,cidr,cidr],[term]),[cidr]);
+assert.equal(matchTools([raid,cidr],['计算器']).length,2);
+assert.deepEqual(rank([{title:'正文提及'},{title:'CIDR 详解'},cidr],['cidr']).map(x=>x.title),[cidr.title,'CIDR 详解','正文提及']);

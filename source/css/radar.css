@@ -2036,3 +2036,12 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
 .fin-alert.is-warn strong {
   color: var(--pill-amber-fg);
 }
+
+/* Keep status labels on individual tools only. */
+main .tool-pill-badge { display:none; }
+main .tool-badge-tag { border-radius:4px; font-size:11px; }
+main .radar-panel { border-radius:var(--card-radius); box-shadow:none; }
+.radar :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) { border-radius:var(--control-radius); }
+.tool-input-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:14px; margin:4px 0 8px; }
+.tool-input-actions button { color:var(--accent); font-size:13px; background:none; padding:5px 2px; }
+.tool-input-actions button:hover { text-decoration:underline; }

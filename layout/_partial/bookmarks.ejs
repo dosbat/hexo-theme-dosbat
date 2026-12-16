@@ -10,17 +10,16 @@
     <div class="article-heading-art" aria-hidden="true"><%- ds_icon('bookmark') %></div>
     <div class="article-heading-content">
       <div class="bookmarks-title">
-        <h1>资源收藏</h1>
+        <h1>网址导航</h1>
         <span class="bookmark-readonly-badge">站长精选 · 定期巡检</span>
         <p id="bookmark-result-count" role="status" aria-live="polite"><%= total %> 个站点 · <%= groups.length %> 个分类</p>
       </div>
-      <p class="bookmarks-subtitle">收录常用运维、网络、弱电与工程文档网址，已清理失效链接并标注连通性，支持按名称、域名、标签或缩写（如 k8s、图床、弱电）实时检索。</p>
       <div class="bookmarks-tools">
         <div class="bookmark-search js-only" role="search" aria-label="收藏搜索">
           <label for="bookmark-query">查找收藏</label>
           <div>
             <%- ds_icon('search') %>
-            <input id="bookmark-query" type="search" placeholder="搜索名称、用途、域名、标签或缩写（如 k8s / ssl / 图床 / 弱电）" autocomplete="off">
+            <input id="bookmark-query" type="search" placeholder="搜索名称、域名、标签或缩写…" autocomplete="off">
             <button id="bookmark-clear" class="bookmark-search-clear" type="button" hidden>清除搜索</button>
           </div>
         </div>
@@ -37,6 +36,15 @@
       </div>
     </div>
   </header>
+  <div class="site-shelf" hidden></div>
+  <div class="site-controls js-only">
+    <select aria-label="快速定位网站分类" id="site-jump">
+      <option value="">定位分类</option>
+      <% groups.forEach(g=>{ %><option value="<%= g.id %>"><%= g.name %></option><% }); %>
+    </select>
+    <% if(theme.article_feedback){ %><a class="site-feedback" target="_blank" rel="noopener" href="<%= theme.article_feedback %>?title=<%= encodeURIComponent('网址导航 · 失效链接') %>&amp;body=<%= encodeURIComponent('请填写失效网址及访问情况：') %>">反馈失效网址</a><% } %>
+    <%- partial('_partial/view-switch',{section:'网站'}) %>
+  </div>
   <div class="bookmarks-layout">
     <nav class="bookmark-categories" aria-label="收藏分类">
       <% groups.forEach(g=>{ %><a href="#<%= g.id %>" data-bookmark-group="<%= g.id %>">
@@ -75,6 +83,7 @@
                     </span>
                   </span>
                 </a>
+                <button type="button" class="site-star js-only" aria-label="收藏<%= item.name %>" aria-pressed="false"><%- ds_icon('star') %></button>
                 <button type="button" class="bookmark-copy-btn js-only" data-copy-url="<%= item.url %>" aria-label="复制 <%= item.name %> 链接" title="复制链接"><%- ds_icon('copy') %></button>
               </div>
             <% }); %>

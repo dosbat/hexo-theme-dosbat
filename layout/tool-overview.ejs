@@ -1,21 +1,55 @@
-<link rel="stylesheet" href="<%= url_for('css/radar.css') %>?v=tools-v2">
-<section class="wrap tool-overview" data-pagefind-ignore>
-  <%- partial('_partial/library-heading',{motif:'layers',title:page.title || 'DOS/BAT 工程师工具平台',description:'11 大运维、电工与开发模块 · 50+ 免费免登录工具大一统聚合，支持本地收藏持久化。'}) %>
-  <%- partial('_partial/tool-strip', { activeStripKey: 'overview' }) %>
-  <div class="tool-overview-search">
-    <label for="tool-overview-query">搜索工具</label>
-    <input id="tool-overview-query" type="search" placeholder="快速过滤全部 50+ 工具（如 电缆、空开、ups、cve、天气、ssl、whois、cron）..." autocomplete="off">
-    <p role="status" id="tool-overview-result"></p>
+<% const {tools,groups}=ds_tool_catalog();
+   const sections=groups.map(([id,name,icon,tone])=>({id,name,icon,tone,items:tools.filter(t=>t.group===id)})).filter(g=>g.items.length);
+   const order=['calc:cidr','mod:ports','probe:dns','probe:ssl','probe:ping','probe:ip','calc:cron','calc:raid','calc:chmod','calc:transfer','dev:minify','dev:encode','dev:timestamp','mod:brief'];
+   const weight=id=>order.includes(id)?order.indexOf(id):100;
+%>
+<link rel="stylesheet" href="<%- ds_asset('css/toolbox.css') %>">
+<section class="tool-overview toolbox" data-pagefind-ignore>
+  <header class="tb-header">
+    <div>
+      <h1>工程师工具箱</h1>
+      <p><%= sections.length %> 个分类 · <%= tools.length %> 款工具</p>
+    </div>
+    <label class="tb-search js-only">
+      <%- ds_icon('search') %>
+      <input id="tool-overview-query" type="search" placeholder="搜索工具，如子网、JSON、个税…" aria-label="搜索工具" autocomplete="off" spellcheck="false">
+      <kbd>Alt K</kbd>
+    </label>
+  </header>
+  <div class="tb-shelf js-only">
+    <div class="tb-line" id="tool-fav-section">
+      <h2><%- ds_icon('star') %><span id="tb-fav-label">常用推荐</span></h2>
+      <div class="tb-links" id="tool-fav-grid"></div>
+      <button id="tb-manage" type="button" aria-pressed="false">管理收藏</button>
+    </div>
+    <div class="tb-line" id="tb-recent">
+      <h2><%- ds_icon('clock') %>最近使用</h2>
+      <div class="tb-links" id="tb-recent-grid"></div>
+      <button id="tb-forget" type="button" hidden>清除记录</button>
+    </div>
   </div>
-  <%- partial('_partial/tool-links', {toolDirectory:true}) %>
-  <details class="tool-overview-guide">
-    <summary>按任务查找工具</summary>
-    <ul>
-      <li>配置网络与服务器：用 CIDR 划分子网，用 Cron 预览执行时间，用 RAID 估算容量与容错盘数，再查端口对应的默认服务。</li>
-      <li>域名与网络排障：进入站长网络探测，直接完成 RDAP Whois、IP 归属地、Cloudflare DoH DNS、全球多节点 Ping、路由追踪与 HTTP 状态检测。</li>
-      <li>编码与日常开发：进入编码与开发工作台，本地完成 Base64/URL/Unicode/Hex 转换、JSON/CSS/HTML 压缩美化、Unix 时间戳、AES-GCM 加解密与 robots.txt 生成。</li>
-      <li>挑选模型或服务：先比较最新模型能力榜（SWE-bench / Terminal-Bench 4.0 / Vals Index / LiveBench）和 API 价格，再查全球订阅或域名报价。</li>
-    </ul>
-  </details>
+  <div class="tb-tabs js-only" role="group" aria-label="筛选工具类别">
+    <button data-group="" aria-pressed="true">全部<span><%= tools.length %></span></button>
+    <% for(const group of sections){ %>
+      <button data-group="<%= group.id %>" aria-pressed="false"><%= group.name %><span><%= group.items.length %></span></button>
+    <% } %>
+  </div>
+  <div class="tb-feedback" role="status"><span id="tool-overview-result"></span><button id="tb-reset" hidden>重置筛选</button></div>
+  <% for(const group of sections){ %>
+    <section class="tb-group" data-section="<%= group.id %>" data-tone="<%= group.tone %>">
+      <h2><%- ds_icon(group.icon) %><%= group.name %><%= group.id==='resources'?'与资讯':'工具' %><small><%= group.items.length %></small></h2>
+      <div class="tb-grid">
+        <% for(const item of group.items.sort((a,b)=>weight(a.id)-weight(b.id))){ %>
+          <div class="tb-card" data-tool-card data-tool-id="<%= item.id %>" data-key="<%= item.section+':'+item.view %>" data-tool-terms="<%= item.keywords %>">
+            <a href="<%= url_for(item.path) %>">
+              <span class="tb-icon"><%- ds_icon(item.icon) %></span>
+              <span class="tb-copy"><strong><%= item.title %></strong><small><%= item.desc %></small></span>
+            </a>
+            <button class="tb-star js-only" data-tool-star="<%= item.id %>" aria-label="收藏<%= item.title %>" aria-pressed="false"><%- ds_icon('star') %></button>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
 </section>
-<script src="<%= url_for('js/tool-overview.js') %>?v=tools-v2" defer></script>
+<script src="<%- ds_asset('js/tool-overview.js') %>" defer></script>

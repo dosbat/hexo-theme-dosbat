@@ -11,26 +11,49 @@
      aboutUrl:url_for('about/'),
      tagsUrl:url_for('tags/')
    }); %>
-<% if(m.enable!==false){ %><div class="terminal motd" data-motd-shell><div class="term-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="term-title"><%= cfg.brand %> — /etc/motd</span><div class="term-tabs js-only" role="tablist" aria-label="终端视图"><button type="button" role="tab" aria-selected="true" data-motd-tab="status">STATUS</button><button type="button" role="tab" aria-selected="false" data-motd-tab="notes">notes.log</button></div></div><div class="term-body">
-<div class="motd-pane" data-motd-pane="status">
+<% if(m.enable!==false){ %><div class="terminal motd" data-motd-shell>
+<button hidden type="button" class="terminal-toggle" aria-controls="motd-content" aria-expanded="true"><b aria-hidden="true">&gt;_</b> 站点终端<span>收起</span><%- ds_icon("chevron-down") %></button>
+<div class="term-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="term-title"><%= cfg.brand %> — /etc/motd</span><div class="term-tabs js-only" role="tablist" aria-label="终端视图">
+<% for (const [key,label] of [['notes','最近更新'],['commands','常用命令'],['status','站点状态']]) { %>
+  <button type="button" role="tab" aria-selected="<%= key==='notes' %>" data-motd-tab="<%= key %>"><%= label %></button>
+<% } %>
+</div></div><div class="term-body" id="motd-content">
+<% const updates=ds_recent().slice(0,3); %>
+<div class="motd-pane" data-motd-pane="notes">
+  <div class="motd-welcome"><%= m.welcome %> <span><%= host %></span> !</div>
+  <div class="motd-command">$ dosbat status</div>
+  <div class="motd-counts"><span><b><%= posts.length %></b> 篇文章</span><span><b><%= ds_handbook_groups().reduce((sum,g)=>sum+g.items.length,0) %></b> 本手册</span><span><b><%= allTags.length %></b> 个标签</span></div>
+  <div class="motd-command">$ tail -3 notes.log</div>
+  <ul class="motd-log-list">
+    <% updates.forEach(item=>{ %>
+    <li><a href="<%= url_for(item.path) %>" title="<%= item.title %>"><time datetime="<%= date(ds_updated(item),'YYYY-MM-DD') %>"><%= date(ds_updated(item),'MM-DD') %></time><span class="motd-log-title"><%= item.title %></span></a></li>
+    <% }); %>
+  </ul>
+  <% if(!updates.length){ %><p>暂无更新</p><% } %>
+</div>
+<div class="motd-pane" data-motd-pane="commands" hidden>
+  <div class="motd-command">$ cat commands.md</div>
+  <ul class="motd-log-list">
+  <% for(const [cmd,desc] of [['ss','查看端口与网络连接'],['df','查看磁盘空间'],['grep','筛选日志中的关键词'],['less','分页阅读文件']]){ %>
+    <li><a href="<%= url_for('manuals/linux/'+cmd+'/') %>"><code><%= cmd %></code><span><%= desc %> →</span></a></li>
+  <% } %>
+  </ul>
+  <div class="motd-log-foot"><a href="<%= url_for('manuals/linux/') %>">所有 Linux 命令 →</a></div>
+</div>
+<div class="motd-pane" data-motd-pane="status" hidden>
 <div class="motd-welcome"><%= m.welcome %> <span><%= host %></span> !</div>
 <% if(cfg.motd_notice){ %><div class="motd-notice" data-tone="warning"><%= cfg.motd_notice %></div><% } %>
 <div class="motd-command">&gt; <span id="typed-command"><%= m.command %></span></div>
 <% if(m.latest!==false){ if(latest){ %><a class="motd-feature" href="<%- url_for(latest.path) %>"><strong><%= latest.title %></strong><small><% if(m.author!==false){ %>Author: <%= latest.author||config.author||cfg.brand %><% } if(m.category!==false){ %> · Category: <%= latest.categories.toArray().map(c=>c.name).join(' / ')||'笔记' %><% } %></small></a><% }else{ %><p>还没有文章，写下第一条工程笔记。</p><% }} %>
-<dl class="motd-stats"><% m.fields.forEach(field=>{ %><div class="motd-stat-card"><dt><%= field.toUpperCase() %></dt><dd<% if(field==='uptime'){ %> id="motd-uptime" data-since="<%= ds_first_date() %>"<% } %>><% if(field==='posts'){ %><%= String(posts.length).padStart(4,'0') %><% }else if(field==='tags'){ %><%= allTags.length %><% }else if(field==='latest'){ %><%= latest?date(latest.date,'YYYY.MM.DD'):'—' %><% }else{ %><%= Math.max(0,Math.floor((Date.now()-new Date(ds_first_date()))/86400000)) %>d<% } %></dd></div><% }); %></dl>
+<dl class="motd-stats"><% m.fields.forEach(field=>{ %><div class="motd-stat-card"><dt><%= field==='latest'?'最新发布':field.toUpperCase() %></dt><dd<% if(field==='uptime'){ %> id="motd-uptime" data-since="<%= ds_first_date() %>"<% } %>><% if(field==='posts'){ %><%= String(posts.length).padStart(4,'0') %><% }else if(field==='tags'){ %><%= allTags.length %><% }else if(field==='latest'){ %><%= latest?date(latest.date,'YYYY.MM.DD'):'—' %><% }else{ %><%= Math.max(0,Math.floor((Date.now()-new Date(ds_first_date()))/86400000)) %>d<% } %></dd></div><% }); %></dl>
 <% if(m.login!==false){ %><div class="motd-login" id="motd-login">静态知识库 · <%= posts.length %> 篇文章<br>from <%= host %></div><% } %>
 <% if(m.tail!==false){ %><div class="motd-tail"><div class="motd-bars" aria-label="每月文章数量"><% months.forEach(([month,n])=>{ %><span style="height:<%= Math.min(25,Math.max(5,n*4)) %>px" title="<%= month %> · <%= n %> 篇"></span><% }); %></div><div class="motd-tail-line">&gt; tail -f notes.log <span class="cursor"></span></div></div><% } %>
+</div>
 <div class="motd-cli js-only" data-motd-meta="<%= termMeta %>">
   <div class="motd-cli-output" id="motd-cli-output" aria-live="polite" hidden></div>
   <form class="motd-cli-form" id="motd-cli-form" autocomplete="off">
     <label for="motd-cli-input" class="motd-cli-prompt"><%= promptUser %>@<%= promptHost %>:~$</label>
-    <input id="motd-cli-input" type="text" placeholder="help / status / ls / tags / search <词> / clear" spellcheck="false" autocomplete="off">
+    <input id="motd-cli-input" type="text" placeholder="输入 help 查看命令" spellcheck="false" autocomplete="off">
   </form>
-</div>
-</div>
-<div class="motd-pane motd-notes-pane" data-motd-pane="notes" hidden>
-  <div class="motd-command">&gt; tail -n <%= recentLog.length %> notes.log</div>
-  <% if(recentLog.length){ %><ul class="motd-log-list"><% recentLog.forEach(item=>{ const cat=item.categories.toArray().map(c=>c.name).join(' / ')||'笔记'; %><li><a href="<%- url_for(item.path) %>"><time><%= date(item.date,'YYYY-MM-DD') %></time><span class="motd-log-cat">[<%= cat %>]</span><span class="motd-log-title"><%= item.title %></span></a></li><% }); %></ul><% }else{ %><p class="muted">notes.log 暂无记录。</p><% } %>
-  <div class="motd-log-foot"><a href="<%- url_for('archives/') %>">&gt; 查看完整归档 →</a></div>
 </div>
 </div></div><% } %>

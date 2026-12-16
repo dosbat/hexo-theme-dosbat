@@ -1,0 +1,43 @@
+<% const summary=ds_reading_guide(page), {primary}=ds_article_tools(page); %>
+<header class="article-heading guide-heading">
+  <div class="guide-topic">
+    <% for(const category of page.categories.toArray()){ %><a href="<%= url_for(category.path) %>"><%= category.name %></a><% } %>
+    <% for(const tag of page.tags.toArray()){ %><a href="<%= url_for(tag.path) %>"><%= tag.name %></a><% } %>
+  </div>
+  <h1 data-pagefind-weight="8"><%= summary.heading || page.title %></h1>
+  <div class="guide-meta">
+    <span>发布于 <time datetime="<%= date_xml(page.date) %>"><%= date(page.date,'YYYY-MM-DD') %></time></span>
+    <% if(+ds_updated(page)>+page.date){ %><span>修订于 <time datetime="<%= date_xml(ds_updated(page)) %>"><%= date(ds_updated(page),'YYYY-MM-DD') %></time></span><% } %>
+    <span><%= ds_minutes(page) %> 分钟阅读</span>
+  </div>
+</header>
+<div id="guide-mobile"></div>
+<a id="guide-resume" hidden></a>
+<section class="guide-summary" aria-label="<%= summary.label %>">
+  <h2><%- ds_icon('terminal') %><%= summary.label %></h2>
+  <p><%= summary.cause %></p>
+  <% if(summary.environment || summary.risk){ %><dl>
+    <% if(summary.environment){ %><dt>适用环境</dt><dd><%= summary.environment %></dd><% } %>
+    <% if(summary.risk){ %><dt class="guide-risk">操作影响</dt><dd class="guide-risk"><%= summary.risk %></dd><% } %>
+  </dl><% } %>
+  <div class="guide-jumps">
+    <% for(const jump of summary.jumps){ %><a href="#<%= jump.id %>"><%= jump.label %> ↓</a><% } %>
+    <% if(primary){ %>
+      <a class="guide-tool" data-pagefind-ignore href="<%= url_for(primary.path) %>"><%- ds_icon('wrench') %><%= primary.title %><%- ds_icon('chevron') %></a>
+    <% } %>
+  </div>
+</section>
+<section id="guide-actions" data-pagefind-ignore aria-label="文章操作">
+  <h3>文章操作</h3>
+  <button class="js-only" id="guide-save" type="button" aria-pressed="false" title="仅保存在本机浏览器"><%- ds_icon('bookmark') %><span>收藏文章</span></button>
+  <button class="js-only" id="guide-copy" type="button"><%- ds_icon('copy') %>复制链接</button>
+  <button class="js-only" id="guide-print" type="button"><%- ds_icon('file') %>打印文章</button>
+  <% if(summary.feedback){ %><a href="<%= summary.feedback %>?title=<%= encodeURIComponent('文章纠错 · '+page.title) %>&amp;body=<%= encodeURIComponent(ds_canonical(page)+'\n\n问题位置和修改建议：') %>" target="_blank" rel="noopener"><%- ds_icon('edit') %>反馈纠错</a><% } %>
+  <small role="status"></small>
+  <% if(summary.resources?.length && page.related_tools == null && page.quick_summary?.related_tools == null){ %>
+    <div class="guide-resources">
+      <h3>相关手册与工具</h3>
+      <% for(const [name,path] of summary.resources){ %><a href="<%= url_for(path) %>"><%= name %><%- ds_icon('chevron') %></a><% } %>
+    </div>
+  <% }else{ %><%- partial('_partial/article-contextual-links',{compact:true}) %><% } %>
+</section>

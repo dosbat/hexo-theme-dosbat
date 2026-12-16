@@ -28,8 +28,8 @@
   <section data-view-pane="raid" aria-label="RAID 计算" hidden>
     <form id="radar-raid-form" class="radar-panel-tools radar-extra-tools">
       <label>RAID 级别<select id="radar-raid-level"><option>0</option><option>1</option><option selected>5</option><option>6</option><option>10</option></select></label>
-      <label>磁盘数<input id="radar-raid-count" type="number" min="2" max="128" value="4" required></label>
-      <label>单盘容量<input id="radar-raid-capacity" type="number" min="0.01" max="1000000" step="any" value="8" required></label>
+      <label>磁盘数<input inputmode="numeric" id="radar-raid-count" type="number" min="2" max="128" value="4" required></label>
+      <label>单盘容量<input inputmode="decimal" id="radar-raid-capacity" type="number" min="0.01" max="1000000" step="any" value="8" required></label>
       <label>单位<select id="radar-raid-unit"><option>TB</option><option>GB</option></select></label>
       <button type="submit" class="radar-action">计算</button>
     </form>
@@ -55,7 +55,7 @@
           <label>父网地址<input id="radar-subnet-parent" value="192.168.10.0/24" maxlength="48" spellcheck="false" autocomplete="off" required></label>
           <label>父网范围<select id="radar-subnet-base"><option value="">按输入前缀</option><option value="8">A 类边界 /8</option><option value="16">B 类边界 /16</option><option value="24">C 类边界 /24</option></select></label>
           <label>划分依据<select id="radar-subnet-mode"><option value="prefix">目标前缀</option><option value="count">最少子网数</option><option value="hosts">每网最少主机数</option></select></label>
-          <label><span id="radar-subnet-value-label">目标前缀</span><input id="radar-subnet-value" type="number" min="0" max="32" step="1" value="26" required></label>
+          <label><span id="radar-subnet-value-label">目标前缀</span><input inputmode="numeric" id="radar-subnet-value" type="number" min="0" max="32" step="1" value="26" required></label>
           <button class="radar-action" type="submit">划分</button>
         </form>
         <p class="radar-note" id="radar-subnet-status" role="status"></p>
@@ -86,7 +86,7 @@
         <section class="radar-extra-entry radar-cidr-tool" aria-labelledby="radar-host-mask-title">
           <h2 id="radar-host-mask-title">按主机数计算掩码</h2>
           <form id="radar-host-mask-form" class="radar-panel-tools">
-            <label>至少容纳多少台主机<input id="radar-host-mask-input" type="number" min="1" max="4294967294" step="1" value="254" required></label>
+            <label>至少容纳多少台主机<input inputmode="numeric" id="radar-host-mask-input" type="number" min="1" max="4294967294" step="1" value="254" required></label>
             <button class="radar-action" type="submit">计算</button>
           </form>
           <p class="radar-note">按常规子网预留网络和广播地址。</p>
@@ -133,7 +133,7 @@
   <section data-view-pane="chmod" aria-label="Chmod 权限换算" hidden>
     <div class="radar-extra-entry">
       <form id="radar-chmod-form" class="radar-panel-tools">
-        <label>八进制权限值<input id="radar-chmod-octal" value="755" maxlength="3" pattern="[0-7]{3}" spellcheck="false" autocomplete="off" required></label>
+        <label>八进制权限值<input inputmode="numeric" id="radar-chmod-octal" value="755" maxlength="3" pattern="[0-7]{3}" spellcheck="false" autocomplete="off" required></label>
         <label>目标路径示例<input id="radar-chmod-path" value="deploy.sh" maxlength="80" spellcheck="false" autocomplete="off"></label>
         <div class="radar-preset-bar" role="group" aria-label="常用权限模板">
           <button type="button" class="radar-action" data-chmod-preset="644">644 文件</button>
@@ -170,9 +170,9 @@
   <section data-view-pane="transfer" aria-label="传输耗时估算" hidden>
     <div class="radar-extra-entry">
       <form id="radar-transfer-form" class="radar-panel-tools radar-extra-tools">
-        <label>数据大小<input id="radar-transfer-size" type="number" min="0.01" max="1000000" step="any" value="50" required></label>
+        <label>数据大小<input inputmode="decimal" id="radar-transfer-size" type="number" min="0.01" max="1000000" step="any" value="50" required></label>
         <label>容量单位<select id="radar-transfer-size-unit"><option>MB</option><option selected>GB</option><option>TB</option></select></label>
-        <label>链路带宽<input id="radar-transfer-bw" type="number" min="0.1" max="1000000" step="any" value="1000" required></label>
+        <label>链路带宽<input inputmode="decimal" id="radar-transfer-bw" type="number" min="0.1" max="1000000" step="any" value="1000" required></label>
         <label>带宽单位<select id="radar-transfer-bw-unit"><option selected>Mbps</option><option>Gbps</option></select></label>
         <button type="submit" class="radar-action">计算</button>
       </form>

@@ -1,5 +1,5 @@
 <aside class="floating glass js-only" aria-label="页面工具">
-  <button class="rail-button tip" id="toc-button" type="button" aria-label="本文目录" aria-expanded="false" aria-controls="toc-popover" hidden><%- ds_icon('list') %></button>
+  <button class="rail-button tip" id="toc-button" type="button" aria-label="本文目录" aria-expanded="false" aria-controls="toc-popover" hidden><%- ds_icon('list') %><span hidden id="mobile-progress"></span></button>
   <button class="rail-button tip" id="rail-search" data-search type="button" aria-label="搜索知识库"><%- ds_icon('search') %></button>
   <button class="rail-button tip" id="rail-theme" type="button" aria-label="切换深色模式"><span class="theme-sun"><%- ds_icon('sun') %></span><span class="theme-moon"><%- ds_icon('moon') %></span></button>
   <button class="rail-button rail-top tip" id="top-button" type="button" aria-label="返回顶部">
@@ -23,22 +23,66 @@
   </div>
   <div class="grep-input-wrap">
     <%- ds_icon("search") %>
-    <input id="query" type="search" placeholder="输入命令、标题或关键词" aria-label="搜索关键词" autocomplete="off" spellcheck="false">
+    <input id="query" type="search" placeholder="搜索工具、命令、手册或粘贴报错信息" aria-label="搜索关键词" autocomplete="off" spellcheck="false">
     <button type="button" id="search-clear" class="search-clear" aria-label="清空关键词" hidden>清空</button>
   </div>
   <% if(ds_config().search.pagefind){ %>
     <fieldset class="search-scopes" aria-label="搜索范围">
-      <% for(const [value,label] of [["","全部内容"],["Linux 手册","Linux 命令"],["技术文档","技术文档"],["博客","文章"]]){ %>
+      <% for(const [value,label] of [["","全部"],["工具","工具"],["Linux 手册","命令"],["技术文档","手册"],["博客","文章"]]){ %>
         <label><input type="radio" name="search-scope" value="<%= value %>"<% if(!value){ %> checked<% } %>><span><%= label %></span></label>
       <% } %>
     </fieldset>
   <% } %>
+  <div id="search-history" hidden></div>
   <div id="search-suggestions" class="search-suggestions">
     <span>试试搜索</span>
-    <% for(const word of ["grep","Docker","Python"]){ %><button type="button" class="chip"><%= word %></button><% } %>
+    <% for(const word of ["CIDR","grep","Docker","子网掩码"]){ %><button type="button" class="chip"><%= word %></button><% } %>
   </div>
   <div class="search-status" id="search-status" role="status" aria-live="polite"></div>
   <div class="results" id="results" hidden></div>
   <div class="search-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择 <kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></div>
 </dialog>
 <div class="toast" role="status" id="toast"></div>
+
+<% const bookName=page.handbook_title || page.manual?.title || (page.handbook ? page.title : '');
+   const recentKind=bookName ? 'manual' : is_post() && !page.doc ? 'article' : ''; %>
+<dialog id="recent-panel" aria-labelledby="recent-title" data-kind="<%= recentKind %>" data-book="<%= bookName %>" data-title="<%= recentKind ? page.title : '' %>">
+  <div class="recent-head">
+    <h2 id="recent-title"><%- ds_icon('clock') %>最近浏览与使用</h2>
+    <button type="button" class="icon-btn" aria-label="关闭最近记录" data-close><%- ds_icon('x') %></button>
+  </div>
+  <div class="recent-tabs" role="group" aria-label="筛选记录">
+    <% for(const [key,name] of [['all','全部'],['article','文章'],['manual','手册'],['tool','工具']]){ %>
+      <button type="button" data-filter="<%= key %>" aria-pressed="<%= key==='all' %>"><%= name %></button>
+    <% } %>
+  </div>
+  <a id="recent-resume" hidden><span>继续上次阅读</span><strong></strong><%- ds_icon('chevron') %></a>
+  <div id="recent-list"></div>
+  <div class="recent-foot"><span role="status">仅保存在本机浏览器</span><button type="button" data-clear>清除全部</button></div>
+  <template id="recent-row">
+    <div class="recent-row">
+      <a><% for(const [kind,icon] of [['article','file'],['manual','book'],['tool','wrench']]){ %><span class="recent-icon" data-icon="<%= kind %>" hidden><%- ds_icon(icon) %></span><% } %>
+        <span class="recent-copy"><b></b><small></small></span><time></time>
+      </a>
+      <button type="button" class="icon-btn" title="删除记录"><%- ds_icon('x') %></button>
+    </div>
+  </template>
+</dialog>
+<dialog id="saved-panel" aria-labelledby="saved-title" data-tools="<%= url_for('saved-tools.json') %>">
+  <div class="recent-head">
+    <h2 id="saved-title"><%- ds_icon('star') %>我的收藏</h2>
+    <button type="button" class="icon-btn" aria-label="关闭收藏" data-dismiss><%- ds_icon('x') %></button>
+  </div>
+  <input type="search" placeholder="搜索收藏名称或网址" aria-label="搜索收藏" id="saved-query">
+  <div class="recent-tabs" role="group" aria-label="收藏类型">
+    <% for(const [key,name] of [['all','全部'],['article','文章'],['manual','手册'],['tool','工具'],['site','网站']]){ %>
+      <button type="button" data-kind-filter="<%= key %>" aria-pressed="<%= key==='all' %>"><%= name %></button>
+    <% } %>
+  </div>
+  <% if(recentKind){ %><button class="save-current" aria-pressed="false"><%- ds_icon('star') %><span>收藏当前<%= recentKind==='manual'?'手册':'文章' %></span></button><% } %>
+  <div id="saved-list"></div>
+  <div class="recent-foot"><span role="status">仅保存在本机浏览器</span>
+    <button data-import>导入 JSON</button><input type="file" accept=".json,application/json" hidden>
+    <button data-export>导出 JSON</button>
+  </div>
+</dialog>

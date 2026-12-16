@@ -1,9 +1,11 @@
 <%
 const currentPath=String(page.path||'').replace(/index\.html$/,'');
-const navItems=(theme.nav||[]).filter(item=>item.path!=='docs/'&&item.name!=='文档');
+const archiveItem=(theme.nav||[]).find(item=>item.path==='archives/');
+const articleCurrent=page.category || (is_post() && !page.doc) || /^(articles|categories|tags|archives|series|page)\//.test(currentPath);
+const navItems=(theme.nav||[]).filter(item=>item!==archiveItem&&item.path!=='docs/'&&item.name!=='文档');
 if(theme.toolbox?.enable===true && !navItems.some(item=>item.path==='tools/')){
   const manuals=navItems.findIndex(item=>item.path==='manuals/');
-  navItems.splice(manuals===-1?navItems.length:manuals+1,0,{name:'工具',path:'tools/'});
+  navItems.splice(manuals===-1?navItems.length:manuals+1,0,{name:'在线工具',path:'tools/'});
 }
 const navCurrent=item=>item.dropdown==='radar'? currentPath.startsWith('tools/'):item.path==='/'?!currentPath:item.path==='manuals/'?/^(manuals|docs)\//.test(currentPath):currentPath.startsWith(item.path);
 const manualMenuGroups=ds_handbook_groups();
@@ -40,9 +42,9 @@ const manualMenuGroups=ds_handbook_groups();
           <a href="<%- url_for(item.path) %>"<% if(navCurrent(item)){ %> aria-current="page"<% } %>><span><%= item.name %></span></a>
         <% } %>
         <% if(i===0){ %>
-          <details id="category-menu"<% if(page.category){ %> data-current="true"<% } %>><summary class="flex">分类 <%- ds_icon('chevron-down') %></summary>
+          <details id="category-menu"<% if(articleCurrent){ %> data-current="true"<% } %>><summary class="flex">技术文章 <%- ds_icon('chevron-down') %></summary>
             <div class="drop glass" id="category-options">
-              <%- partial('_partial/category-links') %>
+              <%- partial('_partial/category-links',{archiveItem,currentPath}) %>
             </div>
           </details>
         <% } %>
@@ -50,8 +52,10 @@ const manualMenuGroups=ds_handbook_groups();
     </nav>
     <div class="tools">
       <button class="search-trigger js-only" data-search aria-label="搜索文章与文档"><%- ds_icon('search') %><span>搜索</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn js-only" id="saved-open" type="button" aria-label="我的收藏" title="我的收藏" aria-haspopup="dialog" aria-controls="saved-panel"><%- ds_icon('star') %></button>
+      <button class="icon-btn js-only" id="recent-open" type="button" aria-label="最近浏览与使用" title="最近浏览与使用" aria-haspopup="dialog" aria-controls="recent-panel"><%- ds_icon('clock') %><span>最近</span></button>
       <button class="icon-btn js-only" id="theme-toggle" aria-label="切换深色模式"><span class="theme-sun"><%- ds_icon('sun') %></span><span class="theme-moon"><%- ds_icon('moon') %></span></button>
-      <button class="icon-btn mobile-only js-only" id="menu-toggle" aria-label="打开导航" aria-expanded="false"><%- ds_icon('menu') %></button>
+      <button class="icon-btn mobile-only js-only" id="menu-toggle" aria-label="打开导航" aria-controls="mobile-menu" aria-expanded="false"><%- ds_icon('menu') %></button>
     </div>
   </div>
   <div class="drop glass mobile-menu" id="mobile-menu" hidden>
@@ -78,9 +82,9 @@ const manualMenuGroups=ds_handbook_groups();
         <a class="result" href="<%- url_for(item.path) %>"<% if(navCurrent(item)){ %> aria-current="page"<% } %>><%= item.name %></a>
       <% } %>
       <% if(i===0){ %>
-      <details class="mobile-category"<% if(page.category){ %> data-current="true" open<% } %>>
-        <summary class="result">分类 <%- ds_icon('chevron-down') %></summary>
-        <%- partial('_partial/category-links') %>
+      <details class="mobile-category"<% if(articleCurrent){ %> data-current="true" open<% } %>>
+        <summary class="result">技术文章 <%- ds_icon('chevron-down') %></summary>
+        <%- partial('_partial/category-links',{archiveItem,currentPath}) %>
       </details>
     <% } }); %>
   </div>

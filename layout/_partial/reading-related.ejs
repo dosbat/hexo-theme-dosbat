@@ -19,4 +19,6 @@
       </a>
     <% } %>
   </aside>
+<% }else if(is_post() && (page.quick_summary || theme.article_guide)){ %>
+  <aside class="related" aria-label="文章操作与资源"></aside>
 <% } %>
