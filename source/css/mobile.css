@@ -51,3 +51,29 @@ dialog.mobile-toc-sheet {
   min-height:44px; min-width:44px;
 }
 body .radar input,body .radar textarea,body .radar select { font-size:16px; }
+
+
+/* Mobile visual polish: uniform top-bar search button, balanced 5-card domain grid, comfortable tap targets */
+header.top .bar .search-trigger {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  .domain-grid > .domain:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+.cloud-expand-btn,
+.bookmark-access-chip,
+.tb-shelf-edit,
+.wb-float-copy,
+.radar-daily-btn {
+  min-height: 34px;
+}

@@ -5678,3 +5678,46 @@ header.top .article-archive-link span svg.i { width:14px; height:14px; }
     background: rgba(0, 0, 0, .88);
   }
 }
+
+.bookmark-logo.has-icon .bookmark-fallback {
+  opacity: 0;
+}
+
+/* Clean article & manual print layout */
+@media print {
+  header.top, .floating, .crumb, .toc, .manual-nav, .manual-toc,
+  .reading-related, .related, .article-share, .post-links, .site-footer,
+  .code-window-head button, .guide-actions, .edit-page, dialog,
+  .article-context-box, .skip {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    background-image: none !important;
+  }
+  .wrap, .reading, .paper {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  .paper .prose pre, .paper .prose figure, .paper .prose table,
+  .paper .prose blockquote, .article-eol-notice, .reading-guide {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .paper .prose img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  .paper .prose .code-window, .paper .prose pre {
+    border: 1px solid #d1d5db !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+  }
+}

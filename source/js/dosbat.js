@@ -923,9 +923,15 @@
 
 
   all('.bookmark-logo img').forEach(img => {
-    const fail = () => img.remove();
+    const box = img.closest('.bookmark-logo');
+    const ok = () => box?.classList.add('has-icon');
+    const fail = () => { box?.classList.remove('has-icon'); img.remove(); };
+    img.addEventListener('load', ok, { once: true });
     img.addEventListener('error', fail, { once: true });
-    if (img.complete && !img.naturalWidth) fail();
+    if (img.complete) {
+      if (img.naturalWidth) ok();
+      else fail();
+    }
   });
   const archiveIndex = $('.logs-index');
   if (archiveIndex) {
