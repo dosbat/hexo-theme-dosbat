@@ -1341,3 +1341,51 @@
     el.hidden = false;
   });
 })();
+
+(() => {
+  const prose = document.querySelector('.paper .prose');
+  if (!prose || typeof HTMLDialogElement === 'undefined') return;
+  let dialog, imgEl, captionEl, closeBtn;
+  function ensureDialog() {
+    if (dialog) return dialog;
+    dialog = document.createElement('dialog');
+    dialog.className = 'img-lightbox';
+    dialog.setAttribute('aria-label', '图片放大预览');
+    const frame = document.createElement('figure');
+    frame.className = 'img-lightbox-stage';
+    imgEl = document.createElement('img');
+    imgEl.alt = '';
+    captionEl = document.createElement('figcaption');
+    captionEl.className = 'img-lightbox-caption';
+    closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'img-lightbox-close';
+    closeBtn.setAttribute('aria-label', '关闭图片预览');
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', () => dialog.close());
+    frame.append(imgEl, captionEl);
+    dialog.append(closeBtn, frame);
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog) dialog.close();
+    });
+    document.body.append(dialog);
+    return dialog;
+  }
+  prose.addEventListener('click', e => {
+    const target = e.target.closest('img');
+    if (!target || target.closest('a')) return;
+    const w = target.naturalWidth || target.clientWidth || 0;
+    const h = target.naturalHeight || target.clientHeight || 0;
+    if (w < 80 && h < 80) return;
+    const src = target.currentSrc || target.getAttribute('src');
+    if (!src) return;
+    const lb = ensureDialog();
+    const isSvg = /\.svg(?:[?#]|$)/i.test(src);
+    imgEl.src = src;
+    imgEl.alt = target.alt || '';
+    imgEl.classList.toggle('is-svg', isSvg);
+    captionEl.textContent = target.alt || '';
+    captionEl.hidden = !target.alt;
+    if (!lb.open) lb.showModal();
+  });
+})();

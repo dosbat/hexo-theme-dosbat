@@ -243,7 +243,7 @@ outdated_notice:
 
 主题自动生成根目录 `404.html`，提供首页、归档、标签、手册与搜索入口。GitHub Pages 会使用该文件显示未找到的路径；页面包含 `noindex`，不加入站点地图。关闭 JavaScript 时，普通导航链接仍可使用。其他托管服务需自行将错误页配置为 `/404.html`。本地可直接访问 `/404.html` 预览；普通静态服务器未必会自动将不存在的路径映射到它。自定义布局在 `layout/404.ejs`，样式以 `.not-found` 开头；站点自行提供 `404.html` 时，主题不会重复生成。
 
-正文、元信息、分类、标签、专题、文档树和导航由 Hexo 输出，禁用 JavaScript 仍可阅读和跳转。文章和站内 Markdown 手册共用 Hexo 的代码渲染流程，带语言标记的代码块在构建时生成语法高亮。脚本增强目录高亮、代码复制、深浅色切换、移动导航和浮层。长代码与宽表格在内容区域内横向滚动。
+正文、元信息、分类、标签、专题、文档树和导航由 Hexo 输出，禁用 JavaScript 仍可阅读和跳转。文章和站内 Markdown 手册共用 Hexo 的代码渲染流程，带语言标记的代码块在构建时生成语法高亮；正文与手册内图片在构建期自动注入 `loading="lazy" decoding="async"` 懒加载属性（`scripts/prose-images.js`），启用 JavaScript 后点击架构图或截图可唤起原生 `<dialog>` 放大灯箱（支持 `Esc` 与点击背景关闭，零外部依赖）。脚本同时增强目录高亮、代码复制、深浅色切换、移动导航和浮层，主字体在 `<head>` 中预加载。长代码与宽表格在内容区域内横向滚动。
 
 界面遵循 Apple Developer 文档与 macOS 系统设置视觉规范（浅色 `#F6F8FA` / 纯白卡片 / `#0969DA` 工程蓝，深色 `#000000` / `#1C1C1E` / `#2997FF`），全站使用浅网格，文章正文使用纯色背景、16 至 16.5px 正文与 1.8 倍行距：正文 `pre/code` 代码块采用 Xcode 风格极简语言顶栏与对勾反馈复制按钮，技术参数表采用无竖线、仅保留水平浅灰分隔线（Hairline）的 Apple 规格表样式；书签导航页（`/favorites/`）配备左侧 macOS 粘性分类边栏、顶部圆角实时搜索框（匹配名称与域名）与统一高度的 28px 圆角图标卡片；右下角保留紧凑型半透明毛玻璃胶囊快捷栏，支持目录浮窗、全站搜索、主题切换与顶/底跳转。无注册、认证和账号系统。
 
@@ -413,7 +413,7 @@ llms:
   enable: true
 ```
 
-此外，作者站构建脚本 `tools/build-site.cjs` 集成了 `esbuild` 自动对构建产物 `css/` 与 `js/` 进行无损压缩，且工具工作台脚本已按模块拆分为 `radar-wb-core.js` 与 `radar-probe/dev/util/electric/finance.js` 按需加载。
+此外，作者站构建脚本 `tools/build-site.cjs` 集成了 `esbuild` 自动对构建产物 `css/` 与 `js/` 进行无损压缩；纯本地工具页（计算器、探测、编码、电工、财税、实用 API）改用轻量 `radar-local.js`（压缩后 ~1.5 KB）替代完整雷达脚本，并按模块拆分为 `radar-wb-core.js` 与 `radar-probe/dev/util/electric/finance.js` 按需加载。
 
 ## 运维工具箱
 

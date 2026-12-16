@@ -5600,3 +5600,81 @@ header.top .article-archive-link span svg.i { width:14px; height:14px; }
   #main .manual-hub-header h2, #main .tb-group h2, #main .stats-panel-head h2,
   #main .manual-crosslinks h2 { font-size:20px; }
 }
+
+
+/* Native dialog image lightbox for prose & architecture SVGs */
+.js .paper .prose img:not(a img) {
+  cursor: zoom-in;
+}
+.img-lightbox {
+  padding: 20px;
+  border: 0;
+  background: transparent;
+  max-width: min(96vw, 1320px);
+  max-height: 94vh;
+  overflow: visible;
+  margin: auto;
+}
+.img-lightbox::backdrop {
+  background: rgba(0, 0, 0, .74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.img-lightbox-stage {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.img-lightbox-stage img {
+  display: block;
+  max-width: min(92vw, 1260px);
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .42);
+}
+.img-lightbox-stage img.is-svg {
+  padding: 14px;
+}
+.img-lightbox-caption {
+  max-width: min(86vw, 760px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(28, 28, 30, .86);
+  color: #f5f5f7;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+.img-lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(28, 28, 30, .78);
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.img-lightbox-close:hover {
+  background: rgba(28, 28, 30, .96);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .img-lightbox::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(0, 0, 0, .88);
+  }
+}
