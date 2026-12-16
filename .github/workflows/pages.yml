@@ -33,6 +33,7 @@ jobs:
       - run: npm run site:build
       - run: node tools/verify-site.cjs
       - run: node tools/radar/briefing.cjs .site-build/public/data/radar/briefing.json
+      - run: node tools/radar/onthisday.cjs .site-build/public/data/radar/onthisday.json
       - name: Audit tool navigation and page weight
         if: github.event_name == 'push'
         shell: bash

@@ -442,7 +442,219 @@
     }
   });
 
+  // ==================== ON THIS DAY (历史上的今日) ====================
+  const historyBody = $('#radar-history-body');
+  const historyDateBadge = $('#radar-history-date');
+  const historyMeta = $('#radar-history-meta');
+  const historyPrev = $('#radar-history-prev');
+  const historyNext = $('#radar-history-next');
+  const historyToday = $('#radar-history-today');
+  const historyTabs = [...root.querySelectorAll('[data-history-tab]')];
+  let historyOffset = 0;
+  let historyFilter = 'all';
+  let historySnapshot = null;
+  let historySnapshotPromise = null;
+  const historyLiveCache = new Map();
+
+  function historyParts(offset) {
+    const dt = new Date(Date.now() + offset * 86400000);
+    const { m, d } = shanghaiParts(dt);
+    const mm = String(m).padStart(2, '0');
+    const dd = String(d).padStart(2, '0');
+    return { m, d, mm, dd, key: mm + '-' + dd };
+  }
+
+  async function getHistorySnapshot() {
+    if (historySnapshot) return historySnapshot;
+    if (!historySnapshotPromise) {
+      historySnapshotPromise = fetch(new URL('onthisday.json', dataBase), { signal: AbortSignal.timeout(8000) })
+        .then(r => (r.ok ? r.json() : null))
+        .catch(() => null);
+    }
+    historySnapshot = await historySnapshotPromise;
+    return historySnapshot;
+  }
+
+  function formatWikiYear(y) {
+    const n = Number(y);
+    if (!Number.isFinite(n) || n === 0) return '—';
+    return n < 0 ? '前' + Math.abs(n) : String(n);
+  }
+
+  function mapWikiItems(arr, limit = 8) {
+    const score = item => (item.pages?.length || 0) * 30 + (item.pages?.[0]?.extract?.length || 0) + (item.pages?.[0]?.thumbnail ? 120 : 0) + (item.year < 1990 ? 50 : 0);
+    return [...(Array.isArray(arr) ? arr : [])]
+      .filter(x => x && x.text && Number.isFinite(Number(x.year)))
+      .sort((a, b) => score(b) - score(a))
+      .slice(0, limit)
+      .sort((a, b) => Number(b.year) - Number(a.year))
+      .map(x => {
+        const p = x.pages?.[0];
+        const title = String(x.text || '').replace(/（圖）|\(圖\)/g, '').trim();
+        const desc = p?.description ? String(p.description).trim().slice(0, 72) : '';
+        const url = p?.content_urls?.desktop?.page || '';
+        return { year: formatWikiYear(x.year), title, desc, url };
+      });
+  }
+
+  async function fetchLiveHistory(mm, dd) {
+    const key = mm + '-' + dd;
+    if (historyLiveCache.has(key)) return historyLiveCache.get(key);
+    try {
+      const cached = sessionStorage.getItem('dosbat-otd-' + key);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        historyLiveCache.set(key, parsed);
+        return parsed;
+      }
+    } catch {}
+    const endpoints = [
+      `https://api.wikimedia.org/feed/v1/wikipedia/zh/onthisday/all/${mm}/${dd}`,
+      `https://zh.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`
+    ];
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(9000) });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const selected = mapWikiItems(data.selected, 5);
+        const moreEvents = mapWikiItems(data.events, 8).filter(e => !selected.some(s => s.year === e.year && s.title.slice(0, 10) === e.title.slice(0, 10)));
+        const entry = {
+          events: [...selected, ...moreEvents].slice(0, 8),
+          births: mapWikiItems(data.births, 8),
+          deaths: mapWikiItems(data.deaths, 8),
+          source: '维基百科 OnThisDay'
+        };
+        historyLiveCache.set(key, entry);
+        try { sessionStorage.setItem('dosbat-otd-' + key, JSON.stringify(entry)); } catch {}
+        return entry;
+      } catch {}
+    }
+    return null;
+  }
+
+  function buildHistoryCol(catKey, label, items, limit) {
+    const col = document.createElement('section');
+    col.className = 'radar-history-col';
+    col.dataset.cat = catKey;
+    const head = document.createElement('div');
+    head.className = 'radar-history-col-head';
+    const h3 = document.createElement('h3');
+    h3.className = 'radar-history-col-title';
+    const dot = document.createElement('span');
+    dot.className = 'radar-history-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    h3.append(dot, document.createTextNode(label));
+    const count = document.createElement('span');
+    count.className = 'radar-history-col-count';
+    count.textContent = items.length + ' 条';
+    head.append(h3, count);
+    col.append(head);
+
+    if (!items.length) {
+      const empty = document.createElement('p');
+      empty.className = 'radar-note';
+      empty.textContent = '当日暂无该分类收录。';
+      col.append(empty);
+      return col;
+    }
+
+    const ul = document.createElement('ul');
+    ul.className = 'radar-history-list';
+    for (const item of items.slice(0, limit)) {
+      const li = document.createElement('li');
+      li.className = 'radar-history-item';
+      const yr = document.createElement('span');
+      yr.className = 'radar-history-year';
+      yr.textContent = item.year || '—';
+      const box = document.createElement('div');
+      box.className = 'radar-history-text';
+      if (item.url && /^https?:\/\//i.test(item.url)) {
+        const a = document.createElement('a');
+        a.className = 'radar-history-link';
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = item.title;
+        box.append(a);
+      } else {
+        const span = document.createElement('span');
+        span.className = 'radar-history-plain';
+        span.textContent = item.title;
+        box.append(span);
+      }
+      if (item.desc) {
+        const p = document.createElement('p');
+        p.className = 'radar-history-desc';
+        p.textContent = item.desc;
+        box.append(p);
+      }
+      li.append(yr, box);
+      ul.append(li);
+    }
+    col.append(ul);
+    return col;
+  }
+
+  async function renderHistory() {
+    if (!historyBody) return;
+    const info = historyParts(historyOffset);
+    if (historyDateBadge) {
+      historyDateBadge.textContent = info.m + '月' + info.d + '日' + (historyOffset === 0 ? ' · 今日' : '');
+    }
+    if (historyToday) historyToday.hidden = historyOffset === 0;
+
+    let data = null;
+    let sourceLabel = '';
+    const snap = await getHistorySnapshot();
+    if (snap?.days?.[info.key]) {
+      data = snap.days[info.key];
+      sourceLabel = snap.source || '百度百科';
+    } else {
+      historyBody.classList.remove('is-single');
+      historyBody.replaceChildren(Object.assign(document.createElement('p'), { className: 'radar-note', textContent: `正在查询 ${info.m}月${info.d}日 历史资料…` }));
+      data = await fetchLiveHistory(info.mm, info.dd);
+      sourceLabel = data?.source || '维基百科 OnThisDay';
+    }
+
+    if (!data) {
+      historyBody.classList.remove('is-single');
+      historyBody.replaceChildren(Object.assign(document.createElement('p'), { className: 'radar-note', textContent: '当前网络无法加载非快照窗口的历史数据，可点击「回今日」查看已内置的近 15 天历史快照。' }));
+      return;
+    }
+
+    const defs = [
+      ['events', '历史大事件', data.events || []],
+      ['births', '重要人物出生', data.births || []],
+      ['deaths', '重要人物逝世', data.deaths || []]
+    ];
+    const single = historyFilter !== 'all';
+    historyBody.classList.toggle('is-single', single);
+    const activeDefs = single ? defs.filter(([k]) => k === historyFilter) : defs;
+    const limit = single ? 10 : 4;
+    historyBody.replaceChildren(...activeDefs.map(([k, label, list]) => buildHistoryCol(k, label, list, limit)));
+
+    if (historyMeta) {
+      const total = (data.events?.length || 0) + (data.births?.length || 0) + (data.deaths?.length || 0);
+      historyMeta.textContent = `数据来源：${sourceLabel} · 共收录 ${total} 条（大事件 ${data.events?.length || 0} / 出生 ${data.births?.length || 0} / 逝世 ${data.deaths?.length || 0}），点击标题查阅百科词条。`;
+    }
+  }
+
+  historyTabs.forEach(btn => btn.addEventListener('click', () => {
+    historyFilter = btn.dataset.historyTab || 'all';
+    historyTabs.forEach(b => {
+      const active = b === btn;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    renderHistory();
+  }));
+  historyPrev?.addEventListener('click', () => { historyOffset -= 1; renderHistory(); });
+  historyNext?.addEventListener('click', () => { historyOffset += 1; renderHistory(); });
+  historyToday?.addEventListener('click', () => { historyOffset = 0; renderHistory(); });
+
   renderAlmanac();
+  renderHistory();
   startClock();
   detectGeo(false);
 })();

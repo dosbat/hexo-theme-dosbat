@@ -102,6 +102,37 @@
     </article>
   </section>
 
+  <section class="radar-daily-card radar-history-card" id="radar-history" aria-labelledby="radar-history-title">
+    <header class="radar-daily-head radar-history-head">
+      <div class="radar-history-title-group">
+        <span class="radar-daily-kicker" data-tone="violet">
+          <svg class="radar-daily-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="radar-history-title">历史上的今日</span>
+        </span>
+        <span class="radar-history-date-badge" id="radar-history-date">--月--日</span>
+      </div>
+      <div class="radar-history-controls">
+        <div class="radar-history-tabs" role="group" aria-label="筛选历史类别">
+          <button type="button" class="radar-history-tab is-active" data-history-tab="all" aria-pressed="true">全部</button>
+          <button type="button" class="radar-history-tab" data-history-tab="events" aria-pressed="false">大事件</button>
+          <button type="button" class="radar-history-tab" data-history-tab="births" aria-pressed="false">出生</button>
+          <button type="button" class="radar-history-tab" data-history-tab="deaths" aria-pressed="false">逝世</button>
+        </div>
+        <div class="radar-history-nav" role="group" aria-label="切换历史日期">
+          <button type="button" class="radar-mini-btn" id="radar-history-prev" aria-label="前一天">‹ 前一天</button>
+          <button type="button" class="radar-mini-btn" id="radar-history-today" hidden>回今日</button>
+          <button type="button" class="radar-mini-btn" id="radar-history-next" aria-label="后一天">后一天 ›</button>
+        </div>
+      </div>
+    </header>
+    <div class="radar-history-grid" id="radar-history-body" aria-live="polite">
+      <p class="radar-note">正在加载历史上的今日…</p>
+    </div>
+    <footer class="radar-history-foot">
+      <span id="radar-history-meta">涵盖当日重要历史事件、人物出生与逝世，点击标题可查阅词条详情。</span>
+    </footer>
+  </section>
+
   <div class="radar-bento-telemetry" aria-label="基建状态与实时行情">
     <section class="radar-status radar-bento-widget" aria-labelledby="radar-status-title">
       <div class="radar-status-head">
