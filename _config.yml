@@ -65,4 +65,9 @@ toc:
 outdated_notice:
   enable: true
   days: 730
+feed:
+  enable: true
+  limit: 40
+llms:
+  enable: true
 brand_tagline: 工程师知识库

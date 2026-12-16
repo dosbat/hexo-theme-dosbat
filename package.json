@@ -33,6 +33,7 @@
     "hexo-renderer-ejs": ">=2"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "hexo": "^7.3.0",
     "hexo-generator-archive": "^2.0.0",
     "hexo-generator-category": "^2.0.0",

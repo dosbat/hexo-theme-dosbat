@@ -114,3 +114,15 @@ outdated_notice:
 ```
 
 默认开启，阈值为 `730` 天（2 年）。优先按文章 front matter 显式填写的 `updated` 计算，未填写时按 `date` 计算；超过阈值后在文章正文开头展示「时效提醒」横幅（与版本生命周期提示同款视觉），支持零 JS 静态渲染与浏览器端按实时日期自动更新。单篇文章可在 front matter 中设置 `outdated_notice: false` 关闭提醒，或填写正整数天数（如 `outdated_notice: 365`）自定义阈值。
+
+## RSS 订阅与 llms.txt
+
+```yaml
+feed:
+  enable: true
+  limit: 40
+llms:
+  enable: true
+```
+
+零外部插件依赖，默认开启：自动生成 `/atom.xml`（Atom 1.0 订阅源，并在 `<head>` 声明 `alternate` 链接）与 `/llms.txt`（面向 AI 检索的结构化全站目录）。若站点源码中已自定义 `atom.xml` 或 `llms.txt`，主题会自动跳过以免冲突。

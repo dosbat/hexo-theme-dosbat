@@ -396,6 +396,25 @@ hexo generate
 
 生产站点使用 `pretty_urls.trailing_index: false`，规范链接和站点地图均采用目录地址。分享卡片优先使用文章的 `cover`，站点默认图片由私有仓库 `_config.dosbat.yml` 中的 `social_image` 指定。
 
+### RSS 订阅源与 `llms.txt`（默认开启，零外部依赖）
+
+主题内置 `scripts/feeds.js` 生成器，无需额外安装插件即可在构建时自动输出：
+
+- **Atom 1.0 订阅源（`/atom.xml`）**：默认收录最新 40 篇文章，并在 `<head>` 自动注入 `<link rel="alternate" type="application/atom+xml">` 供 RSS 阅读器发现。
+- **LLM 索引文件（`/llms.txt`）**：按 `llmstxt.org` 规范生成全站核心入口、在线工具与按分类整理的技术文章清单，便于 AI 搜索引擎与助手检索。
+
+可在 `_config.dosbat.yml` 中调整条数或关闭（若站点自行提供同名文件，主题不会覆盖）：
+
+```yaml
+feed:
+  enable: true
+  limit: 40
+llms:
+  enable: true
+```
+
+此外，作者站构建脚本 `tools/build-site.cjs` 集成了 `esbuild` 自动对构建产物 `css/` 与 `js/` 进行无损压缩，且工具工作台脚本已按模块拆分为 `radar-wb-core.js` 与 `radar-probe/dev/util/electric/finance.js` 按需加载。
+
 ## 运维工具箱
 
 在 Hexo 站点根目录的 `_config.dosbat.yml` 中启用工具箱：
