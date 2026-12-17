@@ -68,6 +68,7 @@
     control.addEventListener('click',async()=>{
       try {
         await navigator.clipboard.writeText(text());
+        window.dispatchEvent(new CustomEvent('dosbat:notice',{detail:{message:'已复制'}}));
         feedback.textContent='已复制';
       } catch { feedback.textContent='无法访问剪贴板，请选中结果复制。'; }
     });
@@ -107,7 +108,7 @@
       output.replaceChildren(node('p',sentence),node('h3','未来 '+next.length+' 次执行 · '+(zone==='UTC'?'UTC':'北京时间')),list);
       if (!next.length) output.append(node('p','未来 32 年内没有匹配时间，请检查日期和月份组合。'));
       else output.append(copyResult(()=>[fields.join(' ')+' · '+zone,...next.map(time=>format.format(time))].join('\n')));
-    } catch(error) { output.replaceChildren(node('p',error.message)); }
+    } catch(error) { const warning=node('p',error.message); warning.className='field-warning'; output.replaceChildren(warning); }
   }
   const raidRules = {
     '0': {minimum:2,usable:n=>n, failure:()=> '0 块',read:n=>n,write:n=>n,penalty:'无'},
@@ -204,7 +205,7 @@
       const rows=calculate();
       output.replaceChildren(fieldsList(rows),copyFields(rows));
     }
-    catch (error) { output.replaceChildren(node('p',error.message)); }
+    catch (error) { const warning=node('p',error.message); warning.className='field-warning'; output.replaceChildren(warning); }
   }
   function cidr() {
     showResults('#radar-cidr-result',()=>{
@@ -374,6 +375,7 @@
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(button.dataset.copyCmd);
+        window.dispatchEvent(new CustomEvent('dosbat:notice',{detail:{message:'已复制'}}));
         const orig = button.textContent;
         button.textContent = '已复制';
         setTimeout(() => { button.textContent = orig; }, 1400);

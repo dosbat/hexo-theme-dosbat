@@ -10,6 +10,22 @@
   const tabs = [...root.querySelectorAll('[data-group]')];
   const manage = $('#tb-manage');
   const forget = $('#tb-forget');
+  for(const row of root.querySelectorAll('.tb-line')) {
+    const heading=row.querySelector('h2'), links=row.querySelector('.tb-links');
+    const toggle=document.createElement('button');
+    toggle.type='button';
+    toggle.className='shelf-toggle';
+    toggle.append(...heading.childNodes);
+    heading.append(toggle);
+    toggle.setAttribute('aria-controls',links.id);
+    function expand(open) {
+      toggle.setAttribute('aria-expanded',String(open));
+      links.hidden=!open;
+    }
+    toggle.onclick=()=>expand(links.hidden);
+    expand(!matchMedia('(max-width:760px)').matches || row.id==='tool-fav-section');
+    row.querySelector('button:not(.shelf-toggle)').addEventListener('click',()=>expand(true));
+  }
   const favKey = 'dosbat-tools-favorites-v1';
   const recentKey = 'dosbat-tools-recent-v1';
   const aliases = {calc:'calc:cron',probe:'probe:whois',dev:'dev:encode',electric:'elec:power',finance:'fin:vat',util:'util:cve',lifecycle:'lifecycle:systems',ai:'ai:rank',deals:'deals:prices'};
@@ -94,10 +110,7 @@
     const star=event.target.closest('[data-tool-star]');
     if(!star) return;
     const id=star.dataset.toolStar;
-    if(favorites.has(id)) favorites.delete(id);
-    else favorites.add(id);
-    persist(favKey,[...favorites]);
-    drawStars();
+    window.dispatchEvent(new CustomEvent('dosbat:toggle-save',{detail:{kind:'tool',id}}));
   });
   manage.onclick=()=>{editing=!editing;drawStars();};
   forget.onclick=()=>{

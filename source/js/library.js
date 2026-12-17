@@ -35,7 +35,7 @@
     const categoryLinks=all('.library-filters a,.library-sidebar .category-link');
     const size=16;
     let page=1;
-    viewSwitch(root,'dosbat:article-view','cards');
+    viewSwitch(root,'dosbat:article-view',matchMedia('(max-width:760px)').matches?'list':'cards');
     function state(url,withPage) {
       for(const [key,value] of [['q',query.value.trim()],['sort',sort.value==='updated'?'updated':''],['page',withPage&&page>1?page:'']]) {
         if(value) url.searchParams.set(key,value);
@@ -111,6 +111,8 @@
       const url=new URL(r.path,location.origin);
       if(url.username || url.password) return false;
       if(r.kind==='site') return /^https?:\/\//i.test(r.path) && ['https:','http:'].includes(url.protocol);
+      // Reading progress uses the article key plus a :heading suffix.
+      if(r.kind==='article' && r.path.endsWith(':heading')) return false;
       return ['article','manual'].includes(r.kind) && r.path.startsWith('/') &&
         !/^\/[\\/]/.test(r.path) && url.origin===location.origin && !url.search && !url.hash;
     } catch { return false; }
@@ -126,6 +128,9 @@
     for(const id of toolIds()) if(catalog.has(id)) rows.push(catalog.get(id));
     return rows;
   }
+  function notify(message,undo) {
+    window.dispatchEvent(new CustomEvent('dosbat:notice',{detail:{message,undo}}));
+  }
   function change(r,active) {
     try {
       if(r.kind==='tool') {
@@ -135,13 +140,20 @@
       } else if(active) localStorage.setItem(storageKey(r),r.title);
       else localStorage.removeItem(storageKey(r));
       window.dispatchEvent(new Event('dosbat:saved'));
-      status.textContent=active?'已收藏到本机':'已取消收藏';
+      status.textContent='仅保存在本机浏览器';
+      notify(active?'已收藏':'已取消收藏',active?null:()=>change(r,true));
       return true;
     } catch {
       status.textContent='无法保存，请检查浏览器存储权限';
+      notify(status.textContent);
       return false;
     }
   }
+  window.addEventListener('dosbat:toggle-save',e=>{
+    const r=e.detail;
+    const active=r.kind==='tool'?toolIds().has(r.id):!!read(storageKey(r));
+    change(r,!active);
+  });
   function refresh() {
     if(saveCurrent) {
       const active=!!read(storageKey(here));
@@ -170,7 +182,19 @@
       row.append(a,remove);
       list.append(row);
     }
-    if(!list.children.length) list.append(node('p',term?'没有匹配的收藏':'暂无收藏，点击星标即可添加'));
+    if(!list.children.length) {
+      list.append(node('p',term?'没有匹配的收藏，试试其他关键词':'点击文章、手册、工具或网站上的星标，保存到这里。'));
+      if(!term) {
+        const links=node('nav','');
+        links.className='saved-picks';
+        for(const [name,path] of [['技术文章','articles/'],['技术手册','manuals/'],['在线工具','tools/'],['网址导航','favorites/']]) {
+          const link=node('a',name);
+          link.href=new URL(path,new URL(panel.dataset.tools,location.href)).href;
+          links.append(link);
+        }
+        list.append(links);
+      }
+    }
   }
   if(saveCurrent) saveCurrent.onclick=()=>change(here,!read(storageKey(here)));
   $('#saved-open').onclick=async()=>{
@@ -235,6 +259,33 @@
     } catch { status.textContent='导入失败，请检查文件或存储空间'; }
     window.dispatchEvent(new Event('dosbat:saved'));
   };
+
+  const radar=$('[data-recent-tools]'), star=$('#save-tool');
+  if(radar && star) {
+    const tools=JSON.parse(radar.dataset.recentTools);
+    let active;
+    function showTool() {
+      star.hidden=!active;
+      if(!active) return;
+      const saved=toolIds().has(active[3]);
+      star.setAttribute('aria-pressed',saved);
+      $('span',star).textContent=saved?'已收藏':'收藏工具';
+      star.title=(saved?'取消收藏':'收藏')+active[1];
+    }
+    function selectTool(view) {
+      active=tools.find(entry=>entry[0]===view);
+      showTool();
+    }
+    radar.addEventListener('dosbat:tool-view',e=>selectTool(e.detail));
+    selectTool(new URLSearchParams(location.search).get('view')||radar.dataset.firstView);
+    star.onclick=()=>{
+      const id=active[3];
+      if(!change({kind:'tool',id},!toolIds().has(id))) $('span',star).textContent='存储不可用';
+    };
+    window.addEventListener('storage',showTool);
+    window.addEventListener('dosbat:saved',showTool);
+    window.addEventListener('pageshow',showTool);
+  }
 
   function sites() {
     const root=$('.bookmarks-page'), shelf=$('.site-shelf'), jump=$('#site-jump');

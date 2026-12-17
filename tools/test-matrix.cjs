@@ -20,7 +20,9 @@ build(['--profile','large','--count','300']);assert.equal(JSON.parse(read('large
 build(['--profile','config']);const custom=read('config','index.html');assert.ok(custom.includes('custom-brand'));assert.ok(custom.includes('custom.example'));assert.ok(custom.includes('CAT CUSTOM.STATUS'));assert.equal((custom.match(/class="article-row"/g)||[]).length,2);assert.ok(!custom.includes('常用手册'));assert.ok(!custom.includes('id="tag-cloud-title"'));assert.ok(!custom.includes('id="motd-login"'));assert.ok(!custom.includes('class="motd-tail"'));assert.ok(custom.includes('data-search-limit="7"'));assert.ok(custom.includes('data-search-cache="false"'));
 build(['--profile','subdir','--subdir']);assert.ok(read('subdir','index.html').includes('/kb/js/search-index.js'));assert.ok(read('subdir','index.html').includes('data-search-url="/kb/search.json"'));assert.ok(JSON.parse(read('subdir','search.json')).every(p=>p.url.startsWith('/kb/')));
 const toolbox=read('subdir','tools/index.html');
-assert.equal((read('subdir','index.html').match(/href="\/kb\/tools\/"/g)||[]).length,2);
+const [beforeFooter,footer]=read('subdir','index.html').split('<footer class="site-footer">');
+assert.ok(footer.includes('href="/kb/tools/"'),'Footer respects the site root');
+assert.equal((beforeFooter.match(/href="\/kb\/tools\/"/g)||[]).length,2);
 assert.equal((toolbox.match(/href="\/kb\/tools\/" aria-current="page"/g)||[]).length,2);
 assert.ok(toolbox.includes('rel="canonical" href="https://example.com/kb/tools/"'));
 assert.ok(toolbox.includes('/kb/js/radar-calculators.js'));

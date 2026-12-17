@@ -10,7 +10,6 @@
   positionActions();
   window.addEventListener('resize', positionActions);
   const save = document.getElementById('guide-save');
-  const message = actions.querySelector('small');
   const key = 'dosbat:article:' + location.pathname;
   function saved(active) {
     save.setAttribute('aria-pressed', String(active));
@@ -23,13 +22,9 @@
   window.addEventListener('dosbat:saved',syncSave);
   window.addEventListener('storage',syncSave);
   save.onclick = () => {
-    const active = save.getAttribute('aria-pressed') !== 'true';
-    try {
-      if (active) localStorage.setItem(key, document.title);
-      else localStorage.removeItem(key);
-      saved(active);
-      message.textContent = active ? '已保存在本机浏览器' : '已取消收藏';
-    } catch { message.textContent = '浏览器未允许本地存储'; }
+    window.dispatchEvent(new CustomEvent('dosbat:toggle-save',{detail:{
+      kind:'article',path:location.pathname,title:document.title
+    }}));
   };
   document.getElementById('guide-copy').onclick = () => document.querySelector('[data-copy-article]').click();
   document.getElementById('guide-print').onclick = () => window.print();

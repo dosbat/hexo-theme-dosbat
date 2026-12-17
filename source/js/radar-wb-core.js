@@ -79,6 +79,7 @@
     const orig = btn.textContent;
     try {
       await navigator.clipboard.writeText(text);
+      window.dispatchEvent(new CustomEvent('dosbat:notice',{detail:{message:'已复制'}}));
       btn.textContent = '已复制 ✓';
     } catch {
       btn.textContent = '复制失败';
@@ -161,6 +162,7 @@
       let ok = false;
       try {
         await navigator.clipboard.writeText(text);
+        window.dispatchEvent(new CustomEvent('dosbat:notice',{detail:{message:'已复制'}}));
         ok = true;
       } catch {
         try {

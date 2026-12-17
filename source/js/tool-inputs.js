@@ -1,5 +1,13 @@
 (() => {
+  for(const area of document.querySelectorAll('.radar [id$="-result"], .radar .wb-result')) {
+    new MutationObserver(()=>{
+      if(!area.textContent.trim() || area.querySelector('.field-warning,.radar-error')) return;
+      area.classList.remove('result-updated');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>area.classList.add('result-updated')));
+    }).observe(area,{childList:true});
+  }
   const examples = {
+    ip:['192.0.2.1'], whois:['example.com'], dns:['example.com'], http:['https://example.com/'],
     cron:['*/15 * * * *'], raid:['6','4'], cidr:['10.20.0.1','22'], chmod:['644','notes.txt'], transfer:['50','500'],
     encode:['Hello, 世界！'],minify:['{"name":"dosbat","items":[1,2,3]}']
   };
@@ -11,6 +19,27 @@
     const fields=devId ? [document.getElementById(devId+'-in')] :
       [...form.querySelectorAll('input:not([type=checkbox],[type=radio],[type=hidden],[readonly]), textarea:not([readonly])')];
     if(!fields.length) continue;
+    const note=document.createElement('p');
+    note.className='field-warning';
+    note.hidden=true;
+    note.setAttribute('role','alert');
+    if(form) {
+      form.after(note);
+      form.addEventListener('invalid',event=>{
+        const field=event.target;
+        if(form.querySelector(':invalid')!==field) return;
+        note.textContent=field.validationMessage;
+        note.hidden=false;
+        field.setAttribute('aria-invalid','true');
+      },true);
+      const clearNote=()=>{
+        note.hidden=true;
+        form.querySelectorAll('[aria-invalid=true]').forEach(el=>el.removeAttribute('aria-invalid'));
+      };
+      form.addEventListener('input',clearNote);
+      form.addEventListener('reset',clearNote);
+      form.addEventListener('submit',clearNote);
+    }
     const controls=document.createElement('div');
     controls.className='tool-input-actions';
     (form || pane.querySelector('.wb-actions')).after(controls);
@@ -29,7 +58,8 @@
         if(csv) csv.hidden=true;
         if(devId) document.getElementById(devId+'-status').textContent='';
         if(action==='clear') {
-          for(const field of fields) field.value='';
+          note.hidden=true;
+          for(const field of fields) { field.value=''; field.removeAttribute('aria-invalid'); }
         } else {
           if(form) form.reset();
           else {

@@ -433,6 +433,12 @@
         trStatus.textContent = '翻译完成（' + trFrom.value + ' → ' + trTo.value + '）。';
       } catch (e) {
         trStatus.textContent = '翻译失败：' + e.message;
+        const retry=document.createElement('button');
+        retry.type='button';
+        retry.className='radar-action';
+        retry.textContent='重新尝试';
+        retry.onclick=()=>document.getElementById('dev-tr-run').click();
+        trStatus.append(retry);
       }
     });
     document.querySelector('#dev-tr-copy')?.addEventListener('click', e => copyText(trOut.value, e.currentTarget));

@@ -33,52 +33,7 @@ brand_tagline: 工程师知识库
 
 ## 修改页脚版权和主题链接
 
-编辑主题 `layout/_partial/footer.ejs`。当前所有页面共用该页脚，包括首页。
-
-```ejs
-<p class="footer-copyright">©2019-<%= new Date().getFullYear() %> <a href="<%- url_for('about/') %>">Dosbat</a></p>
-```
-
-年份会在构建时自动更新。替换其中的 `Dosbat` 即可修改版权署名；若需固定年份或起止年份，可以直接填写。当前版权文字不是从 `brand`、`config.author` 或旧版 `footer` 配置字段读取的。
-
-版权与 `Powered by Hexo & Theme dosbat` 同行显示，技术栈徽章仍在下一行。主题链接指向：
-
-```text
-https://github.com/dosbat/hexo-theme-dosbat
-```
-
-修改链接文字或 `href` 即可调整展示。外部链接保留 `target="_blank" rel="noopener noreferrer"`。页面版权声明与第三方内容许可是两回事，调整页脚不会替换随项目附带的 MIT 许可文件。
-
-## 增删技术栈徽章
-
-在同一个页脚模板的 `<nav class="footer-stack">` 内编辑。当前包含 Hexo、Node.js、EJS、JavaScript、CSS、GitHub Pages 和 GitHub 源码链接，使用本地 HTML/CSS 绘制，不依赖远程徽章图片。
-
-有链接的徽章：
-
-```html
-<a class="stack-badge" href="https://hexo.io/" target="_blank" rel="noopener noreferrer">
-  <span>框架</span><b>Hexo</b>
-</a>
-```
-
-仅展示文字的徽章：
-
-```html
-<span class="stack-badge"><span>样式</span><b>CSS</b></span>
-```
-
-复制一项即可增加徽章，删除对应完整元素即可移除。按实际使用情况填写，例如更换托管平台后同步修改“托管”徽章及链接。
-
-## 页脚排版与配色
-
-编辑 `source/css/dosbat.css` 的 `/* Footer credits */` 段：
-
-- `.footer-credits`：整体排列、对齐和行距。
-- `.footer-copyright`、`.footer-theme`：版权和主题引用文字。
-- `.footer-stack`：徽章间距、自动换行。
-- `.stack-badge > span`、`.stack-badge > b`：徽章左右两部分。
-
-目前复用 `--surface`、`--line`、`--soft`、`--accent` 和 `--muted` 主题变量，浅色与深色模式会自动适配。尽量沿用变量，避免单独写死亮色背景或文字颜色。
+编辑 `layout/_partial/footer.ejs` 调整页脚栏目、GitHub 与反馈链接。品牌和版权来自主题 brand 与站点 title，年份在构建时生成。页脚网格与移动端样式在 `source/css/experience.css` 的 .footer-directory 规则中。启用 RSS 与站点地图时请确认对应文件已生成。
 
 ## 构建、预览和发布
 

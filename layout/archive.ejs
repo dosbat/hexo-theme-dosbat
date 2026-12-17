@@ -4,8 +4,6 @@ const years=new Map();
 entries.forEach(item=>{const year=date(item.date,'YYYY');if(!years.has(year))years.set(year,[]);years.get(year).push(item);});
 const heading=ds_archive_title(page);
 const allTags=ds_tags();
-const firstDate=ds_first_date();
-const uptimeDays=Math.max(0,Math.floor((Date.now()-new Date(firstDate))/86400000));
 const latestEntry=entries[0];
 %>
 <div class="archive-timeline-page">
@@ -13,13 +11,19 @@ const latestEntry=entries[0];
     <div class="article-heading-content archive-hero-bar">
       <div class="archive-hero-copy">
         <h1><%= heading %></h1>
-        <p class="archive-hero-sub">静态知识库累计 <%= entries.length %> 篇文章 · <%= allTags.length %> 个标签 · 运行 <%= uptimeDays %> 天 · 按发布日期倒序</p>
+        <p class="archive-hero-sub">共 <%= entries.length %> 篇文章 · <%= allTags.length %> 个标签 · 按发布日期倒序</p>
       </div>
       <% if(latestEntry){ %><span class="archive-latest-pill mono">LATEST: <%= date(latestEntry.date,'YYYY.MM.DD') %></span><% } %>
     </div>
   </header>
 
   <% if(years.size){ %>
+  <div class="archive-filter js-only">
+    <input type="search" id="archive-filter" aria-label="筛选归档" placeholder="查找标题、分类或日期…">
+    <button type="button" class="chip" id="archive-expand">全部展开</button>
+    <button type="button" class="chip" id="archive-collapse">全部收起</button>
+    <span role="status" id="archive-total">共 <%= entries.length %> 篇</span>
+  </div>
   <nav class="logs-index archive-year-index" aria-label="年份索引">
     <% years.forEach((posts,year)=>{ %>
     <a href="#logs-<%= year %>"><b><%= year %></b><span><%= posts.length %> 篇</span></a>
@@ -44,11 +48,12 @@ const latestEntry=entries[0];
       </summary>
       <div class="archive-year-body">
         <% months.forEach((items,month)=>{ %>
-        <div class="archive-month-block">
-          <h2 class="logs-month">
+        <details class="archive-month-block" open>
+          <summary class="logs-month">
             <span class="archive-month-dot" aria-hidden="true"></span>
             <span class="mono"><%= year %> 年 <%= String(month).padStart(2,'0') %> 月</span>
-          </h2>
+            <small><%= items.length %> 篇</small><%- ds_icon('chevron-down') %>
+          </summary>
           <ul class="logs-entries archive-cards">
             <% items.forEach(item=>{ const cat=item.categories.toArray().map(c=>c.name).join(' / ')||'笔记'; %>
             <li>
@@ -63,7 +68,7 @@ const latestEntry=entries[0];
             </li>
             <% }); %>
           </ul>
-        </div>
+        </details>
         <% }); %>
       </div>
     </details>

@@ -15,6 +15,7 @@
           <%- ds_icon('chevron') %>
         <% } else { %>
           <b><%- ds_icon('file') %><%= link.title %></b>
+          <small class="related-meta"><%= link.categories?.toArray?.()[0]?.name || link.doc_group || '技术文章' %> · <%= ds_minutes(link) %> 分钟阅读</small>
         <% } %>
       </a>
     <% } %>

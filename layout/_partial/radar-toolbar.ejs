@@ -1,4 +1,5 @@
 <div class="radar-toolbar">
+  <button type="button" id="save-tool" aria-pressed="false" hidden><%- ds_icon('star') %><span>收藏工具</span></button>
   <div class="radar-update">
     <time id="radar-updated" aria-live="polite">等待更新</time>
     <% if(!['calc','probe','dev','electric','util','finance'].includes(page.radar_section)){ %><button type="button" class="radar-action" id="radar-refresh"><%= page.radar_section==='brief'?'刷新简报快照':'刷新' %></button><% } %>

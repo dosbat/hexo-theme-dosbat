@@ -3,6 +3,7 @@
 <section class="handbook-index<%= page.handbook==='linux'?' linux-handbook':'' %>">
 <%- partial('_partial/handbook-heading', {kind: page.handbook, title: page.title,
   summary: page.handbook==='linux'?'查命令、看参数，按实例确认用法。':'按技术分类查阅语法、常用操作和快捷键。'}) %>
+<p class="book-stats"><%= items.length %> 个条目 · 每条约 <%= Math.max(1,Math.round(page.minutes/items.length)) %> 分钟</p>
 <form class="handbook-search js-only" id="handbook-filter">
   <% if(page.linux_overview){ %><div class="linux-query-field"><% } %>
     <label for="handbook-query">

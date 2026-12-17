@@ -326,11 +326,15 @@ assert.deepEqual([...aboutGuide.matchAll(/href="([^"]+)"/g)].map(match=>match[1]
  ['/archives/','/manuals/','/tools/','/favorites/']);
 assert(about.includes('href="/tools/ports/">端口速查')&&about.includes('href="/tools/net/">镜像连通性'));
 const archive=read('archives/index.html');
+assert(archive.includes('id="archive-filter"') && archive.includes('<details class="archive-month-block"'));
+assert.equal((archive.match(/class="logs-entry archive-card"/g)||[]).length, expectedArticles);
+assert(about.includes('class="about-kpi-value">'+expectedArticles+'</strong>'));
+assert(about.includes('class="about-kpi-value">'+bookmarkCount+'</strong>'));
 assert(archive.includes('aria-label="年份索引"')&&archive.includes('href="#logs-2023"'));
 assert(archive.includes('class="logs-month"')&&archive.includes('按发布日期倒序')&&/LATEST:\s*\d{4}\.\d{2}\.\d{2}/.test(archive));
 const footer=home.split('<footer class="site-footer">')[1].split('</footer>')[0];
-assert(!/atom\.xml|rss\.xml|footer-status|手册条目/.test(footer),'Footer excludes feeds and content counts');
-assert(footer.includes('footer-credit-line')&&footer.includes('footer-stack'));
+for(const route of ['articles/','manuals/','tools/','favorites/','atom.xml','sitemap.xml']) assert(footer.includes('href="/'+route+'"'));
+assert(footer.includes('GitHub') && footer.includes('反馈建议'));
 for (const route of ['manuals/linux/cdrecord/index.html','manuals/linux/grep/index.html','manuals/technical/bash/index.html']) {
  assert(!read(route).includes('class="edit-page"'),route+' omits the upstream editing link');
 }

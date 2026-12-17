@@ -5,7 +5,7 @@
 </div>
 <div class="reading handbook-reading chapter-reading">
   <%- partial('_partial/chapter-nav') %>
-  <article class="paper" data-pagefind-body data-pagefind-filter="section[data-search-section]" data-search-section="技术文档">
+  <article class="paper" data-pagefind-body data-pagefind-meta="book[data-book]" data-book="<%= page.handbook_title || page.manual?.title || '技术手册' %>" data-pagefind-filter="section[data-search-section]" data-search-section="技术文档">
     <h1 data-pagefind-weight="8"><%= page.title %></h1>
     <p class="lead"><%= page.description %></p>
     <%- partial('_partial/manual-toc',{inline:true}) %>

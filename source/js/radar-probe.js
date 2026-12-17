@@ -700,6 +700,10 @@
           }
         } catch (err) {
           out.replaceChildren(el('p', '执行失败：' + (err?.message || '网络或目标不可达'), 'radar-message'));
+          const retry=el('button','重新尝试','radar-action');
+          retry.type='button';
+          retry.onclick=()=>form.requestSubmit();
+          out.append(retry);
         } finally {
           if (submit) submit.disabled = false;
         }

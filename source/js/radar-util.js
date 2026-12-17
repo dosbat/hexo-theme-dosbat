@@ -463,6 +463,10 @@
           }
         } catch (err) {
           out.replaceChildren(el('p', '查询失败：' + (err.message || err), 'radar-error'));
+          const retry=el('button','重新尝试','radar-action');
+          retry.type='button';
+          retry.onclick=()=>form.requestSubmit();
+          out.append(retry);
         }
       });
     });

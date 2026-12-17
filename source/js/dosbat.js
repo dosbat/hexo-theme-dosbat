@@ -6,12 +6,20 @@
   const examples = $('.hero-examples[data-examples]');
   if (examples) {
     const pool = JSON.parse(examples.dataset.examples);
+    const previous = new Set();
+    try { JSON.parse(sessionStorage.getItem('dosbat:hero')||'[]').forEach(x=>previous.add(x)); } catch {}
+    const chosen=[];
     examples.querySelectorAll('a').forEach(link => {
-      const index = Math.floor(Math.random() * pool.length);
+      if(!pool.length) return;
+      const fresh=pool.filter(([label])=>!previous.has(label));
+      const options=fresh.length?fresh:pool;
+      const index=pool.indexOf(options[Math.floor(Math.random()*options.length)]);
       const [[label, href]] = pool.splice(index, 1);
+      chosen.push(label);
       link.textContent = label;
       link.href = href;
     });
+    try { sessionStorage.setItem('dosbat:hero',JSON.stringify(chosen)); } catch {}
   }
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const behavior = reduceMotion ? 'instant' : 'smooth';
@@ -23,14 +31,32 @@
   const clearQuery = $('#search-clear');
   const toastBox = $('#toast');
   let toastTimer;
-  function toast(message) {
-    toastBox.textContent = message;
-    toastBox.classList.add('show');
+  function toast(message,undo) {
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastBox.classList.remove('show'), 2200);
+    const dialog=document.querySelector('#saved-panel[open]');
+    const host=dialog || document.body;
+    if(toastBox.parentElement!==host) host.append(toastBox);
+    toastBox.replaceChildren(document.createTextNode(message));
+    function dismiss() {
+      toastBox.classList.remove('show');
+      toastBox.replaceChildren();
+    }
+    if(undo) {
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent='撤销';
+      button.onclick=()=>{ dismiss(); undo(); };
+      toastBox.append(button);
+    }
+    toastBox.classList.add('show');
+    toastTimer=setTimeout(dismiss,undo?6000:2200);
   }
+  $('#saved-panel')?.addEventListener('close',()=>{
+    if(toastBox.closest('dialog')) document.body.append(toastBox);
+  });
+  window.addEventListener('dosbat:notice',e=>toast(e.detail.message,e.detail.undo));
   async function copy(text) {
-    try { await navigator.clipboard.writeText(text); toast('已复制到剪贴板'); return true; }
+    try { await navigator.clipboard.writeText(text); toast('已复制'); return true; }
     catch { toast('浏览器未允许复制，请手动选择内容'); return false; }
   }
 
@@ -96,6 +122,7 @@
             url: item.url,
             title: item.meta.title || item.url,
             type: item.filters.section?.[0] || scope || '知识库',
+            category: item.meta.category || item.meta.book || '',
             excerpt: new DOMParser().parseFromString(item.excerpt || '', 'text/html').body.textContent
           });
         }
@@ -185,6 +212,7 @@
     const request = ++searchRequest;
     const raw = query.value.trim();
     results.replaceChildren();
+    results.setAttribute('aria-busy',String(!!raw));
     results.hidden = !raw;
     suggestions.hidden = Boolean(raw);
     clearQuery.hidden = !query.value;
@@ -201,6 +229,7 @@
     try {
       const { items, total, fallback } = await findMatches(raw, terms, scope);
       if (request !== searchRequest || !search.open) return;
+      results.setAttribute('aria-busy','false');
       status.textContent = (total ? total + ' 条结果' : '没有匹配结果') + (fallback ? ' · 基础索引' : '');
       const groups = new Map();
       const labels = { '工具':'在线工具', 'Linux 手册':'Linux 命令', '技术文档':'技术手册', '博客':'相关文章', '文章':'相关文章' };
@@ -217,17 +246,49 @@
           results.append(group);
           groups.set(label, group);
         }
-        groups.get(label).append(node);
+        const section=groups.get(label);
+        section.append(node);
+        section.firstElementChild.textContent=label+' · '+(section.childElementCount-1);
       }
       results.scrollTop = 0;
-      if (!total || total > resultLimit) {
+      const approximate=total && !results.querySelector('mark') && terms.length===1;
+      if(approximate) status.textContent+=' · 相近匹配';
+      if (!total || approximate || total > resultLimit) {
         const hint = document.createElement('p');
         hint.className = !total ? 'empty grep-empty' : 'muted small';
         hint.textContent = !total ? '试试更短的关键词，或切回「全部」。' : '仅展示前 ' + resultLimit + ' 条，可按范围缩小结果。';
         results.append(hint);
+        if(approximate) hint.textContent='未找到完全一致的词，试试相关关键词。';
+        if (!total || approximate) {
+          const box=document.createElement('div');
+          box.className='search-alternatives';
+          const topics=[
+            ['Docker','容器','镜像','compose','docker','dock','iptables'],
+            ['Linux','命令','shell','linux','linu','grep','ssh'],
+            ['CIDR','子网','掩码','网络','ip','cidr','网段'],
+            ['JSON','格式化','编码','json','jsn','base64'],
+            ['端口','防火墙','port','tcp','udp'],
+            ['Cron','定时','计划任务','cron','crontab'],
+            ['Nginx','代理','nginx','ngin','502','证书']
+          ];
+          const related=topics.filter(group=>group.some(key=>terms.some(t=>t.includes(key.toLowerCase()) || key.toLowerCase().includes(t))));
+          const choices=new Set([...(scope?[raw]:[]),...related.map(g=>g[0]),...terms.filter(t=>t.length>1 && terms.length>1),'Docker','CIDR','Linux','JSON']);
+          for(const word of choices) {
+            if(!scope && word.toLowerCase()===raw.toLowerCase()) continue;
+            const button=document.createElement('button');
+            button.type='button';
+            button.className='chip';
+            button.textContent=scope && word===raw?'搜索全部范围':word;
+            button.onclick=()=>{ $('input[name="search-scope"][value=""]').checked=true; openSearch(word); };
+            box.append(button);
+            if(box.childElementCount===4) break;
+          }
+          results.append(box);
+        }
       }
     } catch {
       if (request !== searchRequest || !search.open) return;
+      results.setAttribute('aria-busy','false');
       status.textContent = '搜索暂时不可用';
       const retry = document.createElement('button');
       retry.className = 'chip';
@@ -379,24 +440,28 @@
   themeButtons.forEach(button => button.addEventListener('click', toggleTheme));
   const desktopMenus = all('.nav > details');
   for (const details of desktopMenus) {
-    let closeTimer;
+    let closeTimer, openTimer;
     const closeWhenOutside = () => {
       clearTimeout(closeTimer);
       closeTimer = setTimeout(() => {
         if (!details.matches(':hover, :focus-within')) details.open = false;
-      }, 140);
+      }, 230);
     };
     details.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse') return;
       clearTimeout(closeTimer);
-      for (const other of desktopMenus) {
-        if (other !== details) other.open = false;
-      }
-      details.open = true;
+      clearTimeout(openTimer);
+      openTimer=setTimeout(()=>{
+        if(!details.matches(':hover') || desktopMenus.some(other=>other!==details && other.matches(':focus-within'))) return;
+        for (const other of desktopMenus) if (other !== details) other.open=false;
+        details.open=true;
+      },160);
     });
     details.addEventListener('pointerleave', event => {
+      clearTimeout(openTimer);
       if (event.pointerType === 'mouse') closeWhenOutside();
     });
+    details.addEventListener('pointerdown',()=>clearTimeout(openTimer));
     details.addEventListener('focusout', closeWhenOutside);
   }
   const toolsDetails = $('#tools-menu');
@@ -725,6 +790,12 @@
         else link.removeAttribute('aria-current');
       }
       if (railWrap) updateRailProgress(active?.id || '');
+      const currentLink=desktopLinks.find(link=>link.getAttribute('aria-current')==='location');
+      if(currentLink && toc && toc.scrollHeight>toc.clientHeight) {
+        const item=currentLink.getBoundingClientRect(), frame=toc.getBoundingClientRect();
+        if(item.top<frame.top+12 || item.bottom>frame.bottom-12)
+          toc.scrollTop += item.top-frame.top-frame.height/2;
+      }
     };
     if ('IntersectionObserver' in window) {
       let observer;
@@ -835,6 +906,7 @@
       fold.type = 'button';
       fold.className = 'code-control';
       fold.textContent = '折叠';
+      fold.title='折叠或展开 '+originalText().split('\n').length+' 行代码';
       fold.setAttribute('aria-expanded', 'true');
       fold.addEventListener('click', () => {
         block.hidden = !block.hidden;
@@ -935,9 +1007,60 @@
   });
   const archiveIndex = $('.logs-index');
   if (archiveIndex) {
+    const filter=$('#archive-filter');
+    const years=all('.archive-year-group');
+    const groups=years.map(year=>({
+      year, link:archiveIndex.querySelector('a[href="#'+year.id+'"]'),
+      months:[...year.querySelectorAll('.archive-month-block')].map(month=>({
+        month, rows:[...month.querySelectorAll('li')].map(row=>({
+          row,text:row.textContent.toLowerCase().replace(/\s+/g,' ')
+        }))
+      }))
+    }));
+    const sections=all('.archive-timeline details');
+    let beforeSearch;
+    function updateArchive() {
+      const terms=filter.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if(terms.length && !beforeSearch) beforeSearch=sections.map(el=>el.open);
+      let total=0;
+      for(const {year,link,months} of groups) {
+        let count=0;
+        for(const {month,rows} of months) {
+          let hits=0;
+          for(const {row,text} of rows) {
+            row.hidden=!terms.every(term=>text.includes(term));
+            if(!row.hidden) hits++;
+          }
+          month.hidden=!hits;
+          if(terms.length) month.open=!!hits;
+          month.querySelector('small').textContent=hits+' 篇';
+          count+=hits;
+        }
+        year.hidden=link.hidden=!count;
+        if(terms.length) year.open=!!count;
+        year.querySelector('.logs-count').textContent=link.querySelector('span').textContent=count+' 篇';
+        total+=count;
+      }
+      if(!terms.length && beforeSearch) {
+        sections.forEach((el,i)=>el.open=beforeSearch[i]);
+        beforeSearch=null;
+      }
+      archiveIndex.hidden=!total;
+      $('#archive-total').textContent=total?'共 '+total+' 篇':'没有匹配文章，请更换关键词';
+    }
+    filter.addEventListener('input',updateArchive);
+    $('#archive-expand').onclick=()=>sections.forEach(el=>el.open=true);
+    $('#archive-collapse').onclick=()=>years.forEach(el=>el.open=false);
+    if(filter.value) updateArchive();
     function openArchiveYear(hash) {
       const year = /^#logs-\d{4}$/.test(hash) && document.getElementById(hash.slice(1));
-      if (year) year.open = true;
+      if (year) {
+        year.open=true;
+        for(const {link} of groups) {
+          if(link.hash===hash) link.setAttribute('aria-current','location');
+          else link.removeAttribute('aria-current');
+        }
+      }
       return year;
     }
     archiveIndex.addEventListener('click',event=>{
@@ -1100,9 +1223,8 @@
 
   /* Interactive MOTD tabs & mini CLI */
   function prepareTables() {
-    if (!phone.matches) return;
     for (const table of all('.prose table')) {
-      if (table.closest('figure.highlight, .code-window, .mobile-table')) continue;
+      if (table.closest('figure.highlight, .code-window, .mobile-table, .table-scroll')) continue;
       const frame = document.createElement('div');
       const scroller = document.createElement('div');
       frame.className = 'mobile-table';

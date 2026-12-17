@@ -4,6 +4,7 @@
   <article class="paper">
     <%- partial('_partial/handbook-heading', {kind: page.manual.id, title: page.manual.title, summary: page.manual.summary}) %>
     <p><%= page.manual.intro %></p>
+    <p class="book-stats"><%= page.chapters.length %> 章 · 预计阅读 <%= page.chapters.reduce((sum,c)=>sum+c.minutes,0) %> 分钟</p>
     <a class="chip chapter-start" href="<%= page.chapters[0].url %>">开始阅读<%- ds_icon('chevron') %></a>
     <div class="endnote">资料来源：<a href="<%= page.manual.docsUrl %>"><%= page.manual.sourceName %></a></div>
   </article>

@@ -205,6 +205,7 @@ hexo.extend.generator.register('dosbat-chapter-manuals', async function (locals)
         ? (await hexo.post.render(path.join(hexo.theme_dir, sourcePath), { disableNunjucks: true })).content
         : entry.content;
       const content = rawContent.replace(/(href|src)="\/(manuals|manual-assets)\//g, (_, attr, section) => attr + '="' + root + section + '/');
+      chapters[index].minutes = Math.max(1, Math.ceil(content.replace(/<[^>]*>/g,'').replace(/\s+/g,'').length / 450));
       routes.push({
         path: manual.path + entry.slug + '/index.html',
         layout: 'chapter-reading',
