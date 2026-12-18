@@ -290,9 +290,20 @@ for (const svg of [
  'nginx-architecture.svg','nginx-proxy-loadbalance.svg','nginx-tls-quic.svg','nginx-security-ratelimit.svg',
  'ansible-architecture.svg','ansible-roles-flow.svg','ansible-rolling-deploy.svg',
  'jenkins-architecture.svg','jenkins-cicd-pipeline.svg','jenkins-ha-backup.svg',
- 'kafka-kraft-architecture.svg','kafka-storage-zerocopy.svg','kafka-consumer-rebalance.svg'
+ 'kafka-kraft-architecture.svg','kafka-storage-zerocopy.svg','kafka-consumer-rebalance.svg',
+ 'docker-engine-architecture.svg','docker-multistage-build.svg','docker-network-flow.svg','docker-security-stack.svg',
+ 'k8s-official-nodes.svg','k8s-pod-lifecycle-probes.svg','k8s-networking-traffic.svg','k8s-storage-hpa-flow.svg',
+ 'python-env-packaging.svg','python-generator-memory.svg','python-concurrency-model.svg',
+ 'shell-expansion-order.svg','shell-streams-redirection.svg','shell-subshell-cron.svg'
 ]) {
  assert(read('manual-assets/diagrams/'+svg).includes('<svg'),svg+' is generated');
+}
+for (const webp of [
+ 'docker-official-overlay.webp','docker-official-sharing-layers.webp','docker-official-volumes-shared.webp',
+ 'k8s-official-components.webp','k8s-official-ingress.webp'
+]) {
+ const buf=fs.readFileSync(path.join(base,'manual-assets/diagrams',webp));
+ assert(buf.length>1000 && buf.subarray(0,4).toString('ascii')==='RIFF',webp+' is generated WebP');
 }
 assert.equal(indexedPages,items.length+575+210+dockerDocs.length+kubernetesDocs.length+languageChapters,'Pagefind includes article and handbook bodies only');
 for (const [route,tokens] of [

@@ -15,7 +15,7 @@
 - 代码块使用统一深色底，工具栏提供语言名与复制按钮。启用文章导读时，换行和全屏使用图标按钮，悬停可查看名称。
 - 归档提供年份索引与可折叠列表，长年份按月分段。
 - 收藏夹支持分组、筛选、站点图标与轻微悬停反馈；相关文章只展示标题。
-- 手册提供 Linux 命令、技术速查、Docker、Kubernetes、Python、Shell、Go、Rust、MySQL、Redis 与 MongoDB 共 11 个资料库，内置 575 个 Linux 命令、210 份技术速查与 136 篇章节手册（含 15 张并发、持久化、多节点与缓存防护 SVG 架构图）。
+- 手册提供 Linux 命令、技术速查与 20 套深度章节手册（网络设备：华为/华三/锐捷/思科；运维交付：Docker/Kubernetes/Nginx/Ansible/Jenkins/Kafka；数据库：MySQL/PostgreSQL/Oracle/SQL Server/Redis/MongoDB；编程语言：Shell/Python/Go/Rust），共 22 个资料库，内置 575 个 Linux 命令、210 份技术速查、60+ 张本地 SVG 架构图及经 WebP 本地压缩的官方架构图（含 Docker Apache-2.0 与 Kubernetes CC BY 4.0 合规署名）。
 
 ## 安装与创建站点
 
@@ -471,7 +471,7 @@ Go 手册位于 `/manuals/go/`（14 章，含 GMP 调度与优雅停机 SVG 图�
 - **Redis 手册**（`/manuals/redis/`，16 章）：覆盖数据结构编码、RDB COW/AOF 混合持久化与备份、内存淘汰与 BigKey/HotKey 治理、缓存雪崩/穿透/击穿纵深防御、主从复制、Sentinel 哨兵防脑裂与 16384 槽位 Cluster 分片架构、SLOWLOG 延迟诊断、监控告警、Linux 内核调优、ACL 安全、高并发秒杀/热榜实战及跨机房在线迁移。
 - **MongoDB 手册**（`/manuals/mongodb/`，16 章）：覆盖 WiredTiger 脏页水位线与监控、ESR 复合索引、聚合管道、Profiler 与 `explain` 慢查询剖析、多节点副本集选举与分片集群架构、Hidden 节点备份与 Oplog PITR 恢复、雪崩防护、生产 Schema 分桶/子集建模、Change Streams 实时同步、Linux 内核容量规划与零停机滚动升级。
 
-顶部导航通过“手册”下拉面板或总览页进入 `/manuals/`。页面提供全站搜索和十一个资料库入口。相关清单与指南链接到原文章。Linux 命令和技术速查也可通过各自索引页的搜索框查找。
+顶部导航通过“手册”下拉面板或总览页进入 `/manuals/`。页面提供全站搜索和二十二个资料库入口（Linux 命令、技术速查及 20 套深度章节手册）。相关清单与指南链接到原文章。Linux 命令和技术速查也可通过各自索引页的搜索框查找。
 
 各手册索引页的标题卡片从手册目录复用本地图标，并采用各自的主题色。
 

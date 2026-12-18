@@ -21,6 +21,7 @@ const manuals = [
     intro: '从搭建本地集群和使用 kubectl 开始，逐步练习应用发布、网络、权限、存储、弹性伸缩和节点维护。',
     docsUrl: 'https://kubernetes.io/docs/',
     sourceName: 'Kubernetes 官方文档',
+    attribution: '中文工程内容由 Dosbat 整理维护；部分集群架构与路由示意图引自 Kubernetes 官方文档（CC BY 4.0），经本地压缩后引用。',
     entries: require('../handbooks/kubernetes/index.json')
   },
   {
