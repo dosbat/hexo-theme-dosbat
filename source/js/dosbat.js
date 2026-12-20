@@ -502,7 +502,9 @@
         }
         col.hidden = colShown === 0;
       }
-      if (megaCount) megaCount.textContent = raw ? `匹配 ${shown} / ${megaItems.length}` : `${megaItems.length} 项工具`;
+      if (megaCount) megaCount.textContent = raw ? `精选工具中匹配 ${shown} / ${megaItems.length}` : `精选 ${megaItems.length} 项工具`;
+      const allToolsLink=toolsDetails.querySelector('.tool-mega-bar .tool-mega-all');
+      if(allToolsLink){const target=new URL(allToolsLink.dataset.baseHref||allToolsLink.href);allToolsLink.dataset.baseHref=target.origin+target.pathname;if(raw) target.searchParams.set('q',megaFilter.value.trim());allToolsLink.href=target.pathname+target.search;}
       if (megaEmpty) megaEmpty.hidden = shown > 0;
       setActiveMega(raw && shown > 0 ? 0 : -1);
     };

@@ -7,6 +7,7 @@
   const byId = new Map(cards.map(card => [card.dataset.toolId, card]));
   const byView = new Map(cards.map(card => [card.dataset.key, card]));
   const query = $('#tool-overview-query');
+  query.value=new URLSearchParams(location.search).get('q')||'';
   const tabs = [...root.querySelectorAll('[data-group]')];
   const manage = $('#tb-manage');
   const forget = $('#tb-forget');

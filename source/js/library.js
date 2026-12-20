@@ -319,9 +319,14 @@
         }
         shelf.append(box);
       }
-      line('我的常用',favorites);
+      line('置顶常用',favorites);
       line('最近访问',recent);
       shelf.hidden=!shelf.children.length;
+      for(const grid of all('.bookmark-grid',root)){
+        const wrappers=all('[data-bookmark-wrap]',grid);
+        wrappers.sort((a,b)=>Number(!!read(storageKey({kind:'site',path:$('a.bookmark-card',b).href}))) - Number(!!read(storageKey({kind:'site',path:$('a.bookmark-card',a).href}))));
+        grid.append(...wrappers);
+      }
     }
     function visit(path) {
       try {

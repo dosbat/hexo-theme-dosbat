@@ -64,7 +64,7 @@
                  const tags=Array.isArray(item.tags)?item.tags:[];
                  const isInternal=/^https?:\/\/dosbat\.com(\/|$)/i.test(item.url||'');
                  const access=item.access||(isInternal?'自建':'直连');
-                 const iconSrc=item.icon||(isInternal?url_for('images/favicon.svg'):'https://www.google.com/s2/favicons?sz=64&domain='+encodeURIComponent(item.host||''));
+                 const iconSrc=item.icon||(isInternal?url_for('images/favicon.svg'):'');
             %>
               <div class="bookmark-card-wrap" data-bookmark-wrap>
                 <a class="bookmark-card" href="<%= item.url %>" target="_blank" rel="<%= isInternal ? 'noopener' : 'noopener noreferrer nofollow' %>"

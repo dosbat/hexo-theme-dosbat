@@ -60,16 +60,16 @@ const isMobileMega = typeof mobileMega !== 'undefined' && mobileMega;
   <div class="tool-mega-bar">
     <label class="tool-mega-search" for="tool-mega-filter">
       <%- ds_icon('search') %>
-      <input id="tool-mega-filter" type="search" autocomplete="off" spellcheck="false" placeholder="搜索 28 项工具：税金、劳务个税、大写、IP、Cron…">
+      <input id="tool-mega-filter" type="search" autocomplete="off" spellcheck="false" placeholder="搜索精选工具：税金、IP、Cron…">
       <kbd>Alt T</kbd>
     </label>
     <div class="tool-mega-bar-meta">
-      <span id="tool-mega-count" role="status" aria-live="polite">28 项工具</span>
-      <a class="tool-mega-all" href="<%= url_for('tools/') %>">全部工具总览 →</a>
+      <span id="tool-mega-count" role="status" aria-live="polite">精选 28 项工具</span>
+      <a class="tool-mega-all" href="<%= url_for('tools/') %>">搜索全部工具 →</a>
     </div>
   </div>
   <% } %>
-  <% if(isMobileMega){ %><a class="tool-mega-all" href="<%= url_for('tools/') %>">全部工具总览 →</a><% } %>
+  <% if(isMobileMega){ %><a class="tool-mega-all" href="<%= url_for('tools/') %>">搜索全部工具 →</a><% } %>
   <div class="tool-mega-cols">
     <% megaColumns.forEach(col => { %>
       <section class="tool-mega-col" data-mega-col="<%= col.id %>" aria-label="<%= col.title %>">
