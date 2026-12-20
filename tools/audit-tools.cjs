@@ -29,6 +29,7 @@ async function main() {
     });
     const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     await mobile.goto(start.href,{waitUntil:'domcontentloaded'});
+    await mobile.waitForLoadState('load');
     await mobile.locator('#menu-toggle').click();
     await mobile.locator('.mobile-tools summary').click();
     await mobile.screenshot({path:path.join(out,'mobile-menu.png')});
