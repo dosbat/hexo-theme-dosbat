@@ -362,7 +362,7 @@
     }
   });
 
-  const themeButtons = [$('#theme-toggle'), $('#rail-theme')];
+  const themeButtons = [$('#theme-toggle'), $('#rail-theme')].filter(Boolean);
   const root = document.documentElement;
   let darkTheme = root.classList.contains('dark');
   let themeTransition;
