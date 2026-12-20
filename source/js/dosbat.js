@@ -387,8 +387,9 @@
       if (themeStorage) themeOverride = JSON.parse(themeStorage.getItem('dosbat-theme-override'));
     } catch { themeStorage = undefined; }
     const scheduledDark = hour < 6 || hour >= 20;
+    const mode = themeStorage?.getItem('dosbat-theme-mode');
     const activeOverride = themeOverride?.until > now.getTime() && typeof themeOverride.dark === 'boolean';
-    const nextDark = activeOverride ? themeOverride.dark : scheduledDark;
+    const nextDark = mode === 'dark' ? true : mode === 'light' ? false : mode === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : activeOverride ? themeOverride.dark : scheduledDark;
     if (themeBoundary === undefined || darkTheme !== nextDark) {
       themeTransition?.skipTransition();
       darkTheme = nextDark;
@@ -409,6 +410,7 @@
   function toggleTheme() {
     syncScheduledTheme();
     darkTheme = !darkTheme;
+    try { themeStorage?.setItem('dosbat-theme-mode', darkTheme ? 'dark' : 'light'); } catch {}
     themeOverride = { dark: darkTheme, until: themeBoundary };
     try { themeStorage?.setItem('dosbat-theme-override', JSON.stringify(themeOverride)); }
     catch { themeStorage = undefined; }
@@ -438,6 +440,11 @@
     });
   }
   themeButtons.forEach(button => button.addEventListener('click', toggleTheme));
+  document.querySelectorAll('[data-theme-mode]').forEach(button => button.addEventListener('click', () => {
+    try { themeStorage?.setItem('dosbat-theme-mode',button.dataset.themeMode); } catch {}
+    syncScheduledTheme();
+  }));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncScheduledTheme);
   const desktopMenus = all('.nav > details');
   for (const details of desktopMenus) {
     let closeTimer, openTimer;

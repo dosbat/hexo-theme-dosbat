@@ -1,5 +1,25 @@
 (() => {
   'use strict';
+  const readingPanel=document.querySelector('.reading-settings');
+  if(readingPanel){
+    const settings={font:'16',leading:'1.8',width:'800',code:'14',toc:true};
+    try { Object.assign(settings,JSON.parse(localStorage.getItem('dosbat:reading-settings')||'{}')); } catch {}
+    const controls={font:document.getElementById('reading-font'),leading:document.getElementById('reading-leading'),width:document.getElementById('reading-width'),code:document.getElementById('reading-code-font'),toc:document.getElementById('reading-toc')};
+    const apply=()=>{
+      document.documentElement.style.setProperty('--reader-font',settings.font+'px');
+      document.documentElement.style.setProperty('--reader-leading',settings.leading);
+      document.documentElement.style.setProperty('--reader-width',settings.width+'px');
+      document.documentElement.style.setProperty('--reader-code-font',settings.code+'px');
+      document.body.classList.toggle('reading-toc-hidden',!settings.toc);
+      try { localStorage.setItem('dosbat:reading-settings',JSON.stringify(settings)); } catch {}
+    };
+    for(const [key,control] of Object.entries(controls)) if(control){control.type==='checkbox'?control.checked=!!settings[key]:control.value=settings[key];control.addEventListener('input',()=>{settings[key]=control.type==='checkbox'?control.checked:control.value;apply()})}
+    apply();
+    document.getElementById('reading-focus')?.addEventListener('change',e=>document.body.classList.toggle('reading-focus',e.target.checked));
+    let saved=0;try { saved=Number(localStorage.getItem('dosbat:reading-position:'+location.pathname)||0); } catch {}
+    if(saved>300){const resume=document.createElement('button');resume.className='reading-resume';resume.textContent='继续上次阅读';resume.onclick=()=>{scrollTo({top:saved,behavior:'smooth'});resume.remove()};document.querySelector('.paper')?.prepend(resume)}
+    let timer;addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>{try {localStorage.setItem('dosbat:reading-position:'+location.pathname,String(scrollY))} catch {}},300)},{passive:true});
+  }
   const $=(selector,root=document)=>root.querySelector(selector);
   const all=(selector,root=document)=>[...root.querySelectorAll(selector)];
   function make(tag,cls,text='') {
