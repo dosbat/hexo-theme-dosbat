@@ -440,10 +440,15 @@
     });
   }
   themeButtons.forEach(button => button.addEventListener('click', toggleTheme));
-  document.querySelectorAll('[data-theme-mode]').forEach(button => button.addEventListener('click', () => {
+  const modeButtons=[...document.querySelectorAll('[data-theme-mode]')];
+  function syncModeButtons(){let mode='system';try{mode=themeStorage?.getItem('dosbat-theme-mode')||'system'}catch{}modeButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeMode===mode)));}
+  modeButtons.forEach(button => button.addEventListener('click', () => {
     try { themeStorage?.setItem('dosbat-theme-mode',button.dataset.themeMode); } catch {}
     syncScheduledTheme();
+    syncModeButtons();
   }));
+  syncModeButtons();
+  document.querySelectorAll('.floating details').forEach(details=>details.addEventListener('keydown',event=>{if(event.key==='Escape'){details.open=false;details.querySelector('summary')?.focus();event.stopPropagation()}}));
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncScheduledTheme);
   const desktopMenus = all('.nav > details');
   for (const details of desktopMenus) {
@@ -1104,7 +1109,7 @@
       group,
       category:categories.find(link=>link.dataset.bookmarkGroup===group.id),
       count:group.querySelector('[data-group-count]'),
-      cards:[...group.querySelectorAll('.bookmark-card')].map(card=>[card,normalize(card.dataset.bookmarkText||''),card.dataset.bookmarkAccessVal||''])
+      cards:[...group.querySelectorAll('.bookmark-card')].map(card=>[card,normalize([card.textContent,group.querySelector('h2')?.textContent,card.dataset.bookmarkAccessVal,card.dataset.bookmarkKeywords].join(' ')),card.dataset.bookmarkAccessVal||''])
     }));
     const categoryNav = $('.bookmark-categories');
     let activeCategory = null;
