@@ -5,12 +5,14 @@
     const settings={font:'16',leading:'1.8',width:'800',code:'14',toc:true};
     try { Object.assign(settings,JSON.parse(localStorage.getItem('dosbat:reading-settings')||'{}')); } catch {}
     const controls={font:document.getElementById('reading-font'),leading:document.getElementById('reading-leading'),width:document.getElementById('reading-width'),code:document.getElementById('reading-code-font'),toc:document.getElementById('reading-toc')};
+    const values={font:document.getElementById('reading-font-value'),width:document.getElementById('reading-width-value'),code:document.getElementById('reading-code-value')};
     const apply=()=>{
       document.documentElement.style.setProperty('--reader-font',settings.font+'px');
       document.documentElement.style.setProperty('--reader-leading',settings.leading);
       document.documentElement.style.setProperty('--reader-width',settings.width+'px');
       document.documentElement.style.setProperty('--reader-code-font',settings.code+'px');
       document.body.classList.toggle('reading-toc-hidden',!settings.toc);
+      for(const [key,output] of Object.entries(values)) if(output) output.value=settings[key]+'px';
       try { localStorage.setItem('dosbat:reading-settings',JSON.stringify(settings)); } catch {}
     };
     for(const [key,control] of Object.entries(controls)) if(control){control.type==='checkbox'?control.checked=!!settings[key]:control.value=settings[key];control.addEventListener('input',()=>{settings[key]=control.type==='checkbox'?control.checked:control.value;apply()})}
