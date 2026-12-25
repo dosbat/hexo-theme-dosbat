@@ -2,6 +2,11 @@
   'use strict';
   const root = document.querySelector('.radar');
   if (!root) return;
+  const activeStrip = document.querySelector('.radar-tool-strip .radar-tool-pill[aria-current="page"]');
+  if (activeStrip?.parentElement) {
+    const st = activeStrip.parentElement;
+    st.scrollLeft = Math.max(0, activeStrip.offsetLeft - (st.clientWidth - activeStrip.offsetWidth) / 2);
+  }
   const $ = selector => root.querySelector(selector);
   const section = root.dataset.radarKey;
   const siteBase = new URL(root.dataset.siteBase,location.href);

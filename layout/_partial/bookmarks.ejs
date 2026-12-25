@@ -6,6 +6,12 @@
    };
    const accessTones = { '自建': 'self', '直连': 'direct', '开源': 'oss', '需代理': 'proxy' }; %>
 <section class="bookmarks-page">
+  <svg hidden aria-hidden="true">
+    <symbol id="bm-ico-folder" viewBox="0 0 24 24"><path d="M3 6V4h7l2 3h9v13H3V6Z"/></symbol>
+    <symbol id="bm-ico-ext" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-8 8m6 0v6H5V7h6"/></symbol>
+    <symbol id="bm-ico-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="bm-ico-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+  </svg>
   <header class="article-heading library-heading bookmarks-heading" data-motif="bookmark">
     <div class="article-heading-art" aria-hidden="true"><%- ds_icon('bookmark') %></div>
     <div class="article-heading-content">
@@ -56,7 +62,7 @@
         <section class="bookmark-group" id="<%= g.id %>">
           <% (g.aliases||[]).forEach(alias=>{ %><span class="bookmark-group-alias" id="<%= alias %>" aria-hidden="true"></span><% }); %>
           <div class="bookmark-group-head">
-            <h2><%- ds_icon('folder') %><%= g.name %></h2>
+            <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#bm-ico-folder"/></svg><%= g.name %></h2>
             <span class="bookmark-group-count" data-group-count><%= g.items.length %> 个站点</span>
           </div>
           <div class="bookmark-grid">
@@ -64,7 +70,8 @@
                  const tags=Array.isArray(item.tags)?item.tags:[];
                  const isInternal=/^https?:\/\/dosbat\.com(\/|$)/i.test(item.url||'');
                  const access=item.access||(isInternal?'自建':'直连');
-                 const iconSrc=item.icon||(isInternal?url_for('images/favicon.svg'):'');
+                 const rawIcon=item.icon||(isInternal?'images/favicon.svg':'');
+                 const iconSrc=rawIcon?(/^https?:\/\//i.test(rawIcon)?rawIcon:url_for(rawIcon)):'';
             %>
               <div class="bookmark-card-wrap" data-bookmark-wrap>
                 <a class="bookmark-card" href="<%= item.url %>" target="_blank" rel="<%= isInternal ? 'noopener' : 'noopener noreferrer nofollow' %>"
@@ -72,10 +79,10 @@
                    data-bookmark-keywords="<%= item.keywords||'' %>">
                   <span class="bookmark-logo">
                     <span class="bookmark-fallback" aria-hidden="true"><%= monogram(item.name) %></span>
-                    <% if(iconSrc){ %><img src="<%= iconSrc %>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><% } %>
+                    <% if(iconSrc){ %><img src="<%= iconSrc %>" width="20" height="20" alt="" loading="lazy" decoding="async"><% } %>
                   </span>
                   <span class="bookmark-info">
-                    <span class="bookmark-card-title"><b><%= item.name %></b><span class="bookmark-access-badge" data-access="<%= accessTones[access] || 'direct' %>"><%= access %></span><span class="bookmark-arrow"><%- ds_icon('external-link') %></span></span>
+                    <span class="bookmark-card-title"><b><%= item.name %></b><span class="bookmark-access-badge" data-access="<%= accessTones[access] || 'direct' %>"><%= access %></span><span class="bookmark-arrow"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#bm-ico-ext"/></svg></span></span>
                     <span class="bookmark-description"><%= item.description||item.host %></span>
                     <span class="bookmark-card-meta">
                       <span class="bookmark-host mono"><%= item.host %></span>
@@ -83,8 +90,8 @@
                     </span>
                   </span>
                 </a>
-                <button type="button" class="site-star js-only" aria-label="收藏<%= item.name %>" aria-pressed="false"><%- ds_icon('star') %></button>
-                <button type="button" class="bookmark-copy-btn js-only" data-copy-url="<%= item.url %>" aria-label="复制 <%= item.name %> 链接" title="复制链接"><%- ds_icon('copy') %></button>
+                <button type="button" class="site-star js-only" aria-label="收藏<%= item.name %>" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#bm-ico-star"/></svg></button>
+                <button type="button" class="bookmark-copy-btn js-only" data-copy-url="<%= item.url %>" aria-label="复制 <%= item.name %> 链接" title="复制链接"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#bm-ico-copy"/></svg></button>
               </div>
             <% }); %>
           </div>

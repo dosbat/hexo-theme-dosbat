@@ -10,6 +10,11 @@
     return;
   }
   const firstView = root.dataset.firstView;
+  const activeStripPill = root.querySelector('.radar-tool-strip .radar-tool-pill[aria-current="page"]');
+  if (activeStripPill?.parentElement) {
+    const strip = activeStripPill.parentElement;
+    strip.scrollLeft = Math.max(0, activeStripPill.offsetLeft - (strip.clientWidth - activeStripPill.offsetWidth) / 2);
+  }
   const viewButtons = [...root.querySelectorAll('[data-view]')];
   const panes = [...root.querySelectorAll('[data-view-pane]')];
   const updated = root.querySelector('#radar-updated');

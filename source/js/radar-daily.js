@@ -253,34 +253,7 @@
     return { name, lat: la, lon: lo };
   }
 
-  async function loadWeather(target, force = false) {
-    const loc = target || { name: '北京', lat: 39.9042, lon: 116.4074, fallback: true };
-    const cacheKey = 'dosbat-weather:' + loc.lat.toFixed(2) + ',' + loc.lon.toFixed(2);
-    let data = null;
-    if (!force) {
-      try {
-        const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-        if (cached && Date.now() - cached.ts < 10 * 60000) data = cached.data;
-      } catch {}
-    }
-    if (!data) {
-      $('#radar-weather-desc').textContent = '更新中…';
-      try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(loc.lat) +
-          '&longitude=' + encodeURIComponent(loc.lon) +
-          '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day' +
-          '&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=1';
-        data = await fetchJson(url, 5500);
-        try { sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data })); } catch {}
-      } catch {
-        $('#radar-weather-icon').innerHTML = WEATHER_SVGS.cloud;
-        $('#radar-weather-temp').textContent = '--°';
-        $('#radar-weather-desc').textContent = '暂不可达';
-        $('#radar-weather-loc').textContent = loc.name + ' · 可切换城市重试';
-        $('#radar-weather-tip').textContent = '实时气象接口暂时不可达，可稍后点击右上角重试或切换城市。';
-        return;
-      }
-    }
+  function renderWeatherData(data, loc) {
     const cur = data.current || {};
     const daily = data.daily || {};
     const temp = Math.round(cur.temperature_2m ?? 0);
@@ -292,6 +265,7 @@
     const uv = daily.uv_index_max?.[0] ?? 0;
     const [desc, iconKey] = describeWeather(cur.weather_code, cur.is_day);
 
+    $('#radar-weather')?.classList.remove('is-loading');
     $('#radar-weather-icon').innerHTML = WEATHER_SVGS[iconKey] || WEATHER_SVGS.cloud;
     $('#radar-weather-temp').textContent = temp + '°C';
     $('#radar-weather-desc').textContent = desc;
@@ -301,6 +275,61 @@
     $('#radar-weather-humidity').textContent = humidity + '%';
     $('#radar-weather-wind').textContent = wind + ' km/h';
     $('#radar-weather-tip').textContent = weatherAdvice(temp, cur.weather_code, uv, wind);
+  }
+
+  async function loadWeather(target, force = false) {
+    const loc = target || { name: '北京', lat: 39.9042, lon: 116.4074, fallback: true };
+    const cacheKey = 'dosbat-weather:' + loc.lat.toFixed(2) + ',' + loc.lon.toFixed(2);
+    const lastKey = 'dosbat-weather-last-v1';
+    let data = null;
+    let staleShown = false;
+    if (!force) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || sessionStorage.getItem(cacheKey) || 'null');
+        if (cached && Date.now() - cached.ts < 30 * 60000) {
+          data = cached.data;
+        } else if (cached && Date.now() - cached.ts < 12 * 3600000 && cached.data) {
+          renderWeatherData(cached.data, loc);
+          staleShown = true;
+        } else if (!target) {
+          const last = JSON.parse(localStorage.getItem(lastKey) || 'null');
+          if (last && Date.now() - last.ts < 12 * 3600000 && last.data && last.loc) {
+            renderWeatherData(last.data, last.loc);
+            staleShown = true;
+          }
+        }
+      } catch {}
+    }
+    if (!data) {
+      if (!staleShown) {
+        $('#radar-weather')?.classList.add('is-loading');
+        $('#radar-weather-desc').textContent = '更新中…';
+      }
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(loc.lat) +
+          '&longitude=' + encodeURIComponent(loc.lon) +
+          '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day' +
+          '&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=1';
+        data = await fetchJson(url, 5500);
+        const payload = JSON.stringify({ ts: Date.now(), data, loc });
+        try {
+          sessionStorage.setItem(cacheKey, payload);
+          localStorage.setItem(cacheKey, payload);
+          localStorage.setItem(lastKey, payload);
+        } catch {}
+      } catch {
+        $('#radar-weather')?.classList.remove('is-loading');
+        if (!staleShown) {
+          $('#radar-weather-icon').innerHTML = WEATHER_SVGS.cloud;
+          $('#radar-weather-temp').textContent = '--°';
+          $('#radar-weather-desc').textContent = '暂不可达';
+          $('#radar-weather-loc').textContent = loc.name + ' · 可切换城市重试';
+          $('#radar-weather-tip').textContent = '实时气象接口暂时不可达，可稍后点击右上角重试或切换城市。';
+        }
+        return;
+      }
+    }
+    renderWeatherData(data, loc);
   }
 
   function renderGeo(row) {
@@ -339,18 +368,41 @@
   async function detectGeo(force = false) {
     const btn = $('#radar-ip-check');
     if (btn) btn.disabled = true;
+    const geoCard = $('#radar-geo');
     const cacheKey = 'dosbat-daily-geo-v1';
     let row = null;
+    let staleGeoShown = false;
     if (!force) {
       try {
-        const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-        if (cached && Date.now() - cached.ts < 15 * 60000) row = cached.data;
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || sessionStorage.getItem(cacheKey) || 'null');
+        if (cached && Date.now() - cached.ts < 30 * 60000) {
+          row = cached.data;
+        } else if (cached && Date.now() - cached.ts < 12 * 3600000 && cached.data) {
+          detectedGeo = cached.data;
+          renderGeo(cached.data);
+          staleGeoShown = true;
+        }
       } catch {}
     }
+
+    // Start weather immediately with manual or cached/default city so it never waits 9s on Geo!
+    const manualInitial = parseManualCity(citySelect?.value);
+    if (manualInitial) {
+      loadWeather(manualInitial, force);
+    } else if (detectedGeo && Number.isFinite(detectedGeo.latitude) && Number.isFinite(detectedGeo.longitude)) {
+      const cityLabel = detectedGeo.city || detectedGeo.region || detectedGeo.country || '当前位置';
+      loadWeather({ name: cityLabel, lat: detectedGeo.latitude, lon: detectedGeo.longitude, auto: true }, force);
+    } else {
+      loadWeather(null, false);
+    }
+
     if (!row) {
-      $('#radar-geo-region').textContent = '正在检测出口网络…';
+      if (!staleGeoShown) {
+        geoCard?.classList.add('is-loading');
+        $('#radar-geo-region').textContent = '正在检测出口网络…';
+      }
       try {
-        const raw = await fetchJson('https://api.ip.sb/geoip', 4500);
+        const raw = await fetchJson('https://api.ip.sb/geoip', 3800);
         if (typeof raw.ip === 'string') {
           row = {
             ip: raw.ip,
@@ -368,7 +420,7 @@
       } catch {}
       if (!row) {
         try {
-          const raw2 = await fetchJson('https://ipwho.is/', 4500);
+          const raw2 = await fetchJson('https://ipwho.is/', 3800);
           if (raw2 && raw2.success !== false && typeof raw2.ip === 'string') {
             row = {
               ip: raw2.ip,
@@ -386,29 +438,28 @@
         } catch {}
       }
       if (row) {
-        try { sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: row })); } catch {}
+        const payload = JSON.stringify({ ts: Date.now(), data: row });
+        try {
+          sessionStorage.setItem(cacheKey, payload);
+          localStorage.setItem(cacheKey, payload);
+        } catch {}
       }
     }
 
+    geoCard?.classList.remove('is-loading');
     if (btn) btn.disabled = false;
     if (row) {
       detectedGeo = row;
       renderGeo(row);
-    } else {
+      if (!manualInitial && Number.isFinite(row.latitude) && Number.isFinite(row.longitude)) {
+        const cityLabel = row.city || row.region || row.country || '当前位置';
+        loadWeather({ name: cityLabel, lat: row.latitude, lon: row.longitude, auto: true }, force);
+      }
+    } else if (!staleGeoShown) {
       $('#radar-geo-region').textContent = '当前网络暂无法探测所属地';
       $('#radar-geo-ip').textContent = '点击右上角重试';
       $('#radar-geo-isp').textContent = '浏览器直连 IP.SB / ipwho.is 未响应';
       $('#radar-ip-result').textContent = '出口信息暂不可用，可稍后重试。';
-    }
-
-    const manual = parseManualCity(citySelect?.value);
-    if (manual) {
-      loadWeather(manual, force);
-    } else if (detectedGeo && Number.isFinite(detectedGeo.latitude) && Number.isFinite(detectedGeo.longitude)) {
-      const cityLabel = detectedGeo.city || detectedGeo.region || detectedGeo.country || '当前位置';
-      loadWeather({ name: cityLabel, lat: detectedGeo.latitude, lon: detectedGeo.longitude, auto: true }, force);
-    } else {
-      loadWeather(null, force);
     }
   }
 

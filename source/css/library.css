@@ -183,8 +183,7 @@
 /* Contrast and feedback shared by the reading, directory and tool views */
 :root { --action-fill:#0965cf; --action-text:#fff; --notice-bg:#1d293b; --notice-text:#fff; --notice-link:#a7d6ff; }
 :root.dark {
-  color-scheme:dark; --muted:#b0b6c1; --accent:#70baff; --accent-hover:#94ceff;
-  --line:#393d45; --soft:#20354d; --hover:#292d34;
+  color-scheme:dark; --action-fill:#1f7ae0;
   --notice-bg:#eef4ff; --notice-text:#162338; --notice-link:#004da8;
 }
 html:not(.dark) { color-scheme:light; }

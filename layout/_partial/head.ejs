@@ -56,7 +56,8 @@
 <script defer src="<%- ds_asset('js/reading-guide.js') %>"></script>
 <% } %>
 <link rel="stylesheet" media="screen and (max-width: 760px)" href="<%- ds_asset('css/mobile.css') %>">
-<link rel="stylesheet" href="<%- ds_asset('css/recent.css') %>">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="<%- ds_asset('css/recent.css') %>">
+<noscript><link rel="stylesheet" href="<%- ds_asset('css/recent.css') %>"></noscript>
 <script defer src="<%- ds_asset('js/recent.js') %>"></script>
 <link rel="stylesheet" href="<%- ds_asset('css/library.css') %>">
 <script defer src="<%- ds_asset('js/library.js') %>"></script>

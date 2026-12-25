@@ -53,17 +53,33 @@ dialog.mobile-toc-sheet {
 body .radar input,body .radar textarea,body .radar select { font-size:16px; }
 
 
-/* Mobile visual polish: uniform top-bar search button, balanced 5-card domain grid, comfortable tap targets */
-header.top .bar .search-trigger {
-  width: 34px;
-  height: 34px;
-  min-height: 34px;
+/* Mobile visual polish: Apple HIG 44x44px hit areas, uniform top-bar buttons, balanced 5-card domain grid */
+header.top .tools {
+  gap: 6px;
+}
+header.top #recent-open span {
+  display: none;
+}
+header.top .bar .search-trigger,
+header.top .icon-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 0;
   border-radius: 9px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
   justify-content: center;
+  touch-action: manipulation;
+}
+header.top .bar .search-trigger::after,
+header.top .icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 @media (max-width: 640px) {
   .domain-grid > .domain:last-child:nth-child(odd) {
@@ -74,6 +90,9 @@ header.top .bar .search-trigger {
 .bookmark-access-chip,
 .tb-shelf-edit,
 .wb-float-copy,
-.radar-daily-btn {
-  min-height: 34px;
+.radar-daily-btn,
+.radar-mini-btn,
+.radar-history-tab {
+  min-height: 38px;
+  touch-action: manipulation;
 }
