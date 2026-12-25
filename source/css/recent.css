@@ -3,6 +3,12 @@ header.top #recent-open { gap:5px; width:auto; padding:0 8px; font-size:13px; mi
   header.top #recent-open span { display:none; }
   header.top #recent-open { width:30px; padding:0; }
 }
+@media(max-width:860px) {
+  header.top #recent-open { width:36px; min-width:36px; height:36px; min-height:36px; }
+}
+@media(max-width:380px) {
+  header.top #recent-open { width:32px; min-width:32px; height:32px; min-height:32px; }
+}
 html:has(:is(#recent-panel,#saved-panel)[open]) { overflow:hidden; }
 :is(#recent-panel,#saved-panel) {
   position:fixed; inset:0; margin:auto; padding:0; width:min(560px,94vw); max-width:none;

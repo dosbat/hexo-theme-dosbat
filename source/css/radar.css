@@ -1,7 +1,5 @@
-.radar{padding:24px 0 12px;max-width:1180px;margin:auto}
-.radar:is([data-radar-key="lifecycle"],[data-radar-key="calc"],[data-radar-key="ai"],[data-radar-key="deals"])>.library-heading{padding-block:7px;margin-bottom:10px}
-.radar:is([data-radar-key="lifecycle"],[data-radar-key="calc"],[data-radar-key="ai"],[data-radar-key="deals"]) .library-heading h1{margin-bottom:2px;line-height:1.2}
-.radar:is([data-radar-key="lifecycle"],[data-radar-key="calc"],[data-radar-key="ai"],[data-radar-key="deals"]) .library-heading-description{max-width:none;overflow-wrap:anywhere}
+.radar{padding:var(--page-top,28px) 0 16px;max-width:none;margin:auto}
+.radar .library-heading-description{max-width:none;overflow-wrap:anywhere}
 main:has(>.radar)+footer{margin-top:12px}
 .radar [hidden]{display:none!important}
 .radar-controls{display:flex;gap:2px;padding:3px;margin:0;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
@@ -568,20 +566,27 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
   box-shadow: none;
 }
 .radar-tool-pill[aria-current="page"] .tool-mega-icon { color: #ffffff; }
+.radar-tool-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.radar-tool-pill[aria-current="page"]:focus-visible {
+  outline-color: var(--ink);
+}
 .tool-pill-badge {
   display: inline-flex;
   align-items: center;
   padding: 1px 5px;
   border-radius: 5px;
-  background: rgba(249, 115, 22, .15);
-  color: #ea580c;
+  background: rgba(234, 88, 12, .13);
+  color: #9A3412;
   font-size: 11px;
   font-weight: 750;
   line-height: 1.35;
 }
 .dark .tool-pill-badge {
-  background: rgba(249, 115, 22, .25);
-  color: #fb923c;
+  background: rgba(249, 115, 22, .22);
+  color: #FDBA74;
 }
 .radar-tool-pill[aria-current="page"] .tool-pill-badge {
   background: rgba(255, 255, 255, .22);
@@ -1180,15 +1185,21 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
   font-weight: 800;
 }
 .radar-yiji-row.is-yi .radar-yiji-badge {
-  background: rgba(16, 185, 129, .16);
-  color: #059669;
+  background: rgba(16, 185, 129, .14);
+  color: #065F46;
 }
 .radar-yiji-row.is-ji .radar-yiji-badge {
-  background: rgba(244, 63, 94, .16);
-  color: #e11d48;
+  background: rgba(244, 63, 94, .13);
+  color: #9F1239;
 }
-.dark .radar-yiji-row.is-yi .radar-yiji-badge { color: #34d399; }
-.dark .radar-yiji-row.is-ji .radar-yiji-badge { color: #fb7185; }
+.dark .radar-yiji-row.is-yi .radar-yiji-badge {
+  background: rgba(16, 185, 129, .20);
+  color: #6EE7B7;
+}
+.dark .radar-yiji-row.is-ji .radar-yiji-badge {
+  background: rgba(244, 63, 94, .20);
+  color: #FDA4AF;
+}
 .radar-almanac-foot {
   display: flex;
   align-items: center;
@@ -1490,47 +1501,41 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
   --io-bg-focus: #FFFFFF;
   --io-border: rgba(0, 0, 0, 0.08);
   --pill-green-bg: rgba(52, 199, 89, 0.14);
-  --pill-green-fg: #19873B;
-  --pill-green-bd: rgba(52, 199, 89, 0.24);
+  --pill-green-fg: #116329;
+  --pill-green-bd: rgba(52, 199, 89, 0.26);
   --pill-amber-bg: rgba(255, 149, 0, 0.14);
-  --pill-amber-fg: #B25000;
-  --pill-amber-bd: rgba(255, 149, 0, 0.25);
+  --pill-amber-fg: #8A4300;
+  --pill-amber-bd: rgba(255, 149, 0, 0.26);
   --pill-red-bg: rgba(255, 59, 48, 0.13);
-  --pill-red-fg: #C92A2A;
-  --pill-red-bd: rgba(255, 59, 48, 0.24);
+  --pill-red-fg: #A4161A;
+  --pill-red-bd: rgba(255, 59, 48, 0.25);
   --pill-neutral-bg: rgba(142, 142, 147, 0.14);
-  --pill-neutral-fg: #636366;
-  --pill-neutral-bd: rgba(142, 142, 147, 0.22);
+  --pill-neutral-fg: #48484A;
+  --pill-neutral-bd: rgba(142, 142, 147, 0.24);
 }
 .dark {
   --io-bg: #141416;
   --io-bg-focus: #1C1C1E;
   --io-border: rgba(255, 255, 255, 0.10);
   --pill-green-bg: rgba(48, 209, 88, 0.18);
-  --pill-green-fg: #30D158;
-  --pill-green-bd: rgba(48, 209, 88, 0.28);
+  --pill-green-fg: #6EE7B7;
+  --pill-green-bd: rgba(48, 209, 88, 0.30);
   --pill-amber-bg: rgba(255, 159, 10, 0.18);
-  --pill-amber-fg: #FFD60A;
-  --pill-amber-bd: rgba(255, 159, 10, 0.28);
+  --pill-amber-fg: #FDE047;
+  --pill-amber-bd: rgba(255, 159, 10, 0.30);
   --pill-red-bg: rgba(255, 69, 58, 0.18);
-  --pill-red-fg: #FF6961;
-  --pill-red-bd: rgba(255, 69, 58, 0.28);
+  --pill-red-fg: #FDA4AF;
+  --pill-red-bd: rgba(255, 69, 58, 0.30);
   --pill-neutral-bg: rgba(142, 142, 147, 0.20);
-  --pill-neutral-fg: #AEAEB2;
+  --pill-neutral-fg: #D1D1D6;
   --pill-neutral-bd: rgba(142, 142, 147, 0.28);
 }
 
-/* Compact top heading on Briefing for higher above-the-fold Bento density */
-.radar[data-radar-key="brief"] {
-  padding-top: 14px;
-}
-.radar[data-radar-key="brief"] > .library-heading {
-  padding-block: 6px;
-  margin-bottom: 10px;
-}
-.radar[data-radar-key="brief"] > .library-heading h1 {
-  margin-bottom: 2px;
-  font-size: clamp(20px, 2vw, 24px);
+/* Unified top spacing & heading across all tool modules (prevents vertical jump) */
+.wb-tab:focus-visible,
+.radar-subnav button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 /* Strict Bento Widget Grid Geometry (16px radius, 16px pad, 12px gap) */
@@ -1835,13 +1840,13 @@ html.dark .radar-repo-rank .radar-hot-badge,[data-theme="dark"] .radar-repo-rank
   color: var(--ink);
   transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
-.wb-form :is(input, select, textarea):focus,
-.wb-dev-card :is(input, select, textarea):focus,
-.radar-panel-tools :is(input, select):focus {
+.wb-form :is(input, select, textarea):focus-visible,
+.wb-dev-card :is(input, select, textarea):focus-visible,
+.radar-panel-tools :is(input, select):focus-visible {
   outline: none;
   background: var(--io-bg-focus);
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 /* Output Containers Wrapped with Floating Frosted Glass Copy Button */

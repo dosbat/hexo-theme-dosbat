@@ -101,11 +101,12 @@
   .library-content .article-row .row-meta { flex-wrap:wrap; }
   #saved-panel .recent-foot { gap:4px; }
   #saved-panel .recent-foot button { padding-inline:4px; }
-  header.top .tools { gap:3px; }
+  header.top .tools { gap:6px; }
 }
 @media(max-width:380px) {
   header.top .brand small { display:none; }
-  header.top .tools .icon-btn { width:30px; min-width:30px; }
+  header.top .bar .search-trigger,
+  header.top .tools .icon-btn { width:32px; height:32px; min-width:32px; min-height:32px; }
   .site-feedback { font-size:12px; }
 }
 
@@ -183,7 +184,7 @@
 /* Contrast and feedback shared by the reading, directory and tool views */
 :root { --action-fill:#0965cf; --action-text:#fff; --notice-bg:#1d293b; --notice-text:#fff; --notice-link:#a7d6ff; }
 :root.dark {
-  color-scheme:dark; --action-fill:#1f7ae0;
+  color-scheme:dark; --action-fill:#0965cf;
   --notice-bg:#eef4ff; --notice-text:#162338; --notice-link:#004da8;
 }
 html:not(.dark) { color-scheme:light; }
@@ -201,8 +202,8 @@ html.dark .paper .prose th,html.dark .paper .prose td,html.dark .radar table td,
 html.dark .paper .prose th,html.dark .radar table th { background:var(--hover); color:var(--ink); }
 html.dark .paper .prose td,html.dark .radar table td { background:var(--surface); }
 html.dark .radar input:not([type=checkbox],[type=radio],[type=range],[type=color]),html.dark .radar textarea,
-html.dark .radar select,html.dark .drop.glass,html.dark .search-trigger,html.dark #query {
-  background:var(--surface); color:var(--ink); border-color:var(--line);
+html.dark .radar select,html.dark select,html.dark select option,html.dark .drop.glass,html.dark .search-trigger,html.dark #query {
+  background-color:var(--surface); background:var(--surface); color:var(--ink); border-color:var(--line);
 }
 html.dark input::placeholder,html.dark textarea::placeholder { color:var(--muted); opacity:1; }
 html.dark .paper .prose pre,html.dark .code-window { border-color:var(--line); }
@@ -217,6 +218,7 @@ button:not(:disabled):focus-visible,body input:focus-visible,body select:focus-v
 #toast button { border:0; color:var(--notice-link); background:transparent; padding:2px 4px; font-weight:650; cursor:pointer; }
 #saved-panel #toast.show { position:static; transform:none; flex:none; margin:0 auto 10px; }
 #saved-panel #toast:not(.show) { display:none; }
+#saved-panel,#recent-panel,#saved-list,#recent-list { overscroll-behavior:contain; }
 #results[aria-busy=true]::before { content:''; display:block; height:98px; border-radius:9px;
   background:repeating-linear-gradient(to bottom,var(--hover) 0 16px,transparent 16px 30px); }
 @media(prefers-reduced-motion:no-preference) {

@@ -1,4 +1,4 @@
-.toolbox { max-width:1180px; margin:auto; padding:34px 0; }
+.toolbox { max-width:none; margin:auto; padding:var(--page-top,28px) 0 40px; }
 .toolbox [hidden] { display:none!important; }
 .toolbox button { background:none; padding:0; color:var(--accent); font-size:13px; }
 .tb-header,.tb-search,.tb-line h2,.tb-group h2,.tb-links,.tb-tabs,.tb-feedback,.tb-card a { display:flex; align-items:center; gap:10px; }
