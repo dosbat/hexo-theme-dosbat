@@ -16,9 +16,12 @@ jobs:
     steps:
       - name: Checkout public theme
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Checkout private site content
         uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           repository: dosbat/dosbat-blog
           token: ${{ secrets.BLOG_REPO_TOKEN }}
           path: site

@@ -5,21 +5,16 @@
       <a class="footer-brand" href="<%= url_for('/') %>"><img src="<%= url_for('images/dosbat-mark.svg') %>" width="32" height="32" alt=""><%= theme.brand || 'dosbat' %></a>
       <p class="footer-tagline">工程经验，随时可查。</p>
       <p>记录开发、网络、运维与弱电实践。</p>
-      <p class="footer-status"><span aria-hidden="true">●</span> 工程知识库<% if(footerHasTools){ %> · <a href="<%= url_for('tools/') %>"><%= footerTools %> 款工具免费使用</a><% } %></p>
+      <p class="footer-status"><span aria-hidden="true">●</span> 持续维护中<% if(footerHasTools){ %> · <a href="<%= url_for('tools/') %>"><%= footerTools %> 款工具免费使用</a><% } %></p>
     </div>
     <nav aria-label="内容知识库"><strong>内容知识库</strong>
       <% for(const [label,path] of [['技术文章','articles/'],['技术手册','manuals/'],['网址导航','favorites/'],['全部标签','tags/']]){ %><a href="<%= url_for(path) %>"><%= label %></a><% } %>
     </nav>
-    <% if(footerHasTools){ %><nav aria-label="热门工具直达"><strong>热门工具直达</strong>
-      <% for(const [label,path] of [['运维计算器','tools/calc/'],['站长网络探测','tools/probe/'],['编码与开发','tools/dev/'],['端口速查','tools/ports/'],['AI 与模型','tools/ai/']]){ %><a href="<%= url_for(path) %>"><%= label %></a><% } %>
-    </nav><% } %>
     <nav aria-label="站点与支持"><strong>站点与支持</strong>
       <a href="<%= url_for('about/') %>">关于本站</a>
-      <% if(ds_config().feed?.enable!==false){ %><a href="<%= url_for('atom.xml') %>">RSS 订阅</a><% } %>
-      <a href="<%= url_for('sitemap.xml') %>">站点地图</a>
+      <a href="<%= url_for('changelog/') %>">更新日志</a>
       <a href="https://github.com/dosbat/hexo-theme-dosbat">GitHub</a>
-      <a href="<%= theme.article_feedback || url_for('about/') %>">反馈建议</a>
     </nav>
   </div>
-  <div class="wrap footer-bottom"><small>© <%= new Date().getFullYear() %> <%= config.title || 'DOS/BAT' %> · 原创内容采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="license">CC BY-NC-SA 4.0</a> 协议</small><nav aria-label="页脚说明"><a href="<%= url_for('about/') %>#更新日志">更新日志</a><a href="<%= url_for('about/') %>#免责声明">免责声明</a></nav></div>
+  <div class="wrap footer-bottom"><small>© 2019 - <%= new Date().getFullYear() %> By <a href="<%= url_for('about/') %>">DOS/BAT</a> | 框架 <a href="https://hexo.io/">Hexo <%= ds_hexo_version() %></a> | 主题 <a href="https://github.com/dosbat/hexo-theme-dosbat">hexo-theme-dosbat</a></small></div>
 </footer>

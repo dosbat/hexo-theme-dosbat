@@ -9,6 +9,22 @@ fs.rmSync(base,{recursive:true,force:true});fs.mkdirSync(base,{recursive:true});
 for(const name of ['_config.yml','_config.dosbat.yml','source'])fs.cpSync(path.join(root,'site',name),path.join(base,name),{recursive:true});
 const theme=path.join(base,'themes/dosbat');fs.mkdirSync(theme,{recursive:true});
 for(const name of ['_config.yml','layout','lib','scripts','source','handbooks'])fs.cpSync(path.join(root,name),path.join(theme,name),{recursive:true});
+// Collect actual Git history before rendering, including the currently deployed commit.
+const {execFileSync}=require('node:child_process');
+const changelog=[];
+for(const [directory,source] of [[root,'主题'],[path.join(root,'site'),'站点内容']]){
+  try {
+    const raw=execFileSync('git',['-C',directory,'log','--no-merges','--format=%H%x1f%aI%x1f%s'],{encoding:'utf8',maxBuffer:32*1024*1024});
+    for(const line of raw.trim().split('\n')){
+      if(!line)continue;
+      const [sha,date,...subject]=line.split('\x1f');
+      changelog.push({sha,date,subject:subject.join('\x1f'),source});
+    }
+  } catch(error){throw Error('Cannot collect changelog for '+source+': '+error.message);}
+}
+changelog.sort((a,b)=>b.date.localeCompare(a.date));
+fs.mkdirSync(path.join(base,'source/_data'),{recursive:true});
+fs.writeFileSync(path.join(base,'source/_data/changelog.json'),JSON.stringify(changelog));
 const deps=Object.fromEntries(Object.entries(require('../package.json').devDependencies).filter(([name])=>name.startsWith('hexo-')));
 fs.writeFileSync(path.join(base,'package.json'),JSON.stringify({name:'dosbat-blog',private:true,hexo:{},dependencies:deps}));
 async function minifyAssets(pubDir){
