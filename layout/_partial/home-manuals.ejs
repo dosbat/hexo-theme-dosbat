@@ -7,11 +7,12 @@
     </div>
     <div class="doc-grid">
       <% groups.forEach(group=>{ %>
-        <a class="doc doc-cat" href="<%= url_for('manuals/') %>#cat-<%= group.id %>">
+        <div class="doc doc-cat home-manual-group">
           <span class="tile-icon handbook-cat-icon" data-tool-tone="<%= group.tone %>"><%- ds_icon(group.icon) %></span>
-          <h3><span><%= group.name %></span><span class="doc-cat-count"><%= group.items.length %> 本</span></h3>
+          <h3><a href="<%= url_for('manuals/') %>#cat-<%= group.id %>"><%= group.name %></a><span class="doc-cat-count"><%= group.items.length %> 本</span></h3>
           <p><%= group.description %></p>
-        </a>
+          <nav class="home-manual-links" aria-label="<%= group.name %>常用手册"><% group.items.slice(0,3).forEach(item=>{ %><a href="<%= url_for(item.path) %>"><%= item.title %></a><% }); %></nav>
+        </div>
       <% }); %>
     </div>
   </section>

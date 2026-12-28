@@ -54,6 +54,7 @@ hexo.extend.helper.register('ds_related',function(p){return data.related(p,[...t
 hexo.extend.helper.register('ds_search_meta',function(){if(!hexo.dosbatSearch){const items=data.searchItems(this.site.posts.sort('date',-1),this.site.pages,p=>this.url_for(p));hexo.dosbatSearch={items,version:data.version(items)};}return hexo.dosbatSearch;});
 
 hexo.extend.helper.register('ds_tool_catalog',function(){return {groups:catalog.groups,tools:catalog.available(this.site.pages.toArray())};});
+hexo.extend.helper.register('ds_tool_navigation',function(){return catalog.navigation(this.site.pages.toArray());});
 
 hexo.extend.helper.register('ds_article_tools',function(post){
   const preset = post.quick_summary || this.site.data.article_guides?.[post.title] || {};

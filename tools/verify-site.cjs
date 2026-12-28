@@ -220,7 +220,8 @@ for (const slug of ['linux','handover','electric']) {
 }
 const homeManuals=home.match(/<section class="section home-manuals"[\s\S]*?<\/section>/)?.[0];
 assert(homeManuals?.includes('常用手册')&&homeManuals.includes('href="/manuals/" aria-label="更多手册"'));
-assert.deepEqual([...homeManuals.matchAll(/class="doc doc-cat" href="\/manuals\/#cat-(\w+)"/g)].map(match=>match[1]),['network','ops','database','languages']);
+assert.deepEqual([...homeManuals.matchAll(/href="\/manuals\/#cat-(\w+)"/g)].map(match=>match[1]),['network','ops','database','languages']);
+assert.equal((homeManuals.match(/class="home-manual-links"/g)||[]).length,4,'Each handbook group provides direct chapter-book entries');
 assert.equal((homeManuals.match(/class="tile-icon handbook-cat-icon"/g)||[]).length,4);
 assert.equal((read('manuals/index.html').match(/class="tile-icon handbook-logo"/g)||[]).length,22);
 assert(!homeManuals.includes('class="doc-foot"'),'Homepage handbook cards omit the footer');

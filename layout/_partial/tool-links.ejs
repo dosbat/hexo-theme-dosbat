@@ -1,58 +1,5 @@
 <%
-const megaColumns = [
-  {
-    id: 'radar',
-    title: '每日雷达',
-    items: [
-      ['今日简报','tools/brief/','brief','今日简报 黄历 天气 所属地 热榜 新闻 状态 btc','黄历天气热榜','file'],
-      ['AI 与模型','tools/ai/','ai','ai 模型 llm api ollama github skill 榜单','模型榜单比价','sparkles'],
-      ['全球比价','tools/deals/','deals','比价 域名 云主机 订阅 chatgpt claude','云与域名比价','globe'],
-      ['版本生命周期','tools/lifecycle/','lifecycle','eol 生命周期 版本 补丁 ubuntu linux mysql k8s','系统停服速查','calendar-clock'],
-      ['CVE 漏洞查询','tools/util/?view=cve','util','cve ghsa osv 漏洞 安全 补丁','开源漏洞检索','info'],
-      ['效率实用 API','tools/util/','util','api 天气 aqi 词典 维基 行情 国家区号','实用工具聚合','grid'],
-      ['实时汇率换算','tools/dev/?view=fx','dev','汇率 换算 美元 人民币 欧元 日元 fx currency','多币种实时汇率','globe']
-    ]
-  },
-  {
-    id: 'network',
-    title: '网络诊断',
-    items: [
-      ['IP / 批量查询','tools/probe/?view=ip-batch','probe','ip 批量 归属地 asn isp geoip','归属地与ASN','radar'],
-      ['Whois / 批量','tools/probe/?view=whois-batch','probe','whois rdap 域名 批量 注册商 到期','域名注册批量','globe'],
-      ['DNS / SSL 体检','tools/probe/?view=dns','probe','dns doh ssl tls 证书 a aaaa mx txt cname','解析证书体检','search'],
-      ['HTTP 批量查询','tools/probe/?view=http-batch','probe','http status 批量 状态码 响应头 测速','状态码批量查','activity'],
-      ['Ping / 路由测速','tools/probe/?view=ping','probe','ping traceroute speedtest 延迟 丢包 路由 测速','延迟路由测速','gauge'],
-      ['端口速查','tools/ports/','ports','port 端口 tcp udp 3306 6379 ss 防火墙','端口暴露速查','plug'],
-      ['路由与 BGP','tools/probe/?view=traceroute','probe','traceroute bgp asn mtr cdn mac 自治系统 网工','逐跳自治路由','network']
-    ]
-  },
-  {
-    id: 'devops',
-    title: '运维开发与网电',
-    items: [
-      ['运维计算器','tools/calc/','calc','cron raid cidr chmod 传输 子网 掩码 权限 计算器','Cron与子网','calc'],
-      ['镜像连通性','tools/net/','net','mirror 镜像 换源 docker ubuntu npm pypi maven 测速','镜像换源测速','server'],
-      ['电气与电工','tools/electric/','electric','电气 电工 功率 电流 空开 电缆 压降 ups 监控 poe 4-20ma 光伏','空开电缆压降','bolt'],
-      ['时间戳转换','tools/dev/?view=timestamp','dev','timestamp 时间戳 unix 日期 时区 秒 毫秒','多时区互转换','clock'],
-      ['编码转换','tools/dev/?view=encode','dev','encode decode base64 url unicode html hex 编码 解码','Base64互转','code'],
-      ['对称加解密','tools/dev/?view=crypto','dev','crypto aes hmac sha256 加密 解密 哈希 密码 jwt','AES与哈希值','settings'],
-      ['格式化压缩','tools/dev/?view=minify','dev','minify format json js css html 格式化 压缩 diff robots','JSON代码美化','file-code']
-    ]
-  },
-  {
-    id: 'finance',
-    title: '财税与财务',
-    items: [
-      ['税金税率计算器','tools/finance/','finance','税金 税率 增值税 价税分离 含税 不含税 发票 城建税 附加税','价税分离附加税','calc'],
-      ['劳务报酬所得税','tools/finance/?view=labor','finance','劳务报酬 个人所得税 预扣 税前 税后 反推 兼职 外包','正反算预扣税','file'],
-      ['人民币大写转换','tools/finance/?view=rmb','finance','人民币 大写 金额 财务 支票 发票 合同 数字转中文','财务票据大写','tag'],
-      ['工资个税五险一金','tools/finance/?view=salary','finance','工资 个税 五险一金 社保 公积金 累计预扣 专项附加扣除','12月累计预扣','activity'],
-      ['年终奖个税测算','tools/finance/?view=bonus','finance','年终奖 一次性奖金 单独计税 合并计税 盲区 临界点','合并单独避坑','sparkles'],
-      ['房贷商贷月供对比','tools/finance/?view=loan','finance','房贷 商贷 公积金 lpr 等额本息 等额本金 月供 利息','本息本金对比','layers'],
-      ['复利定投收益','tools/finance/?view=compound','finance','复利 定投 理财 存款 收益率 72法则 年化 资产增长','定投翻倍测算','gauge']
-    ]
-  }
-];
+const megaColumns = ds_tool_navigation();
 const isMobileMega = typeof mobileMega !== 'undefined' && mobileMega;
 %>
 <div class="tool-menu-list tool-mega-container" aria-label="工具栏目">
@@ -64,7 +11,7 @@ const isMobileMega = typeof mobileMega !== 'undefined' && mobileMega;
       <kbd>Alt T</kbd>
     </label>
     <div class="tool-mega-bar-meta">
-      <span id="tool-mega-count" role="status" aria-live="polite">精选 28 项工具</span>
+      <span id="tool-mega-count" role="status" aria-live="polite">精选 <%= megaColumns.reduce((n,c)=>n+c.items.length,0) %> 项工具</span>
       <a class="tool-mega-all" href="<%= url_for('tools/') %>">搜索全部工具 →</a>
     </div>
   </div>

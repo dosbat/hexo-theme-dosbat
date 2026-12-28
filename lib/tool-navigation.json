@@ -1,0 +1,54 @@
+[
+  {
+    "id": "radar",
+    "title": "每日雷达",
+    "ids": [
+      "mod:brief",
+      "module:ai",
+      "module:deals",
+      "module:lifecycle",
+      "util:cve",
+      "module:util",
+      "dev:fx"
+    ]
+  },
+  {
+    "id": "network",
+    "title": "网络诊断",
+    "ids": [
+      "probe:ip-batch",
+      "probe:whois-batch",
+      "probe:dns",
+      "probe:http-batch",
+      "probe:ping",
+      "mod:ports",
+      "probe:traceroute"
+    ]
+  },
+  {
+    "id": "devops",
+    "title": "运维开发与网电",
+    "ids": [
+      "module:calc",
+      "mod:net",
+      "module:electric",
+      "dev:timestamp",
+      "dev:encode",
+      "dev:crypto",
+      "dev:minify"
+    ]
+  },
+  {
+    "id": "finance",
+    "title": "财税与财务",
+    "ids": [
+      "fin:vat",
+      "fin:labor",
+      "fin:rmb",
+      "fin:salary",
+      "fin:bonus",
+      "fin:loan",
+      "fin:compound"
+    ]
+  }
+]
