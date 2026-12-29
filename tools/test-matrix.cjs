@@ -21,7 +21,9 @@ build(['--profile','config']);const custom=read('config','index.html');assert.ok
 build(['--profile','subdir','--subdir']);assert.ok(read('subdir','index.html').includes('/kb/js/search-index.js'));assert.ok(read('subdir','index.html').includes('data-search-url="/kb/search.json"'));assert.ok(JSON.parse(read('subdir','search.json')).every(p=>p.url.startsWith('/kb/')));
 const toolbox=read('subdir','tools/index.html');
 const [beforeFooter,footer]=read('subdir','index.html').split('<footer class="site-footer">');
-assert.ok(footer.includes('href="/kb/tools/"'),'Footer respects the site root');
+for (const route of ['sitemap.xml', 'changelog/']) {
+  assert.ok(footer.includes('href="/kb/' + route + '"'), 'Footer respects the site root for ' + route);
+}
 assert.equal((beforeFooter.match(/href="\/kb\/tools\/"/g)||[]).length,2);
 assert.equal((toolbox.match(/href="\/kb\/tools\/" aria-current="page"/g)||[]).length,2);
 assert.ok(toolbox.includes('rel="canonical" href="https://example.com/kb/tools/"'));
