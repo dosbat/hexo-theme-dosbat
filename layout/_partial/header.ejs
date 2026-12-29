@@ -5,7 +5,7 @@ const articleCurrent=page.category || (is_post() && !page.doc) || /^(articles|ca
 const navItems=(theme.nav||[]).filter(item=>item!==archiveItem&&item.path!=='docs/'&&item.name!=='文档');
 if(theme.toolbox?.enable===true && !navItems.some(item=>item.path==='tools/')){
   const manuals=navItems.findIndex(item=>item.path==='manuals/');
-  navItems.splice(manuals===-1?navItems.length:manuals+1,0,{name:'在线工具',path:'tools/'});
+  navItems.splice(manuals===-1?navItems.length:manuals+1,0,{name:'工具',path:'tools/'});
 }
 const navCurrent=item=>item.dropdown==='radar'? currentPath.startsWith('tools/'):item.path==='/'?!currentPath:item.path==='manuals/'?/^(manuals|docs)\//.test(currentPath):currentPath.startsWith(item.path);
 const manualMenuGroups=ds_handbook_groups();
@@ -42,7 +42,7 @@ const manualMenuGroups=ds_handbook_groups();
           <a href="<%- url_for(item.path) %>"<% if(navCurrent(item)){ %> aria-current="page"<% } %>><span><%= item.name %></span></a>
         <% } %>
         <% if(i===0){ %>
-          <details id="category-menu"<% if(articleCurrent){ %> data-current="true"<% } %>><summary class="flex">技术文章 <%- ds_icon('chevron-down') %></summary>
+          <details id="category-menu"<% if(articleCurrent){ %> data-current="true"<% } %>><summary class="flex">文章 <%- ds_icon('chevron-down') %></summary>
             <div class="drop glass" id="category-options">
               <%- partial('_partial/category-links',{archiveItem,currentPath}) %>
             </div>
@@ -83,7 +83,7 @@ const manualMenuGroups=ds_handbook_groups();
       <% } %>
       <% if(i===0){ %>
       <details class="mobile-category"<% if(articleCurrent){ %> data-current="true" open<% } %>>
-        <summary class="result">技术文章 <%- ds_icon('chevron-down') %></summary>
+        <summary class="result">文章 <%- ds_icon('chevron-down') %></summary>
         <%- partial('_partial/category-links',{archiveItem,currentPath}) %>
       </details>
     <% } }); %>

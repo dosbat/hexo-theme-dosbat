@@ -33,11 +33,11 @@ const articles=items.filter(item=>item.type==='文章');
 assert(articles.every(article=>categories.includes(article.category)),'Each article belongs to one of the five categories');
 const home=read('index.html');
 const desktopNav=home.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || '';
-for (const label of ['首页','技术文章','技术手册','在线工具','网址导航','关于']) {
+for (const label of ['首页','文章','手册','工具','收藏','关于']) {
  assert(desktopNav.includes(label),'Primary nav contains '+label);
 }
 for (const menu of [desktopNav,home.split('id="mobile-menu"')[1].split('</header>')[0]]) {
- const articlesMenu=menu.split('技术文章')[1].split('</details>')[0];
+ const articlesMenu=menu.split('>文章 ')[1].split('</details>')[0];
  assert(articlesMenu.includes('href="/articles/"') && articlesMenu.includes('href="/archives/"'));
  assert.equal(menu.split('href="/archives/"').length,2);
 }
