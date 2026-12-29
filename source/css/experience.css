@@ -260,8 +260,108 @@ header.top .nav > a[aria-current=page],header.top .nav > details[data-current=tr
   #docs .home-manual-links { margin-top:0; row-gap:0; }
 }
 @media(max-width:360px) {
-  body:has(.home-first-screen) .top .bar { gap:4px; width:calc(100% - 16px); }
-  body:has(.home-first-screen) .top .tools { gap:4px; }
+  header.top .bar { gap:4px; width:calc(100% - 16px); }
+  header.top .tools { gap:4px; }
   .hero .hero-shortcuts { column-gap:10px; }
   #home-domains .domain { padding-inline:8px; }
+}
+
+/* Responsive page tools */
+body .floating {
+  bottom:calc(16px + env(safe-area-inset-bottom) + var(--footer-offset, 0px));
+  right:12px; width:auto; height:auto; flex-direction:column-reverse;
+  padding:4px; gap:4px; box-shadow:0 3px 12px #1018280d;
+  border:1px solid var(--line); background:var(--surface);
+}
+body .floating:not(.is-visible) { display:none; }
+body .floating .rail-button { width:40px; height:40px; }
+body .floating #rail-expand { display:none; }
+.inline-reading-tools:empty { display:none; }
+@media (min-width:1200px) and (max-width:1439px) {
+  body .floating #rail-expand { display:inline-flex; }
+  body .floating:not(.expanded) > :not(#rail-expand) { display:none; }
+  body .floating.expanded #rail-expand { background:var(--soft); color:var(--accent); }
+}
+@media (min-width:1440px) {
+  body .floating { flex-direction:column; right:18px; }
+}
+@media (max-width:1199px) {
+  body .floating > :not(#top-button) { display:none; }
+  body .floating #top-button { width:44px; height:44px; }
+  .inline-reading-tools .reading-settings[open] { flex-basis:100%; }
+  .inline-reading-tools { display:flex; gap:12px; flex-wrap:wrap; margin-block:8px 16px; }
+  .inline-reading-tools .rail-button {
+    display:inline-flex; align-items:center; gap:6px; width:auto; height:auto;
+    min-height:44px; padding:6px 10px; border-radius:8px; color:var(--accent); background:var(--soft);
+  }
+  .inline-reading-tools .rail-button::before { display:none; }
+  .inline-reading-tools .rail-button::after { content:attr(aria-label); font-size:14px; }
+  .inline-reading-tools .reading-panel { position:static; margin-top:8px; max-width:100%; background:var(--surface); }
+}
+@media(max-height:580px) {
+  body .floating { bottom:10px; }
+}
+
+/* Consistent surfaces and navigation */
+#main .domain,
+#main .home-tool-card,
+#main .doc-cat,
+#main .tb-card,
+#main .bookmark-card,
+#main .handbook-entry,
+#main .article-card-grid .article-row {
+  border:1px solid var(--line); border-radius:12px; box-shadow:none;
+}
+#main .doc-grid,
+#main .home-toolbox-grid,
+#main .tb-grid,
+#main .bookmark-grid,
+#main .article-card-grid { gap:16px; }
+#main .tile-icon,
+#main .home-tool-icon,
+#main .tb-icon { border-radius:10px; }
+@media(min-width:1101px) {
+  #main .domain,
+#main .home-tool-card,
+#main .doc-cat,
+#main .tb-card,
+#main .article-card-grid .article-row { padding:20px; }
+  #main > .section + .section { margin-top:32px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #main .domain,
+#main .home-tool-card,
+#main .doc-cat,
+#main .tb-card,
+#main .bookmark-card,
+#main .handbook-entry,
+#main .article-card-grid .article-row {
+    transition:border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  }
+}
+@media(hover:hover) {
+  #main .domain:hover,
+#main .home-tool-card:hover,
+#main .doc-cat:hover,
+#main .tb-card:hover,
+#main .bookmark-card:hover,
+#main .handbook-entry:hover,
+#main .article-card-grid .article-row:hover {
+    border-color:color-mix(in srgb,var(--accent) 35%,var(--line)); box-shadow:0 3px 10px #10182809; transform:none;
+  }
+}
+header.top.scrolled {
+  background:color-mix(in srgb,var(--bg) 91%,transparent);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+}
+header.top .nav > details > summary { align-items:center; gap:6px; }
+header.top .nav > details > summary svg.i { width:14px; height:14px; }
+header.top .nav .tool-mega-col-title, header.top .nav .tool-mega-copy strong { font-weight:650; color:var(--ink); }
+header.top .nav .tool-mega-col-title { border-bottom:1px solid var(--line); padding-bottom:8px; }
+header.top .nav .tool-mega-item:hover { background:var(--soft); }
+@media(min-width:761px) {
+  header.top .tools > button:is(#saved-open,#recent-open,#theme-toggle) {
+    width:38px; min-width:38px; height:38px; padding:0;
+  }
+  header.top .tools #recent-open span { display:none; }
 }

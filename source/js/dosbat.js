@@ -565,6 +565,26 @@
   const mobileProgress = $('#mobile-progress');
   const topButton = $('#top-button');
   const floatingDock = $('.floating');
+  const railExpand = $('#rail-expand');
+  const footer = $('.site-footer');
+  function expandRail(open) {
+    railExpand.setAttribute('aria-expanded', String(open));
+    railExpand.setAttribute('aria-label', open ? '收起页面工具' : '展开页面工具');
+    floatingDock.classList.toggle('expanded', open);
+    if (!open) floatingDock.querySelectorAll('details[open]').forEach(item => { item.open = false; });
+  }
+  railExpand.addEventListener('click', () => expandRail(!floatingDock.classList.contains('expanded')));
+  document.addEventListener('click', event => {
+    if (!floatingDock.contains(event.target) && floatingDock.classList.contains('expanded')) expandRail(false);
+  });
+  floatingDock.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && floatingDock.classList.contains('expanded')) {
+      expandRail(false);
+      railExpand.focus();
+    }
+  });
+  const compactRail = matchMedia('(max-width:1199px)');
+  const homeRail = Boolean($('.home-first-screen'));
   function progress() {
     const reading = phone.matches && articleBody;
     const max = (reading ? articleBody.getBoundingClientRect().bottom + scrollY : document.documentElement.scrollHeight) - innerHeight;
@@ -573,7 +593,11 @@
     if (!mobileProgress.hidden && mobileProgress.textContent !== percent + '%') mobileProgress.textContent = percent + '%';
     topButton.style.setProperty('--reading-progress', 100 - percent);
     topButton.setAttribute('aria-label', '返回顶部 · 已读 ' + percent + '%');
-    floatingDock.classList.toggle('is-visible', innerWidth > 760 || scrollY > 120);
+    const visible = scrollY > 300 || (!homeRail && !compactRail.matches);
+    floatingDock.classList.toggle('is-visible', visible);
+    if (!visible && floatingDock.classList.contains('expanded')) expandRail(false);
+    const overlap = footer ? Math.max(0, innerHeight - footer.getBoundingClientRect().top) : 0;
+    floatingDock.style.setProperty('--footer-offset', Math.min(overlap, innerHeight * .45) + 'px');
   }
   addEventListener('scroll', progress, { passive: true });
   addEventListener('resize', progress);
@@ -601,6 +625,25 @@
   const pageSections = !sourceList && !isHome ? all('[data-page-toc][id]') : [];
   const hasToc = Boolean(sourceList || pageSections.length);
   tocButton.hidden = !hasToc;
+  const readingSettings = floatingDock.querySelector('.reading-settings');
+  const inlineTools = document.createElement('div');
+  inlineTools.className = 'inline-reading-tools';
+  const heading = $('.paper .article-heading') || $('.paper h1') || $('#main h1');
+  if (heading && (readingSettings || hasToc)) heading.after(inlineTools);
+  function placeReadingTools() {
+    expandRail(false);
+    if (!inlineTools.isConnected) return;
+    if (compactRail.matches) {
+      if (readingSettings) inlineTools.append(readingSettings);
+      if (hasToc) inlineTools.append(tocButton);
+    } else {
+      if (readingSettings) floatingDock.insertBefore(readingSettings, $('#rail-search'));
+      floatingDock.insertBefore(tocButton, $('#rail-search'));
+    }
+  }
+  placeReadingTools();
+  compactRail.addEventListener('change', placeReadingTools);
+  matchMedia('(min-width:1440px)').addEventListener('change', () => expandRail(false));
   const sheet = document.createElement('dialog');
   sheet.className = 'mobile-toc-sheet';
   sheet.setAttribute('aria-label', '本文目录');

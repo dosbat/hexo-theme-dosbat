@@ -4066,14 +4066,14 @@ main:has(.home-first-screen) + footer {
    Canvas: #F5F5F7 / #000000 | Card: #FFFFFF / #1C1C1E | Accent: #0066CC / #2997FF
    ========================================================================== */
 
-/* 1. Subtle 32px Technical Graph-Paper Grid Canvas (no radial glows) */
+/* 1. Subtle 40px Technical Graph-Paper Grid Canvas (no radial glows) */
 body {
-  --grid-line: color-mix(in srgb, var(--ink) 2.4%, transparent);
+  --grid-line: color-mix(in srgb, var(--ink) 3%, transparent);
   background-color: var(--bg);
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-size: 40px 40px;
   color: var(--text);
   font-family: var(--sans);
 }
@@ -5447,12 +5447,7 @@ header.top .drop.mobile-menu,
   --warning: #fcd34d;
   --danger: #fca5a5;
 }
-@media screen and (min-width:761px) {
-  body:has(.home-first-screen) { --grid-line:color-mix(in srgb,var(--ink) 3%,transparent); }
-}
-@media screen and (max-width:760px) {
-  body { --grid-line:color-mix(in srgb,var(--ink) 1.8%,transparent); }
-}
+.dark body { --grid-line:color-mix(in srgb,var(--ink) 2.5%,transparent); }
 @media print {
   body { background-image:none; }
 }
