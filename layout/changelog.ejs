@@ -1,6 +1,6 @@
 <section class="changelog-page">
-<header class="article-heading"><h1>更新日志</h1><p>记录网站内容与主题的每次更新，随发布自动同步。</p><p class="muted">按提交时间排列，合并提交不重复展示。提交记录与上线时间可能不同。</p></header>
-<ol class="commit-list"><% page.entries.forEach(entry=>{ %><li><div class="commit-meta"><time datetime="<%= entry.date %>"><%= date(entry.date,'YYYY-MM-DD HH:mm') %></time><span><%= entry.source %></span></div><h2><%= entry.subject %></h2><% if(entry.source==='主题'){ %><a href="https://github.com/dosbat/hexo-theme-dosbat/commit/<%= entry.sha %>"><code><%= entry.sha.slice(0,7) %></code> 查看提交</a><% }else{ %><code><%= entry.sha.slice(0,7) %></code><% } %></li><% }); %></ol>
-<% if(!page.entries.length){ %><p>暂时没有提交记录。</p><% } %>
+<header class="article-heading"><h1>更新日志</h1><p>记录网站内容与主题的每次更新，随发布自动同步。</p><p class="muted">按日期汇总，同一天的更新集中展示。记录日期与实际上线日期可能不同。</p></header>
+<div class="changelog-days"><% page.days.forEach(day=>{ %><section class="changelog-day"><h2><time datetime="<%= day.date %>"><%= day.date %></time></h2><ul class="daily-updates"><% day.entries.forEach(entry=>{ %><li><span class="daily-source"><%= entry.source %></span><span><%= entry.subject %></span></li><% }); %></ul></section><% }); %></div>
+<% if(!page.days.length){ %><p>暂时没有更新记录。</p><% } %>
 <nav class="pager" aria-label="更新日志分页"><% if(page.current>1){ %><a href="<%= url_for(page.current===2?'changelog/':'changelog/page/'+(page.current-1)+'/') %>">上一页</a><% } %><span>第 <%= page.current %> / <%= page.total %> 页</span><% if(page.current<page.total){ %><a href="<%= url_for('changelog/page/'+(page.current+1)+'/') %>">下一页</a><% } %></nav>
 </section>
