@@ -1,24 +1,14 @@
-<% const footerTools=ds_tool_count(); const footerHasTools=theme.toolbox?.enable===true||(theme.nav||[]).some(item=>item.dropdown==='radar'); %>
+<% const siteDays = Math.max(0, Math.floor((Date.now() - new Date(ds_first_date())) / 86400000)); %>
 <footer class="site-footer">
-  <div class="wrap footer-directory footer-expanded">
-    <div class="footer-intro">
-      <a class="footer-brand" href="<%= url_for('/') %>"><img src="<%= url_for('images/dosbat-mark.svg') %>" width="32" height="32" alt=""><%= theme.brand || 'dosbat' %></a>
-      <p class="footer-tagline">工程经验，随时可查。</p>
-      <p>记录开发、网络、运维与弱电实践。</p>
-      <p class="footer-status"><span aria-hidden="true">●</span> 持续维护中<% if(footerHasTools){ %> · <a href="<%= url_for('tools/') %>"><%= footerTools %> 款工具免费使用</a><% } %></p>
-    </div>
-    <nav aria-label="快速入口"><strong>快速入口</strong>
-      <a href="<%= url_for('articles/') %>">文章</a>
-      <a href="<%= url_for('manuals/') %>">手册</a>
-      <% if(footerHasTools){ %><a href="<%= url_for('tools/') %>">工具</a><% } %>
-      <a href="<%= url_for('favorites/') %>">收藏</a>
-      <a href="<%= url_for('tags/') %>">全部标签</a>
-    </nav>
-    <nav aria-label="站点信息"><strong>站点信息</strong>
-      <a href="<%= url_for('about/') %>">关于本站</a>
+  <div class="wrap footer-compact">
+    <p>Copyright © 2019–<%= new Date().getFullYear() %> <a href="<%= url_for('/') %>">DOS/BAT</a></p>
+    <nav aria-label="页脚链接">
+      <a href="https://hexo.io/">框架 Hexo <%= ds_hexo_version() %></a>
+      <a href="https://github.com/dosbat/hexo-theme-dosbat">主题 hexo-theme-dosbat</a>
+      <% if(ds_config().feed?.enable!==false){ %><a href="<%= url_for('atom.xml') %>">RSS 订阅</a><% } %>
+      <a href="<%= url_for('sitemap.xml') %>">站点地图</a>
       <a href="<%= url_for('changelog/') %>">更新日志</a>
-      <a href="https://github.com/dosbat/hexo-theme-dosbat">GitHub</a>
     </nav>
+    <p class="footer-age">建站至今 <span><%= siteDays %> 天</span></p>
   </div>
-  <div class="wrap footer-bottom"><small>© 2019 - <%= new Date().getFullYear() %> By <a href="<%= url_for('about/') %>">DOS/BAT</a> | 框架 <a href="https://hexo.io/">Hexo <%= ds_hexo_version() %></a> | 主题 <a href="https://github.com/dosbat/hexo-theme-dosbat">hexo-theme-dosbat</a></small></div>
 </footer>
