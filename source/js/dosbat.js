@@ -1311,11 +1311,28 @@
         }
         cliOutput.hidden = !lines.length;
       };
+      const commands = [];
+      let position = 0;
+      let draft = '';
+      cliInput.addEventListener('keydown', event => {
+        if (event.isComposing || !commands.length || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+        event.preventDefault();
+        if (position === commands.length) draft = cliInput.value;
+        const step = event.key === 'ArrowUp' ? -1 : 1;
+        position = Math.max(0, Math.min(position + step, commands.length));
+        cliInput.value = commands[position] ?? draft;
+        const end = cliInput.value.length;
+        cliInput.setSelectionRange(end, end);
+      });
       cliForm.addEventListener('submit', event => {
         event.preventDefault();
         const raw = cliInput.value.trim();
         cliInput.value = '';
         if (!raw) return;
+        if (commands.at(-1) !== raw) commands.push(raw);
+        if (commands.length > 30) commands.shift();
+        position = commands.length;
+        draft = '';
         const [cmd, ...rest] = raw.split(/\s+/);
         const arg = rest.join(' ').trim();
         const low = cmd.toLowerCase();

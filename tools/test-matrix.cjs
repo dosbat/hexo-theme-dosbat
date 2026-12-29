@@ -24,7 +24,7 @@ const [beforeFooter,footer]=read('subdir','index.html').split('<footer class="si
 for (const route of ['sitemap.xml', 'changelog/']) {
   assert.ok(footer.includes('href="/kb/' + route + '"'), 'Footer respects the site root for ' + route);
 }
-assert.equal((beforeFooter.match(/href="\/kb\/tools\/"/g)||[]).length,2);
+assert.equal((beforeFooter.split('</header>')[0].match(/href="\/kb\/tools\/"/g)||[]).length,2);
 assert.equal((toolbox.match(/href="\/kb\/tools\/" aria-current="page"/g)||[]).length,2);
 assert.ok(toolbox.includes('rel="canonical" href="https://example.com/kb/tools/"'));
 assert.ok(toolbox.includes('/kb/js/radar-calculators.js'));
