@@ -22,9 +22,9 @@ domains:
 nav:
   - name: 首页
     path: /
-  - name: 技术手册
+  - name: 手册
     path: manuals/
-  - name: 网址导航
+  - name: 收藏
     path: favorites/
   - name: 归档
     path: archives/
