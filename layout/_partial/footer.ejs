@@ -1,18 +1,10 @@
-<% const siteDays = Math.max(0, Math.floor((Date.now() - new Date(ds_first_date())) / 86400000)); %>
 <footer class="site-footer">
-  <div class="wrap footer-compact">
-    <p>Copyright © 2019–<%= new Date().getFullYear() %> <a href="<%= url_for('/') %>">DOS/BAT</a></p>
-    <nav aria-label="页脚链接">
-      <div class="footer-stack-links">
-      <a href="https://hexo.io/">框架 Hexo <%= ds_hexo_version() %></a>
-      <a class="footer-theme-link" href="https://github.com/dosbat/hexo-theme-dosbat" aria-label="主题 hexo-theme-dosbat，GitHub 源码"><span>主题 <span class="footer-theme-prefix">hexo-theme-</span>dosbat</span><%- ds_icon('external-link') %></a>
-      </div>
-      <div class="footer-resource-links">
-      <% if(ds_config().feed?.enable!==false){ %><a href="<%= url_for('atom.xml') %>" class="footer-rss"><%- ds_icon('rss') %>RSS 订阅</a><% } %>
-      <a href="<%= url_for('sitemap.xml') %>"><%- ds_icon('network') %>站点地图</a>
-      <a href="<%= url_for('changelog/') %>">更新日志</a>
-      </div>
-    </nav>
-    <p class="footer-age">建站至今 <span><%= siteDays %> 天</span></p>
-  </div>
+  <nav class="wrap footer-inline" aria-label="页脚链接">
+    <span class="footer-copyright">© 2019 - <%= new Date().getFullYear() %> By <a href="<%= url_for('about/') %>">DOS/BAT</a>. All rights reserved.</span>
+    <span class="footer-item"><span aria-hidden="true">|</span><span>框架 <a href="https://hexo.io/">Hexo <%= ds_hexo_version() %></a></span></span>
+    <span class="footer-item"><span aria-hidden="true">|</span><span>主题 <a href="https://github.com/dosbat/hexo-theme-dosbat">hexo-theme-dosbat</a></span></span>
+    <% if(ds_config().feed?.enable!==false){ %><span class="footer-item"><span aria-hidden="true">|</span><a href="<%= url_for('atom.xml') %>">RSS 订阅</a></span><% } %>
+    <span class="footer-item"><span aria-hidden="true">|</span><a href="<%= url_for('sitemap.xml') %>">站点地图</a></span>
+    <span class="footer-item"><span aria-hidden="true">|</span><a href="<%= url_for('changelog/') %>">更新日志</a></span>
+  </nav>
 </footer>

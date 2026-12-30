@@ -346,7 +346,7 @@ assert(archive.includes('aria-label="年份索引"')&&archive.includes('href="#l
 assert(archive.includes('class="logs-month"')&&archive.includes('按发布日期倒序')&&/LATEST:\s*\d{4}\.\d{2}\.\d{2}/.test(archive));
 const footer=home.split('<footer class="site-footer">')[1].split('</footer>')[0];
 for(const route of ['atom.xml','sitemap.xml','changelog/']) assert(footer.includes('href="/'+route+'"'));
-assert(footer.includes('https://hexo.io/') && footer.includes('aria-label="主题 hexo-theme-dosbat，GitHub 源码"'));
+assert(footer.includes('https://hexo.io/') && footer.includes('href="https://github.com/dosbat/hexo-theme-dosbat">hexo-theme-dosbat</a>'));
 for (const route of ['manuals/linux/cdrecord/index.html','manuals/linux/grep/index.html','manuals/technical/bash/index.html']) {
  assert(!read(route).includes('class="edit-page"'),route+' omits the upstream editing link');
 }
