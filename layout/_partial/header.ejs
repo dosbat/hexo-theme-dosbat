@@ -90,12 +90,7 @@ const manualMenuGroups=ds_handbook_groups();
     <div class="mobile-utilities js-only" role="group" aria-label="个人与显示设置">
       <button type="button" data-mobile-panel="saved" aria-haspopup="dialog" aria-controls="saved-panel"><%- ds_icon('star') %>我的收藏</button>
       <button type="button" data-mobile-panel="recent" aria-haspopup="dialog" aria-controls="recent-panel"><%- ds_icon('clock') %>最近浏览</button>
-      <div class="mobile-theme" role="group" aria-label="主题模式">
-        <span><%- ds_icon('sun') %>主题</span>
-        <button type="button" data-theme-mode="light">浅色</button>
-        <button type="button" data-theme-mode="dark">深色</button>
-        <button type="button" data-theme-mode="system">跟随系统</button>
-      </div>
+      <button class="mobile-theme-toggle" type="button" data-theme-toggle aria-label="切换主题"><span class="theme-sun"><%- ds_icon('sun') %></span><span class="theme-moon"><%- ds_icon('moon') %></span><span>切换主题</span></button>
     </div>
   </div>
 </header>

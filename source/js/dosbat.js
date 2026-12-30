@@ -362,7 +362,7 @@
     }
   });
 
-  const themeButtons = [$('#theme-toggle'), $('#rail-theme')].filter(Boolean);
+  const themeButtons = [$('#theme-toggle'), $('#rail-theme'), ...all('[data-theme-toggle]')].filter(Boolean);
   const root = document.documentElement;
   let darkTheme = root.classList.contains('dark');
   let themeTransition;
@@ -374,7 +374,9 @@
   function applyTheme() {
     root.classList.toggle('dark', darkTheme);
     for (const button of themeButtons) {
-      button.setAttribute('aria-label', darkTheme ? '切换浅色模式' : '切换深色模式');
+      const label = darkTheme ? '切换白天模式' : '切换黑暗模式';
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
     }
   }
   function syncScheduledTheme() {
@@ -440,14 +442,6 @@
     });
   }
   themeButtons.forEach(button => button.addEventListener('click', toggleTheme));
-  const modeButtons=[...document.querySelectorAll('[data-theme-mode]')];
-  function syncModeButtons(){let mode='system';try{mode=themeStorage?.getItem('dosbat-theme-mode')||'system'}catch{}modeButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeMode===mode)));}
-  modeButtons.forEach(button => button.addEventListener('click', () => {
-    try { themeStorage?.setItem('dosbat-theme-mode',button.dataset.themeMode); } catch {}
-    syncScheduledTheme();
-    syncModeButtons();
-  }));
-  syncModeButtons();
   document.querySelectorAll('.floating details').forEach(details=>details.addEventListener('keydown',event=>{if(event.key==='Escape'){details.open=false;details.querySelector('summary')?.focus();event.stopPropagation()}}));
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncScheduledTheme);
   const desktopMenus = all('.nav > details');
@@ -1286,15 +1280,6 @@
   if (uptime) setInterval(updateUptime, 60000);
   const login = $('#motd-login');
   if (login) { login.replaceChildren(); login.append('Last login: ' + new Date().toLocaleString(), document.createElement('br'), 'from ' + location.host); }
-  const command = $('#typed-command');
-  if (command && !reduceMotion) {
-    const text = command.textContent;
-    command.textContent = '';
-    let at = 0;
-    const tick = () => { command.textContent = text.slice(0, ++at); if (at < text.length) setTimeout(tick, 85); };
-    setTimeout(tick, 200);
-  }
-
   /* Interactive MOTD tabs & mini CLI */
   function prepareTables() {
     for (const table of all('.prose table')) {

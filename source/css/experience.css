@@ -507,3 +507,8 @@ header.top .nav .tool-mega-item:hover { background:var(--soft); }
   .footer-inline a { display:inline-flex; align-items:center; min-height:44px; }
   .footer-inline .footer-item { gap:6px; }
 }
+
+.changelog-page > .article-heading { border-bottom:0; padding-bottom:0; margin-bottom:12px; }
+
+/* The skip target receives focus without outlining the whole page. */
+main#main:focus { outline:none; }
