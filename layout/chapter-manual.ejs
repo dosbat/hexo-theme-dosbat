@@ -2,9 +2,11 @@
 <div class="reading handbook-reading chapter-reading">
   <%- partial('_partial/chapter-nav') %>
   <article class="paper">
-    <%- partial('_partial/handbook-heading', {kind: page.manual.id, title: page.manual.title, summary: page.manual.summary}) %>
-    <p><%= page.manual.intro %></p>
-    <p class="book-stats"><%= page.chapters.length %> 章 · 预计阅读 <%= page.chapters.reduce((sum,c)=>sum+c.minutes,0) %> 分钟</p>
+    <header class="handbook-heading" data-handbook="<%= page.manual.id %>">
+      <h1><%= page.manual.title %></h1>
+      <p class="book-stats"><%= page.chapters.length %> 章 · 预计阅读 <%= page.chapters.reduce((sum,c)=>sum+c.minutes,0) %> 分钟</p>
+      <p><%= page.manual.summary || page.manual.intro %></p>
+    </header>
     <a class="chip chapter-start" href="<%= page.chapters[0].url %>">开始阅读<%- ds_icon('chevron') %></a>
     <section class="manual-chapter-index" aria-label="章节速览"><h2>章节速览</h2><ol><% page.chapters.forEach(chapter=>{ %><li><a href="<%= chapter.url %>"><span><%= chapter.title %></span><small><%= chapter.minutes %> 分钟</small></a></li><% }); %></ol></section>
     <div class="endnote">资料来源：<a href="<%= page.manual.docsUrl %>"><%= page.manual.sourceName %></a></div>

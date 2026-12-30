@@ -3,11 +3,15 @@
   <div class="wrap footer-compact">
     <p>Copyright © 2019–<%= new Date().getFullYear() %> <a href="<%= url_for('/') %>">DOS/BAT</a></p>
     <nav aria-label="页脚链接">
+      <div class="footer-stack-links">
       <a href="https://hexo.io/">框架 Hexo <%= ds_hexo_version() %></a>
-      <a href="https://github.com/dosbat/hexo-theme-dosbat">主题 hexo-theme-dosbat</a>
-      <% if(ds_config().feed?.enable!==false){ %><a href="<%= url_for('atom.xml') %>">RSS 订阅</a><% } %>
-      <a href="<%= url_for('sitemap.xml') %>">站点地图</a>
+      <a class="footer-theme-link" href="https://github.com/dosbat/hexo-theme-dosbat" aria-label="主题 hexo-theme-dosbat，GitHub 源码"><span>主题 <span class="footer-theme-prefix">hexo-theme-</span>dosbat</span><%- ds_icon('external-link') %></a>
+      </div>
+      <div class="footer-resource-links">
+      <% if(ds_config().feed?.enable!==false){ %><a href="<%= url_for('atom.xml') %>" class="footer-rss"><%- ds_icon('rss') %>RSS 订阅</a><% } %>
+      <a href="<%= url_for('sitemap.xml') %>"><%- ds_icon('network') %>站点地图</a>
       <a href="<%= url_for('changelog/') %>">更新日志</a>
+      </div>
     </nav>
     <p class="footer-age">建站至今 <span><%= siteDays %> 天</span></p>
   </div>

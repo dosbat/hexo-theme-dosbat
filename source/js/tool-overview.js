@@ -11,22 +11,14 @@
   const tabs = [...root.querySelectorAll('[data-group]')];
   const manage = $('#tb-manage');
   const forget = $('#tb-forget');
-  for(const row of root.querySelectorAll('.tb-line')) {
-    const heading=row.querySelector('h2'), links=row.querySelector('.tb-links');
-    const toggle=document.createElement('button');
-    toggle.type='button';
-    toggle.className='shelf-toggle';
-    toggle.append(...heading.childNodes);
-    heading.append(toggle);
-    toggle.setAttribute('aria-controls',links.id);
-    function expand(open) {
-      toggle.setAttribute('aria-expanded',String(open));
-      links.hidden=!open;
+  const sources = [...root.querySelectorAll('.tb-sources button')];
+  function selectSource(selected) {
+    for (const source of sources) {
+      source.setAttribute('aria-pressed', String(source === selected));
+      document.getElementById(source.getAttribute('aria-controls')).hidden = source !== selected;
     }
-    toggle.onclick=()=>expand(links.hidden);
-    expand(!matchMedia('(max-width:760px)').matches || row.id==='tool-fav-section');
-    row.querySelector('button:not(.shelf-toggle)').addEventListener('click',()=>expand(true));
   }
+  sources.forEach(source => source.onclick = () => selectSource(source));
   const favKey = 'dosbat-tools-favorites-v1';
   const recentKey = 'dosbat-tools-recent-v1';
   const aliases = {calc:'calc:cron',probe:'probe:whois',dev:'dev:encode',electric:'elec:power',finance:'fin:vat',util:'util:cve',lifecycle:'lifecycle:systems',ai:'ai:rank',deals:'deals:prices'};
@@ -62,12 +54,11 @@
     if (!target.childElementCount) target.textContent=empty;
   }
   function drawStars() {
-    const personal = favorites.size || editing;
-    $('#tb-fav-label').textContent = personal ? '我的收藏' : '常用推荐';
-    manage.textContent = editing ? '完成' : favorites.size ? '管理收藏' : '添加收藏';
+    manage.hidden = !favorites.size;
+    if (!favorites.size) editing = false;
+    manage.textContent = editing ? '完成' : '管理收藏';
     manage.setAttribute('aria-pressed',String(editing));
-    const ids=personal ? [...favorites] : recommended;
-    renderLinks($('#tool-fav-grid'),ids.map(id=>byId.get(id)),'点击下方工具右上角的星标添加收藏',editing);
+    renderLinks($('#tool-fav-grid'), [...favorites].map(id=>byId.get(id)), '点击工具卡片上的星标添加收藏。', editing);
     for (const card of cards) {
       const button=card.querySelector('[data-tool-star]');
       const active=favorites.has(card.dataset.toolId);
@@ -85,6 +76,7 @@
     const recent=read(recentKey).map(id=>byView.get(id)).filter(Boolean);
     renderLinks($('#tb-recent-grid'),recent,'打开工具后，这里会显示最近使用的 6 项。');
     forget.hidden=!recent.length;
+    if (!recent.length && !$('#tb-recent').hidden) selectSource(sources[0]);
   }
   function filter() {
     const words=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -137,6 +129,13 @@
   document.addEventListener('keydown',event=>{
     if(event.altKey && event.key.toLowerCase()==='k'){event.preventDefault();query.focus();query.select();}
   });
+  renderLinks($('#tb-picks'), recommended.map(id=>byId.get(id)), '');
+  const shortNames = ['子网计算','端口速查','JSON 格式化','时间戳','Cron 解析','今日简报'];
+  const labels = new Map(recommended.map((id,index)=>[byId.get(id)?.querySelector('a').href,shortNames[index]]));
+  for (const link of $('#tb-picks').querySelectorAll('a')) {
+    link.title = link.textContent;
+    link.textContent = labels.get(link.href) || link.title;
+  }
   window.addEventListener('pageshow',()=>{refresh();filter();});
   window.addEventListener('dosbat:saved',refresh);
   window.addEventListener('storage',refresh);

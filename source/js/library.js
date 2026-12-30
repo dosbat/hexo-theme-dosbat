@@ -27,6 +27,8 @@
     });
   }
 
+  if ($('.toolbox')) viewSwitch($('.toolbox'),'dosbat:tool-view','cards');
+
   function articles() {
     const root=$('.library-content'), grid=$('.article-card-grid',root);
     const query=$('.row-query'), sort=$('.row-controls select'), pager=$('.row-pager');
@@ -322,12 +324,26 @@
       line('置顶常用',favorites);
       line('最近访问',recent);
       shelf.hidden=!shelf.children.length;
-      for(const grid of all('.bookmark-grid',root)){
-        const wrappers=all('[data-bookmark-wrap]',grid);
-        wrappers.sort((a,b)=>Number(!!read(storageKey({kind:'site',path:$('a.bookmark-card',b).href}))) - Number(!!read(storageKey({kind:'site',path:$('a.bookmark-card',a).href}))));
-        grid.append(...wrappers);
+      sortSites();
+    }
+    const order = $('#site-order');
+    const byName = new Intl.Collator('zh-CN', {numeric:true,sensitivity:'base'});
+    const groups = all('.bookmark-grid',root).map(grid => ({
+      grid, items:all('[data-bookmark-wrap]',grid).map(wrap => ({
+        wrap, title:$('.bookmark-card-title b',wrap).textContent, star:$('.site-star',wrap)
+      }))
+    }));
+    function sortSites() {
+      for (const {grid,items} of groups) {
+        const sorted = [...items].sort((a,b) => order.value === 'name'
+          ? byName.compare(a.title,b.title)
+          : Number(b.star.ariaPressed === 'true') - Number(a.star.ariaPressed === 'true'));
+        sorted.forEach(({wrap},i) => {
+          if (grid.children[i] !== wrap) grid.insertBefore(wrap,grid.children[i]);
+        });
       }
     }
+    order.onchange = sortSites;
     function visit(path) {
       try {
         const paths=[path,...array(recentKey).filter(p=>p!==path)].slice(0,6);

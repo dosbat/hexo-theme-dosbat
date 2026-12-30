@@ -136,7 +136,8 @@
       try { localStorage.setItem(key,JSON.stringify(visited)); } catch {}
     }
     const seen=new Set(visited);
-    links.forEach(a=>{
+    const indexLinks = [...document.querySelectorAll('.manual-chapter-index a')];
+    [...links, ...indexLinks].forEach(a=>{
       if(seen.has(a.pathname)) {
         const mark=make('span','read-mark','✓');
         mark.title='已读';
@@ -148,9 +149,12 @@
     if(last) {
       const start=$('.chapter-start');
       if(start && !current) {
-        const resume=make('a','chip resume-book','继续阅读 · '+last.querySelector('span:nth-child(2)').textContent);
+        const resume=make('a','chip chapter-start','继续阅读');
+        resume.title=last.querySelector('span:nth-child(2)').textContent;
+        start.classList.replace('chapter-start','resume-book');
+        start.textContent='从头开始';
         resume.href=last.href;
-        start.after(resume);
+        start.before(resume);
         last.classList.add('last-read');
       }
       function reveal() {

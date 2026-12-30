@@ -1,5 +1,6 @@
 'use strict';
 const shapes={
+  "rss": '<circle cx="5" cy="19" r="1"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>',
   "terminal": "<path d=\"m5 6 5 6-5 6m8 0h6\"/>",
   "settings": "<path d=\"M4 7h16M4 17h16\"/><circle cx=\"9\" cy=\"7\" r=\"2\" fill=\"var(--surface)\"/><circle cx=\"15\" cy=\"17\" r=\"2\" fill=\"var(--surface)\"/>",
   "search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5\"/>",

@@ -44,6 +44,10 @@
   </header>
   <div class="site-shelf" hidden></div>
   <div class="site-controls js-only">
+    <select id="site-order" aria-label="网址排序">
+      <option value="default">收藏优先</option>
+      <option value="name">名称排序</option>
+    </select>
     <select aria-label="快速定位网站分类" id="site-jump">
       <option value="">定位分类</option>
       <% groups.forEach(g=>{ %><option value="<%= g.id %>"><%= g.name %></option><% }); %>
@@ -83,7 +87,7 @@
                   </span>
                   <span class="bookmark-info">
                     <span class="bookmark-card-title"><b><%= item.name %></b><span class="bookmark-access-badge" data-access="<%= accessTones[access] || 'direct' %>"><%= access %></span><span class="bookmark-arrow"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#bm-ico-ext"/></svg></span></span>
-                    <span class="bookmark-description"><%= item.description||item.host %></span>
+                    <span class="bookmark-description" title="<%= item.description||item.host %>"><%= item.description||item.host %></span>
                     <span class="bookmark-card-meta">
                       <span class="bookmark-host mono"><%= item.host %></span>
                       <% tags.forEach(tag=>{ %><span class="bookmark-tag"><%= tag %></span><% }); %>

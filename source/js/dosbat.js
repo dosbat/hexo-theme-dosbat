@@ -563,6 +563,18 @@
   const phone = matchMedia('(max-width: 760px)');
   const articleBody = $('#guide-body');
   const mobileProgress = $('#mobile-progress');
+  all('[data-mobile-panel]').forEach(button => {
+    const panel = document.getElementById(button.dataset.mobilePanel + '-panel');
+    button.addEventListener('click', () => {
+      $('#menu-toggle').focus();
+      menu.hidden = true;
+      $('#menu-toggle').setAttribute('aria-expanded','false');
+      document.getElementById(button.dataset.mobilePanel + '-open').click();
+    });
+    panel.addEventListener('close', () => {
+      if (matchMedia('(max-width:760px)').matches) $('#menu-toggle').focus();
+    });
+  });
   const topButton = $('#top-button');
   const floatingDock = $('.floating');
   const railExpand = $('#rail-expand');
@@ -944,18 +956,23 @@
       return lines.length ? lines.map(line => line.textContent).join('\n') : pre.textContent;
     };
     let resetCopy;
+    button.setAttribute('aria-live','polite');
     button.addEventListener('click', async () => {
-      if (!(await copy(originalText()))) return;
       clearTimeout(resetCopy);
-      const setCopied = copied => {
-        const span = button.querySelector('span');
-        if (span) span.textContent = copied ? '已复制' : '复制';
-        else button.textContent = copied ? '已复制 ✓' : '复制';
-        button.setAttribute('aria-label', copied ? '代码已复制' : '复制代码');
-        button.toggleAttribute('data-copied', copied);
-      };
-      setCopied(true);
-      resetCopy = setTimeout(() => setCopied(false), 1500);
+      button.disabled = true;
+      const copied = await copy(originalText());
+      button.disabled = false;
+      const label = button.querySelector('span') || button;
+      label.textContent = copied ? '已复制' : '复制失败';
+      button.setAttribute('aria-label', copied ? '代码已复制' : '复制失败，请手动选择代码');
+      button.toggleAttribute('data-copied', copied);
+      button.toggleAttribute('data-failed', !copied);
+      resetCopy = setTimeout(() => {
+        label.textContent = '复制';
+        button.setAttribute('aria-label','复制代码');
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+      }, 1800);
     });
 
     if (originalText().split('\n').length >= 18) {
