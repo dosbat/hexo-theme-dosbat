@@ -9,6 +9,7 @@
      ['运维计算器','tools/calc/','Cron / RAID / CIDR 子网 / Chmod / 传输耗时','calc','emerald'],
      ['站长网络探测','tools/probe/','Whois / IP / DNS / Ping / CDN / SSL / BGP / MAC','radar','violet']
    ]; %>
+<div class="home-overview">
 <div class="home-first-screen <%= cfg.hero.enable===false?'hero-disabled':'' %>"><% if(cfg.hero.enable!==false){ %><section class="hero <%= cfg.motd.enable===false?'motd-disabled':'' %>"><div><p class="eyebrow">DOSBAT / ENGINEERING NOTES</p><h1><% if(splitMatch){ %><span class="hero-title-main"><%= splitMatch[1] %></span><span class="hero-title-accent"><%= splitMatch[2] %></span><% }else{ %><%= rawHeroTitle %><% } %></h1><p class="intro"><%= theme.intro %></p><div class="hero-actions"><% if(cfg.hero.search!==false){ %><button class="hero-search js-only" data-search><%- ds_icon('search') %><span>搜索报错、Linux 命令、手册或工具…</span><strong>搜索</strong></button><% } %></div><% if(theme.hero_examples?.length){ %><div class="tags hero-examples" data-examples="<%= JSON.stringify(theme.hero_examples.map(([label,path])=>[label,url_for(path)])) %>"><span class="muted">试试看</span><% theme.hero_examples.slice(0,4).forEach(([label,path])=>{ %><a class="tag" href="<%= url_for(path) %>"><%= label %></a><% }); %></div><% }else{ %><div class="tags"><span class="muted">常用关键词</span><% ds_tags().slice(0,Math.max(0,Number(cfg.hero.hot_tags)||0)).forEach(t=>{ %><a class="tag" data-tone="<%= ds_tag_tone(t.name) %>" href="<%- url_for(t.path) %>"><%- ds_icon('tag') %><%= t.name %></a><% }); %></div><% } %>
     <nav class="hero-shortcuts" aria-label="首页快捷入口">
       <% if(hasRadar){ %><a class="hero-briefing" href="<%= url_for('tools/brief/') %>"><%- ds_icon('file') %>今日简报</a><% } %>
@@ -40,6 +41,7 @@
   </div>
 </section>
 <%- partial('_partial/home-manuals') %>
+</div>
 <% if(hasRadar){ %>
 <section class="section home-toolbox" id="home-toolbox" data-page-toc="工程师工具箱">
   <div class="section-title home-toolbox-head">

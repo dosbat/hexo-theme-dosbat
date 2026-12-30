@@ -11,7 +11,6 @@
           <span class="tile-icon handbook-cat-icon" data-tool-tone="<%= group.tone %>"><%- ds_icon(group.icon) %></span>
           <h3><a href="<%= url_for('manuals/') %>#cat-<%= group.id %>"><%= group.name %></a><span class="doc-cat-count"><%= group.items.length %> 本</span></h3>
           <p><%= group.description %></p>
-          <nav class="home-manual-links" aria-label="<%= group.name %>常用手册"><% group.items.slice(0,3).forEach(item=>{ %><a href="<%= url_for(item.path) %>"><%= item.title %></a><% }); %></nav>
         </div>
       <% }); %>
     </div>
