@@ -55,6 +55,7 @@
 <link rel="stylesheet" href="<%- ds_asset('css/dosbat.css') %>">
 <script defer src="<%- ds_asset('js/search-index.js') %>"></script>
 <script defer src="<%- ds_asset('js/dosbat.js') %>"></script>
+<% if (is_home() && (!page.current || page.current===1)) { %><script defer src="<%- ds_asset('js/home.js') %>"></script><% } %>
 
 <% if (is_post() && !page.doc && (page.quick_summary || theme.article_guide)) { %>
 <link rel="stylesheet" href="<%- ds_asset('css/reading-guide.css') %>">

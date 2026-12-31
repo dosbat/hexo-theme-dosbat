@@ -1,6 +1,21 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const base=path.resolve(__dirname,'../.site-build/public'),read=file=>fs.readFileSync(path.join(base,file),'utf8');
+const release=JSON.parse(read('release.json'));
+assert.match(release.themeCommit,/^[a-f0-9]{40}$/);
+assert.match(release.contentCommit,/^[a-f0-9]{40}$/);
+assert(!Number.isNaN(Date.parse(release.builtAt)));
+
+const origin='https://dosbat.com';
+const {unescapeHTML}=require('hexo-util');
+function localFile(href, from) {
+  let url;
+  try { url=new URL(href, origin+from); } catch { return; }
+  if (url.hostname!=='dosbat.com') return;
+  const pathname=decodeURIComponent(url.pathname);
+  const file=pathname.slice(1);
+  return pathname.endsWith('/') ? file+'index.html' : file;
+}
 assert.equal(read('CNAME').trim(),'dosbat.com');
 assert(read('index.html').includes('brand-mark'));
 assert(read('404.html').includes('页面可能已移动'));
@@ -9,9 +24,33 @@ const postsDir=path.resolve(__dirname,'../site/source/_posts');
 const expectedArticles=fs.readdirSync(postsDir).filter(name=>name.endsWith('.md')).length;
 assert(expectedArticles>=120,'Author site has at least 120 articles');
 const items=JSON.parse(read('search.json'));assert.equal(items.filter(item=>item.type==='文章').length,expectedArticles);
+for (const [legacy, article] of [
+  ['/2023/03/11/Linux系统基线检查/', '/fn9g2svg/'],
+  ['/2023/01/05/Linux运维工程师100道面试题/', '/zyf1qr44/']
+]) {
+  assert(read(localFile(legacy,'/')).includes('rel="canonical" href="'+origin+article+'"'));
+}
+const toolIndex=JSON.parse(read('search-tools.json'));
+for(const tool of toolIndex) {
+  const url=new URL(tool.url,origin);
+  const view=url.searchParams.get('view');
+  if(!view) continue;
+  const html=read(localFile(tool.url,'/'));
+  assert(html.includes('data-view="'+view+'"') && html.includes('data-view-pane="'+view+'"'),
+    'Tool URL has no matching selector and panel: '+tool.url);
+}
+const brokenLinks=new Set();
 for (const item of items.filter(entry=>entry.type==='文章')) {
   const route=decodeURIComponent(item.url).slice(1);
   const html=read(route.endsWith('/') ? route+'index.html' : route);
+  const prose=html.match(/<div class="prose" data-prose[^>]*>([\s\S]*?)<\/article>/)?.[1] || '';
+  for(const [, , raw] of prose.matchAll(/<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1/gi)) {
+    const href=unescapeHTML(raw);
+    const file=localFile(href,item.url);
+    if(file && ![file,path.join(file,'index.html')].some(target=>fs.existsSync(path.join(base,target)))) {
+      brokenLinks.add(item.url+' → '+href);
+    }
+  }
   const guide=html.match(/<section class="guide-summary"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert(guide && /<p>[^<]+<\/p>/.test(guide),'Missing article guide: '+route);
   assert(html.includes('id="guide-actions"') && html.includes('reading-guide.js') && html.includes('<aside class="related'),'Missing reading controls: '+route);
@@ -28,6 +67,7 @@ for (const item of items.filter(entry=>entry.type==='文章')) {
   const targets=[...guide.matchAll(/href="#([^"]+)"/g)].map(match=>match[1]);
   assert(targets.length && targets.every(id=>html.includes('id="'+id+'"')),'Invalid guide links: '+route);
 }
+assert.equal(brokenLinks.size,0,'Broken article links:\n'+[...brokenLinks].join('\n'));
 const categories=['编程开发','网络技术','系统运维','弱电工程','其他分类'];
 const articles=items.filter(item=>item.type==='文章');
 assert(articles.every(article=>categories.includes(article.category)),'Each article belongs to one of the five categories');
@@ -93,7 +133,7 @@ assert.equal((overview.match(/class="tb-group"/g)||[]).length,6);
 const entries=[...overview.matchAll(/data-key="([^"]+)"/g)].map(m=>m[1]);
 const expectedTools=Object.entries(radarPages).filter(([file])=>file.startsWith('tools/')).flatMap(([file,views])=>views.map(view=>file.split('/')[1]+':'+view));
 assert.deepEqual(entries.sort(),expectedTools.sort());
-const searchTools=JSON.parse(read('search-tools.json'));
+const searchTools=toolIndex;
 assert.equal(searchTools.length,entries.length);
 assert.equal(new Set(searchTools.map(tool=>tool.url)).size,entries.length);
 for (const tool of searchTools) {

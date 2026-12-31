@@ -11,10 +11,21 @@ const description=domain?.description || (docs?'可以反复查阅的清单、�
 %>
 <div class="library-layout"><div class="library-content">
   <%- partial('_partial/library-heading',{motif,title,description}) %>
+  <% if (Array.isArray(domain?.related_sections) && domain.related_sections.length) { %>
+  <nav class="category-resources" aria-label="<%= domain.name %>快捷入口">
+    <% for (const section of domain.related_sections) { %>
+    <div><strong><%= section.name %></strong>
+      <% for (const [label, path] of section.links) { %>
+        <a class="chip" href="<%= path.startsWith('#') ? path : url_for(path) %>"><%= label %></a>
+      <% } %>
+    </div>
+    <% } %>
+  </nav>
+  <% } %>
   <% const browsable=!docs && !['categories','tags','archives'].includes(kind); if(browsable){ %>
   <input class="row-query js-only" type="search" aria-label="快速查找文章" placeholder="快速查找标题、摘要或标签…">
   <% } %>
-  <nav class="filterbar library-filters" aria-label="按分类浏览">
+  <nav id="category-articles" class="filterbar library-filters" aria-label="按分类浏览">
     <a class="chip" href="<%= url_for('articles/') %>"<% if(page.path==='articles/index.html'){ %> aria-current="page"<% } %>>全部 (<%= totalPosts %>)</a>
     <% for (const entry of domains) { %>
       <a class="chip" href="<%= url_for(entry.path) %>"<% if(page.category===entry.name){ %> aria-current="page"<% } %>><%= entry.name %> (<%= entry.count %>)</a>

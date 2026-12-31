@@ -37,6 +37,9 @@ jobs:
       - run: node tools/verify-site.cjs
       - run: node tools/radar/briefing.cjs .site-build/public/data/radar/briefing.json
       - run: node tools/radar/onthisday.cjs .site-build/public/data/radar/onthisday.json
+      - name: Record published data preparation time
+        run: |
+          node -e "const fs=require('node:fs'),p='.site-build/public/release.json',r=JSON.parse(fs.readFileSync(p));r.dataPreparedAt=new Date().toISOString();fs.writeFileSync(p,JSON.stringify(r,null,2)+'\n');console.log(JSON.stringify(r,null,2))"
       - name: Audit tool navigation and page weight
         if: github.event_name == 'push'
         shell: bash

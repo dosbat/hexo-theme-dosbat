@@ -1,5 +1,6 @@
 'use strict';
 const data=require('../lib/content');
+const catalog=require('../lib/tool-catalog');
 hexo.extend.generator.register('dosbat-indexes',function(locals){
  const routes=[];const firstDoc=data.documents(locals.pages)[0];const occupied=new Set(locals.pages.toArray().map(p=>p.path));
  if(!locals.posts.length){if(!occupied.has('index.html'))routes.push({path:'index.html',layout:'index',data:{}});if(!occupied.has('archives/index.html'))routes.push({path:'archives/index.html',layout:'archive',data:{title:'时间归档'}});}
@@ -17,7 +18,8 @@ hexo.extend.generator.register('dosbat-indexes',function(locals){
  }
  data.docTree(locals.pages);
  const items=data.searchItems(locals.posts.sort('date',-1),locals.pages,p=>hexo.extend.helper.get('url_for').call(hexo,p));
- const tools=require('../lib/tool-catalog').available(locals.pages.toArray()).map(({title,path,keywords,desc})=>({
+ catalog.validateNavigation();
+ const tools=catalog.available(locals.pages.toArray()).map(({title,path,keywords,desc})=>({
    title,url:hexo.extend.helper.get('url_for').call(hexo,path),keywords,desc,type:'工具'
  }));
  hexo.dosbatSearch={items,version:data.version(items.concat(tools))};

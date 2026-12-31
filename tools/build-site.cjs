@@ -11,6 +11,13 @@ const theme=path.join(base,'themes/dosbat');fs.mkdirSync(theme,{recursive:true})
 for(const name of ['_config.yml','layout','lib','scripts','source','handbooks'])fs.cpSync(path.join(root,name),path.join(theme,name),{recursive:true});
 // Collect actual Git history before rendering, including the currently deployed commit.
 const {execFileSync}=require('node:child_process');
+const commitAt = directory => execFileSync('git', ['-C', directory, 'rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
+const release = {
+  themeCommit: commitAt(root),
+  contentCommit: commitAt(path.join(root,'site')),
+  builtAt: new Date().toISOString(),
+  dataPreparedAt: null
+};
 const changelog=[];
 for(const [directory,source] of [[root,'主题'],[path.join(root,'site'),'站点内容']]){
   try {
@@ -62,4 +69,4 @@ async function buildSearch(){
     await pagefind.close();
   }
 }
-(async()=>{const hexo=new Hexo(base);let errors=0;const log=hexo.log.error.bind(hexo.log);hexo.log.error=(...args)=>{errors++;log(...args);};try{await hexo.init();await hexo.call('generate',{force:true});if(errors)throw Error('Hexo reported '+errors+' errors');await minifyAssets(path.join(base,'public'));await buildSearch();if(process.argv.includes('--serve'))await hexo.call('server',{port:requestedPort,static:true});}finally{if(!process.argv.includes('--serve'))await hexo.exit();}})().catch(error=>{console.error(error);process.exitCode=1;});
+(async()=>{const hexo=new Hexo(base);let errors=0;const log=hexo.log.error.bind(hexo.log);hexo.log.error=(...args)=>{errors++;log(...args);};try{await hexo.init();await hexo.call('generate',{force:true});if(errors)throw Error('Hexo reported '+errors+' errors');await minifyAssets(path.join(base,'public'));await buildSearch();fs.writeFileSync(path.join(base,'public','release.json'),JSON.stringify(release,null,2)+'\n');if(process.argv.includes('--serve'))await hexo.call('server',{port:requestedPort,static:true});}finally{if(!process.argv.includes('--serve'))await hexo.exit();}})().catch(error=>{console.error(error);process.exitCode=1;});

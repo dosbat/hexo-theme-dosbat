@@ -512,3 +512,8 @@ header.top .nav .tool-mega-item:hover { background:var(--soft); }
 
 /* The skip target receives focus without outlining the whole page. */
 main#main:focus { outline:none; }
+
+.category-resources { display:flex; flex-wrap:wrap; gap:12px 20px; margin-block:0 16px; }
+.category-resources > div { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.category-resources strong { font-size:var(--font-small); color:var(--muted); }
+.category-resources a { color:var(--accent); }
