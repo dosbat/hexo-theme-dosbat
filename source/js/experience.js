@@ -2,6 +2,27 @@
   'use strict';
   const readingPanel=document.querySelector('.reading-settings');
   if(readingPanel){
+    const panel = readingPanel.querySelector('.reading-panel');
+    const header = document.querySelector('header.top');
+    let placementFrame;
+    function placePanel() {
+      cancelAnimationFrame(placementFrame);
+      if (!readingPanel.open || !readingPanel.closest('.floating')) return;
+      placementFrame = requestAnimationFrame(() => {
+        if (!readingPanel.open || !readingPanel.closest('.floating')) return;
+        const top = Math.max(12, (header?.getBoundingClientRect().bottom || 0) + 12);
+        const bottom = innerHeight - 12;
+        panel.style.setProperty('--reading-panel-height', Math.max(0, bottom - top) + 'px');
+        const anchor = readingPanel.getBoundingClientRect();
+        const height = panel.offsetHeight;
+        const panelTop = Math.max(top, Math.min(anchor.bottom - height, bottom - height));
+        panel.style.setProperty('--reading-panel-top', panelTop - anchor.top + 'px');
+        panel.style.setProperty('--reading-panel-bottom', 'auto');
+      });
+    }
+    readingPanel.addEventListener('toggle', placePanel);
+    addEventListener('resize', placePanel);
+    addEventListener('scroll', placePanel, {passive:true});
     const settings={font:'16',leading:'1.8',width:'800',code:'14',toc:true};
     try { Object.assign(settings,JSON.parse(localStorage.getItem('dosbat:reading-settings')||'{}')); } catch {}
     const controls={font:document.getElementById('reading-font'),leading:document.getElementById('reading-leading'),width:document.getElementById('reading-width'),code:document.getElementById('reading-code-font'),toc:document.getElementById('reading-toc')};

@@ -367,11 +367,6 @@
   const root = document.documentElement;
   let darkTheme = root.classList.contains('dark');
   let themeTransition;
-  let themeTimer;
-  let themeBoundary;
-  let themeOverride;
-  let themeStorage = storage;
-
   function applyTheme() {
     root.classList.toggle('dark', darkTheme);
     for (const button of themeButtons) {
@@ -380,43 +375,12 @@
       button.setAttribute('title', label);
     }
   }
-  function syncScheduledTheme() {
-    const now = new Date();
-    const hour = now.getHours();
-    const next = new Date(now);
-    if (hour >= 20) next.setDate(next.getDate() + 1);
-    next.setHours(hour >= 6 && hour < 20 ? 20 : 6, 0, 0, 0);
-    try {
-      if (themeStorage) themeOverride = JSON.parse(themeStorage.getItem('dosbat-theme-override'));
-    } catch { themeStorage = undefined; }
-    const scheduledDark = hour < 6 || hour >= 20;
-    const mode = themeStorage?.getItem('dosbat-theme-mode');
-    const activeOverride = themeOverride?.until > now.getTime() && typeof themeOverride.dark === 'boolean';
-    const nextDark = mode === 'dark' ? true : mode === 'light' ? false : mode === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : activeOverride ? themeOverride.dark : scheduledDark;
-    if (themeBoundary === undefined || darkTheme !== nextDark) {
-      themeTransition?.skipTransition();
-      darkTheme = nextDark;
-      applyTheme();
-    }
-    themeBoundary = next.getTime();
-    clearTimeout(themeTimer);
-    const wakeAt = activeOverride ? Math.min(themeBoundary, themeOverride.until) : themeBoundary;
-    themeTimer = setTimeout(syncScheduledTheme, wakeAt - now.getTime());
-  }
-  syncScheduledTheme();
-  window.addEventListener('pageshow', syncScheduledTheme);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) syncScheduledTheme();
-  });
+  applyTheme();
 
   let themeSwitchTimer;
   function toggleTheme() {
-    syncScheduledTheme();
     darkTheme = !darkTheme;
-    try { themeStorage?.setItem('dosbat-theme-mode', darkTheme ? 'dark' : 'light'); } catch {}
-    themeOverride = { dark: darkTheme, until: themeBoundary };
-    try { themeStorage?.setItem('dosbat-theme-override', JSON.stringify(themeOverride)); }
-    catch { themeStorage = undefined; }
+    try { localStorage.setItem('dosbat-theme-mode', darkTheme ? 'dark' : 'light'); } catch {}
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       applyTheme();
       return;
@@ -444,7 +408,6 @@
   }
   themeButtons.forEach(button => button.addEventListener('click', toggleTheme));
   document.querySelectorAll('.floating details').forEach(details=>details.addEventListener('keydown',event=>{if(event.key==='Escape'){details.open=false;details.querySelector('summary')?.focus();event.stopPropagation()}}));
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncScheduledTheme);
   const desktopMenus = all('.nav > details');
   for (const details of desktopMenus) {
     let closeTimer, openTimer;
@@ -574,15 +537,31 @@
   const floatingDock = $('.floating');
   const railExpand = $('#rail-expand');
   const footer = $('.site-footer');
+  let railIdleTimer;
+  const railPanelOpen = () => floatingDock.querySelector('details[open], #toc-button[aria-expanded="true"]');
+  function scheduleRailCollapse() {
+    clearTimeout(railIdleTimer);
+    if (!floatingDock.classList.contains('expanded') || railPanelOpen()) return;
+    railIdleTimer = setTimeout(() => {
+      if (railPanelOpen()) return;
+      if (floatingDock.contains(document.activeElement)) railExpand.focus({preventScroll:true});
+      expandRail(false);
+    }, 4500);
+  }
   function expandRail(open) {
     railExpand.setAttribute('aria-expanded', String(open));
     railExpand.setAttribute('aria-label', open ? '收起页面工具' : '展开页面工具');
     floatingDock.classList.toggle('expanded', open);
     if (!open) floatingDock.querySelectorAll('details[open]').forEach(item => { item.open = false; });
+    scheduleRailCollapse();
   }
   railExpand.addEventListener('click', () => expandRail(!floatingDock.classList.contains('expanded')));
+  for (const event of ['pointermove', 'click', 'keydown', 'focusin']) {
+    floatingDock.addEventListener(event, scheduleRailCollapse);
+  }
+  floatingDock.addEventListener('toggle', scheduleRailCollapse, true);
   document.addEventListener('click', event => {
-    if (!floatingDock.contains(event.target) && floatingDock.classList.contains('expanded')) expandRail(false);
+    if (!event.target.closest('.floating, #toc-popover') && floatingDock.classList.contains('expanded')) expandRail(false);
   });
   floatingDock.addEventListener('keydown', event => {
     if (event.key === 'Escape' && floatingDock.classList.contains('expanded')) {
@@ -672,6 +651,7 @@
       sheet.before(tocPopover);
     }
     tocButton.setAttribute('aria-expanded', String(open));
+    scheduleRailCollapse();
   };
   if (hasToc && tocLinksBox) {
     let mobileList;

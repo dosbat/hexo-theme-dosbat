@@ -35,17 +35,19 @@
 <script>
   (() => {
     const root = document.documentElement;
-    const now = new Date();
-    const hour = now.getHours();
-    let dark = hour < 6 || hour >= 20;
+    let mode;
     try {
-      const preference = JSON.parse(sessionStorage.getItem('dosbat-theme-override'));
-      if (preference?.until > now.getTime() && typeof preference.dark === 'boolean') {
-        dark = preference.dark;
+      mode = localStorage.getItem('dosbat-theme-mode');
+      if (mode !== 'light' && mode !== 'dark') {
+        const previous = sessionStorage.getItem('dosbat-theme-mode');
+        if (previous === 'light' || previous === 'dark') {
+          mode = previous;
+          localStorage.setItem('dosbat-theme-mode', mode);
+        }
       }
-    } catch { /* Use the schedule when storage is unavailable. */ }
+    } catch { /* Use the default when no preference can be read. */ }
     root.classList.add('js');
-    root.classList.toggle('dark', dark);
+    root.classList.toggle('dark', mode === 'dark');
     const meta = document.getElementById('theme-color-meta');
     const syncThemeColor = () => { if (meta) meta.content = root.classList.contains('dark') ? '#000000' : '#F6F8FA'; };
     syncThemeColor();
